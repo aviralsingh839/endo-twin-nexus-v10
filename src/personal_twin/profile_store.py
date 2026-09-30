@@ -135,6 +135,17 @@ def get_profile(participant_id: str | None = None) -> dict[str, Any]:
     return dict(record.get("profile", {})) if isinstance(record, dict) else {}
 
 
+def get_active_participant() -> str | None:
+    state = load_state()
+    active = state.get("active_participant_id")
+    if active:
+        return str(active)
+    people = state.get("people", {})
+    if people:
+        return str(next(iter(people.keys())))
+    return None
+
+
 def get_learning(participant_id: str | None = None) -> dict[str, Any]:
     state = load_state()
     pid = str(participant_id or state.get("active_participant_id") or "")

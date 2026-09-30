@@ -145,6 +145,19 @@ class DoctorWindow(QMainWindow):
             self.nav[key] = b
             sl.addWidget(b)
 
+        sl.addSpacing(12)
+        self.current_group = QLabel("ACTIVE PATIENT")
+        self.current_group.setObjectName("eyebrow")
+        self.current_group.setVisible(False)
+        sl.addWidget(self.current_group)
+
+        self.current_patient_btn = QPushButton("No patient selected")
+        self.current_patient_btn.setObjectName("nav")
+        self.current_patient_btn.setEnabled(False)
+        self.current_patient_btn.setVisible(False)
+        self.current_patient_btn.clicked.connect(lambda: self._go("patient_profile"))
+        sl.addWidget(self.current_patient_btn)
+
         sl.addStretch()
 
         mode_box = QFrame()
@@ -226,7 +239,7 @@ class DoctorWindow(QMainWindow):
         self._go("dashboard")
 
     def _go(self, key: str):
-        if key in ("patient_profile", "monitoring", "timeline", "trends", "reports"):
+        if key in ("patient", "patient_profile", "monitoring", "timeline", "trends", "reports"):
             if not self.current_case and not self.live_patient:
                 cases = sorted_cases()
                 if cases:
@@ -234,6 +247,7 @@ class DoctorWindow(QMainWindow):
                     self._open_case(self.current_case)
             self.stack.setCurrentIndex(self.page_keys.index("patient"))
             tab_map = {
+                "patient": "Overview",
                 "patient_profile": "Overview",
                 "monitoring": "Sensor data",
                 "timeline": "Timeline",
@@ -270,26 +284,29 @@ class DoctorWindow(QMainWindow):
 
     def _refresh_header(self):
         title, detail = self._mode_text()
-        self.side_mode.setText(title)
-        self.side_state.setText(detail)
-        if self.current_case:
-            self.current_patient_btn.setText(f"◉  {self.current_case.alias}  ·  {self.current_case.patient}")
-            self.current_patient_btn.setVisible(True)
-            self.current_group.setVisible(True)
-            self.current_patient_btn.setEnabled(True)
-            self.patient_badge.setText(f"Patient • {self.current_case.patient}")
-        elif self.live_patient:
-            alias = str(self.live_patient.get("display_name") or self.live_patient.get("anonymous_id") or "Local patient")
-            pid = str(self.live_patient.get("anonymous_id") or self.live_patient.get("patient_id") or self.live_patient.get("participant_id") or "")
-            self.current_patient_btn.setText(f"◉  {alias}  ·  {pid}")
-            self.current_patient_btn.setVisible(True)
-            self.current_group.setVisible(True)
-            self.current_patient_btn.setEnabled(True)
-            self.patient_badge.setText(f"Patient • {pid or alias}")
-        else:
-            self.current_patient_btn.setVisible(False)
-            self.current_group.setVisible(False)
-            self.patient_badge.setText("No patient selected")
+        if hasattr(self, "side_mode"):
+            self.side_mode.setText(title)
+        if hasattr(self, "side_state"):
+            self.side_state.setText(detail)
+        if hasattr(self, "current_patient_btn") and hasattr(self, "current_group"):
+            if self.current_case:
+                self.current_patient_btn.setText(f"◉  {self.current_case.alias}  ·  {self.current_case.patient}")
+                self.current_patient_btn.setVisible(True)
+                self.current_group.setVisible(True)
+                self.current_patient_btn.setEnabled(True)
+                self.patient_badge.setText(f"Patient • {self.current_case.patient}")
+            elif self.live_patient:
+                alias = str(self.live_patient.get("display_name") or self.live_patient.get("anonymous_id") or "Local patient")
+                pid = str(self.live_patient.get("anonymous_id") or self.live_patient.get("patient_id") or self.live_patient.get("participant_id") or "")
+                self.current_patient_btn.setText(f"◉  {alias}  ·  {pid}")
+                self.current_patient_btn.setVisible(True)
+                self.current_group.setVisible(True)
+                self.current_patient_btn.setEnabled(True)
+                self.patient_badge.setText(f"Patient • {pid or alias}")
+            else:
+                self.current_patient_btn.setVisible(False)
+                self.current_group.setVisible(False)
+                self.patient_badge.setText("No patient selected")
 
         if self.mode.mode == "live":
             self.connection_badge.setText("●  " + ("Wearable • connected" if self.latest_row else "Wearable • waiting"))

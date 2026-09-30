@@ -35,7 +35,8 @@ from desktop.workstation_theme import APP_QSS, card, section_header, status_badg
 from core.sensors.sensor_manager import ModularSensorManager
 from core.interoperability.fhir_exporter import FHIRExporter
 from src.personal_twin.profile_store import (
-    load_state, profile_summary, get_profile, select_participant, save_profile, list_profiles
+    load_state, profile_summary, get_profile, select_participant, save_profile, list_profiles,
+    get_active_participant
 )
 from src.personal_twin.adaptive_model import PersonalAdaptiveModel
 from src.personal_twin.baseline_capture import BaselineCapture
@@ -53,10 +54,10 @@ DISCLAIMER = "Research / risk-screening prototype — not a medical diagnosis. C
 class PatientWindow(QMainWindow):
     """Modern Patient Workstation implementing full Sense-Model-Predict-Personalize lifecycle."""
 
-    def __init__(self, mode: ModeConfig, participant_id: str):
+    def __init__(self, mode: ModeConfig, participant_id: Optional[str] = None):
         super().__init__()
         self.mode = mode
-        self.participant_id = str(participant_id)
+        self.participant_id = str(participant_id or get_active_participant() or "P001")
         self.profile = get_profile(self.participant_id)
         self.case = DEMO_CASES[0]
         self.latest_row: Optional[Dict[str, Any]] = None
@@ -892,7 +893,7 @@ class PatientWindow(QMainWindow):
         b_save.clicked.connect(self._save_report_file)
         btn_row.addWidget(b_save)
         btn_row.addStretch()
-        o.addWidget(btn_row)
+        o.addLayout(btn_row)
 
         self.report_display = QTextEdit()
         self.report_display.setReadOnly(True)
