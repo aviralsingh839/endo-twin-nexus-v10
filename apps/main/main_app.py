@@ -581,15 +581,16 @@ def main():
     print("One sentence: ENDO-TWIN is the platform; CHRONO-PCOS is its first disease-specific model.")
     print("="*80)
     
-    # Launch GUI if available
-    if PYSIDE_AVAILABLE and "--cli" not in sys.argv and "--test" not in sys.argv:
+    # Launch GUI if available and in an interactive terminal
+    import os
+    if PYSIDE_AVAILABLE and "--cli" not in sys.argv and "--test" not in sys.argv and sys.stdout.isatty() and os.environ.get("QT_QPA_PLATFORM") != "offscreen":
         from PySide6.QtWidgets import QApplication
         app = QApplication.instance() or QApplication(sys.argv)
         window = EndoTwinMainWindow()
         window.show()
         sys.exit(app.exec())
     else:
-        print("\nPySide6 not available or CLI/test mode requested - console mode complete")
+        print("\nPySide6 not available or CLI/test/headless mode requested - console mode complete")
         return 0
 
 

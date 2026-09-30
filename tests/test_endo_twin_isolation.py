@@ -152,6 +152,7 @@ def test_endo_twin_core_no_direct_pcos_import():
             print("\nPASS: No critical violations in core - core is general, disease-specific depends on core")
     else:
         print("PASS: No PCOS imports found in general core - architecture is clean")
+    return True
 
 def test_general_dashboard_no_pcos_knowledge():
     """Test that general dashboard works without PCOS knowledge (TEST1)"""
@@ -162,6 +163,7 @@ def test_general_dashboard_no_pcos_knowledge():
     content = main_app_path.read_text(encoding='utf-8')
     assert "Understand physiological patterns over time" in content or "Understand your physiological patterns over time" in content, "General dashboard tagline not found"
     print("PASS: General dashboard tagline found - no PCOS knowledge needed")
+    return True
 
 def test_main_without_disease_model():
     """Test that main app works without disease model (TEST3)"""
@@ -175,6 +177,7 @@ def test_main_without_disease_model():
     output = result.stdout + result.stderr
     assert ("TEST 3" in output or "TEST3" in output) and ("PASS" in output or result.returncode == 0), f"Main app without disease model failed: {output[:500]}"
     print("PASS: Main app without disease model works - general sections")
+    return True
 
 if __name__ == "__main__":
     print("Running ENDO-TWIN isolation tests...\n")

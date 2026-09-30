@@ -66,6 +66,6 @@ case "$MODE" in
  health|project-health) "$ROOT/scripts/diagnostics/project_health.sh" ;;
  demo|showcase) runpy "$ROOT/demo/full_showcase.py" ;;
  research|lab) runpy -c 'from src.endo_twin.core.twin_core import EndoTwinCore; c=EndoTwinCore(); print("ENDO-TWIN",c.version)' ;;
- help|--help|-h) echo "Run ./START.sh for the menu. Self-learning collects patient details and person-specific baselines. Direct: self-learning, unified, doctor, patient-pc, endo-twin, website, test, health, gui." ;;
+ help|--help|-h) echo "Run ./START.sh for the menu. ENDO-TWIN NEXUS with CHRONO-PCOS. Self-learning collects patient details and person-specific baselines. Direct: self-learning, unified, doctor, patient-pc, endo-twin, website, test, health, gui." ;;
  *) echo "Unknown command: $MODE"; exit 2 ;;
 esac
