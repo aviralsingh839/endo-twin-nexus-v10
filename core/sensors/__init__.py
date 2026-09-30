@@ -1,4 +1,4 @@
-"""Sensors wrappers - preserve V8.3 serial_io + new unified interface"""
+"""Sensors wrappers and modular sensor manager for ENDO-TWIN NEXUS."""
 import sys
 from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -12,4 +12,6 @@ except ImportError:
     PacketParser = None
     SerialManager = None
 
-__all__ = ['PacketParser', 'SerialManager']
+from core.sensors.sensor_manager import ModularSensorManager, SensorDescriptor
+
+__all__ = ['PacketParser', 'SerialManager', 'ModularSensorManager', 'SensorDescriptor']

@@ -18,6 +18,7 @@ from src.signal_processing.analog_ppg import AnalogPPGProcessor
 from src.core.raw_calibration import RawAutoCalibrator
 from src.signal_processing.temperature import TemperatureProcessor
 from src.utils.demo_stream import DemoSensorStream
+from core.sensors.sensor_manager import ModularSensorManager
 
 @dataclass
 class ModeConfig:
@@ -264,10 +265,23 @@ class LiveSession(QObject):
     state_changed=Signal(str)
     error_received=Signal(str)
     calibration_received=Signal(object)
+    sensor_summary_updated=Signal(object)
 
     def __init__(self,mode:ModeConfig,parent=None):
         super().__init__(parent)
-        self.mode=mode; self.processor=StreamingFeatureProcessor(); self.reader=None; self.latest=None
+        self.mode=mode
+        self.processor=StreamingFeatureProcessor()
+        self.sensor_manager=ModularSensorManager(mode=self.mode.mode)
+        self.reader=None
+        self.latest=None
+
+    def reconnect(self, new_mode: ModeConfig | None = None):
+        """Reconnect or switch data mode dynamically without restarting application."""
+        if new_mode is not None:
+            self.mode = new_mode
+            self.sensor_manager.mode = new_mode.mode
+        self.stop()
+        self.start()
 
     def start(self):
         self.processor.reset()
@@ -283,7 +297,7 @@ class LiveSession(QObject):
         self.reader.state_changed.connect(self.state_changed)
         self.reader.error_received.connect(self.error_received)
         self.reader.start()
-        self.state_changed.emit("demo-running" if self.mode.mode=="demo" else f"connecting:{self.mode.port}")
+        self.state_changed.emit("demo-running" if self.mode.mode=="demo" else f"connecting:{self.mode.port or self.mode.host}")
 
     def stop(self):
         if self.reader is not None: self.reader.stop()
@@ -296,6 +310,8 @@ class LiveSession(QObject):
     def _on_sample(self,sample):
         self.sample_received.emit(sample)
         row=self.processor.process(sample)
+        self.sensor_manager.update_from_sample(sample, row)
+        self.sensor_summary_updated.emit(self.sensor_manager.get_summary())
         if row is not None:
             self.latest=row
             self.features_updated.emit(row)

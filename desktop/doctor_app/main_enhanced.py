@@ -129,9 +129,14 @@ class DoctorWindow(QMainWindow):
         for key, text in [
             ("dashboard", "▦  Dashboard"),
             ("patients", "♙  Patients"),
-            ("lab", "⌁  Prototype Lab"),
-            ("complications", "⚕  PCOD Healing & Complications"),
-            ("personal", "◎  Personal Twin"),
+            ("patient_profile", "👤  Patient Profile"),
+            ("monitoring", "∿  Monitoring"),
+            ("timeline", "◷  Timeline"),
+            ("trends", "📈  Trends"),
+            ("digital_twin", "◎  Digital Twin"),
+            ("reports", "▤  Reports"),
+            ("device", "🔌  Device & Hardware"),
+            ("settings", "⚙  Settings"),
         ]:
             b = QPushButton(text)
             b.setObjectName("nav")
@@ -139,29 +144,6 @@ class DoctorWindow(QMainWindow):
             b.clicked.connect(lambda _=False, k=key: self._go(k))
             self.nav[key] = b
             sl.addWidget(b)
-
-        self.current_group = QLabel("CURRENT PATIENT")
-        self.current_group.setObjectName("eyebrow")
-        self.current_group.setVisible(False)
-        sl.addWidget(self.current_group)
-
-        self.current_patient_btn = QPushButton("No patient selected")
-        self.current_patient_btn.setObjectName("nav")
-        self.current_patient_btn.setEnabled(False)
-        self.current_patient_btn.setVisible(False)
-        self.current_patient_btn.clicked.connect(lambda: self._go("patient"))
-        sl.addWidget(self.current_patient_btn)
-
-        self.settings_group = QLabel("SETTINGS")
-        self.settings_group.setObjectName("eyebrow")
-        sl.addSpacing(16)
-        sl.addWidget(self.settings_group)
-
-        b = QPushButton("⚙  Preferences")
-        b.setObjectName("nav")
-        b.clicked.connect(lambda: self._go("settings"))
-        self.nav["settings"] = b
-        sl.addWidget(b)
 
         sl.addStretch()
 
@@ -179,6 +161,10 @@ class DoctorWindow(QMainWindow):
         self.side_state.setObjectName("muted")
         self.side_state.setWordWrap(True)
         mv.addWidget(self.side_state)
+        rec_btn = QPushButton("Connect Wearable")
+        rec_btn.setObjectName("secondary")
+        rec_btn.clicked.connect(self._reconnect_wearable)
+        mv.addWidget(rec_btn)
         sl.addWidget(mode_box)
         shell.addWidget(side, 0, 0)
 
@@ -240,14 +226,40 @@ class DoctorWindow(QMainWindow):
         self._go("dashboard")
 
     def _go(self, key: str):
-        if key not in self.page_keys:
-            return
-        self.stack.setCurrentIndex(self.page_keys.index(key))
+        if key in ("patient_profile", "monitoring", "timeline", "trends", "reports"):
+            if not self.current_case and not self.live_patient:
+                cases = sorted_cases()
+                if cases:
+                    self.current_case = cases[0]
+                    self._open_case(self.current_case)
+            self.stack.setCurrentIndex(self.page_keys.index("patient"))
+            tab_map = {
+                "patient_profile": "Overview",
+                "monitoring": "Sensor data",
+                "timeline": "Timeline",
+                "trends": "Trends",
+                "reports": "Reports",
+            }
+            self._show_patient_tab(tab_map.get(key, "Overview"))
+        elif key == "digital_twin":
+            self.stack.setCurrentIndex(self.page_keys.index("personal"))
+        elif key == "device":
+            self.stack.setCurrentIndex(self.page_keys.index("lab"))
+        elif key in self.page_keys:
+            self.stack.setCurrentIndex(self.page_keys.index(key))
+
         for k, b in self.nav.items():
             b.setChecked(k == key)
         if key in ("dashboard", "patients"):
             self._refresh_roster()
         self._refresh_header()
+
+    def _reconnect_wearable(self):
+        new_mode = choose_mode("Connect / Reconnect Wearable")
+        if new_mode is not None:
+            self.mode = new_mode
+            self.session.reconnect(new_mode)
+            self._refresh_header()
 
     def _mode_text(self):
         if self.mode.mode == "demo":

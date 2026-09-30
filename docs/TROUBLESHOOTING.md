@@ -1,6 +1,37 @@
-# Troubleshooting - CHRONO-PCOS V8.3+
+# Troubleshooting — ENDO-TWIN NEXUS V9.0
 
-## Common Issues
+## 1. Hardware & Telemetry Issues
+
+### Wearable Reconnect / Port Detection
+* **Symptom:** UI displays `🔴 Disconnected` or `Serial connection problem`.
+* **Remedy:** Click **"Connect Wearable"** in the sidebar or top bar. Select **Auto-Detect USB** or manually pick `/dev/ttyACM0` or `/dev/ttyUSB0` (Linux) / `COM3` (Windows). The application reconnects dynamically without requiring a restart.
+* **Linux USB Permissions:**
+  ```bash
+  sudo usermod -a -G dialout,uucp $USER
+  # Log out and log back in for group permissions to take effect
+  ```
+
+### MPU6050 Status: "Not detected (I2C address 0x68 not found)"
+* **Cause:** The MPU6050 sensor is disconnected or AD0 is tied to VCC (moving address to `0x69`).
+* **Behavior:** The application will **NOT crash**. It marks motion metrics as unavailable and continues recording PPG and temperature signals.
+* **Remedy:** Check SDA (GPIO8) and SCL (GPIO9) wiring. Ensure 3.3V and GND are secure.
+
+### Optional Sensors (GSR, BME280, BH1750)
+* **GSR:** If finger electrodes are disconnected, the status shows `Not connected` or `Electrode open`. Dependent calculations pause gracefully.
+* **BME280 / BH1750:** If absent, displays `Not connected`. Room temperature defaults to NaN.
+
+---
+
+## 2. Headless & Automated Testing
+If running tests on a server without an active display server (X11/Wayland):
+```bash
+export QT_QPA_PLATFORM=offscreen
+pytest
+```
+
+---
+
+## 3. Common System & Library Issues
 
 ### libGL.so.1: cannot open shared object file
 

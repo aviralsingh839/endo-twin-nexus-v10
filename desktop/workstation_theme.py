@@ -151,21 +151,27 @@ def pill(text, bg="#E8F3F4", fg="#0B6670", parent=None):
 
 def status_badge(text, kind="neutral", parent=None):
     palette = {
-        "good": ("#E8F4EE", "#237A57", "#B8D8C8"),
-        "fair": ("#FFF6E2", "#A66A00", "#E8D39A"),
-        "poor": ("#FBEDEC", "#B33A3A", "#E2B9B6"),
-        "info": ("#EAF0F7", "#315B84", "#C7D6E5"),
-        "neutral": ("#F1F4F7", "#667483", "#D8E0E8"),
-        "measured": ("#E8F3F4", "#0B6670", "#BBDADD"),
-        "derived": ("#EEF0F7", "#6D628A", "#D2CEE1"),
-        "demo": ("#FFF6E2", "#A66A00", "#E8D39A"),
-        "model": ("#EEF0F7", "#6D628A", "#D2CEE1"),
-        "unavailable": ("#F1F4F7", "#667483", "#D8E0E8"),
+        "good": ("#0d2f22", "#46e5b3", "#1d6b4f"),
+        "fair": ("#3d2b07", "#ffc038", "#7a5611"),
+        "poor": ("#3d1116", "#ff6b7b", "#80232e"),
+        "info": ("#0e2a47", "#5bb7ff", "#1e568a"),
+        "neutral": ("#141f33", "#98aec2", "#2a3c5c"),
+        "measured": ("#09333b", "#3dd6e0", "#155e69"),
+        "derived": ("#251c42", "#b49dff", "#48377d"),
+        "demo": ("#3a2807", "#ffb834", "#735010"),
+        "model": ("#251c42", "#b49dff", "#48377d"),
+        "unavailable": ("#2a141b", "#ea7d8c", "#5c2534"),
+        "connected": ("#0d2f22", "#46e5b3", "#1d6b4f"),
+        "connecting": ("#3d2b07", "#ffc038", "#7a5611"),
+        "disconnected": ("#3d1116", "#ff6b7b", "#80232e"),
+        "success": ("#0d2f22", "#46e5b3", "#1d6b4f"),
+        "warning": ("#3d2b07", "#ffc038", "#7a5611"),
+        "danger": ("#3d1116", "#ff6b7b", "#80232e"),
     }
     bg, fg, border = palette.get(kind, palette["neutral"])
     x = QLabel(text, parent)
     x.setStyleSheet(
         f"background:{bg};color:{fg};border:1px solid {border};"
-        "border-radius:9px;padding:5px 8px;font-weight:800;font-size:10px;"
+        "border-radius:9px;padding:5px 9px;font-weight:800;font-size:10px;"
     )
     return x
