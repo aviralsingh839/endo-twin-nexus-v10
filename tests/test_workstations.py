@@ -41,11 +41,7 @@ def test_patient_workstation_lifecycle(qapp):
     window = PatientWindow(mode)
     assert window is not None
 
-    sections = [
-        "dashboard", "digital_twin", "monitoring", "timeline",
-        "trends", "self_learning", "reports", "settings"
-    ]
-    for s in sections:
+    for s in window.page_keys:
         window._go(s)
 
     # Verify report display has generated content
