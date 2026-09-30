@@ -303,28 +303,29 @@ class PatientWindow(QMainWindow):
         tl.addWidget(theme_btn)
 
         # Profile Pill (Avatar A + Name + Patient View)
-        prof_frame = QFrame()
-        prof_frame.setCursor(Qt.CursorShape.PointingHandCursor)
-        prof_frame.setStyleSheet("""
-            QFrame {
+        prof_btn = QPushButton()
+        prof_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        prof_btn.setStyleSheet("""
+            QPushButton {
                 background: #10192d;
                 border: 1px solid #223455;
                 border-radius: 18px;
                 padding: 2px 8px;
+                text-align: left;
             }
-            QFrame:hover {
+            QPushButton:hover {
                 border-color: #38bdf8;
             }
         """)
-        pfl = QHBoxLayout(prof_frame)
+        pfl = QHBoxLayout(prof_btn)
         pfl.setContentsMargins(4, 2, 8, 2)
         pfl.setSpacing(8)
 
-        avatar = QLabel("A")
-        avatar.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        avatar.setFixedSize(28, 28)
-        avatar.setStyleSheet("background:#38bdf8;color:#041324;border-radius:14px;font-weight:900;font-size:12px;")
-        pfl.addWidget(avatar)
+        self.avatar_lbl = QLabel(self.patient_name[:1].upper() if self.patient_name else "A")
+        self.avatar_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.avatar_lbl.setFixedSize(28, 28)
+        self.avatar_lbl.setStyleSheet("background:#38bdf8;color:#041324;border-radius:14px;font-weight:900;font-size:12px;")
+        pfl.addWidget(self.avatar_lbl)
 
         name_col = QVBoxLayout()
         name_col.setSpacing(0)
@@ -336,12 +337,8 @@ class PatientWindow(QMainWindow):
         name_col.addWidget(sub_lbl)
         pfl.addLayout(name_col)
 
-        prof_btn = QPushButton()
-        prof_btn.setLayout(pfl)
-        prof_btn.setFlat(True)
-        prof_btn.setStyleSheet("border:none;background:transparent;")
         prof_btn.clicked.connect(self._switch_patient)
-        tl.addWidget(prof_frame)
+        tl.addWidget(prof_btn)
 
         return top
 
@@ -2692,8 +2689,12 @@ class PatientWindow(QMainWindow):
             select_participant(new_pid)
             self.profile = get_profile(new_pid)
             self.patient_name = self.profile.get("alias") or self.profile.get("display_name") or "Aviral"
-            self.top_name_lbl.setText(self.patient_name)
-            self.hero_title.setText(f"Good Afternoon, {self.patient_name}!")
+            if hasattr(self, "top_name_lbl"):
+                self.top_name_lbl.setText(self.patient_name)
+            if hasattr(self, "avatar_lbl"):
+                self.avatar_lbl.setText(self.patient_name[:1].upper() if self.patient_name else "A")
+            if hasattr(self, "hero_title"):
+                self.hero_title.setText(f"Good Afternoon, {self.patient_name}!")
             self.personal_model.set_participant(new_pid)
             self._refresh_report_text()
             QMessageBox.information(self, "Patient Switched", f"Active patient profile switched to: {self.patient_name} ({self.participant_id})")
@@ -2831,8 +2832,12 @@ class PatientWindow(QMainWindow):
             "usual_cycle_length_days": cycle,
             "updated_at": time.time(),
         }, set_active=True)
-        self.top_name_lbl.setText(self.patient_name)
-        self.hero_title.setText(f"Good Afternoon, {self.patient_name}!")
+        if hasattr(self, "top_name_lbl"):
+            self.top_name_lbl.setText(self.patient_name)
+        if hasattr(self, "avatar_lbl"):
+            self.avatar_lbl.setText(self.patient_name[:1].upper() if self.patient_name else "A")
+        if hasattr(self, "hero_title"):
+            self.hero_title.setText(f"Good Afternoon, {self.patient_name}!")
         QMessageBox.information(self, "Profile Saved", "Patient profile parameters updated successfully.")
 
     # =========================================================================
