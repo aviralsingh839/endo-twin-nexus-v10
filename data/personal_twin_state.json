@@ -1,0 +1,809 @@
+{
+  "active_participant_id": "PT-9BCF5DB4CD",
+  "created_at": 1790533922.8363383,
+  "learning": {
+    "hourly_profiles": {},
+    "metrics": {},
+    "quality_weighted_samples": 0.0,
+    "samples": 0,
+    "updated_at": null,
+    "version": "adaptive-personal-twin-v1"
+  },
+  "people": {
+    "PT-0F6A6CC3FC": {
+      "learning": {
+        "first_observation_ts": 1790574556.6003518,
+        "hourly_profiles": {
+          "11": {
+            "metrics": {
+              "activity_level": {
+                "count": 242.26637306875577,
+                "mean": 0.0
+              },
+              "gsr_tonic": {
+                "count": 240.0080397354224,
+                "mean": 232.33898750618582
+              },
+              "hr_bpm": {
+                "count": 192.61271095017474,
+                "mean": 54.33963161298875
+              },
+              "rmssd_ms": {
+                "count": 1.6904791906960757,
+                "mean": 115.50306076626931
+              },
+              "skin_temp_c": {
+                "count": 185.044561677859,
+                "mean": 30.85835607606002
+              },
+              "sleep_probability": {
+                "count": 96.6045358650494,
+                "mean": 0.0
+              },
+              "stress_index": {
+                "count": 96.6045358650494,
+                "mean": 0.0
+              }
+            },
+            "samples": 0
+          }
+        },
+        "last_observation_ts": 1790574771.3010774,
+        "metrics": {
+          "activity_level": {
+            "count": 242.26637306875577,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "gsr_tonic": {
+            "count": 240.0080397354224,
+            "last": 221.0,
+            "m2": 1452747.2754575007,
+            "mean": 232.33898750618582
+          },
+          "hr_bpm": {
+            "count": 192.61271095017474,
+            "last": 71.91343451476835,
+            "m2": 28099.78317702955,
+            "mean": 54.33963161298875
+          },
+          "rmssd_ms": {
+            "count": 1.6904791906960757,
+            "last": 125.89933210357809,
+            "m2": 182.76655211668887,
+            "mean": 115.50306076626931
+          },
+          "room_temp_c": {
+            "count": 0.0,
+            "last": null,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "skin_temp_c": {
+            "count": 185.044561677859,
+            "last": 31.5,
+            "m2": 509.57447761626986,
+            "mean": 30.85835607606002
+          },
+          "sleep_probability": {
+            "count": 96.6045358650494,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "stress_index": {
+            "count": 96.6045358650494,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          }
+        },
+        "quality_sum": 242.26637306875577,
+        "quality_weighted_samples": 242.26637306875577,
+        "samples": 338,
+        "updated_at": 1790574771.3011312,
+        "version": "adaptive-personal-twin-v1"
+      },
+      "profile": {
+        "age_years": 17.0,
+        "alias": "",
+        "bmi": 19.37,
+        "cycle_irregular": true,
+        "days_since_last_period": 4,
+        "diastolic_bp": 63.0,
+        "glucose_mg_dl": 100.0,
+        "has_pcod": null,
+        "height_cm": 149.0,
+        "participant_id": "PT-0F6A6CC3FC",
+        "patient_name": "namishka",
+        "provenance": "USER-ENTERED",
+        "sex": "Female",
+        "systolic_bp": 104.0,
+        "updated_at": 1790574338.384546,
+        "usual_cycle_length_days": 28,
+        "waist_cm": 24.0,
+        "weight_kg": 43.0,
+        "years_post_menarche": null
+      }
+    },
+    "PT-4B25D4FE8B": {
+      "learning": {
+        "first_observation_ts": 1790564954.0510185,
+        "hourly_profiles": {
+          "8": {
+            "metrics": {
+              "activity_level": {
+                "count": 167.29487165438488,
+                "mean": 0.0
+              },
+              "gsr_tonic": {
+                "count": 165.1282049877182,
+                "mean": 160.88182905915892
+              },
+              "hr_bpm": {
+                "count": 147.19856438924998,
+                "mean": 50.12202718652182
+              },
+              "sleep_probability": {
+                "count": 78.73182937324326,
+                "mean": 0.0
+              },
+              "stress_index": {
+                "count": 78.73182937324326,
+                "mean": 0.0
+              }
+            },
+            "samples": 0
+          },
+          "9": {
+            "metrics": {
+              "activity_level": {
+                "count": 74.2497717162175,
+                "mean": 0.0
+              },
+              "gsr_tonic": {
+                "count": 72.77754949399528,
+                "mean": 472.79266214644525
+              },
+              "hr_bpm": {
+                "count": 30.729983257112494,
+                "mean": 62.88308870693655
+              },
+              "sleep_probability": {
+                "count": 74.2497717162175,
+                "mean": 0.0
+              },
+              "stress_index": {
+                "count": 74.2497717162175,
+                "mean": 0.0
+              }
+            },
+            "samples": 0
+          }
+        },
+        "last_observation_ts": 1790567188.4117882,
+        "metrics": {
+          "activity_level": {
+            "count": 241.5446433706022,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "gsr_tonic": {
+            "count": 237.9057544817133,
+            "last": 438.0,
+            "m2": 5356634.412041496,
+            "mean": 256.29820997931097
+          },
+          "hr_bpm": {
+            "count": 177.92854764636252,
+            "last": 75.56564732701844,
+            "m2": 44211.78921227478,
+            "mean": 52.32598609054621
+          },
+          "rmssd_ms": {
+            "count": 0.0,
+            "last": null,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "room_temp_c": {
+            "count": 0.0,
+            "last": null,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "skin_temp_c": {
+            "count": 0.0,
+            "last": null,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "sleep_probability": {
+            "count": 152.98160108946075,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "stress_index": {
+            "count": 152.98160108946075,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          }
+        },
+        "quality_sum": 241.5446433706022,
+        "quality_weighted_samples": 241.5446433706022,
+        "samples": 352,
+        "updated_at": 1790567188.8807218,
+        "version": "adaptive-personal-twin-v1"
+      },
+      "profile": {
+        "age_years": 16.0,
+        "alias": "",
+        "bmi": 23.15,
+        "cycle_irregular": true,
+        "days_since_last_period": 20,
+        "diastolic_bp": 64.0,
+        "glucose_mg_dl": 90.0,
+        "has_pcod": null,
+        "height_cm": 161.0,
+        "participant_id": "PT-4B25D4FE8B",
+        "patient_name": "palak",
+        "provenance": "USER-ENTERED",
+        "sex": "Female",
+        "systolic_bp": 110.0,
+        "updated_at": 1790564931.1509151,
+        "usual_cycle_length_days": 6,
+        "waist_cm": 30.0,
+        "weight_kg": 60.0,
+        "years_post_menarche": null
+      }
+    },
+    "PT-77F226DF23": {
+      "learning": {
+        "first_observation_ts": 1790573637.7665493,
+        "hourly_profiles": {
+          "11": {
+            "metrics": {
+              "activity_level": {
+                "count": 142.2116797168047,
+                "mean": 0.0
+              },
+              "gsr_tonic": {
+                "count": 139.65612416124915,
+                "mean": 844.498796385867
+              },
+              "hr_bpm": {
+                "count": 49.66212749232305,
+                "mean": 66.07162656802693
+              },
+              "sleep_probability": {
+                "count": 69.75913051185091,
+                "mean": 0.0
+              },
+              "stress_index": {
+                "count": 69.75913051185091,
+                "mean": 0.0
+              }
+            },
+            "samples": 0
+          }
+        },
+        "last_observation_ts": 1790573782.246301,
+        "metrics": {
+          "activity_level": {
+            "count": 142.2116797168047,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "gsr_tonic": {
+            "count": 139.65612416124915,
+            "last": 713.0,
+            "m2": 5847446.907322187,
+            "mean": 844.498796385867
+          },
+          "hr_bpm": {
+            "count": 49.66212749232305,
+            "last": 92.22665942999085,
+            "m2": 27338.79434662815,
+            "mean": 66.07162656802693
+          },
+          "rmssd_ms": {
+            "count": 0.0,
+            "last": null,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "room_temp_c": {
+            "count": 0.0,
+            "last": null,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "skin_temp_c": {
+            "count": 0.0,
+            "last": null,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "sleep_probability": {
+            "count": 69.75913051185091,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "stress_index": {
+            "count": 69.75913051185091,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          }
+        },
+        "quality_sum": 142.2116797168047,
+        "quality_weighted_samples": 142.2116797168047,
+        "samples": 233,
+        "updated_at": 1790573782.2463276,
+        "version": "adaptive-personal-twin-v1"
+      },
+      "profile": {
+        "age_years": 17.0,
+        "alias": "",
+        "bmi": 16.98,
+        "cycle_irregular": false,
+        "days_since_last_period": 3,
+        "diastolic_bp": 71.0,
+        "glucose_mg_dl": null,
+        "has_pcod": null,
+        "height_cm": 175.0,
+        "participant_id": "PT-77F226DF23",
+        "patient_name": "Isha",
+        "provenance": "USER-ENTERED",
+        "sex": "Female",
+        "systolic_bp": 113.0,
+        "updated_at": 1790573539.7729874,
+        "usual_cycle_length_days": 8,
+        "waist_cm": 28.0,
+        "weight_kg": 52.0,
+        "years_post_menarche": null
+      }
+    },
+    "PT-9585FC42B3": {
+      "learning": {
+        "first_observation_ts": 1790567278.1046288,
+        "hourly_profiles": {
+          "11": {
+            "metrics": {
+              "activity_level": {
+                "count": 241.2353357177224,
+                "mean": 0.0
+              },
+              "gsr_tonic": {
+                "count": 240.06033571772244,
+                "mean": 457.2717487556224
+              },
+              "hr_bpm": {
+                "count": 209.97005614911794,
+                "mean": 54.78370875076774
+              },
+              "rmssd_ms": {
+                "count": 4.188704371123337,
+                "mean": 133.0803464506415
+              },
+              "skin_temp_c": {
+                "count": 241.2353357177224,
+                "mean": 29.787734450602713
+              },
+              "sleep_probability": {
+                "count": 82.84539533879402,
+                "mean": 0.0
+              },
+              "stress_index": {
+                "count": 82.84539533879402,
+                "mean": 0.0
+              }
+            },
+            "samples": 0
+          },
+          "9": {
+            "metrics": {
+              "activity_level": {
+                "count": 84.9176845144787,
+                "mean": 0.0
+              },
+              "gsr_tonic": {
+                "count": 84.45240673670091,
+                "mean": 235.25076362513744
+              },
+              "hr_bpm": {
+                "count": 26.490511271228964,
+                "mean": 48.49531357022428
+              }
+            },
+            "samples": 0
+          }
+        },
+        "last_observation_ts": 1790576915.9510174,
+        "metrics": {
+          "activity_level": {
+            "count": 326.1530202322016,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "gsr_tonic": {
+            "count": 324.5127424544238,
+            "last": 353.0,
+            "m2": 13870923.132188601,
+            "mean": 399.4921793047984
+          },
+          "hr_bpm": {
+            "count": 236.4605674203469,
+            "last": 47.419342717923634,
+            "m2": 37679.97027269713,
+            "mean": 54.079224255845574
+          },
+          "rmssd_ms": {
+            "count": 4.188704371123337,
+            "last": 136.54935154857677,
+            "m2": 162.67336788465926,
+            "mean": 133.0803464506415
+          },
+          "room_temp_c": {
+            "count": 0.0,
+            "last": null,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "skin_temp_c": {
+            "count": 241.2353357177224,
+            "last": 32.25,
+            "m2": 2632.7293844443866,
+            "mean": 29.787734450602713
+          },
+          "sleep_probability": {
+            "count": 82.84539533879402,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "stress_index": {
+            "count": 82.84539533879402,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          }
+        },
+        "quality_sum": 326.1530202322016,
+        "quality_weighted_samples": 326.1530202322016,
+        "samples": 460,
+        "updated_at": 1790576915.9510822,
+        "version": "adaptive-personal-twin-v1"
+      },
+      "profile": {
+        "age_years": 17.0,
+        "alias": "",
+        "bmi": 18.67,
+        "cycle_irregular": false,
+        "days_since_last_period": 4,
+        "diastolic_bp": 49.0,
+        "glucose_mg_dl": 89.0,
+        "has_pcod": null,
+        "height_cm": 162.0,
+        "participant_id": "PT-9585FC42B3",
+        "patient_name": "mannat",
+        "provenance": "USER-ENTERED",
+        "sex": "Female",
+        "systolic_bp": 106.0,
+        "updated_at": 1790567400.0892506,
+        "usual_cycle_length_days": 28,
+        "waist_cm": 28.0,
+        "weight_kg": 49.0,
+        "years_post_menarche": 4.0
+      }
+    },
+    "PT-9BCF5DB4CD": {
+      "learning": {
+        "hourly_profiles": {},
+        "metrics": {},
+        "quality_weighted_samples": 0.0,
+        "samples": 0,
+        "updated_at": null,
+        "version": "adaptive-personal-twin-v1"
+      },
+      "profile": {
+        "age_years": 17.0,
+        "alias": "",
+        "bmi": 28.58,
+        "cycle_irregular": null,
+        "days_since_last_period": 25,
+        "diastolic_bp": 73.0,
+        "glucose_mg_dl": 89.0,
+        "has_pcod": null,
+        "height_cm": 162.0,
+        "participant_id": "PT-9BCF5DB4CD",
+        "patient_name": "aditi",
+        "provenance": "USER-ENTERED",
+        "sex": "Female",
+        "systolic_bp": 116.0,
+        "updated_at": 1790575314.6643274,
+        "usual_cycle_length_days": 27,
+        "waist_cm": 34.0,
+        "weight_kg": 75.0,
+        "years_post_menarche": null
+      }
+    },
+    "PT-BCC27D7D3D": {
+      "learning": {
+        "first_observation_ts": 1790564410.215219,
+        "hourly_profiles": {
+          "8": {
+            "metrics": {
+              "activity_level": {
+                "count": 161.02629286948155,
+                "mean": 0.0
+              },
+              "gsr_tonic": {
+                "count": 159.94295953614824,
+                "mean": 170.8526071653256
+              },
+              "hr_bpm": {
+                "count": 141.7011802842764,
+                "mean": 48.7068039372569
+              },
+              "sleep_probability": {
+                "count": 78.57534402735573,
+                "mean": 0.0
+              },
+              "stress_index": {
+                "count": 78.57534402735573,
+                "mean": 0.0
+              }
+            },
+            "samples": 0
+          }
+        },
+        "last_observation_ts": 1790564562.2460432,
+        "metrics": {
+          "activity_level": {
+            "count": 161.02629286948155,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "gsr_tonic": {
+            "count": 159.94295953614824,
+            "last": 149.0,
+            "m2": 70062.06154162441,
+            "mean": 170.8526071653256
+          },
+          "hr_bpm": {
+            "count": 141.7011802842764,
+            "last": 52.142450427589175,
+            "m2": 12420.670368674904,
+            "mean": 48.7068039372569
+          },
+          "rmssd_ms": {
+            "count": 0.0,
+            "last": null,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "room_temp_c": {
+            "count": 0.0,
+            "last": null,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "skin_temp_c": {
+            "count": 0.0,
+            "last": null,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "sleep_probability": {
+            "count": 78.57534402735573,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "stress_index": {
+            "count": 78.57534402735573,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          }
+        },
+        "quality_sum": 161.02629286948155,
+        "quality_weighted_samples": 161.02629286948155,
+        "samples": 222,
+        "updated_at": 1790564562.2462153,
+        "version": "adaptive-personal-twin-v1"
+      },
+      "profile": {
+        "age_years": 18.0,
+        "alias": "",
+        "bmi": 22.83,
+        "cycle_irregular": true,
+        "days_since_last_period": 8,
+        "diastolic_bp": 67.0,
+        "glucose_mg_dl": 100.0,
+        "has_pcod": null,
+        "height_cm": 158.0,
+        "participant_id": "PT-BCC27D7D3D",
+        "patient_name": "Somya",
+        "provenance": "USER-ENTERED",
+        "sex": "Female",
+        "systolic_bp": 99.0,
+        "updated_at": 1790564356.1807392,
+        "usual_cycle_length_days": 5,
+        "waist_cm": 32.0,
+        "weight_kg": 57.0,
+        "years_post_menarche": null
+      }
+    },
+    "PT-F7E3BA5981": {
+      "learning": {
+        "first_observation_ts": 1790533929.645318,
+        "hourly_profiles": {
+          "0": {
+            "metrics": {
+              "activity_level": {
+                "count": 959.6033736734837,
+                "mean": 0.0
+              },
+              "gsr_tonic": {
+                "count": 957.3730165306265,
+                "mean": 39.10538520497293
+              },
+              "hr_bpm": {
+                "count": 816.7834549380011,
+                "mean": 73.18781620595301
+              },
+              "rmssd_ms": {
+                "count": 6.660062392302833,
+                "mean": 111.81387323218794
+              },
+              "skin_temp_c": {
+                "count": 238.73518359359466,
+                "mean": 29.50517144250831
+              }
+            },
+            "samples": 0
+          },
+          "8": {
+            "metrics": {
+              "activity_level": {
+                "count": 589.8671433705264,
+                "mean": 0.0
+              },
+              "gsr_tonic": {
+                "count": 588.2421433705264,
+                "mean": 118.5722558564027
+              },
+              "hr_bpm": {
+                "count": 436.90885177211567,
+                "mean": 49.13693070727822
+              },
+              "rmssd_ms": {
+                "count": 0.8391233779050882,
+                "mean": 155.31714463464328
+              },
+              "sleep_probability": {
+                "count": 365.7623548773833,
+                "mean": 0.0
+              },
+              "stress_index": {
+                "count": 365.7623548773833,
+                "mean": 0.0
+              }
+            },
+            "samples": 0
+          }
+        },
+        "last_observation_ts": 1790563137.8232732,
+        "metrics": {
+          "activity_level": {
+            "count": 1549.4705170440125,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "gsr_tonic": {
+            "count": 1545.6151599011546,
+            "last": 119.0,
+            "m2": 6848115.40150914,
+            "mean": 69.34949999609273
+          },
+          "hr_bpm": {
+            "count": 1253.692306710118,
+            "last": 55.31312600253819,
+            "m2": 1123559.4623240004,
+            "mean": 64.80613857174669
+          },
+          "rmssd_ms": {
+            "count": 7.499185770207921,
+            "last": 155.31714463464328,
+            "m2": 4460.031729207418,
+            "mean": 116.68168330753937
+          },
+          "room_temp_c": {
+            "count": 0.0,
+            "last": null,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "skin_temp_c": {
+            "count": 238.73518359359466,
+            "last": 29.5,
+            "m2": 0.3022666289575298,
+            "mean": 29.50517144250831
+          },
+          "sleep_probability": {
+            "count": 365.7623548773833,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          },
+          "stress_index": {
+            "count": 365.7623548773833,
+            "last": 0.0,
+            "m2": 0.0,
+            "mean": 0.0
+          }
+        },
+        "quality_sum": 1549.4705170440125,
+        "quality_weighted_samples": 1549.4705170440125,
+        "samples": 2284,
+        "updated_at": 1790563137.823524,
+        "version": "adaptive-personal-twin-v1"
+      },
+      "profile": {
+        "age_years": 17.0,
+        "alias": "",
+        "bmi": 22.04,
+        "cycle_irregular": null,
+        "days_since_last_period": null,
+        "diastolic_bp": null,
+        "glucose_mg_dl": null,
+        "has_pcod": null,
+        "height_cm": 165.0,
+        "participant_id": "PT-F7E3BA5981",
+        "patient_name": "wfewef",
+        "provenance": "USER-ENTERED",
+        "sex": "Male",
+        "systolic_bp": null,
+        "updated_at": 1790533922.8362603,
+        "usual_cycle_length_days": 28,
+        "waist_cm": null,
+        "weight_kg": 60.0,
+        "years_post_menarche": null
+      }
+    }
+  },
+  "profile": {
+    "age_years": 17.0,
+    "alias": "",
+    "bmi": 28.58,
+    "cycle_irregular": null,
+    "days_since_last_period": 25,
+    "diastolic_bp": 73.0,
+    "glucose_mg_dl": 89.0,
+    "has_pcod": null,
+    "height_cm": 162.0,
+    "participant_id": "PT-9BCF5DB4CD",
+    "patient_name": "aditi",
+    "provenance": "USER-ENTERED",
+    "sex": "Female",
+    "systolic_bp": 116.0,
+    "updated_at": 1790575314.6643274,
+    "usual_cycle_length_days": 27,
+    "waist_cm": 34.0,
+    "weight_kg": 75.0,
+    "years_post_menarche": null
+  },
+  "schema_version": 2,
+  "updated_at": 1790787498.260803
+}

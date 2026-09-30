@@ -519,7 +519,7 @@ if PYSIDE_AVAILABLE:
 
 def main():
     """Launch ENDO-TWIN general platform"""
-    if PYSIDE_AVAILABLE:
+    if PYSIDE_AVAILABLE and "--cli" not in sys.argv and "--test" not in sys.argv:
         from src.personal_twin.participant_selector import choose_participant
         pid = choose_participant("ENDO-TWIN • Select Patient / Participant")
         if not pid:
@@ -582,15 +582,14 @@ def main():
     print("="*80)
     
     # Launch GUI if available
-    if PYSIDE_AVAILABLE:
+    if PYSIDE_AVAILABLE and "--cli" not in sys.argv and "--test" not in sys.argv:
         from PySide6.QtWidgets import QApplication
         app = QApplication.instance() or QApplication(sys.argv)
         window = EndoTwinMainWindow()
         window.show()
         sys.exit(app.exec())
     else:
-        print("\nPySide6 not available - console mode only")
-        print("Install: pip install PySide6")
+        print("\nPySide6 not available or CLI/test mode requested - console mode complete")
         return 0
 
 

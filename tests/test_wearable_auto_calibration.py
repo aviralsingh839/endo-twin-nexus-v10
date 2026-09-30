@@ -26,7 +26,7 @@ def _sample(**kw):
 
 
 def test_cp3_packet_parser_round_trip():
-    payload = "$CP3,123,2050,1600,0.01,-0.01,1.01,0.2,-0.1,0.1,29.0,45.0,1008.0,120.0,0"
+    payload = "$CP3,123,2050,1600,0.01,-0.01,1.01,0.2,-0.1,0.1,36.5,29.0,45.0,1008.0,120.0,0"
     line = f"{payload},{xor_crc_ascii(payload):02X}"
     sample = PacketParser(require_crc=True).parse(line)
     assert sample.analog_ppg_raw == 2050.0

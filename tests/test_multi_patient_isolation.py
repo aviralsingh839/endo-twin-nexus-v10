@@ -47,9 +47,10 @@ def test_demo_patients_exist():
     print("✓ PASS - Demo patients exist with deliberately different data")
     print(f"  DEMO-001: Age {demo_001['age_years']} BMI {demo_001['bmi']} - {demo_001['display_name']}")
     print(f"  DEMO-002: Age {demo_002['age_years']} BMI {demo_002['bmi']} - {demo_002['display_name']}")
+    print("✓ PASS - Demo patients exist with deliberately different data")
+    print(f"  DEMO-001: Age {demo_001['age_years']} BMI {demo_001['bmi']} - {demo_001['display_name']}")
+    print(f"  DEMO-002: Age {demo_002['age_years']} BMI {demo_002['bmi']} - {demo_002['display_name']}")
     print(f"  DEMO-003: Age {demo_003['age_years']} BMI {demo_003['bmi']} - {demo_003['display_name']}")
-    
-    return True
 
 def test_patient_scoped_queries():
     """Test patient-scoped queries - no cross-patient contamination"""
@@ -81,8 +82,6 @@ def test_patient_scoped_queries():
     print("✓ PASS - Patient-scoped queries - no cross-patient contamination")
     print("  Measurements, ultrasound studies, model runs, reports, timeline all correctly scoped to patient_id")
     print("  Implemented at database/repository level not merely hidden in UI")
-    
-    return True
 
 def test_data_is_deliberately_different():
     """Test that demo patients have deliberately different data"""
@@ -104,8 +103,6 @@ def test_data_is_deliberately_different():
     print(f"  DEMO-002 HR: {demo_002_hr} bpm - high risk")
     print(f"  DEMO-003 HR: {demo_003_hr} bpm - low risk")
     print("  Deliberately different data for testing multi-patient safety")
-    
-    return True
 
 def test_reports_patient_specific():
     """Test reports are patient-specific"""
@@ -122,8 +119,6 @@ def test_reports_patient_specific():
     print("✓ PASS - Reports are patient-specific")
     print("  Never accidentally expose another patient's report")
     print("  Patient-scoped queries ensure isolation")
-    
-    return True
 
 def test_ultrasounds_patient_specific():
     """Test ultrasounds are patient-specific"""
@@ -140,8 +135,6 @@ def test_ultrasounds_patient_specific():
     print("✓ PASS - Ultrasounds are patient-specific")
     print("  Each study must belong to exactly one patient")
     print("  Image path contains patient_id for verification")
-    
-    return True
 
 def test_ai_runs_patient_specific():
     """Test AI runs are patient-specific"""
@@ -165,8 +158,6 @@ def test_ai_runs_patient_specific():
     print(f"  DEMO-001 risk: {demo_001_output.get('pcos_associated_risk', 'unknown')} - {demo_001_runs[0]['model_name'] if demo_001_runs else 'no run'}")
     print(f"  DEMO-002 risk: {demo_002_output.get('pcos_associated_risk', 'unknown')} - {demo_002_runs[0]['model_name'] if demo_002_runs else 'no run'}")
     print("  Different patients have different risk outputs - deliberately different data")
-    
-    return True
 
 def test_full_isolation():
     """Full isolation test using database method"""
@@ -187,8 +178,6 @@ def test_full_isolation():
     print(f"  Overall pass: {result['overall_pass']}")
     print(f"  Demo counts: {result['demo_counts']}")
     print(f"  Patient IDs in demo measurements: {result['patient_ids_in_demo_measurements']}")
-    
-    return True
 
 def run_all_tests():
     print("="*80)

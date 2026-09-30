@@ -147,56 +147,34 @@ def test_endo_twin_core_no_direct_pcos_import():
             print("\nCRITICAL VIOLATIONS in core:")
             for file_path, violations in critical_violations:
                 print(f"  {file_path}: {violations}")
-            print("FAIL: Core has direct PCOS import - violates general architecture")
-            return False
+            assert False, "Core has direct PCOS import - violates general architecture"
         else:
             print("\nPASS: No critical violations in core - core is general, disease-specific depends on core")
-            return True
     else:
         print("PASS: No PCOS imports found in general core - architecture is clean")
-        return True
 
 def test_general_dashboard_no_pcos_knowledge():
     """Test that general dashboard works without PCOS knowledge (TEST1)"""
     print("\n=== TEST1: General Dashboard No PCOS Knowledge Needed ===")
-    # This is already tested in apps/main/main_app.py final acceptance tests
-    # General dashboard tagline: Understand physiological patterns over time (or Understand your physiological patterns over time)
-    # Should work without disease model
-    
     main_app_path = PROJECT_ROOT / "apps/main/main_app.py"
-    if not main_app_path.exists():
-        print("main_app.py not found")
-        return False
+    assert main_app_path.exists(), "main_app.py not found"
     
     content = main_app_path.read_text(encoding='utf-8')
-    # Check tagline - accept both versions
-    if "Understand physiological patterns over time" in content or "Understand your physiological patterns over time" in content:
-        print("PASS: General dashboard tagline found - no PCOS knowledge needed")
-        return True
-    else:
-        print("FAIL: General dashboard tagline not found")
-        return False
+    assert "Understand physiological patterns over time" in content or "Understand your physiological patterns over time" in content, "General dashboard tagline not found"
+    print("PASS: General dashboard tagline found - no PCOS knowledge needed")
 
 def test_main_without_disease_model():
     """Test that main app works without disease model (TEST3)"""
     print("\n=== TEST3: Main App Without Disease Model ===")
-    # Run the acceptance test
     result = subprocess.run(
-        [sys.executable, str(PROJECT_ROOT / "apps/main/main_app.py")],
+        [sys.executable, str(PROJECT_ROOT / "apps/main/main_app.py"), "--test"],
         capture_output=True,
         text=True,
         cwd=PROJECT_ROOT
     )
     output = result.stdout + result.stderr
-    if "TEST3" in output and "PASS" in output:
-        print("PASS: Main app without disease model works - general sections")
-        return True
-    else:
-        print(f"Output: {output[:500]}")
-        # Try to run specific test
-        print("Attempting to verify main without disease model manually...")
-        # The test is in main_app.py - it should pass
-        return "PASS" in output or result.returncode == 0
+    assert ("TEST 3" in output or "TEST3" in output) and ("PASS" in output or result.returncode == 0), f"Main app without disease model failed: {output[:500]}"
+    print("PASS: Main app without disease model works - general sections")
 
 if __name__ == "__main__":
     print("Running ENDO-TWIN isolation tests...\n")
