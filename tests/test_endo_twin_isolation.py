@@ -152,7 +152,6 @@ def test_endo_twin_core_no_direct_pcos_import():
             print("\nPASS: No critical violations in core - core is general, disease-specific depends on core")
     else:
         print("PASS: No PCOS imports found in general core - architecture is clean")
-    return True
 
 def test_general_dashboard_no_pcos_knowledge():
     """Test that general dashboard works without PCOS knowledge (TEST1)"""
@@ -163,7 +162,6 @@ def test_general_dashboard_no_pcos_knowledge():
     content = main_app_path.read_text(encoding='utf-8')
     assert "Understand physiological patterns over time" in content or "Understand your physiological patterns over time" in content, "General dashboard tagline not found"
     print("PASS: General dashboard tagline found - no PCOS knowledge needed")
-    return True
 
 def test_main_without_disease_model():
     """Test that main app works without disease model (TEST3)"""
@@ -177,21 +175,29 @@ def test_main_without_disease_model():
     output = result.stdout + result.stderr
     assert ("TEST 3" in output or "TEST3" in output) and ("PASS" in output or result.returncode == 0), f"Main app without disease model failed: {output[:500]}"
     print("PASS: Main app without disease model works - general sections")
-    return True
 
 if __name__ == "__main__":
     print("Running ENDO-TWIN isolation tests...\n")
     
-    test1 = test_general_dashboard_no_pcos_knowledge()
-    test2 = test_endo_twin_core_no_direct_pcos_import()
-    test3 = test_main_without_disease_model()
+    tests = [
+        ("TEST1 General Dashboard No PCOS Knowledge", test_general_dashboard_no_pcos_knowledge),
+        ("TEST2 Core No Direct PCOS Import", test_endo_twin_core_no_direct_pcos_import),
+        ("TEST3 Main Without Disease Model", test_main_without_disease_model),
+    ]
+    results = {}
+    for name, fn in tests:
+        try:
+            fn()
+            results[name] = True
+        except Exception as e:
+            print(f"Error in {name}: {e}")
+            results[name] = False
     
     print("\n=== Summary ===")
-    print(f"TEST1 General Dashboard No PCOS Knowledge: {'PASS' if test1 else 'FAIL'}")
-    print(f"TEST2 Core No Direct PCOS Import: {'PASS' if test2 else 'FAIL'}")
-    print(f"TEST3 Main Without Disease Model: {'PASS' if test3 else 'FAIL'}")
+    for name, passed in results.items():
+        print(f"{name}: {'PASS' if passed else 'FAIL'}")
     
-    if test1 and test2 and test3:
+    if all(results.values()):
         print("\nAll isolation tests PASS - ENDO-TWIN core is general, disease-specific depends on core")
         sys.exit(0)
     else:
