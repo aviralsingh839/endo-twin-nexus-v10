@@ -1,4 +1,4 @@
-# ENDO-TWIN Architecture - CHRONO-PCOS V8.3+ → ENDO-TWIN
+# ENDO-TWIN Architecture - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027) → ENDO-TWIN
 
 ## Overview
 

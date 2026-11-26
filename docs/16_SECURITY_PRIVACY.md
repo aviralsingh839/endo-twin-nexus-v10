@@ -1,4 +1,4 @@
-# 16 - Security & Privacy - V8.3+
+# 16 - Security & Privacy - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Principles
 - Local-first, no cloud upload of private health data default

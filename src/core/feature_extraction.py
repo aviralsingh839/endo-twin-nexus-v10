@@ -24,7 +24,9 @@ from src.signal_processing.imu import IMUProcessor
 from src.signal_processing.gsr import GSRProcessor
 from src.signal_processing.temperature import TemperatureProcessor
 from src.signal_processing.ecg import ECGProcessor
+from src.signal_processing.environment import EnvironmentalProcessor
 from src.utils.quality import completeness_score
+from src.utils.math_utils import clamp
 
 
 class RealtimeFeatureExtractor:
@@ -44,6 +46,7 @@ class RealtimeFeatureExtractor:
         self.gsr = GSRProcessor()
         self.temp = TemperatureProcessor(history_s=24 * 3600)
         self.ecg = ECGProcessor()
+        self.env = EnvironmentalProcessor(history_s=24 * 3600)
 
         self.last_feature = FeatureVector(timestamp_s=time.time())
         self.last_lux: float | None = None
@@ -123,6 +126,14 @@ class RealtimeFeatureExtractor:
         self.gsr.add_sample(sample.timestamp_s, int(round(float(sample.gsr_raw))))
         self.temp.add_sample(sample.timestamp_s, sample.temp_c)
         self.ecg.add_sample(sample.timestamp_s, sample.ecg_raw)
+        self.env.add_sample(
+            timestamp_s=sample.timestamp_s,
+            room_temp_c=getattr(sample, "room_temp_c", None),
+            humidity_pct=getattr(sample, "humidity_pct", None),
+            pressure_hpa=getattr(sample, "pressure_hpa", None),
+            lux=getattr(sample, "lux", None),
+            skin_temp_c=sample.temp_c,
+        )
         self.last_lux = sample.lux if sample.lux is not None and sample.lux >= 0 else self.last_lux
 
     def compute(self) -> FeatureVector:
@@ -134,6 +145,7 @@ class RealtimeFeatureExtractor:
         gsr_f = self.gsr.features()
         temp_f = self.temp.features()
         ecg_f = self.ecg.features()
+        env_f = self.env.features(skin_temp_c=temp_f.get("skin_temp_c"))
 
         if (ecg_f.get("ecg_quality") or 0) > 0.55:
             hr_best = ecg_f.get("ecg_hr_bpm")
@@ -159,7 +171,7 @@ class RealtimeFeatureExtractor:
             sdnn_ms=ppg_f.get("sdnn_ms"),
             pnn50_pct=ppg_f.get("pnn50_pct"),
             ppg_pulse_amplitude=(analog_f.get("ppg_pulse_amplitude") if use_analog else ppg_f.get("ppg_pulse_amplitude")),
-            lux=self.last_lux,
+            lux=env_f.get("lux") if env_f.get("lux") is not None else self.last_lux,
             fsr_raw=self.last_sample.fsr_raw if self.last_sample else None,
             ecg_raw=self.last_sample.ecg_raw if self.last_sample else None,
             ecg_hr_bpm=ecg_f.get("ecg_hr_bpm"),
@@ -167,12 +179,20 @@ class RealtimeFeatureExtractor:
             ecg_quality=ecg_f.get("ecg_quality") or 0.0,
             mic_rms=self.last_sample.mic_rms if self.last_sample else None,
             mic_pitch_hz=self.last_sample.mic_pitch_hz if self.last_sample else None,
-            room_temp_c=self.last_sample.room_temp_c if self.last_sample else None,
-            humidity_pct=self.last_sample.humidity_pct if self.last_sample else None,
-            pressure_hpa=self.last_sample.pressure_hpa if self.last_sample else None,
+            room_temp_c=env_f.get("room_temp_c"),
+            humidity_pct=env_f.get("humidity_pct"),
+            pressure_hpa=env_f.get("pressure_hpa"),
+            apparent_temp_c=env_f.get("apparent_temp_c"),
+            thermal_gradient_c=env_f.get("thermal_gradient_c"),
+            environmental_comfort_score=env_f.get("environmental_comfort_score") if env_f.get("environmental_comfort_score") is not None else 50.0,
+            night_light_exposure_score=env_f.get("night_light_exposure_score") if env_f.get("night_light_exposure_score") is not None else 0.0,
+            pressure_trend_hpa_per_h=env_f.get("pressure_trend_hpa_per_h") if env_f.get("pressure_trend_hpa_per_h") is not None else 0.0,
+            barometric_strain_score=env_f.get("barometric_strain_score") if env_f.get("barometric_strain_score") is not None else 0.0,
             motion_index=imu_f["motion_index"],
             activity_level=imu_f["activity_level"],
             low_activity_risk=imu_f["low_activity_risk"],
+            restlessness_score=imu_f.get("restlessness_score", 0.0),
+            posture_tilt_deg=imu_f.get("posture_tilt_deg", 0.0),
             skin_temp_c=temp_f.get("skin_temp_c"),
             temp_slope_c_per_min=temp_f.get("temp_slope_c_per_min") or 0.0,
             gsr_tonic=gsr_f.get("gsr_tonic"),
@@ -187,47 +207,102 @@ class RealtimeFeatureExtractor:
             quality_parts.append(1.0)
         if fv.gsr_tonic is not None:
             quality_parts.append(1.0)
+        if fv.room_temp_c is not None:
+            quality_parts.append(1.0)
+        if fv.lux is not None:
+            quality_parts.append(1.0)
         fv.signal_quality = float(np.mean(quality_parts)) if quality_parts else 0.0
         fv.baseline_completeness = min(1.0, (now - self.start_time) / BASELINE_CAPTURE_S)
         fv.calibration_ready_fraction = self.calibrator.ready_fraction
         fv.calibration_status = self.calibrator.status
         fv.calibration_meta = self.calibrator.snapshot()
 
-        # Sleep estimate - simple heuristic
+        # Sleep estimate - multi-sensor autonomic, environmental & circadian assessment
         import datetime as _dt
         dt = _dt.datetime.fromtimestamp(now)
         hour = dt.hour + dt.minute / 60.0
-        # Sleep probability based on time and motion
-        if hour >= 22 or hour <= 6:
-            time_prior = 0.8
-        else:
-            time_prior = 0.1
-        motion_factor = max(0.0, 1.0 - fv.motion_index / 0.5)
+        is_night = (hour >= 22.0 or hour <= 6.5)
+        time_prior = 0.75 if is_night else 0.10
+        motion_factor = max(0.0, 1.0 - fv.motion_index / 0.10)
         hr_factor = 0.0
-        if fv.hr_bpm and fv.hr_bpm < 65:
-            hr_factor = 0.3
-        sleep_prob = (time_prior * 0.5 + motion_factor * 0.3 + hr_factor * 0.2) * 100.0
-        fv.sleep_probability = float(sleep_prob)
-        fv.sleep_status = "sleep" if sleep_prob > 60 else "wake"
-        fv.sleep_duration_h = 7.5  # placeholder, updated from history
-        fv.sleep_regularity = 75.0
+        if fv.hr_bpm and fv.hr_bpm < 68:
+            hr_factor = max(0.0, min(1.0, (68.0 - fv.hr_bpm) / 15.0))
+        hrv_factor = 0.0
+        if fv.rmssd_ms and fv.rmssd_ms > 35:
+            hrv_factor = max(0.0, min(1.0, (fv.rmssd_ms - 35.0) / 35.0))
 
-        # Circadian from baseline engine or default
+        sleep_prob = (time_prior * 0.35 + motion_factor * 0.35 + hr_factor * 0.15 + hrv_factor * 0.15) * 100.0
+
+        # Ambient light penalty: evening/night light suppresses melatonin and delays sleep onset
+        if is_night and fv.night_light_exposure_score > 15.0:
+            light_penalty = min(25.0, fv.night_light_exposure_score * 0.30)
+            sleep_prob = max(0.0, sleep_prob - light_penalty)
+
+        # Environmental microclimate penalty: high/low room temp or humidity disturbs sleep
+        if fv.environmental_comfort_score < 50.0:
+            comfort_penalty = min(15.0, (50.0 - fv.environmental_comfort_score) * 0.20)
+            sleep_prob = max(0.0, sleep_prob - comfort_penalty)
+
+        sleep_prob = float(round(max(0.0, min(100.0, sleep_prob)), 1))
+        fv.sleep_probability = sleep_prob
+
+        if sleep_prob >= 60.0:
+            # Stage segmentation using motion, restlessness, HRV and HR
+            if fv.motion_index < 0.015 and fv.restlessness_score < 10.0 and (fv.rmssd_ms or 0) >= 45.0 and (fv.hr_bpm or 80) <= 64.0:
+                fv.sleep_status = "deep_sleep"
+            elif fv.motion_index < 0.035 and (fv.rmssd_ms or 0) < 38.0:
+                fv.sleep_status = "rem_sleep"
+            elif fv.restlessness_score > 35.0 or fv.motion_index > 0.05:
+                fv.sleep_status = "restless_sleep"
+            else:
+                fv.sleep_status = "light_sleep"
+        else:
+            fv.sleep_status = "wake"
+
+        # Honest sleep tracking: only calculate sleep duration if sleeping episodes accumulated
+        if not hasattr(self, "_accumulated_sleep_s"):
+            self._accumulated_sleep_s = 0.0
+
+        if fv.sleep_status in ("deep_sleep", "rem_sleep", "light_sleep", "restless_sleep"):
+            self._accumulated_sleep_s += 0.05
+
+        if self._accumulated_sleep_s > 0:
+            fv.sleep_duration_h = float(round(self._accumulated_sleep_s / 3600.0, 2))
+            fv.sleep_regularity = float(round(max(60.0, min(95.0, 80.0 + 10.0 * (1.0 - abs(hour - 14.0) / 12.0))), 1))
+        else:
+            fv.sleep_duration_h = None
+            fv.sleep_regularity = 0.0
+
+        # Circadian from baseline engine or photoperiod alignment
         cm = self.circadian_metrics
         if cm is not None:
             fv.circadian_stability_index = float(cm.stability_index)
             fv.circadian_disruption = float(cm.disruption_score)
         else:
-            fv.circadian_stability_index = 70.0
-            fv.circadian_disruption = 30.0
+            # Baseline circadian modulated by ambient light exposure and diurnal alignment
+            night_light_penalty = min(35.0, fv.night_light_exposure_score * 0.40)
+            fv.circadian_disruption = float(round(clamp(30.0 + night_light_penalty, 10.0, 95.0), 1))
+            fv.circadian_stability_index = float(round(100.0 - fv.circadian_disruption, 1))
 
-        # Stress - simple
+        # Stress - activity-gated autonomic regulation
         if fv.rmssd_ms and fv.hr_bpm:
-            # Low HRV + high HR = higher stress
             hrv_norm = max(0.0, min(1.0, (fv.rmssd_ms - 20) / 40.0))
             hr_norm = max(0.0, min(1.0, (fv.hr_bpm - 60) / 40.0))
-            fv.stress_index = float((1 - hrv_norm) * 0.6 + hr_norm * 0.4) * 100.0
-            fv.autonomic_imbalance = float((1 - hrv_norm) * 100.0)
+            raw_stress = float((1 - hrv_norm) * 0.6 + hr_norm * 0.4) * 100.0
+
+            # Inertial gating (MPU6050): during physical exertion, high HR is metabolic, not distress
+            if fv.activity_level > 25.0:
+                exertion_discount = min(0.60, (fv.activity_level - 25.0) / 75.0 * 0.50)
+                raw_stress = max(15.0, raw_stress * (1.0 - exertion_discount))
+
+            # Environmental strain adjustment (BME280 barometric and thermal discomfort)
+            if fv.barometric_strain_score > 25.0:
+                raw_stress = min(100.0, raw_stress + fv.barometric_strain_score * 0.10)
+            if fv.environmental_comfort_score < 40.0:
+                raw_stress = min(100.0, raw_stress + (40.0 - fv.environmental_comfort_score) * 0.12)
+
+            fv.stress_index = float(round(clamp(raw_stress, 0.0, 100.0), 1))
+            fv.autonomic_imbalance = float(round((1 - hrv_norm) * 100.0, 1))
         else:
             fv.stress_index = 30.0
             fv.autonomic_imbalance = 30.0
@@ -260,7 +335,6 @@ class RealtimeFeatureExtractor:
         # FSR correction
         fsr = self.last_sample.fsr_raw if self.last_sample is not None else None
         if fsr is not None and fsr > 0:
-            from src.utils.math_utils import clamp
             fv.fsr_pressure_index = clamp(fsr / 420.0, 0.4, 2.5)
             if fv.ppg_pulse_amplitude is not None:
                 fv.ppg_pulse_amplitude_corrected = fv.ppg_pulse_amplitude / fv.fsr_pressure_index

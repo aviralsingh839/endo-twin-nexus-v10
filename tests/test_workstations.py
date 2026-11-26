@@ -24,7 +24,7 @@ def test_doctor_workstation_lifecycle(qapp):
 
     routes = [
         "dashboard", "patients", "patient_profile", "monitoring",
-        "timeline", "trends", "digital_twin", "reports", "device", "settings"
+        "timeline", "trends", "digital_twin", "model_training", "reports", "device", "settings"
     ]
     for r in routes:
         window._go(r)
@@ -79,7 +79,7 @@ def test_patient_interactive_features(qapp, monkeypatch):
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args, **kwargs: ("/tmp/test_report.txt", ""))
 
     mode = ModeConfig(mode="demo")
-    win = PatientWindow(mode)
+    win = PatientWindow(mode, participant_id="DEMO-021")
 
     # Search
     win.search_input.setText("symptom")
@@ -114,3 +114,58 @@ def test_patient_interactive_features(qapp, monkeypatch):
     })
 
     win.close()
+
+
+def test_patient_cycle_and_profile_interactivity(qapp, monkeypatch):
+    from desktop.patient_app.main import PatientWindow
+    from desktop.workstation_runtime import ModeConfig
+    from PySide6.QtWidgets import QMessageBox, QDialog
+
+    monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: None)
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: None)
+    monkeypatch.setattr(QMessageBox, "critical", lambda *args, **kwargs: None)
+    monkeypatch.setattr(QDialog, "exec", lambda self: QDialog.Accepted)
+
+    mode = ModeConfig(mode="demo")
+    win = PatientWindow(mode, participant_id="DEMO-021")
+
+    # 1. Test CycleTrackerWidget direct manipulation and signals
+    initial_day = win.current_cycle_day
+    win.cycle_card.step_day(1)
+    assert win.cycle_card.current_day == initial_day + 1
+
+    win._on_cycle_changed_quick(18)
+    assert win.current_cycle_day == 18
+    assert "Day 18" in win.hero_cycle_btn.text()
+    assert win.cycle_card.current_day == 18
+    assert win.cycle_symptoms_card.current_day == 18
+    assert hasattr(win, "pred_milestone_labels")
+    assert "length" in win.pred_milestone_labels
+    assert f"{win.cycle_length} Days" in win.pred_milestone_labels["length"][0].text()
+
+    # 2. Test dynamic Profile Preferences editing and live BMI calculation
+    win._go("profile_prefs")
+    win.p_alias.setText("Sarah Connor")
+    win.p_age.setValue(29)
+    win.p_height.setValue(170.0)
+    win.p_weight.setValue(68.0)
+
+    # Live BMI calculation check: 68 / (1.7^2) = 23.53 kg/m²
+    assert "23.5 kg/m²" in win.p_bmi_calc_lbl.text()
+    assert "Normal weight" in win.p_bmi_calc_lbl.text()
+
+    # Save settings and verify sync across hero cards and topbar
+    win._save_profile_settings()
+    assert win.patient_name == "Sarah Connor"
+    assert "Sarah Connor" in win.hero_title.text()
+    assert win.top_name_lbl.text() == "Sarah Connor"
+    assert "29" in win.hero_age_btn.text()
+    assert "23.5" in win.hero_bmi_btn.text()
+
+    # 3. Test interactive dialogs execution
+    win._edit_cycle_dialog()
+    win._edit_patient_details_dialog()
+    win._log_symptoms_dialog()
+
+    win.close()
+

@@ -1,4 +1,4 @@
-# 05 - Feature Engineering - V8.3+
+# 05 - Feature Engineering - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Established Measurements (Directly Measured)
 - HR bpm: MAX30102 PPG peak detection, quality 0-1, source MEASURED

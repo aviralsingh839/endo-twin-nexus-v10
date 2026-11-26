@@ -46,6 +46,8 @@ class SharedFeatureExtractor:
             activity_level=fv.activity_level,
             motion_index=fv.motion_index,
             low_activity_risk=fv.low_activity_risk,
+            restlessness_score=getattr(fv, "restlessness_score", 0.0),
+            posture_tilt_deg=getattr(fv, "posture_tilt_deg", None),
             sleep_duration_h=fv.sleep_duration_h,
             sleep_regularity=fv.sleep_regularity,
             sleep_timing_h=fv.sleep_timing_h,
@@ -55,6 +57,16 @@ class SharedFeatureExtractor:
             skin_temp_c=fv.skin_temp_c,
             temperature_trend_c_per_day=fv.temp_slope_c_per_min * 1440.0 if fv.temp_slope_c_per_min else 0.0,
             temperature_rhythm_disruption=fv.temperature_rhythm_disruption,
+            ambient_lux=fv.lux,
+            room_temp_c=fv.room_temp_c,
+            humidity_pct=fv.humidity_pct,
+            pressure_hpa=fv.pressure_hpa,
+            apparent_temp_c=getattr(fv, "apparent_temp_c", None),
+            thermal_gradient_c=getattr(fv, "thermal_gradient_c", None),
+            environmental_comfort_score=getattr(fv, "environmental_comfort_score", 50.0),
+            night_light_exposure_score=getattr(fv, "night_light_exposure_score", 0.0),
+            pressure_trend_hpa_per_h=getattr(fv, "pressure_trend_hpa_per_h", 0.0),
+            barometric_strain_score=getattr(fv, "barometric_strain_score", 0.0),
             gsr_tonic=fv.gsr_tonic,
             stress_index=fv.stress_index,
             autonomic_imbalance=fv.autonomic_imbalance,
@@ -75,7 +87,7 @@ class SharedFeatureExtractor:
             shared.recovery_score = self._recovery_score(history)
 
         # Sensor quality per feature
-        shared.sensor_quality = fv.quality_per_feature or {}
+        shared.sensor_quality = fv.quality_per_feature.copy() if fv.quality_per_feature else {}
         if not shared.sensor_quality:
             # Fallback from overall quality
             shared.sensor_quality = {
@@ -85,13 +97,19 @@ class SharedFeatureExtractor:
                 "gsr": fv.signal_quality,
                 "activity": fv.signal_quality,
             }
+        # Add environmental & motion sensor quality flags
+        shared.sensor_quality["bme280"] = 1.0 if fv.room_temp_c is not None else 0.0
+        shared.sensor_quality["bh1750"] = 1.0 if fv.lux is not None else 0.0
+        shared.sensor_quality["mpu6050"] = 1.0 if fv.motion_index is not None else 0.0
 
         # Provenance (default to measured where available)
-        for k in ["heart_rate", "hrv_rmssd", "activity_level", "skin_temp_c"]:
+        for k in ["heart_rate", "hrv_rmssd", "activity_level", "skin_temp_c", "room_temp_c", "humidity_pct", "pressure_hpa", "ambient_lux", "motion_index"]:
             if getattr(shared, k) is not None:
                 shared.provenance[k] = "MEASURED"
             else:
                 shared.provenance[k] = "UNKNOWN"
+        if shared.thermal_gradient_c is not None:
+            shared.provenance["thermal_gradient_c"] = "DERIVED"
 
         return shared
 

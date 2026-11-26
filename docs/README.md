@@ -1,5 +1,9 @@
 # ENDO-TWIN V8.6 Documentation
 
+## CBSE Science Exhibition 2026–2027 (Official Registration & Submission)
+- [Final Registration Uploads & Printables](cbse_exhibition_2026_2027/final_registration_uploads/) — Ready-to-upload PDF reports, mentor recommendations, 234-word description, and A4/A3 printables.
+- [CBSE Master Exhibition Dossier Suite](cbse_exhibition_2026_2027/README.md) — Exhaustive 10-document suite covering synopsis, investigatory report, research paper, trifold board plan, judging rubrics, and defense scripts.
+
 ## Current operating guides
 - `getting_started/QUICKSTART.md`
 - `BUILD.md`

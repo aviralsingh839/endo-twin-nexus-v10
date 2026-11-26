@@ -1,4 +1,4 @@
-# Garuda Launch Guide - CHRONO-PCOS V8.3+
+# Garuda Launch Guide - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Overview
 
@@ -19,7 +19,7 @@ All launchers auto-detect project root, use .venv/bin/python if available, log t
 ### First Time Setup
 
 1. Open Dolphin
-2. Navigate to CHRONO-PCOS V8.3+ folder
+2. Navigate to ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027) folder
 3. Right-click `LAUNCH/SETUP.sh` → Properties → Permissions → Is executable → Checked → OK
 4. Double-click `LAUNCH/SETUP.sh` → If asks Run/Display/Cancel → Run → Terminal shows 10-step setup
 5. Wait for .venv creation, PySide6 install (80.1MB+175.1MB), diagnostics PASS 7

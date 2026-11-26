@@ -1,0 +1,168 @@
+{
+  "model_version": "9.5.0-multidisease",
+  "system_title": "ENDO-TWIN Multi-Disease Digital Twin AI Platform",
+  "timestamp": "2026-11-16 10:18:47 UTC",
+  "data_provenance": "Verified Real Clinical Cohort (data/public/PCOS_data.csv)",
+  "total_cohort_records": 541,
+  "train_samples": 432,
+  "test_samples": 109,
+  "detection_performance": {
+    "accuracy": 0.9266,
+    "balanced_accuracy": 0.903,
+    "roc_auc": 0.9543,
+    "roc_auc_ci_95": [
+      0.8967,
+      0.9928
+    ],
+    "sensitivity": 0.8333,
+    "specificity": 0.9726,
+    "sensitivity_at_90_specificity": 0.8889,
+    "expected_calibration_error": 0.0751,
+    "precision": 0.9375,
+    "f1_score": 0.8824,
+    "verdict": "PASS",
+    "gate_passed": true
+  },
+  "complication_performance": {
+    "type": "transparent_clinical_guidelines",
+    "verdict": "ACCURATE",
+    "clinical_gate_status": "RULE_BASED_CLINICAL_GUIDELINES",
+    "domains": [
+      {
+        "disease_id": "t2d_insulin_resistance_detected",
+        "disease_name": "Type 2 Diabetes & Insulin Resistance",
+        "category": "Cardiometabolic / Glycemic",
+        "guideline": "American Diabetes Association (ADA) 2024 Standards of Care",
+        "rule_type": "CLINICAL_DECISION_RULE",
+        "thresholds_summary": "Normal <100 mg/dL, Prediabetes 100-125 mg/dL, Diabetes >=126 mg/dL (fasting) or >=200 mg/dL (random); Acanthosis Nigricans hyperinsulinemia flag.",
+        "verdict": "RULE-BASED (GUIDELINE ANCHORED)",
+        "cohort_flagged_count": 66,
+        "cohort_flagged_pct": 60.55,
+        "recommendation_note": "Evaluated via transparent international clinical decision thresholds (American Diabetes Association (ADA) 2024 Standards of Care)."
+      },
+      {
+        "disease_id": "hypertension_cardiovascular_detected",
+        "disease_name": "Hypertension & Cardiovascular Strain",
+        "category": "Cardiovascular / Hemodynamic",
+        "guideline": "ACC/AHA 2017 Guidelines for High Blood Pressure",
+        "rule_type": "CLINICAL_DECISION_RULE",
+        "thresholds_summary": "Normal <120/<80 mmHg, Elevated 120-129/<80, Stage 1 130-139 or 80-89, Stage 2 >=140 or >=90, Crisis >=180 and/or >=120 mmHg.",
+        "verdict": "RULE-BASED (GUIDELINE ANCHORED)",
+        "cohort_flagged_count": 82,
+        "cohort_flagged_pct": 75.23,
+        "recommendation_note": "Evaluated via transparent international clinical decision thresholds (ACC/AHA 2017 Guidelines for High Blood Pressure)."
+      },
+      {
+        "disease_id": "metabolic_syndrome_detected",
+        "disease_name": "Metabolic Syndrome & Central Adiposity",
+        "category": "Metabolic Homeostasis",
+        "guideline": "NCEP-ATP III / International Diabetes Federation Consensus",
+        "rule_type": "CLINICAL_DECISION_RULE",
+        "thresholds_summary": ">=3 of 5 criteria: Central Adiposity (BMI >=30 or WHR >=0.85), BP >=130/85, Glucose >=100 mg/dL, Triglycerides >=150, HDL <50 mg/dL.",
+        "verdict": "RULE-BASED (GUIDELINE ANCHORED)",
+        "cohort_flagged_count": 40,
+        "cohort_flagged_pct": 36.7,
+        "recommendation_note": "Evaluated via transparent international clinical decision thresholds (NCEP-ATP III / International Diabetes Federation Consensus)."
+      },
+      {
+        "disease_id": "thyroid_disorder_detected",
+        "disease_name": "Hypothyroidism & Thyroid Dysfunction",
+        "category": "Endocrine / Thyroid",
+        "guideline": "American Thyroid Association (ATA) Hypothyroidism Guidelines",
+        "rule_type": "CLINICAL_REFERRAL_MANDATE",
+        "thresholds_summary": "NEEDS TSH LAB TEST: Serum TSH blood test required by clinical guidelines. BBT / vitals alone have AUC ~0.50 (chance) and cannot diagnose thyroid status.",
+        "verdict": "NOT VALIDATED (NEEDS TSH LAB TEST)",
+        "cohort_flagged_count": 16,
+        "cohort_flagged_pct": 14.68,
+        "recommendation_note": "ATA guidelines require serum TSH laboratory blood test. ML from vitals alone is clinically invalid (AUC ~0.50)."
+      }
+    ]
+  },
+  "diseases": [
+    {
+      "disease_id": "pcos_detected",
+      "disease_name": "PCOS / PCOD (Polycystic Ovary Syndrome)",
+      "category": "Endocrine / Reproductive",
+      "guideline": "Rotterdam 2003 / International Evidence-Based Guideline 2023",
+      "model_type": "Multimodal Soft-Voting Ensemble",
+      "n_train": 432,
+      "n_test": 109,
+      "feature_count": 41,
+      "accuracy": 0.926605504587156,
+      "balanced_accuracy": 0.9029680365296804,
+      "roc_auc": 0.9543378995433791,
+      "roc_auc_ci_95": [
+        0.8967358713633258,
+        0.9928247093309938
+      ],
+      "sensitivity": 0.8333333333333334,
+      "specificity": 0.9726027397260274,
+      "sensitivity_at_90_specificity": 0.8888888888888888,
+      "expected_calibration_error": 0.0750628693949531,
+      "precision": 0.9375,
+      "f1_score": 0.8823529411764706,
+      "confusion_matrix": {
+        "tn": 71,
+        "fp": 2,
+        "fn": 6,
+        "tp": 30
+      },
+      "gate_checks": {
+        "auc_ge_0_75": true,
+        "sens_at_90_spec_ge_0_60": true,
+        "ece_le_0_10": true,
+        "auc_ci_lower_gt_0_70": true
+      },
+      "verdict": "PASS",
+      "gate_passed": true
+    },
+    {
+      "disease_id": "t2d_insulin_resistance_detected",
+      "disease_name": "Type 2 Diabetes & Insulin Resistance",
+      "category": "Cardiometabolic / Glycemic",
+      "guideline": "American Diabetes Association (ADA) 2024 Standards of Care",
+      "rule_type": "CLINICAL_DECISION_RULE",
+      "thresholds_summary": "Normal <100 mg/dL, Prediabetes 100-125 mg/dL, Diabetes >=126 mg/dL (fasting) or >=200 mg/dL (random); Acanthosis Nigricans hyperinsulinemia flag.",
+      "verdict": "RULE-BASED (GUIDELINE ANCHORED)",
+      "cohort_flagged_count": 66,
+      "cohort_flagged_pct": 60.55,
+      "recommendation_note": "Evaluated via transparent international clinical decision thresholds (American Diabetes Association (ADA) 2024 Standards of Care)."
+    },
+    {
+      "disease_id": "hypertension_cardiovascular_detected",
+      "disease_name": "Hypertension & Cardiovascular Strain",
+      "category": "Cardiovascular / Hemodynamic",
+      "guideline": "ACC/AHA 2017 Guidelines for High Blood Pressure",
+      "rule_type": "CLINICAL_DECISION_RULE",
+      "thresholds_summary": "Normal <120/<80 mmHg, Elevated 120-129/<80, Stage 1 130-139 or 80-89, Stage 2 >=140 or >=90, Crisis >=180 and/or >=120 mmHg.",
+      "verdict": "RULE-BASED (GUIDELINE ANCHORED)",
+      "cohort_flagged_count": 82,
+      "cohort_flagged_pct": 75.23,
+      "recommendation_note": "Evaluated via transparent international clinical decision thresholds (ACC/AHA 2017 Guidelines for High Blood Pressure)."
+    },
+    {
+      "disease_id": "metabolic_syndrome_detected",
+      "disease_name": "Metabolic Syndrome & Central Adiposity",
+      "category": "Metabolic Homeostasis",
+      "guideline": "NCEP-ATP III / International Diabetes Federation Consensus",
+      "rule_type": "CLINICAL_DECISION_RULE",
+      "thresholds_summary": ">=3 of 5 criteria: Central Adiposity (BMI >=30 or WHR >=0.85), BP >=130/85, Glucose >=100 mg/dL, Triglycerides >=150, HDL <50 mg/dL.",
+      "verdict": "RULE-BASED (GUIDELINE ANCHORED)",
+      "cohort_flagged_count": 40,
+      "cohort_flagged_pct": 36.7,
+      "recommendation_note": "Evaluated via transparent international clinical decision thresholds (NCEP-ATP III / International Diabetes Federation Consensus)."
+    },
+    {
+      "disease_id": "thyroid_disorder_detected",
+      "disease_name": "Hypothyroidism & Thyroid Dysfunction",
+      "category": "Endocrine / Thyroid",
+      "guideline": "American Thyroid Association (ATA) Hypothyroidism Guidelines",
+      "rule_type": "CLINICAL_REFERRAL_MANDATE",
+      "thresholds_summary": "NEEDS TSH LAB TEST: Serum TSH blood test required by clinical guidelines. BBT / vitals alone have AUC ~0.50 (chance) and cannot diagnose thyroid status.",
+      "verdict": "NOT VALIDATED (NEEDS TSH LAB TEST)",
+      "cohort_flagged_count": 16,
+      "cohort_flagged_pct": 14.68,
+      "recommendation_note": "ATA guidelines require serum TSH laboratory blood test. ML from vitals alone is clinically invalid (AUC ~0.50)."
+    }
+  ]
+}

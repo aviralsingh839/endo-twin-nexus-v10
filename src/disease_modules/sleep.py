@@ -40,7 +40,10 @@ class SleepModule(DiseaseModule):
     def optional_features(self) -> List[str]:
         return ["sleep_duration_h", "sleep_regularity", "sleep_timing_h",
                 "circadian_stability", "circadian_disruption",
-                "skin_temp_c", "day_night_activity_ratio"]
+                "skin_temp_c", "day_night_activity_ratio",
+                "ambient_lux", "night_light_exposure_score",
+                "room_temp_c", "humidity_pct", "environmental_comfort_score",
+                "restlessness_score", "thermal_gradient_c"]
 
     def _assess_sleep_duration(self, shared: SharedPhysiologicalFeatures) -> Tuple[float, str]:
         if shared.sleep_duration_h is None:
@@ -87,6 +90,44 @@ class SleepModule(DiseaseModule):
             return risk, f"moderate recovery {recovery:.0f}%"
         return risk, f"reduced recovery {recovery:.0f}%"
 
+    def _assess_light_hygiene(self, shared: SharedPhysiologicalFeatures) -> Tuple[float, str]:
+        """Assess photoperiod light hygiene and melatonin suppression risk from BH1750 lux."""
+        score = shared.night_light_exposure_score
+        lux_val = shared.ambient_lux if shared.ambient_lux is not None else 0.0
+        if score > 0.0 or (shared.ambient_lux is not None and shared.ambient_lux > 15.0):
+            if score < 20.0:
+                return score, f"acceptable night lighting ({lux_val:.1f} lx)"
+            elif score < 50.0:
+                return score, f"moderate nocturnal light ({lux_val:.1f} lx) - melatonin suppression risk"
+            else:
+                return score, f"high nighttime light exposure ({lux_val:.1f} lx) - acute melatonin suppression"
+        return 10.0, "normal nocturnal light photoperiod"
+
+    def _assess_bedroom_microclimate(self, shared: SharedPhysiologicalFeatures) -> Tuple[float, str]:
+        """Assess bedroom thermal comfort and sleep microclimate from BME280."""
+        if shared.room_temp_c is not None:
+            comfort = shared.environmental_comfort_score
+            discomfort = max(0.0, 100.0 - comfort)
+            rt = shared.room_temp_c
+            rh = shared.humidity_pct if shared.humidity_pct is not None else 50.0
+            if comfort >= 80.0:
+                return discomfort, f"optimal sleep microclimate ({rt:.1f}°C, {rh:.0f}% RH)"
+            elif comfort >= 60.0:
+                return discomfort, f"acceptable bedroom microclimate ({rt:.1f}°C, {rh:.0f}% RH)"
+            else:
+                return discomfort, f"suboptimal sleep thermal environment ({rt:.1f}°C, {rh:.0f}% RH) - potential sleep fragmentation"
+        return 15.0, "unmonitored bedroom microclimate"
+
+    def _assess_nocturnal_actigraphy(self, shared: SharedPhysiologicalFeatures) -> Tuple[float, str]:
+        """Assess nocturnal tossing/turning and micro-arousals from MPU6050 actigraphy."""
+        restlessness = shared.restlessness_score
+        if restlessness < 15.0:
+            return restlessness, f"quiescent restful sleep (actigraphy {restlessness:.0f}%)"
+        elif restlessness < 40.0:
+            return restlessness, f"moderate nocturnal restlessness (actigraphy {restlessness:.0f}%)"
+        else:
+            return restlessness, f"high nocturnal tossing/turning (actigraphy {restlessness:.0f}%)"
+
     def predict(self, shared: SharedPhysiologicalFeatures, clinical: Optional[Dict] = None,
                 ultrasound: Optional[Dict] = None, history: Optional[List] = None) -> DiseaseModuleResult:
         # Evaluate components
@@ -94,15 +135,28 @@ class SleepModule(DiseaseModule):
         regularity_score, regularity_desc = self._assess_regularity(shared)
         circadian_score, circadian_desc = self._assess_circadian(shared)
         recovery_score, recovery_desc = self._assess_recovery(shared)
+        light_score, light_desc = self._assess_light_hygiene(shared)
+        microclimate_score, microclimate_desc = self._assess_bedroom_microclimate(shared)
+        actigraphy_score, actigraphy_desc = self._assess_nocturnal_actigraphy(shared)
 
-        # Weighted combination
-        # Sleep regularity and circadian are most important
-        overall = (
-            0.30 * regularity_score +
-            0.30 * circadian_score +
-            0.25 * duration_score +
-            0.15 * recovery_score
-        )
+        # Weighted combination with environmental sensing
+        has_env = shared.room_temp_c is not None or shared.ambient_lux is not None
+        if has_env:
+            overall = (
+                0.25 * regularity_score +
+                0.25 * circadian_score +
+                0.20 * duration_score +
+                0.10 * recovery_score +
+                0.10 * light_score +
+                0.10 * microclimate_score
+            )
+        else:
+            overall = (
+                0.30 * regularity_score +
+                0.30 * circadian_score +
+                0.25 * duration_score +
+                0.15 * recovery_score
+            )
 
         # Persistence check from history
         persistent = False
@@ -128,6 +182,8 @@ class SleepModule(DiseaseModule):
             "circadian_disruption": circadian_score,
             "sleep_duration": duration_score,
             "recovery": recovery_score,
+            "light_hygiene": light_score,
+            "bedroom_microclimate": microclimate_score,
         }
         primary = max(scores, key=scores.get)
 
@@ -136,6 +192,8 @@ class SleepModule(DiseaseModule):
             "circadian_disruption": "circadian_disruption_pattern",
             "sleep_duration": "sleep_duration_deviation",
             "recovery": "reduced_recovery_signal",
+            "light_hygiene": "nocturnal_light_circadian_disruption",
+            "bedroom_microclimate": "suboptimal_sleep_microclimate",
         }
         signal = signal_map.get(primary, "sleep_related_signal")
         if persistent:
@@ -146,6 +204,9 @@ class SleepModule(DiseaseModule):
             {"domain": "circadian", "score": round(circadian_score, 1), "description": circadian_desc, "type": "circadian"},
             {"domain": "sleep_duration", "score": round(duration_score, 1), "description": duration_desc, "type": "sleep"},
             {"domain": "recovery", "score": round(recovery_score, 1), "description": recovery_desc, "type": "recovery"},
+            {"domain": "light_hygiene", "score": round(light_score, 1), "description": light_desc, "type": "environment"},
+            {"domain": "bedroom_microclimate", "score": round(microclimate_score, 1), "description": microclimate_desc, "type": "environment"},
+            {"domain": "actigraphy_restlessness", "score": round(actigraphy_score, 1), "description": actigraphy_desc, "type": "motion"},
         ]
         drivers.sort(key=lambda x: x["score"], reverse=True)
 
@@ -175,8 +236,9 @@ class SleepModule(DiseaseModule):
             drivers=drivers[:3],
             explanation=explanation,
             provenance={
-                "wearable_physiology": 0.6,
-                "longitudinal": 0.3 if history else 0.1,
+                "wearable_physiology": 0.5,
+                "environment_sensors": 0.2 if has_env else 0.0,
+                "longitudinal": 0.2 if history else 0.1,
                 "clinical": 0.1,
             },
             limitations=self.limitations(),
@@ -187,6 +249,13 @@ class SleepModule(DiseaseModule):
                 "recovery_score": shared.recovery_score,
                 "day_night_ratio": shared.day_night_activity_ratio,
                 "persistent": persistent,
+                "night_light_exposure_score": shared.night_light_exposure_score,
+                "ambient_lux": shared.ambient_lux,
+                "environmental_comfort_score": shared.environmental_comfort_score,
+                "room_temp_c": shared.room_temp_c,
+                "humidity_pct": shared.humidity_pct,
+                "restlessness_score": shared.restlessness_score,
+                "thermal_gradient_c": shared.thermal_gradient_c,
             }
         )
 

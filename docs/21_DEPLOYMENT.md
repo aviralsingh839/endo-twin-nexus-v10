@@ -1,4 +1,4 @@
-# 21 - Deployment - V8.3+
+# 21 - Deployment - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Requirements
 - Python 3.9+

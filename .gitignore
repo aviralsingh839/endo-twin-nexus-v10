@@ -3,20 +3,39 @@ __pycache__/
 .venv/
 venv/
 
-# Local runtime state. The database and calibration files contain whatever was
-# measured on this machine, so they never belong in the repository.
-data/chrono_pcos.db
-data/chrono_twin_nexus.db
-data/raw/
-data/baselines/
-data/training_audit.jsonl
-data/ai_config.json
+# Databases
+*.db
 *.db-shm
 *.db-wal
+data/chrono_pcos.db
+data/chrono_twin_nexus.db
+
+# Generated reports & exports
+data/reports/pcos/
+data/reports/charts/
+data/reports/*.pdf
+exports/
+*fhir*.json
+data/fhir*.json
+
+# Personal digital twin state & baselines
+personal_twin_state.json
+data/personal_twin_state.json
+personal_twin_events.jsonl
+data/personal_twin_events.jsonl
+data/baselines/
+data/raw/
+data/training_audit.jsonl
+data/ai_config.json
 
 # Large model files - legacy preserved but not required for core
 models/*.joblib
 chrono_pcos_project V8/models/*.joblib
+
+# Large synthetic cohorts and patient dumps
+data/combined_training_dataset.*
+data/train_*patients*.csv
+data/test_holdout_patients.csv
 
 # Scratch folders left behind by editors and preview tools
 .freebuff/
@@ -25,8 +44,15 @@ logs/
 
 # Local runtime/build outputs
 local.properties
+.gradle/
+android/*/.gradle/
+android/**/.gradle/
 data/bridge/inbox/
 android/*/app/build/
-android/*/.gradle/
 chrono_pcos_project V8/data/training_audit.jsonl
 DIST/android/*.apk
+catboost_info/
+.pytest_cache/
+data/train_patients_current.csv
+ENDO_TWIN_NEXUS_AI_ASSESSMENT.zip
+ENDO_TWIN_NEXUS_CHATBOT_READY.zip

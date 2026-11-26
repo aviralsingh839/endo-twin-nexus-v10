@@ -1,4 +1,4 @@
-# MEGA HUB BUILD - V8.3
+# MEGA HUB BUILD - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Expanded Laboratory / Base Station
 

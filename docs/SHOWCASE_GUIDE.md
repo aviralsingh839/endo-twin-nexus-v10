@@ -1,4 +1,8 @@
-# Showcase Guide - CHRONO-PCOS V8.3+ Full Demonstration
+# Showcase Guide - ENDO-TWIN NEXUS Demonstration
+
+> 🌟 **CBSE Science Exhibition (2026–2027) Presenter Handbook:**  
+> For the easy-language presenter walkthrough, 30s elevator pitches, plain-English analogies, step-by-step live demo commands, and judge Q&A battlecards, see:  
+> 👉 [**Showcase & Presenter Guide: How Everything Works in Easy Language**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/05_SHOWCASE_AND_PRESENTER_GUIDE.md)
 
 ## Overview
 
@@ -26,7 +30,7 @@ GUI: PySide6 1450x950 polished with NEXT/SKIP/EXIT non-blocking, console fallbac
 
 ### Step 1: Project Overview
 
-CHRONO-PCOS V8.3+ - Class 11 Research Innovation
+ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027) - Class 11 Research Innovation
 
 Sense • Model • Predict • Personalize • Connect
 

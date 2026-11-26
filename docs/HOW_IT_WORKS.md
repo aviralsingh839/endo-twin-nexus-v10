@@ -1,4 +1,8 @@
-# HOW IT WORKS - CHRONO-TWIN NEXUS V8.3
+# HOW IT WORKS - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
+
+> **Master Project Title:** ENDO-TWIN NEXUS: A Multimodal Non-Invasive Digital Hormone Twin Framework for Longitudinal Gynecological & Endocrine Risk Stratification
+> **Sub-Theme:** Health, Hygiene & Biomedical Technologies / Digital Healthcare Innovations
+> **School & Team:** CH CHHABIL DASS PUBLIC SCHOOL
 
 ## Complete Journey
 
@@ -19,8 +23,8 @@ SENSOR
 
 ## 1. SENSOR
 
-**Wearable Pod (Nano):**
-- MAX30102 PPG: IR + red, 50 Hz, pulse waveform, HR, HRV, pulse amplitude, SpO2 educational
+**Wearable Cyber-Physical Pod (ESP32-S3 WROOM-1 @ 240MHz):**
+- High-Sensitivity Analog Optical PPG (GPIO4): IR + red, 50 Hz, pulse waveform, HR, HRV, pulse amplitude, SpO2 educational
 - MPU6050 IMU: ax, ay, az, gx, gy, gz, 50 Hz, motion index, activity level
 - DS18B20: skin temperature, 1 Hz
 - Optional GSR: galvanic skin response, 10 Hz

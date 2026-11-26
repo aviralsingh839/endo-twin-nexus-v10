@@ -1,4 +1,4 @@
-# MODEL VALIDATION - V8.3
+# MODEL VALIDATION - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Engineering vs Clinical
 

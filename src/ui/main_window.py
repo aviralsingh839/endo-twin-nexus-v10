@@ -54,6 +54,7 @@ from src.personal_twin.adaptive_model import PersonalAdaptiveModel
 from src.personal_twin.baseline_store import baseline_engine
 from src.ui.pcos_complication_panel import PCODProgressPanel
 from src.personal_twin.participant_selector import choose_participant
+from desktop.model_trainer_widget import ModelTrainingWidget
 
 DISCLAIMER = "Research prototype, NOT a diagnosis. Clinical evaluation required."
 
@@ -169,8 +170,8 @@ class MainWindow(QMainWindow):
             ("◉", "Personal Baseline"),
             ("◫", "Personal Adaptive Twin"),
             ("∿", "Trends & Analysis"),
-            ("✦", "CHRONO-PCOS / Signals"),
-            ("⚕", "PCOS Complications"),
+            ("✦", "CHRONO-PMOS / Signals"),
+            ("⚕", "PMOS Complications"),
             ("◌", "Data Quality"),
             ("＋", "Clinical Inputs"),
             ("▣", "Ultrasound"),
@@ -178,6 +179,7 @@ class MainWindow(QMainWindow):
             ("▤", "Research Reports"),
             ("✓", "Validation"),
             ("◫", "Participant Study"),
+            ("🧠", "Model Training & Accuracy"),
         ]
         self._nav_buttons = []
         for idx, (icon, label) in enumerate(pages):
@@ -200,7 +202,7 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self._build_personal_twin_tab(), "Personal Twin")
         self.tabs.addTab(self._build_trends_tab(), "Trends & Analysis")
         self.tabs.addTab(self._build_health_signals_tab(), "Health Signals")
-        self.tabs.addTab(self._build_complications_tab(), "PCOS Complications")
+        self.tabs.addTab(self._build_complications_tab(), "PMOS Complications")
         self.tabs.addTab(self._build_data_quality_tab(), "Data Quality")
         self.tabs.addTab(self._build_clinical_tab(), "Clinical Inputs")
         self.tabs.addTab(self._build_ultrasound_tab(), "Ultrasound")
@@ -208,6 +210,7 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self._build_report_tab(), "Reports")
         self.tabs.addTab(self._build_validation_tab(), "Validation")
         self.tabs.addTab(self._build_public_study_tab(), "3-Day Study")
+        self.tabs.addTab(ModelTrainingWidget(PROJECT_ROOT), "Model Training & Accuracy")
         workspace.addWidget(self.tabs, 1)
         shell.addLayout(workspace, 1)
 
@@ -329,7 +332,7 @@ class MainWindow(QMainWindow):
         h = QLabel("Scientific Command Center")
         h.setObjectName("HeroTitle")
         left.addWidget(h)
-        desc = QLabel("A unified workspace for acquisition, personal calibration, longitudinal physiology, CHRONO-PCOS research signals and auditable evidence.")
+        desc = QLabel("A unified workspace for acquisition, personal calibration, longitudinal physiology, CHRONO-PMOS research signals and auditable evidence.")
         desc.setObjectName("HeroSubtitle")
         desc.setWordWrap(True)
         left.addWidget(desc)
@@ -386,7 +389,7 @@ class MainWindow(QMainWindow):
         pcos_box.setObjectName("ScienceCard")
         pv = QVBoxLayout(pcos_box)
         pv.setContentsMargins(14, 12, 14, 12)
-        pv.addWidget(self._named_label("\"CHRONO-PCOS  •  RESEARCH SCREENING\"", "CardEyebrow"))
+        pv.addWidget(self._named_label("\"CHRONO-PMOS  •  RESEARCH SCREENING\"", "CardEyebrow"))
         self.pcos_science = QLabel("INSUFFICIENT DATA")
         self.pcos_science.setObjectName("CardValue")
         pv.addWidget(self.pcos_science)
@@ -438,7 +441,7 @@ class MainWindow(QMainWindow):
             cell.setObjectName("SignalCell")
             vl = QVBoxLayout(cell)
             vl.setContentsMargins(10, 9, 10, 9)
-            title = QLabel(mod.upper())
+            title = QLabel("PMOS" if mod == "pcos" else mod.upper())
             title.setObjectName("SignalTitle")
             vl.addWidget(title)
             lbl = QLabel("WAITING FOR QUALITY-GATED DATA")
@@ -450,7 +453,7 @@ class MainWindow(QMainWindow):
         sig_layout.addLayout(matrix)
         root.addWidget(signals_box)
 
-        disc = QLabel(DISCLAIMER + "  •  Wearable data alone cannot diagnose PCOS/PCOD or other disease.")
+        disc = QLabel(DISCLAIMER + "  •  Wearable data alone cannot diagnose PMOS or other disease.")
         disc.setWordWrap(True)
         disc.setObjectName("WarningText")
         root.addWidget(disc)
@@ -605,7 +608,7 @@ class MainWindow(QMainWindow):
         intro = QLabel(
             "Local personalization engine. It learns recurring patterns from this participant's "
             "quality-gated observations and updates the personal reference range over time. "
-            "It does not retrain the CHRONO-PCOS disease model or create a diagnosis."
+            "It does not retrain the CHRONO-PMOS disease model or create a diagnosis."
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)
@@ -712,15 +715,16 @@ class MainWindow(QMainWindow):
     def _save_pcod_status(self, value):
         profile = self._shared_pcod_profile()
         profile["participant_id"] = self.participant_id
+        profile["has_pmos"] = value
         profile["has_pcod"] = value
         profile["updated_at"] = time.time()
         try:
             save_profile(profile, set_active=True)
         except Exception as exc:
-            self.status_label.setText(f"PCOD profile save warning: {exc}")
+            self.status_label.setText(f"PMOS profile save warning: {exc}")
 
     def _build_complications_tab(self):
-        tab = PCODProgressPanel("PCOD Healing & Complications")
+        tab = PCODProgressPanel("PMOS Healing & Complications")
         tab.pcod_status_changed.connect(self._save_pcod_status)
         tab.set_context(
             self._shared_pcod_profile(),
@@ -757,16 +761,16 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(tab)
         tabs = QTabWidget()
 
-        # PCOS
+        # PMOS
         pcos_tab = QWidget()
         pcos_layout = QVBoxLayout(pcos_tab)
-        pcos_info = QLabel("MODULE A - PCOS / Reproductive-Metabolic Risk\nPCOS-associated physiological and clinical risk signals (not 'wearable detects PCOS')\nDistinguishes: clinical variables, wearable physiology, ultrasound, combined/fused")
+        pcos_info = QLabel("MODULE A - PMOS / Reproductive-Metabolic Risk\nPMOS-associated physiological and clinical risk signals (not 'wearable detects PMOS')\nDistinguishes: clinical variables, wearable physiology, ultrasound, combined/fused")
         pcos_info.setWordWrap(True)
         pcos_layout.addWidget(pcos_info)
         self.pcos_text = QTextEdit()
         self.pcos_text.setReadOnly(True)
         pcos_layout.addWidget(self.pcos_text)
-        tabs.addTab(pcos_tab, "PCOS / Reproductive-Metabolic")
+        tabs.addTab(pcos_tab, "PMOS / Reproductive-Metabolic")
 
         # Sleep
         sleep_tab = QWidget()
@@ -840,7 +844,7 @@ class MainWindow(QMainWindow):
         top.addWidget(metric_card("BMI","—","USER-ENTERED",accent="#ff9f43"),0,0)
         top.addWidget(metric_card("Blood pressure","—","USER-ENTERED",accent="#ff4fa3"),0,1)
         top.addWidget(metric_card("Glucose","—","USER-ENTERED",accent="#31d7a1"),0,2)
-        top.addWidget(metric_card("PCOD status","—","PATIENT-REPORTED",accent="#a86bff"),0,3)
+        top.addWidget(metric_card("PMOS status","—","PATIENT-REPORTED",accent="#a86bff"),0,3)
         layout.addLayout(top)
 
         scroll = QScrollArea()
@@ -910,7 +914,7 @@ class MainWindow(QMainWindow):
         grid.addWidget(metric_card("Patient",self.participant_id,"Local patient-scoped record",accent="#39c9ff"),0,0)
         grid.addWidget(metric_card("Windows",str(len(self.feature_history)),"Current longitudinal timeline",accent="#31d7a1"),0,1)
         grid.addWidget(RingGauge("Quality",float(self.feature_history[-1].signal_quality)*100 if self.feature_history else 0,"%","#7d62ff"),0,2)
-        grid.addWidget(metric_card("PCOD","YES" if getattr(self.profile, "has_pcod", None) is True else "UNKNOWN","Patient-reported context",accent="#ff4fa3"),0,3)
+        grid.addWidget(metric_card("PMOS","YES" if (getattr(self.profile, "has_pmos", getattr(self.profile, "has_pcod", None)) is True) else "UNKNOWN","Patient-reported context",accent="#ff4fa3"),0,3)
         layout.addLayout(grid)
         self.report_text=QTextEdit(); self.report_text.setReadOnly(True); self.report_text.setMaximumHeight(220); layout.addWidget(self.report_text)
         btn_row=QHBoxLayout()

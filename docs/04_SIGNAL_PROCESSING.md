@@ -1,4 +1,4 @@
-# 04 - Signal Processing - V8.3+
+# 04 - Signal Processing - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Overview
 Preserves src/signal_processing/*

@@ -351,6 +351,23 @@ class PCOSModule(DiseaseModule):
             "Wearable physiology contributes context only."
         )
 
+        ai_ml = None
+        try:
+            from src.disease_modules.pcos_ai_inference import PCOSAIPredictor, MODEL_PATH
+            if MODEL_PATH.exists():
+                predictor = PCOSAIPredictor(MODEL_PATH)
+                subject_input = dict(clinical or {})
+                if shared:
+                    if getattr(shared, "heart_rate", None):
+                        subject_input["pulse"] = shared.heart_rate
+                    if getattr(shared, "hrv_rmssd", None):
+                        subject_input["hrv_rmssd"] = shared.hrv_rmssd
+                if ultrasound:
+                    subject_input.update(ultrasound)
+                ai_ml = predictor.predict(subject_input)
+        except Exception:
+            pass
+
         return DiseaseModuleResult(
             module=self.name,
             version=self.version,
@@ -376,6 +393,7 @@ class PCOSModule(DiseaseModule):
                 "history_observations": len(history or []),
                 "output_type": "exploratory_research_signal",
                 "diagnostic_use": False,
+                "ai_ml_ensemble": ai_ml,
             },
         )
 

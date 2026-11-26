@@ -1,4 +1,7 @@
-# Architecture - CHRONO-PCOS V8.3+
+# Architecture - ENDO-TWIN NEXUS (V8.6.1 / V9.5 Unified Cyber-Physical Architecture)
+
+> **Current Master Specification:** ENDO-TWIN NEXUS (CBSE 2026–2027)
+> **Evolution:** V8.3 Modular Prototype → V8.6.1 Production Workstations → V9.5 Multi-Disease Cyber-Physical Framework
 
 ## Overview
 
@@ -16,7 +19,7 @@ Must NOT claim diagnosis; distinguish risk-screening/research vs clinical diagno
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                        CHRONO-PCOS V8.3+                                │
+│                        ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)                                │
 │              Sense • Model • Predict • Personalize • Connect            │
 │          Research / risk-screening output — not a medical diagnosis     │
 ├─────────────────────────────────────────────────────────────────────────┤

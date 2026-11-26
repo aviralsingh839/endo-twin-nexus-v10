@@ -1,4 +1,4 @@
-# 20 - Demo Mode - V8.3+
+# 20 - Demo Mode - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Overview
 Strong demonstration workflow entire workflow without physical sensors DEMO/SIMULATED DATA labeled.
@@ -51,7 +51,7 @@ Professional report with disclaimer Research / risk-screening output — not a m
 - Supply demo description Demo product educational
 
 ## Science-Fair Demonstration Flow (17 Steps)
-1. Introduction: What is CHRONO-PCOS V8.3+ Sense•Model•Predict•Personalize•Connect research prototype not medical diagnosis
+1. Introduction: What is ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027) Sense•Model•Predict•Personalize•Connect research prototype not medical diagnosis
 2. Problem: PCOS/PCOD challenges need accessible research tools not diagnosis
 3. Hardware: Show Nano pod MAX30102 MPU6050 DS18B20 GSR 20Hz $CP2 wiring firmware
 4. Patient Android App: Open patient app dashboard data collection status sensor status recent measurements quality cycle previous sessions notifications

@@ -1,4 +1,4 @@
-# 22 - Future Research - V8.3+
+# 22 - Future Research - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Current Scope (Implemented)
 - PPG-derived HR, HRV, activity, temp, GSR

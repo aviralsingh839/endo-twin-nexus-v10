@@ -1,4 +1,4 @@
-# 14 - Care Discovery - V8.3+
+# 14 - Care Discovery - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Overview
 FIND CARE map/list distance/specialty/address/opening hours/services/contact/directions/verification status example Nearby ABC Women's Clinic 1.2km Gynecology Verified [View][Directions]. Provider directory separate from private records.

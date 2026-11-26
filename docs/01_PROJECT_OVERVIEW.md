@@ -1,4 +1,8 @@
-# 01 - Project Overview - CHRONO-PCOS V8.3+
+# 01 - Project Overview - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
+
+> **Current Project Title:** ENDO-TWIN NEXUS: A Multimodal Non-Invasive Digital Hormone Twin Framework for Longitudinal Gynecological & Endocrine Risk Stratification
+> **Latest System Version:** V8.6.1 / V9.5 (Active Production)
+> **CBSE Science Exhibition:** Sub-Theme: Health, Hygiene & Biomedical Technologies
 
 ## What is CHRONO-PCOS?
 Local-first multimodal AI-assisted PCOS/PCOD risk pre-screening research ecosystem combining physiological sensing, signal processing, multimodal analysis, AI/ML, ultrasound, longitudinal tracking, patient accessibility, doctor review, local storage, care discovery, educational resources.
@@ -19,10 +23,10 @@ Tagline: Sense • Model • Predict • Personalize • Connect
 - Not claiming to diagnose PCOS, only research risk signals
 
 ## Architecture
-Sensors (MAX30102 PPG, MPU6050 motion, DS18B20 temp, GSR) → Signal Processing → Feature Extraction → Baseline Calibration → Disease Modules (risk signals only) → Fusion → Chrono-Metabolic Fingerprint → Screening Results (not diagnosis) → Reporting → Local DB → Patient/Doctor Apps/Care Discovery/Website
+Sensors (Analog Optical PPG GPIO4, GSR Conductance GPIO5, DS18B20 Temp GPIO6, MPU6050 6-DoF I2C on ESP32-S3, CP3 Protocol with CRC-16) → Signal Processing → Feature Extraction → Baseline Calibration → Disease Modules (risk signals only) → Fusion → Chrono-Metabolic Fingerprint → Screening Results (not diagnosis) → Reporting → Local DB → Patient/Doctor Apps/Care Discovery/Website
 
 ## Components
-- Patient Android App (Kivy, offline-first)
+- Patient Android App (Native Kotlin/Compose & PySide6, offline-first)
 - Doctor Android App (mobile review)
 - Doctor PC App (PySide6, preserves V8.3 src/ui/main_window.py)
 - Local Database (SQLite 18 tables, no cloud upload)
@@ -51,5 +55,5 @@ V8.3 - Ultrasound + improved architecture
 V8.3+ - Full patient-doctor ecosystem, local DB, care discovery, website, Android apps
 
 ## Branding
-Primary: CHRONO-PCOS V8.3+
+Primary: ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 Historical: CHRONO-TWIN NEXUS V8.3 (keep in old notes)

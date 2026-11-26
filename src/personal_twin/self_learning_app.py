@@ -27,15 +27,17 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from desktop.ui_components import MetricCardWidget, RingProgressWidget, WaveSparkline
+from desktop.ui_components import HeartbeatWaveformWidget, MetricCardWidget, RingProgressWidget, WaveSparkline
 from desktop.workstation_runtime import LiveSession, ModeConfig, choose_mode
-from desktop.workstation_theme import APP_QSS, status_badge
+from desktop.workstation_theme import status_badge, get_app_qss
+APP_QSS = get_app_qss("dark")
 from src.data_models import FeatureVector
 from src.personal_twin.adaptive_model import PersonalAdaptiveModel
 from src.personal_twin.baseline_store import baseline_engine, baseline_summary
 from src.personal_twin.onboarding import MULTI_PERSON_DISCLAIMER, PersonalTwinOnboarding
 from src.personal_twin.profile_store import (
-    append_event, get_profile, list_profiles, select_participant
+    append_event, get_active_participant, get_latest_self_learned_participant,
+    get_profile, list_profiles, record_self_learning_selection, resolve_patient_name, select_participant
 )
 from src.utils.history_store import HistoryStore
 
@@ -173,6 +175,7 @@ class SelfLearningWindow(QWidget):
             }
         """)
         self.people.currentItemChanged.connect(self._select_from_list)
+        self.people.itemClicked.connect(self._on_item_clicked)
         lv.addWidget(self.people, 1)
 
         b_edit = QPushButton("Edit Profile Details")
@@ -230,6 +233,11 @@ class SelfLearningWindow(QWidget):
         r_head = QLabel("LIVE TELEMETRY (STREAMING AT 20 Hz)")
         r_head.setStyleSheet("color:#64748b;font-size:9px;font-weight:800;letter-spacing:1px;")
         r_v.addWidget(r_head)
+
+        # Real-time Arterial PPG & Heartbeat Waveform Monitor
+        self.heartbeat_waveform = HeartbeatWaveformWidget("Personal Twin Pulse Contour & Dynamic Heartbeat", accent_color="#ec4899")
+        self.heartbeat_waveform.setMinimumHeight(150)
+        r_v.addWidget(self.heartbeat_waveform)
 
         r_grid = QHBoxLayout()
         r_grid.setSpacing(10)
@@ -307,25 +315,37 @@ class SelfLearningWindow(QWidget):
     # LOGIC & HOOKS
     # =========================================================================
     def _refresh_people(self):
-        current = self.participant_id
+        current = self.participant_id or get_latest_self_learned_participant() or get_active_participant()
         self.people.clear()
+        target_item = None
         for p in list_profiles():
             pid = str(p.get("participant_id"))
-            alias = str(p.get("patient_name") or p.get("alias") or "Unnamed")
-            item = QListWidgetItem(f"👤  {alias}\n      ID: {pid}")
+            alias = str(p.get("patient_name") or p.get("alias") or resolve_patient_name(pid, p))
+            item = QListWidgetItem(f"👤  {alias}")
             item.setData(Qt.ItemDataRole.UserRole, pid)
             self.people.addItem(item)
             if pid == current:
-                self.people.setCurrentItem(item)
-        if self.people.currentRow() < 0 and self.people.count():
+                target_item = item
+        if target_item is not None:
+            self.people.setCurrentItem(target_item)
+        elif self.people.count():
             self.people.setCurrentRow(0)
+        self._refresh_patient_view()
+
+    def _on_item_clicked(self, item):
+        if item is None:
+            return
+        pid = str(item.data(Qt.ItemDataRole.UserRole))
+        record_self_learning_selection(pid)
+        self.participant_id = pid
+        self.personal_model = PersonalAdaptiveModel(pid)
         self._refresh_patient_view()
 
     def _select_from_list(self, current, _previous):
         if current is None:
             return
         pid = str(current.data(Qt.ItemDataRole.UserRole))
-        select_participant(pid)
+        record_self_learning_selection(pid)
         self.participant_id = pid
         self.personal_model = PersonalAdaptiveModel(pid)
         self._refresh_patient_view()
@@ -429,12 +449,22 @@ class SelfLearningWindow(QWidget):
             self.m_temp.update_value(f"{fv.skin_temp_c:.1f} °C", "Normal", fv.skin_temp_c)
         if fv.gsr_tonic:
             self.m_gsr.update_value(f"{fv.gsr_tonic:.2f} µS", "Calm", fv.gsr_tonic)
+        if hasattr(self, "heartbeat_waveform"):
+            prof = get_profile(self.participant_id) if self.participant_id else {}
+            base_hr = float(prof.get("resting_hr_bpm") or 70.0)
+            self.heartbeat_waveform.update_vitals(
+                hr_bpm=fv.hr_bpm or 72.0,
+                rmssd_ms=fv.rmssd_ms or 48.0,
+                signal_quality=fv.signal_quality or 0.95,
+                baseline_hr=base_hr,
+            )
 
 
 def main():
+    from desktop.workstation_runtime import bring_window_to_front
     app = QApplication.instance() or QApplication(sys.argv)
     w = SelfLearningWindow()
-    w.show()
+    bring_window_to_front(w, "Self-Learning")
     return app.exec()
 
 

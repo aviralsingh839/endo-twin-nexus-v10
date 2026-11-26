@@ -1,4 +1,4 @@
-# 18 - Offline-First Design - V8.3+
+# 18 - Offline-First Design - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Principle
 Core works without internet: patient records, sensor collection, signal processing, AI inference, ultrasound, reports, historical, local DB

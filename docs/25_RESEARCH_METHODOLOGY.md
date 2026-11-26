@@ -1,4 +1,4 @@
-# 25 - Research Methodology - V8.3+
+# 25 - Research Methodology - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Hypothesis
 Chrono-metabolic fingerprinting combining circadian, autonomic, variability, activity, temp, metabolic, longitudinal may show research signals related to PCOS-associated patterns, but requires clinical validation, not diagnosis.

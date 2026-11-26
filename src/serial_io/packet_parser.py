@@ -12,8 +12,10 @@ CRC is XOR of all characters in the payload before the final comma.
 """
 from __future__ import annotations
 
+import math
 import time
 from dataclasses import dataclass
+from typing import Any
 
 from src.data_models import SensorSample
 
@@ -37,6 +39,21 @@ def xor_crc_ascii(text: str) -> int:
     for ch in text:
         c ^= ord(ch)
     return c & 0xFF
+
+
+def _safe_int(val: Any, default: int = 0) -> int:
+    try:
+        f = float(val)
+        return default if (math.isnan(f) or math.isinf(f)) else int(f)
+    except (ValueError, TypeError):
+        return default
+
+
+def _safe_float(val: Any, default: float = float("nan")) -> float:
+    try:
+        return float(val)
+    except (ValueError, TypeError):
+        return default
 
 
 @dataclass
@@ -87,63 +104,98 @@ class PacketParser:
         try:
             return SensorSample(
                 timestamp_s=time.time(),
-                ms=int(parts[1]),
-                ir=int(float(parts[2])),
-                red=int(float(parts[3])),
-                ax_g=float(parts[4]),
-                ay_g=float(parts[5]),
-                az_g=float(parts[6]),
-                gx_dps=float(parts[7]),
-                gy_dps=float(parts[8]),
-                gz_dps=float(parts[9]),
-                temp_c=float(parts[10]),
-                gsr_raw=int(float(parts[11])),
-                lux=float(parts[12]),
-                status=int(float(parts[13])),
+                ms=_safe_int(parts[1]),
+                ir=_safe_int(parts[2]),
+                red=_safe_int(parts[3]),
+                ax_g=_safe_float(parts[4]),
+                ay_g=_safe_float(parts[5]),
+                az_g=_safe_float(parts[6]),
+                gx_dps=_safe_float(parts[7]),
+                gy_dps=_safe_float(parts[8]),
+                gz_dps=_safe_float(parts[9]),
+                temp_c=_safe_float(parts[10]),
+                gsr_raw=_safe_int(parts[11]),
+                lux=_safe_float(parts[12]),
+                status=_safe_int(parts[13]),
                 source="serial",
             )
         except (ValueError, IndexError) as exc:
             raise PacketParseError(f"numeric conversion failed: {exc}") from exc
 
     def _parse_cp3(self, raw: str) -> SensorSample:
-        """Parse the primary ESP32-S3 analog wearable frame.
+        """Parse the primary ESP32-S3 wearable frame.
 
-        $CP3,ms,ppg_raw,gsr_raw,ax,ay,az,gx,gy,gz,skinT,roomT,hum,press,lux,status,crc
+        Supports both:
+        - 18 fields: $CP3,ms,ir,red,gsr,ax,ay,az,gx,gy,gz,skinT,roomT,hum,press,lux,status,crc (MAX30102 digital)
+        - 17 fields: $CP3,ms,ppg_raw,gsr,ax,ay,az,gx,gy,gz,skinT,roomT,hum,press,lux,status,crc
         """
         parts = raw.split(",")
-        if len(parts) != 17:
-            raise PacketParseError(f"analog $CP3 expected 17 fields, got {len(parts)}")
+        if len(parts) not in (17, 18):
+            raise PacketParseError(f"wearable $CP3 expected 17 or 18 fields, got {len(parts)}")
         self._verify_crc(parts)
         try:
-            return SensorSample(
-                timestamp_s=time.time(),
-                ms=int(parts[1]),
-                ir=-1,
-                red=-1,
-                analog_ppg_raw=float(parts[2]),
-                ppg_mode="analog",
-                gsr_raw=int(float(parts[3])),
-                ax_g=float(parts[4]),
-                ay_g=float(parts[5]),
-                az_g=float(parts[6]),
-                gx_dps=float(parts[7]),
-                gy_dps=float(parts[8]),
-                gz_dps=float(parts[9]),
-                temp_c=float(parts[10]),
-                temp1_c=float("nan"),
-                room_temp_c=float(parts[11]),
-                humidity_pct=float(parts[12]),
-                pressure_hpa=float(parts[13]),
-                lux=float(parts[14]),
-                ecg_raw=-1,
-                fsr_raw=-1,
-                mic_raw=-1,
-                mic_rms=0.0,
-                mic_pitch_hz=0.0,
-                buttons=0,
-                status=int(float(parts[15])),
-                source="serial-wearable-analog",
-            )
+            if len(parts) == 18:
+                return SensorSample(
+                    timestamp_s=time.time(),
+                    ms=_safe_int(parts[1]),
+                    ir=_safe_int(parts[2]),
+                    red=_safe_int(parts[3]),
+                    analog_ppg_raw=None,
+                    ppg_mode="digital_max30102",
+                    gsr_raw=_safe_int(parts[4]),
+                    ax_g=_safe_float(parts[5]),
+                    ay_g=_safe_float(parts[6]),
+                    az_g=_safe_float(parts[7]),
+                    gx_dps=_safe_float(parts[8]),
+                    gy_dps=_safe_float(parts[9]),
+                    gz_dps=_safe_float(parts[10]),
+                    temp_c=_safe_float(parts[11]),
+                    temp1_c=float("nan"),
+                    room_temp_c=_safe_float(parts[12]),
+                    humidity_pct=_safe_float(parts[13]),
+                    pressure_hpa=_safe_float(parts[14]),
+                    lux=_safe_float(parts[15]),
+                    ecg_raw=-1,
+                    fsr_raw=-1,
+                    mic_raw=-1,
+                    mic_rms=0.0,
+                    mic_pitch_hz=0.0,
+                    buttons=0,
+                    status=_safe_int(parts[16]),
+                    source="serial-wearable-max30102",
+                )
+            else:
+                val = _safe_float(parts[2], default=0.0)
+                is_digital = val > 4095.0
+                return SensorSample(
+                    timestamp_s=time.time(),
+                    ms=_safe_int(parts[1]),
+                    ir=_safe_int(val) if is_digital else -1,
+                    red=_safe_int(val) if is_digital else -1,
+                    analog_ppg_raw=None if is_digital else val,
+                    ppg_mode="digital_max30102" if is_digital else "analog",
+                    gsr_raw=_safe_int(parts[3]),
+                    ax_g=_safe_float(parts[4]),
+                    ay_g=_safe_float(parts[5]),
+                    az_g=_safe_float(parts[6]),
+                    gx_dps=_safe_float(parts[7]),
+                    gy_dps=_safe_float(parts[8]),
+                    gz_dps=_safe_float(parts[9]),
+                    temp_c=_safe_float(parts[10]),
+                    temp1_c=float("nan"),
+                    room_temp_c=_safe_float(parts[11]),
+                    humidity_pct=_safe_float(parts[12]),
+                    pressure_hpa=_safe_float(parts[13]),
+                    lux=_safe_float(parts[14]),
+                    ecg_raw=-1,
+                    fsr_raw=-1,
+                    mic_raw=-1,
+                    mic_rms=0.0,
+                    mic_pitch_hz=0.0,
+                    buttons=0,
+                    status=_safe_int(parts[15]),
+                    source="serial-wearable-max30102" if is_digital else "serial-wearable-analog",
+                )
         except (ValueError, IndexError) as exc:
             raise PacketParseError(f"numeric conversion failed: {exc}") from exc
 
@@ -155,29 +207,29 @@ class PacketParser:
         try:
             return SensorSample(
                 timestamp_s=time.time(),
-                ms=int(parts[1]),
-                ir=int(float(parts[2])),
-                red=int(float(parts[3])),
-                ax_g=float(parts[4]),
-                ay_g=float(parts[5]),
-                az_g=float(parts[6]),
-                gx_dps=float(parts[7]),
-                gy_dps=float(parts[8]),
-                gz_dps=float(parts[9]),
-                temp_c=float(parts[10]),
-                temp1_c=float(parts[11]),
-                gsr_raw=int(float(parts[12])),
-                mic_raw=int(float(parts[13])),
-                mic_rms=float(parts[14]),
-                mic_pitch_hz=float(parts[15]),
-                ecg_raw=int(float(parts[16])),
-                fsr_raw=int(float(parts[17])),
-                lux=float(parts[18]),
-                room_temp_c=float(parts[19]),
-                humidity_pct=float(parts[20]),
-                pressure_hpa=float(parts[21]),
-                buttons=int(float(parts[22])),
-                status=int(float(parts[23])),
+                ms=_safe_int(parts[1]),
+                ir=_safe_int(parts[2]),
+                red=_safe_int(parts[3]),
+                ax_g=_safe_float(parts[4]),
+                ay_g=_safe_float(parts[5]),
+                az_g=_safe_float(parts[6]),
+                gx_dps=_safe_float(parts[7]),
+                gy_dps=_safe_float(parts[8]),
+                gz_dps=_safe_float(parts[9]),
+                temp_c=_safe_float(parts[10]),
+                temp1_c=_safe_float(parts[11]),
+                gsr_raw=_safe_int(parts[12]),
+                mic_raw=_safe_int(parts[13], -1),
+                mic_rms=_safe_float(parts[14], 0.0),
+                mic_pitch_hz=_safe_float(parts[15], 0.0),
+                ecg_raw=_safe_int(parts[16], -1),
+                fsr_raw=_safe_int(parts[17], -1),
+                lux=_safe_float(parts[18]),
+                room_temp_c=_safe_float(parts[19]),
+                humidity_pct=_safe_float(parts[20]),
+                pressure_hpa=_safe_float(parts[21]),
+                buttons=_safe_int(parts[22]),
+                status=_safe_int(parts[23]),
                 source="serial-usb",
             )
         except (ValueError, IndexError) as exc:

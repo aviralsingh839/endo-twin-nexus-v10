@@ -1,4 +1,7 @@
-# 02 - System Architecture - V8.3+
+# 02 - System Architecture - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
+
+> **Architecture Paradigm:** Sense → Model → Predict → Personalize
+> **Core Compute:** ESP32-S3 (240MHz) Wearable Pod + Offline Python/PySide6 Edge Engine + Local SQLite (Zero Cloud)
 
 ## Overview
 Preserves ALL V8.3 functionality, adds modular layers.

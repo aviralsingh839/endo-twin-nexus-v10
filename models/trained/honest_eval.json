@@ -1,0 +1,758 @@
+{
+  "evaluation_protocol": {
+    "name": "Repeated Stratified 5x5 Cross-Validation with Nested CV and Pipeline Isolation",
+    "description": "Leakage-free clinical evaluation protocol. All imputation, scaling, hyperparameter tuning, and probability calibration occur strictly inside training folds.",
+    "dataset_path": "/home/aviralsingh/Pictures/copy of endo twin/data/public/PCOS_data.csv",
+    "total_real_patients": 541,
+    "pcos_positive_count": 177,
+    "pcos_negative_count": 364,
+    "observed_cohort_prevalence": 0.3272,
+    "n_splits": 5,
+    "n_repeats": 5,
+    "total_folds": 25,
+    "random_state": 42,
+    "n_bootstrap_iterations": 1000,
+    "evaluation_timestamp": "2026-11-16 10:00:56 UTC",
+    "environment": {
+      "python_version": "3.14.9",
+      "system": "Linux",
+      "scikit_learn_version": "1.9.1",
+      "numpy_version": "2.5.4",
+      "pandas_version": "2.3.3"
+    }
+  },
+  "verdict_gate_criteria": {
+    "min_roc_auc": 0.75,
+    "min_sensitivity_at_90_specificity": 0.6,
+    "max_expected_calibration_error": 0.1,
+    "min_roc_auc_ci_lower": 0.7,
+    "rule": "PASS only if all 4 criteria are satisfied; otherwise NOT VALIDATED. Accuracy alone is never used."
+  },
+  "tiers": {
+    "tier_a": {
+      "tier_key": "tier_a",
+      "tier_name": "Tier A: Wearable-Feasible + Clinical Symptoms",
+      "description": "Wearable vitals (HR, BP, BMI, WHR) and clinical symptom survey. Zero blood draws or ultrasound.",
+      "feasibility": "Consumer Wearable + Digital Check-in",
+      "feature_count": 15,
+      "features": [
+        "Age (yrs)",
+        "BMI",
+        "Pulse rate(bpm)",
+        "BP _Systolic (mmHg)",
+        "BP _Diastolic (mmHg)",
+        "Waist:Hip Ratio",
+        "Cycle(R/I)",
+        "Cycle length(days)",
+        "hair growth(Y/N)",
+        "Pimples(Y/N)",
+        "Hair loss(Y/N)",
+        "Skin darkening (Y/N)",
+        "Weight gain(Y/N)",
+        "Reg.Exercise(Y/N)",
+        "Fast food (Y/N)"
+      ],
+      "models": {
+        "logistic_regression": {
+          "model_name": "logistic_regression",
+          "calibration_methods_selected": {
+            "sigmoid": 25
+          },
+          "metrics": {
+            "roc_auc": {
+              "mean": 0.8778,
+              "ci_lower": 0.8631,
+              "ci_upper": 0.8921
+            },
+            "pr_auc": {
+              "mean": 0.7961,
+              "ci_lower": 0.7684,
+              "ci_upper": 0.8219
+            },
+            "balanced_accuracy": {
+              "mean": 0.7905,
+              "ci_lower": 0.7741,
+              "ci_upper": 0.8083
+            },
+            "sensitivity_at_90_specificity": {
+              "mean": 0.7017,
+              "ci_lower": 0.6571,
+              "ci_upper": 0.7387
+            },
+            "specificity_at_90_sensitivity": {
+              "mean": 0.5731,
+              "ci_lower": 0.489,
+              "ci_upper": 0.6589
+            },
+            "brier_score": {
+              "mean": 0.1252,
+              "ci_lower": 0.1171,
+              "ci_upper": 0.1334
+            },
+            "expected_calibration_error": {
+              "mean": 0.0291,
+              "ci_lower": 0.0229,
+              "ci_upper": 0.0462
+            },
+            "ppv_at_10pct_prevalence": {
+              "mean": 0.4581,
+              "ci_lower": 0.4236,
+              "ci_upper": 0.5014
+            },
+            "npv_at_10pct_prevalence": {
+              "mean": 0.9612,
+              "ci_lower": 0.9578,
+              "ci_upper": 0.9648
+            },
+            "ppv_at_20pct_prevalence": {
+              "mean": 0.6554,
+              "ci_lower": 0.6231,
+              "ci_upper": 0.6935
+            },
+            "npv_at_20pct_prevalence": {
+              "mean": 0.9168,
+              "ci_lower": 0.9098,
+              "ci_upper": 0.9241
+            }
+          },
+          "gate_evaluation": {
+            "auc_ge_0_75": true,
+            "sens_at_90_spec_ge_0_60": true,
+            "ece_le_0_10": true,
+            "auc_ci_lower_gt_0_70": true
+          },
+          "verdict": "PASS"
+        },
+        "gradient_boosting": {
+          "model_name": "gradient_boosting",
+          "calibration_methods_selected": {
+            "sigmoid": 25
+          },
+          "metrics": {
+            "roc_auc": {
+              "mean": 0.8709,
+              "ci_lower": 0.8562,
+              "ci_upper": 0.8858
+            },
+            "pr_auc": {
+              "mean": 0.782,
+              "ci_lower": 0.7533,
+              "ci_upper": 0.8089
+            },
+            "balanced_accuracy": {
+              "mean": 0.77,
+              "ci_lower": 0.7533,
+              "ci_upper": 0.7874
+            },
+            "sensitivity_at_90_specificity": {
+              "mean": 0.6644,
+              "ci_lower": 0.621,
+              "ci_upper": 0.7053
+            },
+            "specificity_at_90_sensitivity": {
+              "mean": 0.6132,
+              "ci_lower": 0.5352,
+              "ci_upper": 0.6901
+            },
+            "brier_score": {
+              "mean": 0.1314,
+              "ci_lower": 0.1237,
+              "ci_upper": 0.1393
+            },
+            "expected_calibration_error": {
+              "mean": 0.043,
+              "ci_lower": 0.0343,
+              "ci_upper": 0.0587
+            },
+            "ppv_at_10pct_prevalence": {
+              "mean": 0.4681,
+              "ci_lower": 0.4293,
+              "ci_upper": 0.5197
+            },
+            "npv_at_10pct_prevalence": {
+              "mean": 0.956,
+              "ci_lower": 0.9525,
+              "ci_upper": 0.9597
+            },
+            "ppv_at_20pct_prevalence": {
+              "mean": 0.6645,
+              "ci_lower": 0.6286,
+              "ci_upper": 0.7088
+            },
+            "npv_at_20pct_prevalence": {
+              "mean": 0.9062,
+              "ci_lower": 0.8991,
+              "ci_upper": 0.9136
+            }
+          },
+          "gate_evaluation": {
+            "auc_ge_0_75": true,
+            "sens_at_90_spec_ge_0_60": true,
+            "ece_le_0_10": true,
+            "auc_ci_lower_gt_0_70": true
+          },
+          "verdict": "PASS"
+        },
+        "soft_voting_ensemble": {
+          "model_name": "soft_voting_ensemble",
+          "calibration_methods_selected": {
+            "sigmoid": 25
+          },
+          "metrics": {
+            "roc_auc": {
+              "mean": 0.8842,
+              "ci_lower": 0.8706,
+              "ci_upper": 0.8982
+            },
+            "pr_auc": {
+              "mean": 0.789,
+              "ci_lower": 0.7599,
+              "ci_upper": 0.8178
+            },
+            "balanced_accuracy": {
+              "mean": 0.7834,
+              "ci_lower": 0.7661,
+              "ci_upper": 0.8014
+            },
+            "sensitivity_at_90_specificity": {
+              "mean": 0.6994,
+              "ci_lower": 0.6486,
+              "ci_upper": 0.7416
+            },
+            "specificity_at_90_sensitivity": {
+              "mean": 0.6385,
+              "ci_lower": 0.5944,
+              "ci_upper": 0.7142
+            },
+            "brier_score": {
+              "mean": 0.1242,
+              "ci_lower": 0.116,
+              "ci_upper": 0.1324
+            },
+            "expected_calibration_error": {
+              "mean": 0.0318,
+              "ci_lower": 0.0277,
+              "ci_upper": 0.0488
+            },
+            "ppv_at_10pct_prevalence": {
+              "mean": 0.4596,
+              "ci_lower": 0.4243,
+              "ci_upper": 0.5061
+            },
+            "npv_at_10pct_prevalence": {
+              "mean": 0.9594,
+              "ci_lower": 0.9559,
+              "ci_upper": 0.9631
+            },
+            "ppv_at_20pct_prevalence": {
+              "mean": 0.6568,
+              "ci_lower": 0.6238,
+              "ci_upper": 0.6975
+            },
+            "npv_at_20pct_prevalence": {
+              "mean": 0.9132,
+              "ci_lower": 0.9059,
+              "ci_upper": 0.9207
+            }
+          },
+          "gate_evaluation": {
+            "auc_ge_0_75": true,
+            "sens_at_90_spec_ge_0_60": true,
+            "ece_le_0_10": true,
+            "auc_ci_lower_gt_0_70": true
+          },
+          "verdict": "PASS"
+        }
+      }
+    },
+    "tier_b": {
+      "tier_key": "tier_b",
+      "tier_name": "Tier B: Tier A + Laboratory Biomarkers",
+      "description": "Tier A features combined with clinical laboratory serum tests (AMH, LH, FSH, TSH, PRL, RBS, Vit D3).",
+      "feasibility": "Wearable + Laboratory Blood Panel",
+      "feature_count": 22,
+      "features": [
+        "Age (yrs)",
+        "BMI",
+        "Pulse rate(bpm)",
+        "BP _Systolic (mmHg)",
+        "BP _Diastolic (mmHg)",
+        "Waist:Hip Ratio",
+        "Cycle(R/I)",
+        "Cycle length(days)",
+        "hair growth(Y/N)",
+        "Pimples(Y/N)",
+        "Hair loss(Y/N)",
+        "Skin darkening (Y/N)",
+        "Weight gain(Y/N)",
+        "Reg.Exercise(Y/N)",
+        "Fast food (Y/N)",
+        "AMH(ng/mL)",
+        "LH(mIU/mL)",
+        "FSH(mIU/mL)",
+        "TSH (mIU/L)",
+        "PRL(ng/mL)",
+        "RBS(mg/dl)",
+        "Vit D3 (ng/mL)"
+      ],
+      "models": {
+        "logistic_regression": {
+          "model_name": "logistic_regression",
+          "calibration_methods_selected": {
+            "sigmoid": 25
+          },
+          "metrics": {
+            "roc_auc": {
+              "mean": 0.8746,
+              "ci_lower": 0.8592,
+              "ci_upper": 0.8892
+            },
+            "pr_auc": {
+              "mean": 0.7924,
+              "ci_lower": 0.7637,
+              "ci_upper": 0.8207
+            },
+            "balanced_accuracy": {
+              "mean": 0.7879,
+              "ci_lower": 0.7709,
+              "ci_upper": 0.8048
+            },
+            "sensitivity_at_90_specificity": {
+              "mean": 0.6972,
+              "ci_lower": 0.6539,
+              "ci_upper": 0.731
+            },
+            "specificity_at_90_sensitivity": {
+              "mean": 0.5896,
+              "ci_lower": 0.5045,
+              "ci_upper": 0.6796
+            },
+            "brier_score": {
+              "mean": 0.1274,
+              "ci_lower": 0.1195,
+              "ci_upper": 0.1355
+            },
+            "expected_calibration_error": {
+              "mean": 0.0317,
+              "ci_lower": 0.0282,
+              "ci_upper": 0.0489
+            },
+            "ppv_at_10pct_prevalence": {
+              "mean": 0.4716,
+              "ci_lower": 0.433,
+              "ci_upper": 0.5164
+            },
+            "npv_at_10pct_prevalence": {
+              "mean": 0.9602,
+              "ci_lower": 0.9567,
+              "ci_upper": 0.9637
+            },
+            "ppv_at_20pct_prevalence": {
+              "mean": 0.6676,
+              "ci_lower": 0.6321,
+              "ci_upper": 0.7061
+            },
+            "npv_at_20pct_prevalence": {
+              "mean": 0.9147,
+              "ci_lower": 0.9076,
+              "ci_upper": 0.922
+            }
+          },
+          "gate_evaluation": {
+            "auc_ge_0_75": true,
+            "sens_at_90_spec_ge_0_60": true,
+            "ece_le_0_10": true,
+            "auc_ci_lower_gt_0_70": true
+          },
+          "verdict": "PASS"
+        },
+        "gradient_boosting": {
+          "model_name": "gradient_boosting",
+          "calibration_methods_selected": {
+            "sigmoid": 25
+          },
+          "metrics": {
+            "roc_auc": {
+              "mean": 0.8778,
+              "ci_lower": 0.8631,
+              "ci_upper": 0.8919
+            },
+            "pr_auc": {
+              "mean": 0.7747,
+              "ci_lower": 0.745,
+              "ci_upper": 0.8029
+            },
+            "balanced_accuracy": {
+              "mean": 0.7659,
+              "ci_lower": 0.7482,
+              "ci_upper": 0.7824
+            },
+            "sensitivity_at_90_specificity": {
+              "mean": 0.6452,
+              "ci_lower": 0.6093,
+              "ci_upper": 0.694
+            },
+            "specificity_at_90_sensitivity": {
+              "mean": 0.6659,
+              "ci_lower": 0.6168,
+              "ci_upper": 0.7016
+            },
+            "brier_score": {
+              "mean": 0.1325,
+              "ci_lower": 0.1251,
+              "ci_upper": 0.1397
+            },
+            "expected_calibration_error": {
+              "mean": 0.0493,
+              "ci_lower": 0.0411,
+              "ci_upper": 0.0648
+            },
+            "ppv_at_10pct_prevalence": {
+              "mean": 0.4515,
+              "ci_lower": 0.4141,
+              "ci_upper": 0.4979
+            },
+            "npv_at_10pct_prevalence": {
+              "mean": 0.9554,
+              "ci_lower": 0.9517,
+              "ci_upper": 0.9588
+            },
+            "ppv_at_20pct_prevalence": {
+              "mean": 0.6494,
+              "ci_lower": 0.6139,
+              "ci_upper": 0.6905
+            },
+            "npv_at_20pct_prevalence": {
+              "mean": 0.9049,
+              "ci_lower": 0.8975,
+              "ci_upper": 0.9118
+            }
+          },
+          "gate_evaluation": {
+            "auc_ge_0_75": true,
+            "sens_at_90_spec_ge_0_60": true,
+            "ece_le_0_10": true,
+            "auc_ci_lower_gt_0_70": true
+          },
+          "verdict": "PASS"
+        },
+        "soft_voting_ensemble": {
+          "model_name": "soft_voting_ensemble",
+          "calibration_methods_selected": {
+            "sigmoid": 25
+          },
+          "metrics": {
+            "roc_auc": {
+              "mean": 0.8844,
+              "ci_lower": 0.8703,
+              "ci_upper": 0.8977
+            },
+            "pr_auc": {
+              "mean": 0.7801,
+              "ci_lower": 0.7501,
+              "ci_upper": 0.8109
+            },
+            "balanced_accuracy": {
+              "mean": 0.7806,
+              "ci_lower": 0.7637,
+              "ci_upper": 0.7985
+            },
+            "sensitivity_at_90_specificity": {
+              "mean": 0.6734,
+              "ci_lower": 0.6289,
+              "ci_upper": 0.7203
+            },
+            "specificity_at_90_sensitivity": {
+              "mean": 0.6835,
+              "ci_lower": 0.6481,
+              "ci_upper": 0.7243
+            },
+            "brier_score": {
+              "mean": 0.1273,
+              "ci_lower": 0.1193,
+              "ci_upper": 0.1351
+            },
+            "expected_calibration_error": {
+              "mean": 0.041,
+              "ci_lower": 0.0327,
+              "ci_upper": 0.056
+            },
+            "ppv_at_10pct_prevalence": {
+              "mean": 0.452,
+              "ci_lower": 0.415,
+              "ci_upper": 0.4994
+            },
+            "npv_at_10pct_prevalence": {
+              "mean": 0.959,
+              "ci_lower": 0.9555,
+              "ci_upper": 0.9627
+            },
+            "ppv_at_20pct_prevalence": {
+              "mean": 0.6499,
+              "ci_lower": 0.6148,
+              "ci_upper": 0.6918
+            },
+            "npv_at_20pct_prevalence": {
+              "mean": 0.9122,
+              "ci_lower": 0.9051,
+              "ci_upper": 0.9197
+            }
+          },
+          "gate_evaluation": {
+            "auc_ge_0_75": true,
+            "sens_at_90_spec_ge_0_60": true,
+            "ece_le_0_10": true,
+            "auc_ci_lower_gt_0_70": true
+          },
+          "verdict": "PASS"
+        }
+      }
+    },
+    "tier_c": {
+      "tier_key": "tier_c",
+      "tier_name": "Tier C: Tier B + Ultrasound Morphology",
+      "description": "Tier B features combined with transvaginal / pelvic ultrasound antral follicle counts and endometrium.",
+      "feasibility": "Full Multimodal Specialist Diagnostic Cohort",
+      "feature_count": 25,
+      "features": [
+        "Age (yrs)",
+        "BMI",
+        "Pulse rate(bpm)",
+        "BP _Systolic (mmHg)",
+        "BP _Diastolic (mmHg)",
+        "Waist:Hip Ratio",
+        "Cycle(R/I)",
+        "Cycle length(days)",
+        "hair growth(Y/N)",
+        "Pimples(Y/N)",
+        "Hair loss(Y/N)",
+        "Skin darkening (Y/N)",
+        "Weight gain(Y/N)",
+        "Reg.Exercise(Y/N)",
+        "Fast food (Y/N)",
+        "AMH(ng/mL)",
+        "LH(mIU/mL)",
+        "FSH(mIU/mL)",
+        "TSH (mIU/L)",
+        "PRL(ng/mL)",
+        "RBS(mg/dl)",
+        "Vit D3 (ng/mL)",
+        "Follicle No. (L)",
+        "Follicle No. (R)",
+        "Endometrium (mm)"
+      ],
+      "models": {
+        "logistic_regression": {
+          "model_name": "logistic_regression",
+          "calibration_methods_selected": {
+            "sigmoid": 25
+          },
+          "metrics": {
+            "roc_auc": {
+              "mean": 0.948,
+              "ci_lower": 0.9379,
+              "ci_upper": 0.9579
+            },
+            "pr_auc": {
+              "mean": 0.919,
+              "ci_lower": 0.903,
+              "ci_upper": 0.9338
+            },
+            "balanced_accuracy": {
+              "mean": 0.8636,
+              "ci_lower": 0.8485,
+              "ci_upper": 0.8796
+            },
+            "sensitivity_at_90_specificity": {
+              "mean": 0.8791,
+              "ci_lower": 0.8544,
+              "ci_upper": 0.9071
+            },
+            "specificity_at_90_sensitivity": {
+              "mean": 0.8742,
+              "ci_lower": 0.8379,
+              "ci_upper": 0.907
+            },
+            "brier_score": {
+              "mean": 0.0779,
+              "ci_lower": 0.0712,
+              "ci_upper": 0.0841
+            },
+            "expected_calibration_error": {
+              "mean": 0.0447,
+              "ci_lower": 0.0374,
+              "ci_upper": 0.0562
+            },
+            "ppv_at_10pct_prevalence": {
+              "mean": 0.6531,
+              "ci_lower": 0.6098,
+              "ci_upper": 0.7031
+            },
+            "npv_at_10pct_prevalence": {
+              "mean": 0.9742,
+              "ci_lower": 0.9712,
+              "ci_upper": 0.9775
+            },
+            "ppv_at_20pct_prevalence": {
+              "mean": 0.809,
+              "ci_lower": 0.7786,
+              "ci_upper": 0.842
+            },
+            "npv_at_20pct_prevalence": {
+              "mean": 0.9438,
+              "ci_lower": 0.9374,
+              "ci_upper": 0.9508
+            }
+          },
+          "gate_evaluation": {
+            "auc_ge_0_75": true,
+            "sens_at_90_spec_ge_0_60": true,
+            "ece_le_0_10": true,
+            "auc_ci_lower_gt_0_70": true
+          },
+          "verdict": "PASS"
+        },
+        "gradient_boosting": {
+          "model_name": "gradient_boosting",
+          "calibration_methods_selected": {
+            "sigmoid": 25
+          },
+          "metrics": {
+            "roc_auc": {
+              "mean": 0.9521,
+              "ci_lower": 0.9437,
+              "ci_upper": 0.9604
+            },
+            "pr_auc": {
+              "mean": 0.9166,
+              "ci_lower": 0.9015,
+              "ci_upper": 0.9318
+            },
+            "balanced_accuracy": {
+              "mean": 0.8748,
+              "ci_lower": 0.8609,
+              "ci_upper": 0.8892
+            },
+            "sensitivity_at_90_specificity": {
+              "mean": 0.8757,
+              "ci_lower": 0.846,
+              "ci_upper": 0.899
+            },
+            "specificity_at_90_sensitivity": {
+              "mean": 0.8544,
+              "ci_lower": 0.8051,
+              "ci_upper": 0.8988
+            },
+            "brier_score": {
+              "mean": 0.0798,
+              "ci_lower": 0.0733,
+              "ci_upper": 0.0859
+            },
+            "expected_calibration_error": {
+              "mean": 0.0516,
+              "ci_lower": 0.0426,
+              "ci_upper": 0.063
+            },
+            "ppv_at_10pct_prevalence": {
+              "mean": 0.6282,
+              "ci_lower": 0.5847,
+              "ci_upper": 0.6722
+            },
+            "npv_at_10pct_prevalence": {
+              "mean": 0.9773,
+              "ci_lower": 0.9745,
+              "ci_upper": 0.9806
+            },
+            "ppv_at_20pct_prevalence": {
+              "mean": 0.7918,
+              "ci_lower": 0.76,
+              "ci_upper": 0.8219
+            },
+            "npv_at_20pct_prevalence": {
+              "mean": 0.9504,
+              "ci_lower": 0.9443,
+              "ci_upper": 0.9573
+            }
+          },
+          "gate_evaluation": {
+            "auc_ge_0_75": true,
+            "sens_at_90_spec_ge_0_60": true,
+            "ece_le_0_10": true,
+            "auc_ci_lower_gt_0_70": true
+          },
+          "verdict": "PASS"
+        },
+        "soft_voting_ensemble": {
+          "model_name": "soft_voting_ensemble",
+          "calibration_methods_selected": {
+            "sigmoid": 25
+          },
+          "metrics": {
+            "roc_auc": {
+              "mean": 0.9569,
+              "ci_lower": 0.949,
+              "ci_upper": 0.9648
+            },
+            "pr_auc": {
+              "mean": 0.9248,
+              "ci_lower": 0.9098,
+              "ci_upper": 0.9394
+            },
+            "balanced_accuracy": {
+              "mean": 0.888,
+              "ci_lower": 0.8749,
+              "ci_upper": 0.9016
+            },
+            "sensitivity_at_90_specificity": {
+              "mean": 0.8859,
+              "ci_lower": 0.8627,
+              "ci_upper": 0.9083
+            },
+            "specificity_at_90_sensitivity": {
+              "mean": 0.8769,
+              "ci_lower": 0.8355,
+              "ci_upper": 0.9142
+            },
+            "brier_score": {
+              "mean": 0.0724,
+              "ci_lower": 0.0657,
+              "ci_upper": 0.0786
+            },
+            "expected_calibration_error": {
+              "mean": 0.0411,
+              "ci_lower": 0.0364,
+              "ci_upper": 0.0534
+            },
+            "ppv_at_10pct_prevalence": {
+              "mean": 0.6381,
+              "ci_lower": 0.597,
+              "ci_upper": 0.6858
+            },
+            "npv_at_10pct_prevalence": {
+              "mean": 0.9803,
+              "ci_lower": 0.9774,
+              "ci_upper": 0.9832
+            },
+            "ppv_at_20pct_prevalence": {
+              "mean": 0.7987,
+              "ci_lower": 0.7692,
+              "ci_upper": 0.8308
+            },
+            "npv_at_20pct_prevalence": {
+              "mean": 0.9567,
+              "ci_lower": 0.9506,
+              "ci_upper": 0.9629
+            }
+          },
+          "gate_evaluation": {
+            "auc_ge_0_75": true,
+            "sens_at_90_spec_ge_0_60": true,
+            "ece_le_0_10": true,
+            "auc_ci_lower_gt_0_70": true
+          },
+          "verdict": "PASS"
+        }
+      }
+    }
+  }
+}

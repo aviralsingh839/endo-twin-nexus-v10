@@ -1,0 +1,117 @@
+{
+  "timestamp": 1791144035.4775872,
+  "algorithm": "ensemble",
+  "source_dataset": "clinical_model_training_sample.json",
+  "n_samples": 541,
+  "n_features": 14,
+  "feature_columns": [
+    "age",
+    "weight_kg",
+    "height_cm",
+    "bmi",
+    "pulse_rate_bpm",
+    "respiratory_rate",
+    "cycle_irregular",
+    "cycle_length_days",
+    "fasting_glucose_mg_dl",
+    "systolic_bp",
+    "diastolic_bp",
+    "hrv_rmssd_ms",
+    "skin_temp_c",
+    "activity_level"
+  ],
+  "detection": {
+    "accuracy": 0.9191176470588235,
+    "balanced_accuracy": 0.9046442687747036,
+    "precision": 0.8837209302325582,
+    "recall": 0.8636363636363636,
+    "specificity": 0.9456521739130435,
+    "f1_score": 0.8735632183908046,
+    "roc_auc": 0.9666501976284585,
+    "confusion_matrix": {
+      "tn": 87,
+      "fp": 5,
+      "fn": 6,
+      "tp": 38
+    },
+    "is_accurate": true,
+    "verdict": "ACCURATE",
+    "summary": "Condition Detection is ACCURATE on unseen holdout test data (91.9% accuracy, 0.967 ROC-AUC, 86.4% sensitivity, 94.6% specificity).",
+    "n_train": 405,
+    "n_test": 136
+  },
+  "complications": {
+    "domains": [
+      {
+        "id": "glycemic_complication",
+        "name": "Glycemic / Metabolic (Insulin Resistance)",
+        "description": "Fasting glucose or RBS >= 105 mg/dL, impaired glucose regulation",
+        "accuracy": 1.0,
+        "roc_auc": 1.0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "precision": 1.0,
+        "f1_score": 1.0,
+        "is_accurate": true,
+        "verdict": "ACCURATE"
+      },
+      {
+        "id": "cardiovascular_complication",
+        "name": "Cardiovascular / Blood Pressure",
+        "description": "Systolic BP >= 125, Diastolic BP >= 82 mmHg or resting tachycardia >= 82 bpm",
+        "accuracy": 0.9852941176470589,
+        "roc_auc": 0.9949874686716791,
+        "sensitivity": 0.6666666666666666,
+        "specificity": 0.9924812030075187,
+        "precision": 0.6666666666666666,
+        "f1_score": 0.6666666666666666,
+        "is_accurate": true,
+        "verdict": "ACCURATE"
+      },
+      {
+        "id": "metabolic_complication",
+        "name": "Metabolic Homeostasis (Weight / Adiposity)",
+        "description": "BMI >= 25.0 kg/m\u00b2 or clinical central adiposity weight gain",
+        "accuracy": 0.9926470588235294,
+        "roc_auc": 1.0,
+        "sensitivity": 1.0,
+        "specificity": 0.9871794871794872,
+        "precision": 0.9830508474576272,
+        "f1_score": 0.9914529914529915,
+        "is_accurate": true,
+        "verdict": "ACCURATE"
+      },
+      {
+        "id": "cycle_complication",
+        "name": "Endometrial / Cycle Dysfunction",
+        "description": "Prolonged amenorrhea / oligomenorrhea (cycle > 35 days or marked irregularity)",
+        "accuracy": 1.0,
+        "roc_auc": 1.0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "precision": 1.0,
+        "f1_score": 1.0,
+        "is_accurate": true,
+        "verdict": "ACCURATE"
+      },
+      {
+        "id": "autonomic_complication",
+        "name": "Autonomic / Sleep-Stress Strain",
+        "description": "Sympathovagal imbalance (stress index >= 50, low HRV RMSSD <= 35 ms, or pulse >= 80 bpm)",
+        "accuracy": 0.9264705882352942,
+        "roc_auc": 0.9773691654879774,
+        "sensitivity": 0.8857142857142857,
+        "specificity": 0.9405940594059405,
+        "precision": 0.8378378378378378,
+        "f1_score": 0.8611111111111112,
+        "is_accurate": true,
+        "verdict": "ACCURATE"
+      }
+    ],
+    "mean_accuracy": 0.9808823529411764,
+    "mean_roc_auc": 0.9944713268319314,
+    "is_accurate": true,
+    "verdict": "ACCURATE",
+    "summary": "Complication Detection across all 5 clinical domains is ACCURATE on holdout data (Average 98.1% accuracy, 0.994 ROC-AUC)."
+  }
+}

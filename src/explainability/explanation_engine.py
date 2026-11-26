@@ -129,6 +129,14 @@ class ExplanationEngine:
             f"- Stress index: {shared.stress_index:.0f}%",
             f"- Autonomic imbalance: {shared.autonomic_imbalance:.0f}%",
             f"- Recovery: {shared.recovery_score:.0f}%",
+            "",
+            "Environmental & Photoperiod (BME280 / BH1750 / MPU6050):",
+            f"- Room Temp: {shared.room_temp_c if shared.room_temp_c is not None else '—'}°C (Apparent: {shared.apparent_temp_c if shared.apparent_temp_c is not None else '—'}°C)",
+            f"- Humidity / Pressure: {shared.humidity_pct if shared.humidity_pct is not None else '—'}% RH / {shared.pressure_hpa if shared.pressure_hpa is not None else '—'} hPa",
+            f"- Thermal Gradient: {f'{shared.thermal_gradient_c:+.2f}°C' if shared.thermal_gradient_c is not None else '—'}",
+            f"- Ambient Light: {shared.ambient_lux if shared.ambient_lux is not None else '—'} lx (Night light score: {shared.night_light_exposure_score:.0f}%)",
+            f"- Actigraphy Restlessness: {shared.restlessness_score:.0f}%",
+            f"- Environmental Comfort: {shared.environmental_comfort_score:.0f}%",
         ]
         if shared.baseline_deviations:
             lines.append("")

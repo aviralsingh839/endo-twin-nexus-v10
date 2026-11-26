@@ -1,4 +1,4 @@
-# 07 - Ultrasound Module - V8.3+
+# 07 - Ultrasound Module - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Overview
 Preserves V8.3 ultrasound pipeline, no invented accuracy.

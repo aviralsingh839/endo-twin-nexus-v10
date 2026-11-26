@@ -1,4 +1,4 @@
-# 12 - Local Database - V8.3+
+# 12 - Local Database - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Overview
 Local-first, prefer SQLite, no cloud upload of private health data default.

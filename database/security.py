@@ -10,6 +10,7 @@ Security & Privacy Layer V8.3+
 - Role system PATIENT own data/measurements/results/manage/share, DOCTOR authorized patients/review/analysis/notes/reports, ADMIN prototype manage provider directory/system config/demo data/verification
 """
 import hashlib
+import os
 import secrets
 import json
 from pathlib import Path
@@ -19,8 +20,10 @@ from typing import Optional, Dict, Any
 try:
     from cryptography.fernet import Fernet
     FERNET_AVAILABLE = True
-except ImportError:
+    _FERNET_IMPORT_ERROR = None
+except ImportError as exc:
     FERNET_AVAILABLE = False
+    _FERNET_IMPORT_ERROR = exc
 
 class AuthManager:
     def __init__(self, db_path: Path):
@@ -30,7 +33,8 @@ class AuthManager:
     def hash_password(password: str, salt: Optional[str] = None) -> tuple:
         if salt is None:
             salt = secrets.token_hex(16)
-        hashed = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000).hex()
+        # PBKDF2-HMAC-SHA256 with 600,000 iterations for clinical-grade key derivation
+        hashed = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 600000).hex()
         return salt, hashed
 
     @staticmethod
@@ -40,39 +44,49 @@ class AuthManager:
 
 class EncryptionManager:
     """
-    Encrypted storage prototype.
-    Uses Fernet if available, else base64-like obfuscation with clear label PROTOTYPE.
+    Encrypted storage using authenticated Fernet (AES-128-CBC + HMAC-SHA256).
+    Fails closed if cryptography is missing (no silent insecure obfuscation fallback).
+    Key is stored outside the data folder, defaulting to ~/.config/endo_twin/chrono_fernet.key
+    (configurable via ENDO_TWIN_KEY_PATH environment variable).
     """
-    def __init__(self, key_path: Path):
-        self.key_path = key_path
-        self.key = None
-        if FERNET_AVAILABLE:
-            if key_path.exists():
-                self.key = key_path.read_bytes()
-            else:
-                self.key = Fernet.generate_key()
-                key_path.parent.mkdir(parents=True, exist_ok=True)
-                key_path.write_bytes(self.key)
-            self.fernet = Fernet(self.key)
+    DEFAULT_KEY_PATH = Path.home() / ".config" / "endo_twin" / "chrono_fernet.key"
+
+    def __init__(self, key_path: Optional[Path] = None):
+        if not FERNET_AVAILABLE:
+            raise RuntimeError(
+                "CRITICAL SECURITY ERROR: 'cryptography' library is required for EncryptionManager. "
+                "Failing closed: silent obfuscation fallback is strictly prohibited for clinical safety. "
+                "Please install cryptography via 'pip install cryptography'."
+            ) from _FERNET_IMPORT_ERROR
+
+        if key_path is not None:
+            self.key_path = Path(key_path)
         else:
-            self.fernet = None
+            env_key = os.environ.get("ENDO_TWIN_KEY_PATH")
+            self.key_path = Path(env_key) if env_key else self.DEFAULT_KEY_PATH
+
+        if self.key_path.exists():
+            self.key = self.key_path.read_bytes().strip()
+        else:
+            self.key = Fernet.generate_key()
+            self.key_path.parent.mkdir(parents=True, exist_ok=True)
+            self.key_path.write_bytes(self.key)
+            try:
+                self.key_path.chmod(0o600)
+            except Exception:
+                pass
+
+        self.fernet = Fernet(self.key)
 
     def encrypt(self, data: str) -> str:
-        if self.fernet:
-            return self.fernet.encrypt(data.encode()).decode()
-        else:
-            # Prototype fallback - NOT secure, labeled
-            import base64
-            return "PROTOTYPE_ENCRYPTED:" + base64.b64encode(data.encode()).decode()
+        if not self.fernet:
+            raise RuntimeError("CRITICAL SECURITY ERROR: Fernet instance is not initialized.")
+        return self.fernet.encrypt(data.encode("utf-8")).decode("utf-8")
 
     def decrypt(self, token: str) -> str:
-        if self.fernet:
-            return self.fernet.decrypt(token.encode()).decode()
-        else:
-            import base64
-            if token.startswith("PROTOTYPE_ENCRYPTED:"):
-                return base64.b64decode(token[len("PROTOTYPE_ENCRYPTED:"):].encode()).decode()
-            return token
+        if not self.fernet:
+            raise RuntimeError("CRITICAL SECURITY ERROR: Fernet instance is not initialized.")
+        return self.fernet.decrypt(token.encode("utf-8")).decode("utf-8")
 
 class RoleManager:
     ROLES = {
@@ -156,7 +170,7 @@ class DataPortabilityManager:
             'patient_id': patient_id,
             'data': data,
             'disclaimer': 'Research data export - not a medical diagnosis, controlled sharing, local-first',
-            'encryption': 'encrypted' if FERNET_AVAILABLE else 'prototype_obfuscation',
+            'encryption': 'fernet-aes128-cbc',
             'audit': 'logged'
         }
 

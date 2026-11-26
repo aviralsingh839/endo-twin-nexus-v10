@@ -35,13 +35,13 @@ class ModularSensorManager:
         self.mode = mode
         self.sensors: Dict[str, SensorDescriptor] = {
             "ppg": SensorDescriptor(
-                name="Analog PPG Sensor",
+                name="MAX30102 Optical PPG Sensor",
                 sensor_id="ppg",
-                pin_or_bus="GPIO4 (ADC1_CH3)",
+                pin_or_bus="I2C SDA: GPIO8, SCL: GPIO9 (0x57)",
                 power="3.3V",
-                protocol="Analog ADC",
+                protocol="I2C",
                 is_optional=False,
-                metrics=["hr_bpm", "rmssd_ms", "sdnn_ms", "ppg_quality"],
+                metrics=["hr_bpm", "rmssd_ms", "sdnn_ms", "spo2_pct", "ppg_quality"],
             ),
             "mpu6050": SensorDescriptor(
                 name="MPU6050 6-DoF IMU",
@@ -101,24 +101,25 @@ class ModularSensorManager:
         # Check PPG
         ppg = self.sensors["ppg"]
         ppg_val = getattr(sample, "analog_ppg_raw", None) or getattr(sample, "ir", None)
+        is_digital = getattr(sample, "ir", -1) > 0 or getattr(sample, "ppg_mode", "") == "digital_max30102"
         if ppg_val is not None and ppg_val > 0:
             ppg.detected = True
             ppg.last_sample_time = now
             ppg_q = feature_row.get("ppg_quality", 0.0) if feature_row else 0.8
             ppg.quality = float(ppg_q)
-            if status_int & (1 << 0):  # ST_PPG_LOW
-                ppg.status = "Low signal"
-                ppg.diagnostic = "Analog PPG detected, but signal amplitude is low. Check wrist placement."
+            if status_int & (1 << 0):  # ST_PPG_LOW / ABSENT
+                ppg.status = "No finger / Low signal"
+                ppg.diagnostic = "MAX30102 detected, but finger is absent or signal is low. Place finger over optical sensor." if is_digital else "Analog PPG detected, but signal amplitude is low. Check wrist placement."
             elif status_int & (1 << 1):  # ST_PPG_SAT
                 ppg.status = "Saturated"
-                ppg.diagnostic = "Analog PPG is saturated (ADC ceiling). Adjust sensor strap."
+                ppg.diagnostic = "MAX30102 optical sensor saturated. Reduce ambient light or adjust pressure." if is_digital else "Analog PPG is saturated (ADC ceiling). Adjust sensor strap."
             else:
                 ppg.status = "Active & Streaming"
-                ppg.diagnostic = f"PPG waveform valid. Signal quality: {int(ppg.quality * 100)}%"
+                ppg.diagnostic = f"MAX30102 optical plethysmogram valid. Signal quality: {int(ppg.quality * 100)}%" if is_digital else f"PPG waveform valid. Signal quality: {int(ppg.quality * 100)}%"
         else:
             ppg.detected = False
             ppg.status = "Sensor unavailable"
-            ppg.diagnostic = "Analog PPG sensor (GPIO4) not detected or disconnected."
+            ppg.diagnostic = "MAX30102 sensor (I2C 0x57) not detected or disconnected." if is_digital else "PPG sensor not detected or disconnected."
 
         # Check MPU6050
         mpu = self.sensors["mpu6050"]
@@ -162,7 +163,13 @@ class ModularSensorManager:
         # Check DS18B20 Skin Temp
         skin = self.sensors["ds18b20"]
         st = getattr(sample, "skin_temp_c", None) or getattr(sample, "temp_c", None)
-        if st is not None and math.isfinite(float(st)) and float(st) > 15.0:
+        if (
+            st is not None
+            and math.isfinite(float(st))
+            and 18.0 <= float(st) <= 44.0
+            and abs(float(st) - 85.0) > 0.5
+            and abs(float(st) - (-127.0)) > 0.5
+        ):
             skin.detected = True
             skin.status = "Active & Streaming"
             skin.last_sample_time = now
@@ -182,17 +189,23 @@ class ModularSensorManager:
         # Check BME280
         bme = self.sensors["bme280"]
         rt = getattr(sample, "room_temp_c", None)
-        if status_int & (1 << 8):
+        hum = getattr(sample, "humidity_pct", None)
+        pr = getattr(sample, "pressure_hpa", None)
+        has_bme_data = any(v is not None and math.isfinite(float(v)) for v in (rt, hum, pr))
+        if (status_int & (1 << 8)) and not has_bme_data:
             bme.detected = False
             bme.status = "Not connected"
-            bme.diagnostic = "Optional BME280 sensor not detected (I2C 0x76)."
+            bme.diagnostic = "Optional BME280 sensor not detected (I2C 0x76 / 0x77)."
             bme.quality = 0.0
-        elif rt is not None and math.isfinite(float(rt)) and float(rt) > -20.0:
+        elif has_bme_data:
             bme.detected = True
             bme.status = "Active & Streaming"
             bme.last_sample_time = now
             bme.quality = 1.0
-            bme.diagnostic = f"BME280 active: {float(rt):.1f}°C, {getattr(sample, 'humidity_pct', 0):.0f}% RH."
+            r_str = f"{float(rt):.1f}°C" if rt is not None and math.isfinite(float(rt)) else "—"
+            h_str = f"{float(hum):.0f}% RH" if hum is not None and math.isfinite(float(hum)) else "—"
+            p_str = f"{float(pr):.1f} hPa" if pr is not None and math.isfinite(float(pr)) else "—"
+            bme.diagnostic = f"BME280 active: {r_str}, {h_str}, {p_str}."
         else:
             bme.detected = False
             bme.status = "Not connected"

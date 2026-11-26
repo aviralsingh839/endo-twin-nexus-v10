@@ -6,6 +6,24 @@
 
 ---
 
+## 🏆 CBSE National Science Exhibition (2026–2027) Official Suite
+
+This project has been developed for the **CBSE Science Exhibition (Senior Category, Classes XI–XII)** under the sub-theme *Health, Hygiene & Biomedical Technologies / Digital Healthcare Innovations*.
+
+| Document | Purpose / Audience | Link |
+| :--- | :--- | :--- |
+| **Project Synopsis** | Official CBSE 2-3 page proforma entry | [**`01_CBSE_EXHIBITION_PROJECT_SYNOPSIS.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/01_CBSE_EXHIBITION_PROJECT_SYNOPSIS.md) |
+| **Investigatory Project File** | 13-Chapter Comprehensive Senior School Report | [**`02_CBSE_INVESTIGATORY_PROJECT_REPORT.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/02_CBSE_INVESTIGATORY_PROJECT_REPORT.md) |
+| **Scientific Research Paper** | IEEE-formatted publication-grade research paper | [**`03_RESEARCH_PAPER_ENDO_TWIN_NEXUS.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/03_RESEARCH_PAPER_ENDO_TWIN_NEXUS.md) |
+| **Development Progress History** | Chronological engineering evolution (V1.0 → V9.5) | [**`04_DEVELOPMENT_PROGRESS_HISTORY_COMPLETE.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/04_DEVELOPMENT_PROGRESS_HISTORY_COMPLETE.md) |
+| **Showcase & Presenter Guide** | Easy-language walkthrough, pitches, analogies & Q&A | [**`05_SHOWCASE_AND_PRESENTER_GUIDE.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/05_SHOWCASE_AND_PRESENTER_GUIDE.md) |
+| **Tri-Fold Display Board Plan** | 4ft × 3ft booth graphics, typography & table layout | [**`06_CBSE_EXHIBITION_TRIFOLD_DISPLAY_BOARD_PLAN.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/06_CBSE_EXHIBITION_TRIFOLD_DISPLAY_BOARD_PLAN.md) |
+| **Teacher Guide & Scoring Rubric** | 100-mark rubric alignment & NCERT curriculum links | [**`07_CBSE_TEACHER_AND_JUDGING_RUBRIC_GUIDE.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/07_CBSE_TEACHER_AND_JUDGING_RUBRIC_GUIDE.md) |
+| **Presentation Deck & Script** | 15-Slide Master Deck with word-for-word speaker notes | [**`08_PRESENTATION_SLIDES_AND_SPEAKER_SCRIPT.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/08_PRESENTATION_SLIDES_AND_SPEAKER_SCRIPT.md) |
+| **Documentation Master Index** | Executive summary & directory map | [**`docs/cbse_exhibition_2026_2027/README.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/README.md) |
+
+---
+
 ## 1. Project Overview
 
 **ENDO-TWIN NEXUS** is a local-first physiological modeling and digital twin ecosystem designed for non-invasive PCOS/PCOD risk pre-screening and longitudinal health monitoring.
@@ -81,23 +99,47 @@ Launch the master interactive console:
 ```
 
 ### Direct Launcher Commands:
-* **Patient Workstation:**
+* **Dedicated Patient Workstations (Per Disease Branch):**
   ```bash
-  ./START.sh patient
+  # 1. PCOS & Reproductive-Endocrine Patient Twin Cockpit:
+  ./START.sh patient-pcos
+  
+  # 2. Endometriosis & Adenomyosis Patient Lesion & Flare Cockpit:
+  ./START.sh patient-endo
+  
+  # 3. Type 2 Diabetes & Cardiometabolic Glycemic & HOMA-IR Cockpit:
+  ./START.sh patient-diabetes
+  
+  # 4. POTS & Autonomic Dysregulation Orthostatic Active Stand Cockpit:
+  ./START.sh patient-pots
+  
+  # 5. Thyroid & Basal Metabolism Diurnal Temperature & RMR Cockpit:
+  ./START.sh patient-thyroid
   ```
-* **Doctor Workstation:**
+* **Patient Workstation (Interactive Branch Picker & Live Auto-Detect):**
+  ```bash
+  ./START.sh patient             # General Live Auto-Detect
+  ./START.sh patient-demo        # Simulation Demo
+  ./START.sh patient <branch>    # Direct dynamic branch route
+  ```
+* **Doctor Workstation (Unified Multi-Branch Cockpit & Cross-Disease Roster):**
   ```bash
   ./START.sh doctor
+  ```
+* **Standalone AI Model Training Studio (Dedicated App):**
+  ```bash
+  ./START.sh model-trainer
+  # Or: ./LAUNCH/MODEL_TRAINER.sh
+  ```
+* **Unified Clinical & Engineering Workstation:**
+  ```bash
+  ./START.sh unified
   ```
 * **Self-Learning Personal Model:**
   ```bash
   ./START.sh self-learning
   ```
-* **Unified Workstation:**
-  ```bash
-  ./START.sh unified
-  ```
-* **Run Automated Tests:**
+* **Run Automated Tests (149/149 Tests Green):**
   ```bash
   ./START.sh test
   # Or directly via pytest:
@@ -106,17 +148,84 @@ Launch the master interactive console:
 
 ---
 
-## 5. Workstation Navigation Architecture
+## 5. Trained AI Screening Models & Honest Evaluation
 
-### Patient Workstation (8 Navigation Sections):
-1. **Dashboard:** Patient ID, baseline status, monitoring status, current measurements, overall trend, recent observations, wearable status, and quick actions.
+> **Clinical Evaluation Notice:** Retrospective, single-site public clinical cohort (`data/public/PCOS_data.csv`, $N=541$; 177 PCOS+, 364 Normal Controls). Intended strictly for non-invasive risk screening and clinical decision support under clinician supervision. Does not provide a standalone primary medical diagnosis.
+
+All models are audited via **Repeated Stratified 5x5 Cross-Validation (25 folds, zero test-fold leakage)** with empirical 95% bootstrap confidence intervals:
+
+* **Tier A: Wearable-Feasible + Clinical Symptoms (15 features, zero labs / ultrasound):**
+  * **ROC-AUC:** **`0.8842`** (95% CI: `[0.8706, 0.8982]`)
+  * **Balanced Accuracy:** **`78.3%`** | **PR-AUC:** **`0.7890`**
+  * **Sensitivity @ 90% Specificity:** **`69.9%`** | **ECE:** **`0.0318`**
+  * **Clinical Gate Verdict:** **`PASS`**
+* **Tier B: Tier A + Laboratory Biomarkers (22 features, AMH/LH/FSH/TSH/PRL/RBS/Vit D):**
+  * **ROC-AUC:** **`0.8844`** (95% CI: `[0.8703, 0.8977]`) | Gate Verdict: **`PASS`**
+* **Tier C: Tier B + Ultrasound Morphology (25 features, Antral Follicles & Endometrium):**
+  * **ROC-AUC:** **`0.9569`** (95% CI: `[0.9490, 0.9648]`) | Gate Verdict: **`PASS`**
+  * *Note: Antral follicle count defines Rotterdam diagnosis, explaining the metric jump. Tier A represents genuine wearable screening capability.*
+* **Secondary Conditions (Transparent Clinical Guideline Engines):**
+  * **Type 2 Diabetes & Insulin Resistance:** ADA 2024 Standards of Care rule flag.
+  * **Hypertension & Cardiovascular Strain:** ACC/AHA 2017 Blood Pressure guideline flag.
+  * **Metabolic Syndrome & Central Adiposity:** NCEP-ATP III / IDF Consensus criteria flag.
+  * **Hypothyroidism:** ATA Guideline mandate (`NEEDS TSH LAB TEST`). (Removes circular ML predicting rules from their own inputs).
+
+### How to Test Any Test Subject:
+```bash
+# 1. Run pre-packaged benchmark clinical scenarios with Explainable AI (XAI) Waterfall:
+python src/predict_pcos.py --benchmark
+
+# 2. Test a custom test subject via JSON:
+python src/predict_pcos.py --subject '{"age": 24, "bmi": 28.1, "cycle_irregular": true, "cycle_length": 48, "hirsutism": true, "glucose": 116, "follicles": 15}'
+
+# 3. Run Computer Vision Ultrasound Follicle Analysis AI:
+python -m src.disease_modules.ultrasound_cv_ai
+
+# 4. Run Longitudinal Ovulation & Cycle Forecaster:
+python -m src.disease_modules.cycle_forecaster
+
+# 5. Generate Publication-Grade Vector PDF Clinical Dossier (SHA-256 seal):
+python -m src.utils.pdf_clinical_dossier
+
+# 6. Test ESP32-S3 BLE GATT Wireless Telemetry Stream:
+python -m src.serial_io.ble_reader
+
+# 7. Launch interactive terminal questionnaire:
+python src/predict_pcos.py --interactive
+
+# 8. Re-train models anytime:
+python src/train_models.py
+```
+
+---
+
+## 6. Workstation Navigation Architecture
+
+### Patient Workstation (Clean Patient-Centric Architecture):
+1. **Dashboard:** Patient ID, connection watchdog badge (`🟢 Wearable Connected` / `🔴 Wearable Disconnected`), live vital cards, **BH1750 Circadian Photoperiod & BME280 Ambient Environmental Telemetry card**, and real-time live graph.
 2. **My Digital Twin:** Conceptual physiological twin explanation, anthropometric profile, learned baseline distribution ($\mu \pm \sigma$), circadian profiles, and confidence indicators.
-3. **Monitoring:** Wearable connection manager, modular sensor health checks (with graceful `"Sensor unavailable"` handling for missing sensors), and real-time waveforms.
-4. **Timeline:** Longitudinal history with range filter buttons (**1 Day**, **3 Days**, **7 Days**, **30 Days**, **All Time**).
-5. **Trends:** Interactive charts for Heart Rate, HRV, Temperature, Activity, and GSR deviation.
-6. **Self-Learning:** 6-step personal adaptation pipeline, 60s quality-gated baseline capture with live progress bar, and Welford parameter inspector.
-7. **Reports:** Patient summary report generator with medical disclaimer, text export, and **HL7 FHIR R4 Bundle export**.
-8. **Settings:** Port configuration, auto-detect USB, switch active participant, and local database backup.
+3. **Live Monitoring:** Wearable connection manager, real-time flatline/active waveform monitor, and sensor health checks.
+4. **Wearable Device:** Port selector, hardware auto-discovery, and raw packet diagnostics.
+5. **Data Logger:** Session telemetry recording and CSV data exports.
+6. **Cycle & Symptoms:** Menstrual cycle tracker, symptom logging, and luteal phase thermal shift tracking.
+7. **AI Health Risk:** Risk pre-screening assessments and clinical confidence indicators.
+8. **⚕️ PCOD Complications & Healing:** Multi-system Remission Index (0–100%), 6-domain complication risk cards (Glycemic, Cardiovascular, Adiposity/MASLD, Endometrial, Sleep Apnea, Autonomic), 30/60/90-day predictive recovery curves, and personalized chronotherapy protocols.
+9. **Doctor Insights:** Physician notes and clinical recommendations.
+10. **My Reports:** Patient summary report generator with HL7 FHIR R4 export.
+11. **Settings:** Preferences and local database backups.
+
+*(Note: Developer model training and accuracy auditing have been migrated out of the Patient Workstation to the standalone studio `LAUNCH/MODEL_TRAINER.sh`)*.
+
+### Standalone AI Model Training Studio (`LAUNCH/MODEL_TRAINER.sh`):
+* Dedicated engineering & clinical research application (`desktop/model_trainer_app.py`).
+* Train and evaluate primary PCOS ensemble and 5 complication models on custom datasets (CSV/JSON).
+* Live holdout testing on arbitrary test cases with cumulative accuracy auditing.
+* Confusion matrix, ROC-AUC curves, and 1-click model artifact export (`.joblib`, `.json`).
+
+### Zero Fake Data & Disconnected Watchdog:
+* **Strict Zero-Fabrication Policy:** When the wearable is disconnected, waveforms render a flat isoelectric oscilloscope baseline marked `"⚠️ WEARABLE DISCONNECTED — NO LIVE SIGNAL"`.
+* Metric cards display `"--"` / `"Waiting..."` instead of synthetic dummy values.
+* An automatic 1.5s packet watchdog in live mode monitors `$CP3` packet timestamps, ensuring that telemetry is only rendered when authentic hardware signals are streaming.
 
 ### Doctor Workstation (10 Navigation Sections):
 1. **Dashboard:** Clinical summary, patient cards with risk tiers, recent assessments, and quality alerts.
@@ -132,7 +241,7 @@ Launch the master interactive console:
 
 ---
 
-## 6. Flashing the Wearable Firmware
+## 7. Flashing the Wearable Firmware
 
 Ensure Arduino CLI is installed with ESP32 board definitions:
 ```bash
@@ -143,7 +252,7 @@ arduino-cli upload -p /dev/ttyACM0 --fqbn esp32:esp32:adafruit_feather_esp32s3 h
 
 ---
 
-## 7. Android Native Apps (Kotlin + Compose)
+## 8. Android Native Apps (Kotlin + Compose)
 
 The mobile ecosystem includes native Kotlin + Jetpack Compose + Material 3 applications located in:
 * `android/patient` (Patient Mobile Companion)
@@ -158,7 +267,7 @@ Generated debug APKs are placed in `DIST/android/`.
 
 ---
 
-## 8. Automated Testing & Quality Assurance
+## 9. Automated Testing & Quality Assurance
 
 All unit and integration tests are verified and passing cleanly with zero warnings:
 ```bash

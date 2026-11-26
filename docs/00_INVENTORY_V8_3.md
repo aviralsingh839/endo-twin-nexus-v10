@@ -1,4 +1,6 @@
-# V8.3 Inventory - Audit
+# System Inventory & Codebase Audit - ENDO-TWIN NEXUS (V8.6.1 / V9.5 Core Architecture)
+
+> **Note:** This document tracks the foundational modular inventory established in V8.3 and expanded through V8.6.1 and V9.5 for the CBSE Science Exhibition 2026–2027. All core classes remain active with enhanced 20Hz CP3 telemetry, Welford recurrence baseline calculations, and soft-voting ensemble ML.
 
 ## Python Modules
 

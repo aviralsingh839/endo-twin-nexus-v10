@@ -1,0 +1,26 @@
+======================================================================
+ENDO-TWIN NEXUS — PERSONAL DIGITAL HORMONE TWIN REPORT
+Date: 2026-10-14 08:34:50
+Patient: Sample Patient 01
+======================================================================
+CLINICAL & PHYSIOLOGICAL OBSERVATIONS:
+- Heart Rate (Resting): 83 bpm (Normal baseline range)
+- Heart Rate Variability (RMSSD): 35 ms (Good parasympathetic tone)
+- Continuous Skin Temperature: 32.4 °C (Biphasic ovulatory shift detected)
+- Galvanic Skin Response (GSR Tonic): 418.00 µS (Low stress / Calm)
+- Daily Physical Activity: 3,452 steps
+- Blood Oxygen Saturation (SpO2): 89%
+
+ULTRASOUND MORPHOLOGY:
+- Follicle Count: 12 (Peripheral distribution)
+- Largest Follicle: 8.2 mm
+- Estimated Ovarian Volume: 10.4 cm³
+- Morphological Assessment: Possible PCOM pattern
+
+RISK ESTIMATION (ROTTERDAM CONTEXT):
+- Multi-domain risk estimate: 16% (Low Contextual Screening Signal)
+- Patient Baseline Adaptation: 105 observations integrated
+
+DISCLAIMER:
+Research / risk-screening prototype — not a medical diagnosis. Clinical decisions must be made by qualified healthcare professionals.
+======================================================================

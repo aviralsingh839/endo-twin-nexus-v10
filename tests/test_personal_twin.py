@@ -125,3 +125,59 @@ def test_pcod_progress_panel_source_contract():
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
     }
     assert {"_to_feature", "set_context"}.issubset(functions)
+
+
+def test_more_than_five_people_persistence_and_isolation(tmp_path, monkeypatch):
+    """Verify that adding, updating, and querying more than 5 people does not delete or overwrite data."""
+    monkeypatch.setattr(profile_store, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setattr(profile_store, "EVENTS_PATH", tmp_path / "events.jsonl")
+    monkeypatch.setattr(profile_store, "DATA_DIR", tmp_path)
+
+    n_people = 10
+    # Register 10 people
+    for i in range(n_people):
+        pid = f"PATIENT-{i:03d}"
+        profile_store.save_profile({
+            "participant_id": pid,
+            "patient_name": f"Person {i}",
+            "age_years": 20 + i,
+            "bmi": 21.0 + i * 0.5,
+        })
+
+    # Verify all 10 profiles exist
+    profiles = profile_store.list_profiles()
+    assert len(profiles) >= 10, f"Expected at least 10 profiles, got {len(profiles)}"
+    profile_pids = {p["participant_id"] for p in profiles}
+    for i in range(n_people):
+        pid = f"PATIENT-{i:03d}"
+        assert pid in profile_pids, f"{pid} missing from profiles"
+
+    # Observe features for all 10 people
+    for i in range(n_people):
+        pid = f"PATIENT-{i:03d}"
+        model = PersonalAdaptiveModel(pid)
+        for s in range(6):
+            model.observe(
+                SimpleNamespace(
+                    timestamp_s=time.time() + s,
+                    hr_bpm=70.0 + i + s,
+                    rmssd_ms=45.0,
+                    skin_temp_c=36.5,
+                    gsr_tonic=300.0,
+                    activity_level=10.0,
+                    signal_quality=0.9,
+                ),
+                quality=0.9,
+            )
+        model.flush()
+
+    # Re-read state fresh from disk
+    state = profile_store.load_state()
+    assert len(state.get("people", {})) >= 10
+    for i in range(n_people):
+        pid = f"PATIENT-{i:03d}"
+        person_rec = state["people"].get(pid)
+        assert person_rec is not None, f"Person {pid} was deleted!"
+        assert person_rec["profile"]["patient_name"] == f"Person {i}"
+        assert person_rec["learning"]["samples"] == 6, f"Learning samples wiped for {pid}!"
+

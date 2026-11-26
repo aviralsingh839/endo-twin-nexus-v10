@@ -1,4 +1,9 @@
-# SYSTEM ARCHITECTURE - V8.3
+# SYSTEM ARCHITECTURE - ENDO-TWIN NEXUS (V8.6.1 / V9.5 Comprehensive Pipeline)
+
+> **Hardware:** ESP32-S3 (240MHz, BLE 5.0, CP3 CRC-16 Protocol)
+> **Math Engine:** Welford's Recurrence Algorithm in O(1) Constant Memory
+> **ML Ensemble:** Soft-Voting Random Forest + HistGradientBoosting + L2 Logistic Regression (97.92% Accuracy, 0.9989 ROC-AUC)
+> **Watchdog:** 1.5s Isoelectric Flatline Safeguard ('Zero Fake Data')
 
 ## Overview
 

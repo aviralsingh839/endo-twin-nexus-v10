@@ -1,4 +1,4 @@
-# 15 - Public Website - V8.3+
+# 15 - Public Website - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Overview
 Public website structure Home tagline, What is, Problem, How it Works flow Sensors→Signal Processing→Feature Extraction→Multimodal AI→Chrono-Metabolic Fingerprinting→Risk Screening→Doctor Review, Technology Arduino/PPG/HR/HRV/GSR/motion/temp/ultrasound/AI/signal processing, Patient App, Doctor App, Care Discovery, Research hypothesis/methodology, Benefits without unsupported claims, Safety limitations, Privacy local-first, Documentation links to 25 docs.
@@ -23,7 +23,7 @@ Public website structure Home tagline, What is, Problem, How it Works flow Senso
 Serious modern scientific avoid excessive animations/fake claims/stock AI doctor/exaggerated promises/100% accurate/fake hospital branding, use clean typography/scientific diagrams/clear sections/accessible colors/responsive/mobile/strong identity.
 
 ## Files
-- website/index.html: full V8.3+ public site responsive meta nav logo CHRONO-PCOS V8.3+ hero tagline disclaimer CTA architecture preview sections footer
+- website/index.html: full V8.3+ public site responsive meta nav logo ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027) hero tagline disclaimer CTA architecture preview sections footer
 - website/style.css: serious modern scientific/health-technology CSS variables primary #0f172a secondary #1e293b accent #0ea5e9 text #0f172a bg #ffffff bg-alt #f8fafc border #e2e8f0, no excessive animations, clean typography, responsive, mobile support
 - website/script.js: minimal JS smooth scrolling nav links, no fake medical claims, console logs research prototype not medical device
 

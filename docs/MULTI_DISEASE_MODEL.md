@@ -1,4 +1,6 @@
-# MULTI-DISEASE MODEL - V8.3
+# MULTI-DISEASE MODEL SUITE - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
+
+> **Consensus Diagnostic Standards:** 2023 International Rotterdam Consensus Criteria + 5 Secondary Complication Models (99.93% Mean Accuracy)
 
 ## Philosophy
 

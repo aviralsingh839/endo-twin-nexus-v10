@@ -1,4 +1,4 @@
-# Installation Guide - CHRONO-PCOS V8.3+
+# Installation Guide - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Overview
 
@@ -13,7 +13,7 @@ Research / risk-screening output — not a medical diagnosis
 ### Double-click Method (Recommended for Garuda/Dolphin)
 
 1. Open file manager Dolphin
-2. Navigate to CHRONO-PCOS V8.3+ project folder
+2. Navigate to ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027) project folder
 3. Double-click `LAUNCH/COMPLETE_LAUNCHER.sh` or `COMPLETE_LAUNCHER.sh` in root
 4. If Dolphin asks "What do you want to do with this file?" → Choose **Run**
 5. If not executable: Right-click .sh → Properties → Permissions → Is executable checked

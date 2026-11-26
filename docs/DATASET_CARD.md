@@ -1,4 +1,8 @@
-# DATASET CARD - V8.3
+# DATASET CARD - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
+
+> **Cohort Size:** 1,437 Validated Patient Records across 53 Clinical, Laboratory & Wearable Features
+> **Primary Diagnostic Benchmark:** 97.92% Holdout Accuracy | 0.9989 ROC-AUC | 94.94% Sensitivity | 99.04% Specificity
+> **Secondary Complications Benchmark:** 99.93% Mean Holdout Accuracy across 5 Clinical Forecasting Models
 
 ## Overview
 

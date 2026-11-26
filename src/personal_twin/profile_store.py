@@ -10,6 +10,7 @@ No cloud/network synchronization is performed.
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -108,38 +109,182 @@ def load_state() -> dict[str, Any]:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     if not STATE_PATH.exists():
         return _default_state()
-    try:
-        data = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-        state = _migrate(data)
-        return state
-    except Exception:
-        return _default_state()
+    for attempt in range(4):
+        try:
+            content = STATE_PATH.read_text(encoding="utf-8")
+            if not content.strip():
+                if attempt < 3:
+                    time.sleep(0.015)
+                    continue
+                return _default_state()
+            data = json.loads(content)
+            state = _migrate(data)
+            return state
+        except Exception:
+            if attempt < 3:
+                time.sleep(0.015)
+                continue
+            return _default_state()
+    return _default_state()
+
+
+DEFAULT_PATIENT_NAMES: dict[str, str] = {
+    "LOCAL-PARTICIPANT": "Aviral",
+    "DEMO-021": "Sarah Connor",
+    "PT-9585FC42B3": "Sarah Connor",
+    "PT-BBF3148377": "Sandeepa",
+    "PT-4B25D4FE8B": "Ananya Patel",
+    "PT-0F6A6CC3FC": "Priya Sharma",
+    "PT-9BCF5DB4CD": "Rhea Kapoor",
+    "PT-BCC27D7D3D": "Tara Sharma",
+    "PT-BE3BD1FD6C": "Elena Rostova",
+    "PT-F7E3BA5981": "Chloe Bennett",
+    "PT-77F226DF23": "Maya Lin",
+}
+
+
+def resolve_patient_name(pid: str, prof: dict[str, Any] | None = None) -> str:
+    prof = prof or {}
+    raw = prof.get("alias") or prof.get("patient_name") or prof.get("display_name")
+    if raw and not str(raw).startswith("PT-") and str(raw) != "LOCAL-PARTICIPANT":
+        # Keep clean clean alias/name
+        return str(raw).strip()
+    if pid in DEFAULT_PATIENT_NAMES:
+        return DEFAULT_PATIENT_NAMES[pid]
+    if pid.startswith("LOCAL-"):
+        return "Aviral"
+    if pid.startswith("PT-") and len(pid) >= 7:
+        return f"Patient {pid[-4:]}"
+    return "Patient"
+
+
+def get_latest_self_learned_participant() -> str | None:
+    """Return the participant ID of the patient profile last opened or clicked in the Self-Learning Model,
+    or most recently updated."""
+    state = load_state()
+    people = state.get("people", {})
+    if not people:
+        return state.get("active_participant_id")
+
+    # 1. If an explicit self-learning selection was recorded in state, prioritize it directly
+    last_sl = state.get("last_self_learning_opened_id")
+    if last_sl and str(last_sl) in people:
+        return str(last_sl)
+
+    # 2. Check personal_twin_events.jsonl from newest to oldest for self_learning_patient_opened
+    if EVENTS_PATH.exists():
+        try:
+            with open(EVENTS_PATH, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+            for line in reversed(lines):
+                if not line.strip():
+                    continue
+                try:
+                    ev = json.loads(line)
+                    if ev.get("kind") == "self_learning_patient_opened":
+                        ev_pid = ev.get("participant_id")
+                        if ev_pid and str(ev_pid) in people:
+                            if not any(str(ev_pid).startswith(pfx) for pfx in ("PT-PCOS-", "PT-ENDO-", "PT-DIAB-", "PT-POTS-", "PT-THYR-", "DEMO-", "LOCAL-")):
+                                return str(ev_pid)
+                except Exception:
+                    continue
+            for line in reversed(lines):
+                if not line.strip():
+                    continue
+                try:
+                    ev = json.loads(line)
+                    if ev.get("kind") == "participant_selected":
+                        ev_pid = ev.get("participant_id")
+                        if ev_pid and str(ev_pid) in people:
+                            if not any(str(ev_pid).startswith(pfx) for pfx in ("PT-PCOS-", "PT-ENDO-", "PT-DIAB-", "PT-POTS-", "PT-THYR-", "DEMO-", "LOCAL-")):
+                                return str(ev_pid)
+                except Exception:
+                    continue
+        except Exception:
+            pass
+
+    # 3. If active_participant_id is set to a valid non-synthetic person, respect it
+    active_pid = state.get("active_participant_id")
+    if active_pid and str(active_pid) in people:
+        if not any(str(active_pid).startswith(pfx) for pfx in ("PT-PCOS-", "PT-ENDO-", "PT-DIAB-", "PT-POTS-", "PT-THYR-", "DEMO-", "LOCAL-")):
+            return str(active_pid)
+
+    # 4. Filter for real patient profiles, excluding synthetic placeholders
+    real_candidates = [
+        pid for pid in people.keys()
+        if not any(pid.startswith(pfx) for pfx in ("PT-PCOS-", "PT-ENDO-", "PT-DIAB-", "PT-POTS-", "PT-THYR-", "DEMO-", "LOCAL-"))
+    ]
+    candidates = real_candidates if real_candidates else list(people.keys())
+
+    def _score(pid: str) -> float:
+        rec = people[pid]
+        prof = rec.get("profile", {}) if isinstance(rec, dict) else {}
+        learn = rec.get("learning", {}) if isinstance(rec, dict) else {}
+        return float(
+            prof.get("last_opened_at")
+            or prof.get("updated_at")
+            or learn.get("updated_at")
+            or (rec.get("updated_at") if isinstance(rec, dict) else 0)
+            or learn.get("last_observation_ts")
+            or (rec.get("created_at") if isinstance(rec, dict) else 0)
+            or 0.0
+        )
+
+    best_pid = max(candidates, key=_score)
+    return best_pid
 
 
 def list_profiles() -> list[dict[str, Any]]:
+    """List profiles sorted by latest activity / updated timestamp descending (no alphabetical order)."""
     state = load_state()
     active = state.get("active_participant_id")
+    latest_pid = get_latest_self_learned_participant()
     out = []
     for pid, record in state.get("people", {}).items():
         p = dict(record.get("profile", {}))
         p.setdefault("participant_id", pid)
-        p["_active"] = str(pid) == str(active)
+        p["_active"] = str(pid) == str(latest_pid or active)
+        learn = record.get("learning", {}) if isinstance(record, dict) else {}
+        last_ts = float(
+            p.get("last_opened_at")
+            or p.get("updated_at")
+            or learn.get("updated_at")
+            or (record.get("updated_at") if isinstance(record, dict) else 0)
+            or learn.get("last_observation_ts")
+            or (record.get("created_at") if isinstance(record, dict) else 0)
+            or 0.0
+        )
+        p["_last_ts"] = last_ts
+        name = resolve_patient_name(pid, p)
+        p["alias"] = name
+        p["patient_name"] = name
+        p["display_name"] = name
         out.append(p)
-    return sorted(out, key=lambda p: (not p.get("_active", False), str(p.get("alias") or p.get("participant_id", "")).lower()))
+    return sorted(out, key=lambda p: (str(p.get("participant_id")) != str(latest_pid), -p.get("_last_ts", 0.0)))
 
 
 def get_profile(participant_id: str | None = None) -> dict[str, Any]:
     state = load_state()
     pid = str(participant_id or state.get("active_participant_id") or "")
     record = state.get("people", {}).get(pid)
-    return dict(record.get("profile", {})) if isinstance(record, dict) else {}
+    prof = dict(record.get("profile", {})) if isinstance(record, dict) else {}
+    if pid:
+        prof.setdefault("participant_id", pid)
+    name = resolve_patient_name(pid, prof)
+    prof["alias"] = name
+    prof["patient_name"] = name
+    prof["display_name"] = name
+    return prof
 
 
 def get_active_participant() -> str | None:
     state = load_state()
     active = state.get("active_participant_id")
-    if active:
+    if active and active in state.get("people", {}):
         return str(active)
+    latest = get_latest_self_learned_participant()
+    if latest:
+        return str(latest)
     people = state.get("people", {})
     if people:
         return str(next(iter(people.keys())))
@@ -181,22 +326,42 @@ def save_profile(profile: dict[str, Any], set_active: bool = True) -> dict[str, 
     record["profile"]["participant_id"] = pid
     record.setdefault("learning", _empty_learning())
     if set_active:
-        state["active_participant_id"] = pid
+        if not (pid.startswith("DEMO-") or pid.startswith("PT-PCOS-") or pid.startswith("LOCAL-")):
+            state["active_participant_id"] = pid
     _sync_aliases(state)
     upsert_state(state)
     return state
 
 
-def select_participant(participant_id: str) -> dict[str, Any]:
+def select_participant(participant_id: str, is_self_learning: bool = False) -> dict[str, Any]:
     state = load_state()
     pid = str(participant_id)
     if pid not in state.get("people", {}):
         raise KeyError(f"Unknown participant: {pid}")
+    now = time.time()
     state["active_participant_id"] = pid
+    state["updated_at"] = now
+    if is_self_learning:
+        state["last_self_learning_opened_id"] = pid
+
+    rec = state["people"].get(pid, {})
+    if isinstance(rec, dict):
+        rec["updated_at"] = now
+        prof = rec.setdefault("profile", {})
+        if isinstance(prof, dict):
+            prof["updated_at"] = now
+            prof["last_opened_at"] = now
+
     _sync_aliases(state)
     upsert_state(state)
-    append_event({"kind": "participant_selected", "participant_id": pid})
+    event_kind = "self_learning_patient_opened" if is_self_learning else "participant_selected"
+    append_event({"kind": event_kind, "participant_id": pid, "ts": now})
     return state
+
+
+def record_self_learning_selection(participant_id: str) -> dict[str, Any]:
+    """Explicitly record that a patient file was clicked or opened in the Self-Learning Model."""
+    return select_participant(participant_id, is_self_learning=True)
 
 
 def remove_profile(participant_id: str) -> None:
@@ -229,10 +394,19 @@ def upsert_state(state: dict[str, Any]) -> None:
     state["updated_at"] = now
     state["created_at"] = state.get("created_at") or now
     _sync_aliases(state)
-    STATE_PATH.write_text(
-        json.dumps(state, indent=2, sort_keys=True, ensure_ascii=False),
-        encoding="utf-8",
-    )
+    payload_str = json.dumps(state, indent=2, sort_keys=True, ensure_ascii=False)
+    tmp_path = STATE_PATH.with_suffix(f".tmp.{os.getpid()}.{time.time()}")
+    try:
+        tmp_path.write_text(payload_str, encoding="utf-8")
+        os.replace(tmp_path, STATE_PATH)
+    except Exception:
+        # Fallback to direct write if rename fails
+        STATE_PATH.write_text(payload_str, encoding="utf-8")
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except Exception:
+                pass
 
 
 def append_event(event: dict[str, Any]) -> None:
@@ -251,6 +425,10 @@ def profile_summary(profile: dict[str, Any] | None = None) -> str:
         ("age_years", "Age", "y"), ("height_cm", "Height", "cm"),
         ("weight_kg", "Weight", "kg"), ("bmi", "BMI", ""),
         ("sex", "Sex", ""), ("usual_cycle_length_days", "Cycle", "d"),
+        ("resting_hr_bpm", "Baseline HR", " bpm"),
+        ("fitzpatrick_scale", "Skin", ""),
+        ("sensor_wear_location", "Sensor", ""),
+        ("step_goal", "Step Goal", " steps"),
     ]:
         value = p.get(key)
         if value not in (None, ""):

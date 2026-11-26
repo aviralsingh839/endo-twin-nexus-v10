@@ -1,4 +1,6 @@
-# DISEASE MODULES - V8.3
+# DISEASE MODULES & MULTI-DISEASE EXPANSION - ENDO-TWIN NEXUS (V8.6.1 / V9.5)
+
+> **Supported Branches:** 1. PCOS/PCOD (Rotterdam Phenotypes A, B, C, D) | 2. Endometriosis (Pelvic Risk) | 3. Type 2 Diabetes (Glycemic Insulin Resistance) | 4. POTS (Autonomic Sympathovagal Strain) | 5. Thyroid Dysregulation
 
 ## Initial Modules
 

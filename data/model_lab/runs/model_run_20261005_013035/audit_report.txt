@@ -1,0 +1,45 @@
+================================================================================
+ENDO-TWIN NEXUS — MODEL TRAINING & DETECTION ACCURACY AUDIT REPORT
+================================================================================
+Audit Timestamp:      2026-10-05 01:30:35
+Training Data Source: clinical_model_training_sample.json
+Algorithm:            ensemble
+Total Samples:        541 (Train: 405, Test: 136)
+Total Features:       14
+
+--------------------------------------------------------------------------------
+1. CONDITION DETECTION ACCURACY AUDIT
+--------------------------------------------------------------------------------
+IS DETECTION ACCURATE?: ACCURATE (YES)
+Summary:                 Condition Detection is ACCURATE on unseen holdout test data (91.9% accuracy, 0.967 ROC-AUC, 86.4% sensitivity, 94.6% specificity).
+Holdout Test Accuracy:   91.91%
+Balanced Accuracy:       90.46%
+ROC-AUC:                 0.9667
+Sensitivity (Recall):    86.36%
+Specificity:             94.57%
+Precision (PPV):         88.37%
+F1-Score:                0.8736
+
+Confusion Matrix:        TN: 87  |  FP: 5
+                         FN: 6  |  TP: 38
+
+--------------------------------------------------------------------------------
+2. COMPLICATION DETECTION ACCURACY AUDIT
+--------------------------------------------------------------------------------
+ARE COMPLICATIONS ACCURATE?: ACCURATE (YES)
+Summary:                      Complication Detection across all 5 clinical domains is ACCURATE on holdout data (Average 98.1% accuracy, 0.994 ROC-AUC).
+Mean Complication Accuracy:   98.09%
+Mean Complication ROC-AUC:    0.9945
+
+Domain-by-Domain Breakdown:
+  • Glycemic / Metabolic (Insulin Resistance): Accurate=ACCURATE | Accuracy=100.0% | Sensitivity=100.0% | Specificity=100.0% | ROC-AUC=1.000
+  • Cardiovascular / Blood Pressure: Accurate=ACCURATE | Accuracy=98.5% | Sensitivity=66.7% | Specificity=99.2% | ROC-AUC=0.995
+  • Metabolic Homeostasis (Weight / Adiposity): Accurate=ACCURATE | Accuracy=99.3% | Sensitivity=100.0% | Specificity=98.7% | ROC-AUC=1.000
+  • Endometrial / Cycle Dysfunction: Accurate=ACCURATE | Accuracy=100.0% | Sensitivity=100.0% | Specificity=100.0% | ROC-AUC=1.000
+  • Autonomic / Sleep-Stress Strain: Accurate=ACCURATE | Accuracy=92.6% | Sensitivity=88.6% | Specificity=94.1% | ROC-AUC=0.977
+
+================================================================================
+SCIENTIFIC NOTICE & REGULATORY DISCLAIMER:
+All results represent engineering and computational validation on experimental
+convenience/synthetic or imported cohorts. Not an FDA/CE medical device diagnosis.
+================================================================================

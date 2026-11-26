@@ -1,0 +1,26 @@
+======================================================================
+ENDO-TWIN NEXUS — PATIENT PHYSIOLOGICAL SCREENING REPORT
+Date: 2026-10-20 16:45:00
+Patient: Sample Patient 04
+======================================================================
+CLINICAL & PHYSIOLOGICAL OBSERVATIONS:
+- Heart Rate (Resting): 108 bpm (Elevated / Sympathetic dominant)
+- Heart Rate Variability (RMSSD): 25 ms (Reduced vagal tone)
+- Continuous Skin Temperature: 33.5 °C (Monophasic / Anovulatory)
+- Galvanic Skin Response (GSR Tonic): 520.00 µS (Elevated stress arousal)
+- Daily Physical Activity: 2,100 steps
+- Blood Oxygen Saturation (SpO2): 97%
+
+ULTRASOUND MORPHOLOGY:
+- Follicle Count: 16 (PCOM pattern)
+- Largest Follicle: 7.0 mm
+- Estimated Ovarian Volume: 11.5 cm³
+- Morphological Assessment: Classical PCOM ring-of-pearls appearance
+
+RISK ESTIMATION (ROTTERDAM CONTEXT):
+- Multi-domain risk estimate: 68% (Elevated Contextual Screening Signal)
+- Patient Baseline Adaptation: 60 observations integrated
+
+DISCLAIMER:
+Research / risk-screening prototype — not a medical diagnosis. Clinical decisions must be made by qualified healthcare professionals.
+======================================================================

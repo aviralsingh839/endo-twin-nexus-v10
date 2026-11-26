@@ -45,6 +45,7 @@ class PersonalAdaptiveModel:
         state = load_state()
         self.participant_id = str(participant_id or state.get("active_participant_id") or "LOCAL")
         self.alpha = float(alpha)
+        self._pending_persists: int = 0
         ensure_person(self.participant_id, make_active=False)
         self.state = load_state()
         learning = self.state["people"][self.participant_id]["learning"]
@@ -66,6 +67,17 @@ class PersonalAdaptiveModel:
                 m2=float(item.get("m2", 0.0)),
                 last=item.get("last"),
             )
+        # Seed prior baseline if configured in profile and no observations yet
+        prof = self.state.get("people", {}).get(self.participant_id, {}).get("profile", {})
+        r_hr = prof.get("resting_hr_bpm")
+        if r_hr is not None and self.metrics.get("hr_bpm") and self.metrics["hr_bpm"].count == 0:
+            try:
+                r_val = float(r_hr)
+                if 45.0 <= r_val <= 120.0:
+                    self.metrics["hr_bpm"].mean = r_val
+                    self.metrics["hr_bpm"].last = r_val
+            except (ValueError, TypeError):
+                pass
 
     @property
     def learning(self) -> dict[str, Any]:
@@ -84,12 +96,22 @@ class PersonalAdaptiveModel:
         learning["version"] = "adaptive-personal-twin-v1"
         replace_learning(self.participant_id, learning)
         self.state = load_state()
+        self._pending_persists = 0
 
     def set_participant(self, participant_id: str) -> None:
+        if getattr(self, "_pending_persists", 0) > 0:
+            self._persist()
         self.participant_id = str(participant_id)
         ensure_person(self.participant_id, make_active=False)
         self.state = load_state()
         self._restore()
+
+    def __del__(self) -> None:
+        try:
+            if getattr(self, "_pending_persists", 0) > 0:
+                self._persist()
+        except Exception:
+            pass
 
     def observe(self, feature: Any, quality: float | None = None) -> None:
         q = float(max(0.0, min(1.0, quality if quality is not None else getattr(feature, "signal_quality", 0.0))))
@@ -149,10 +171,10 @@ class PersonalAdaptiveModel:
         learning["samples"] = int(learning.get("samples", 0)) + 1
         learning["quality_weighted_samples"] = float(learning.get("quality_weighted_samples", 0.0)) + q
         learning["quality_sum"] = float(learning.get("quality_sum", 0.0)) + q
-        # Persist every observation so Doctor, Patient, Unified and ENDO-TWIN
-        # processes see the same patient-scoped learning state without waiting
-        # for another polling cycle.
-        self._persist()
+        # Persist promptly for first observations, then batch every 5 samples to avoid file lock contention
+        self._pending_persists = getattr(self, "_pending_persists", 0) + 1
+        if learning["samples"] <= 2 or self._pending_persists >= 5:
+            self._persist()
 
         append_event({
             "kind": "feature_observation",

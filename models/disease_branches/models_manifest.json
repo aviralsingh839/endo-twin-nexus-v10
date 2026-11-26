@@ -1,0 +1,29 @@
+{
+  "suite_version": "9.5-disease-branches",
+  "models": {
+    "endometriosis": {
+      "rasrm_stage_accuracy": 0.9333,
+      "flare_roc_auc": 1.0,
+      "die_roc_auc": 0.998
+    },
+    "diabetes": {
+      "glycemic_category_acc": 1.0,
+      "homa_ir_mae": 0.0929,
+      "dawn_phenomenon_auc": 0.9994
+    },
+    "autonomic_pots": {
+      "diagnostic_acc": 1.0,
+      "buffer_mae": 2.3836,
+      "presyncope_auc": 1.0
+    },
+    "thyroid": {
+      "functional_tier_acc": 1.0,
+      "battery_mae": 1.9847,
+      "conversion_defect_auc": 1.0
+    },
+    "pcos": {
+      "rotterdam_phenotype_acc": 0.9675,
+      "remission_score_mae": 1.5111
+    }
+  }
+}

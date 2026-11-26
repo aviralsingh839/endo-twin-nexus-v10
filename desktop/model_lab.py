@@ -28,6 +28,7 @@ from sklearn.model_selection import GroupShuffleSplit, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 import joblib
+from desktop.model_trainer_widget import ModelTrainingWidget
 
 NOTICE = ("Research Model Lab only. Experimental models are not medical diagnoses. "
           "Synthetic or convenience data never establishes clinical validity.")
@@ -74,6 +75,7 @@ class ModelLabWidget(QWidget):
         self.tabs.addTab(self._train_page(), "Training")
         self.tabs.addTab(self._eval_page(), "Evaluation")
         self.tabs.addTab(self._registry_page(), "Registry")
+        self.tabs.addTab(ModelTrainingWidget(self.root, parent=self), "JSON / API Training & Complications")
 
     def _overview(self):
         p=QWidget(); v=QVBoxLayout(p)

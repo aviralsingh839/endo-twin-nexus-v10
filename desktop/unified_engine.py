@@ -4,7 +4,7 @@ from typing import Optional
 from src.data_models import SharedPhysiologicalFeatures
 from src.disease_modules.pcos import PCOSModule
 
-DISCLAIMER = "Research-only physiological context signal — not a PCOS/PCOD diagnosis or clinical probability."
+DISCLAIMER = "Research-only physiological context signal — not a PMOS diagnosis or clinical probability."
 
 def disease_context(patient: dict) -> dict:
     return {

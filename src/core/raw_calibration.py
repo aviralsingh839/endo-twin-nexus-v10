@@ -22,7 +22,7 @@ import numpy as np
 
 
 CALIBRATION_CHANNELS = (
-    "analog_ppg_raw", "gsr_raw",
+    "analog_ppg_raw", "ir", "red", "gsr_raw",
     "ax_g", "ay_g", "az_g",
     "gx_dps", "gy_dps", "gz_dps",
     "room_temp_c", "humidity_pct", "pressure_hpa", "lux",
@@ -85,7 +85,7 @@ class RawAutoCalibrator:
     def _mode_for(channel: str) -> str:
         if channel in {"ax_g", "ay_g", "az_g", "gx_dps", "gy_dps", "gz_dps"}:
             return "offset"
-        if channel in {"analog_ppg_raw", "gsr_raw"}:
+        if channel in {"analog_ppg_raw", "ir", "red", "gsr_raw"}:
             return "baseline_relative"
         return "reference"
 
@@ -225,9 +225,14 @@ class RawAutoCalibrator:
     def ready_fraction(self) -> float:
         if not self.channels:
             return 0.0
-        # Mandatory analytic channels drive overall readiness.
-        required = ("analog_ppg_raw", "gsr_raw", "ax_g", "ay_g", "az_g", "gx_dps", "gy_dps", "gz_dps")
-        vals = [self.channels[c].ready for c in required]
+        # Mandatory analytic channels drive overall readiness (PPG is ready if either analog or digital IR is ready).
+        ppg_ready = (
+            self.channels["analog_ppg_raw"].ready
+            if ("analog_ppg_raw" in self.channels and self.channels["analog_ppg_raw"].samples > 0)
+            else (self.channels["ir"].ready if "ir" in self.channels else False)
+        )
+        required = ("gsr_raw", "ax_g", "ay_g", "az_g", "gx_dps", "gy_dps", "gz_dps")
+        vals = [ppg_ready] + [self.channels[c].ready for c in required if c in self.channels]
         return float(sum(vals) / len(vals))
 
     @property

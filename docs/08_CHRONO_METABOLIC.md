@@ -1,4 +1,4 @@
-# 08 - Chrono-Metabolic Fingerprinting - V8.3+
+# 08 - Chrono-Metabolic Fingerprinting - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Definition
 Combines circadian, autonomic, variability, activity, temp, metabolic, longitudinal into fingerprint with clear provenance and explainability.

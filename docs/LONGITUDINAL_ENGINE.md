@@ -1,4 +1,4 @@
-# LONGITUDINAL ENGINE - V8.3 (Heart of System)
+# LONGITUDINAL ENGINE - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027) (Heart of System)
 
 ## Philosophy
 

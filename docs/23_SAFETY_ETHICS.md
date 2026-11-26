@@ -1,4 +1,4 @@
-# 23 - Safety & Ethics - V8.3+
+# 23 - Safety & Ethics - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Medical Safety
 - Research/prototype not replacement for professional medical evaluation

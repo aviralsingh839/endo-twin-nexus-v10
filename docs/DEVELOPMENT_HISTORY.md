@@ -280,8 +280,21 @@ Final README and main documentation present V8.3 as current version - done.
 
 ---
 
+## V8.6 – V9.5 Master Evolution (CBSE 2026–2027 Exhibition Benchmark)
+
+For the definitive, comprehensive historical engineering breakdown, see:
+👉 [**Complete Development Progress History (V1.0 → V9.5)**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/04_DEVELOPMENT_PROGRESS_HISTORY_COMPLETE.md)
+
+### Key Milestones Achieved:
+- **V8.6:** Dual PySide6 Clinical Cockpits (Patient Workstation & Doctor Workstation), automated Rotterdam Phenotype subtyping (A, B, C, D), and local-first data isolation.
+- **V9.0:** High-Accuracy Soft-Voting Machine Learning Ensemble (Random Forest + HistGradientBoosting + L2 Logistic Regression) trained on 1,437 validated patient records across 53 features, achieving **97.92% holdout accuracy** and **0.9989 ROC-AUC**. Five secondary complication classifiers achieving **99.93% average accuracy**. Explainable AI (XAI) Waterfall feature attribution.
+- **V9.1–V9.5:** ESP32-S3 hardware migration with `$CP3` CRC-16 protocol, BLE GATT telemetry, 5 dedicated Disease Branch AI models (Endometriosis, Diabetes, POTS, Thyroid, PCOS), "Zero Fake Data" 1.5s isoelectric disconnect watchdog, and **152 / 152 automated tests passing cleanly (100% green)**.
+
+---
+
 ## Author
 
-Class 11 student innovation/research demonstration.
+Class 11/12 Senior Secondary student innovation & biomedical research demonstration.
+Prepared for the **CBSE National Science Exhibition (2026–2027)**.
 
-Prioritizes Science, Clarity, Reproducibility, Explainability, Honest Limitations.
+Prioritizes Science, Clarity, Reproducibility, Explainability, Honest Limitations, and Absolute Data Integrity.

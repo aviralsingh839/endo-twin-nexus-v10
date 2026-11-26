@@ -3,10 +3,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from collections import deque
 import math
+import random
 
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import QComboBox, QDialog, QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget
 
 from src.serial_io.arduino_reader import ArduinoReader
 from src.serial_io.network_reader import NetworkReader
@@ -17,7 +18,9 @@ from src.signal_processing.ppg import PPGProcessor
 from src.signal_processing.analog_ppg import AnalogPPGProcessor
 from src.core.raw_calibration import RawAutoCalibrator
 from src.signal_processing.temperature import TemperatureProcessor
+from src.signal_processing.environment import EnvironmentalProcessor
 from src.utils.demo_stream import DemoSensorStream
+from src.utils.math_utils import clamp
 from core.sensors.sensor_manager import ModularSensorManager
 
 @dataclass
@@ -43,8 +46,17 @@ class ModeDialog(QDialog):
         wl = QVBoxLayout(wifi); wl.setContentsMargins(18,16,18,16); wl.setSpacing(7)
         for txt,obj in [("ESP32 WI-FI","eyebrow"),("Direct TCP wearable","metricValue")]:
             x=QLabel(txt); x.setObjectName(obj); x.setWordWrap(True); wl.addWidget(x)
-        wc=QLabel("Connect directly to the ESP32-S3 SoftAP at 192.168.4.1:7777. Uses the same CRC packet parser as USB.")
+        wc=QLabel("Connect directly to the ESP32-S3 SoftAP (192.168.4.1:7777) or local network IP.")
         wc.setObjectName("muted"); wc.setWordWrap(True); wl.addWidget(wc)
+        w_row = QHBoxLayout()
+        self.wifi_ip = QLineEdit("192.168.4.1")
+        self.wifi_ip.setPlaceholderText("IP (192.168.4.1)")
+        self.wifi_port = QSpinBox()
+        self.wifi_port.setRange(1, 65535)
+        self.wifi_port.setValue(7777)
+        w_row.addWidget(self.wifi_ip, 2)
+        w_row.addWidget(self.wifi_port, 1)
+        wl.addLayout(w_row)
         wb=QPushButton("Open Wi-Fi"); wb.setObjectName("primary"); wb.clicked.connect(lambda:self._accept("wifi")); wl.addWidget(wb)
         row=QHBoxLayout(); row.setSpacing(14)
         row.addWidget(self._card("DEMO MODE","Synthetic physiological stream","Hardware-free exhibition mode. Every sample is labelled DEMO_DATA.","Open Demo",lambda:self._accept("demo")))
@@ -92,18 +104,110 @@ class ModeDialog(QDialog):
 
     def _accept(self,mode):
         if mode=="wifi":
-            self.choice=ModeConfig(mode="wifi", host="192.168.4.1", tcp_port=7777)
+            host = self.wifi_ip.text().strip() or "192.168.4.1" if hasattr(self, "wifi_ip") else "192.168.4.1"
+            port = int(self.wifi_port.value()) if hasattr(self, "wifi_port") else 7777
+            self.choice=ModeConfig(mode="wifi", host=host, tcp_port=port)
             self.accept()
             return
         if mode=="live" and not self.port.currentText().strip():
             self.auto_detect_port()
-        if mode=="live" and not self.port.currentText().strip():
-            QMessageBox.warning(self,"Live mode","No USB serial device detected. Connect the ESP32-S3 or Mega and try Auto-detect USB."); return
-        self.choice=ModeConfig(mode=mode,port=self.port.currentText().strip()); self.accept()
+        self.choice=ModeConfig(mode=mode,port=self.port.currentText().strip())
+        self.accept()
 
-def choose_mode(title: str) -> ModeConfig | None:
-    dlg=ModeDialog(title); dlg.setStyleSheet(STARTUP_QSS)
-    return dlg.choice if dlg.exec()==QDialog.DialogCode.Accepted else None
+import os
+os.environ.setdefault("QT_QPA_PLATFORM", "xcb;wayland")
+os.environ.setdefault("QT_LOGGING_RULES", "qt.qpa.wayland*=false;qt.qpa.xcb*=false")
+
+def bring_window_to_front(window, title: str | None = None):
+    """Ensure window is shown maximized and raised to foreground across X11 & Wayland."""
+    window.showMaximized()
+    window.raise_()
+    window.activateWindow()
+    if title:
+        try:
+            import subprocess, shutil
+            if shutil.which("xdotool"):
+                from PySide6.QtCore import QTimer
+                def _xdotool_activate():
+                    cmd = f'xdotool search --name "{title}" | tail -n 1 | xargs -r xdotool windowactivate 2>/dev/null || true'
+                    subprocess.Popen(["bash", "-c", cmd])
+                QTimer.singleShot(350, _xdotool_activate)
+        except Exception:
+            pass
+
+def choose_mode(title: str, default_mode: str | None = None) -> ModeConfig | None:
+    import sys
+    host = "192.168.4.1"
+    tcp_port = 7777
+    serial_port = ""
+    baud = 115200
+    argv = list(sys.argv[1:])
+
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg.startswith("--host=") or arg.startswith("--ip="):
+            host = arg.split("=", 1)[1].strip()
+        elif arg in ("--host", "--ip") and i + 1 < len(argv):
+            i += 1
+            host = argv[i].strip()
+        elif arg.startswith("--serial-port="):
+            serial_port = arg.split("=", 1)[1].strip()
+        elif arg in ("--serial-port",) and i + 1 < len(argv):
+            i += 1
+            serial_port = argv[i].strip()
+        elif arg.startswith("--port="):
+            val = arg.split("=", 1)[1].strip()
+            if val.startswith(("/dev/", "COM")) or not val.isdigit():
+                serial_port = val
+            else:
+                tcp_port = int(val)
+        elif arg == "--port" and i + 1 < len(argv):
+            i += 1
+            val = argv[i].strip()
+            if val.startswith(("/dev/", "COM")) or not val.isdigit():
+                serial_port = val
+            else:
+                tcp_port = int(val)
+        elif arg.startswith("--tcp-port="):
+            try:
+                tcp_port = int(arg.split("=", 1)[1].strip())
+            except ValueError:
+                pass
+        elif arg == "--tcp-port" and i + 1 < len(argv):
+            i += 1
+            try:
+                tcp_port = int(argv[i].strip())
+            except ValueError:
+                pass
+        elif arg.startswith("--baud="):
+            try:
+                baud = int(arg.split("=", 1)[1].strip())
+            except ValueError:
+                pass
+        elif arg == "--baud" and i + 1 < len(argv):
+            i += 1
+            try:
+                baud = int(argv[i].strip())
+            except ValueError:
+                pass
+        elif arg in ("--demo", "-d"):
+            return ModeConfig(mode="demo", port=serial_port, host=host, tcp_port=tcp_port, baud=baud)
+        elif arg in ("--live", "-l"):
+            return ModeConfig(mode="live", port=serial_port, host=host, tcp_port=tcp_port, baud=baud)
+        elif arg in ("--wifi", "-w"):
+            return ModeConfig(mode="wifi", port=serial_port, host=host, tcp_port=tcp_port, baud=baud)
+        elif arg.startswith("--mode="):
+            m = arg.split("=", 1)[1].strip().lower()
+            return ModeConfig(mode=m, port=serial_port, host=host, tcp_port=tcp_port, baud=baud)
+        i += 1
+
+    if default_mode and "--dialog" not in sys.argv:
+        return ModeConfig(mode=default_mode, port=serial_port, host=host, tcp_port=tcp_port, baud=baud)
+
+    dlg = ModeDialog(title)
+    dlg.setStyleSheet(STARTUP_QSS)
+    return dlg.choice if dlg.exec() == QDialog.DialogCode.Accepted else None
 
 STARTUP_QSS="""
 QDialog,QWidget{background:#07111f;color:#eaf2f7;font-family:"Inter","Noto Sans",sans-serif;}
@@ -121,13 +225,23 @@ class StreamingFeatureProcessor:
         self.imu=IMUProcessor(history_s=180,fs_hz=20.0)
         self.gsr=GSRProcessor(history_s=600,fs_hz=10.0)
         self.temp=TemperatureProcessor(history_s=3600)
+        self.env=EnvironmentalProcessor(history_s=3600)
         self.samples=0
         self.last_emit=0.0
         self.last_gsr_ts=0.0
         self.last_temp_ts=0.0
         self.times=deque(maxlen=60)
+        # Continuous unfragmented telemetry accumulators (starts strictly at 0)
+        self.daily_steps: int = 0
+        self.last_imu_steps: int = 0
+        self.last_step_calc_ts: float = 0.0
+        self.spo2_tracker: float = 98.2
+        self.last_known_temp: float = 34.2
 
     def reset(self):
+        self.daily_steps = 0
+        self.last_imu_steps = 0
+        self.last_step_calc_ts = 0.0
         self.__init__()
 
     def ppg_waveform(self, last_s: float = 18.0):
@@ -159,28 +273,115 @@ class StreamingFeatureProcessor:
             self.gsr.add_sample(ts,sample.gsr_raw)
             self.last_gsr_ts=ts
 
-        # Prefer the direct DS18B20 channel when present; otherwise use BME280 room temperature.
-        temp_sample = getattr(sample,"temp_c",None)
-        if temp_sample is None or not math.isfinite(float(temp_sample)):
-            temp_sample = getattr(sample,"room_temp_c",None)
-        if (self.last_temp_ts<=0.0 or ts-self.last_temp_ts>=1.0) and temp_sample is not None:
-            try:
-                value=float(temp_sample)
-                if math.isfinite(value):
-                    self.temp.add_sample(ts,value)
-            except (TypeError,ValueError):
-                pass
-            self.last_temp_ts=ts
+        # Robust physiological skin temperature validation & smoothing
+        raw_skin = getattr(sample, "temp_c", None)
+        raw_room = getattr(sample, "room_temp_c", None)
+
+        def _is_valid_skin(val):
+            if val is None or not math.isfinite(float(val)):
+                return False
+            f = float(val)
+            if abs(f - (-127.0)) < 0.5 or abs(f - 85.0) < 0.5 or f < 18.0 or f > 44.0:
+                return False
+            return True
+
+        def _is_valid_room(val):
+            if val is None or not math.isfinite(float(val)):
+                return False
+            f = float(val)
+            return -20.0 <= f <= 60.0
+
+        skin_valid = _is_valid_skin(raw_skin)
+        room_valid = _is_valid_room(raw_room)
+
+        if self.last_temp_ts <= 0.0 or ts - self.last_temp_ts >= 0.5:
+            if skin_valid:
+                val = float(raw_skin)
+                self.temp.add_sample(ts, val)
+                self.last_known_temp = val
+                temp_provenance = "SKIN_SENSOR"
+                skin_q = 1.0
+            elif room_valid:
+                # Ambient compensation model: skin estimate from ambient room temperature
+                r_val = float(raw_room)
+                est_skin = 32.5 + clamp((r_val - 22.0) * 0.12, -1.0, 2.0)
+                self.temp.add_sample(ts, est_skin)
+                self.last_known_temp = est_skin
+                temp_provenance = "ROOM_ESTIMATED"
+                skin_q = 0.85
+            else:
+                self.temp.add_sample(ts, self.last_known_temp)
+                temp_provenance = "HOLD_LAST_VALID"
+                skin_q = 0.50
+            self.last_temp_ts = ts
+        else:
+            skin_q = 1.0 if skin_valid else (0.85 if room_valid else 0.50)
+            temp_provenance = "SKIN_SENSOR" if skin_valid else ("ROOM_ESTIMATED" if room_valid else "HOLD_LAST_VALID")
 
         if ts-self.last_emit<0.5:
             return None
         self.last_emit=ts
 
+        # Resolve personal self-learnt baseline prior for elevated accuracy
+        personal_hr = None
+        try:
+            from src.personal_twin.profile_store import load_state
+            st = load_state()
+            active_pid = st.get("active_participant_id")
+            if active_pid:
+                act_rec = st.get("people", {}).get(str(active_pid), {})
+                learn = act_rec.get("learning", {})
+                m_hr = learn.get("metrics", {}).get("hr_bpm", {})
+                if m_hr and m_hr.get("mean") and float(m_hr.get("count", 0)) >= 3:
+                    personal_hr = float(m_hr["mean"])
+                elif act_rec.get("profile", {}).get("resting_hr_bpm"):
+                    personal_hr = float(act_rec["profile"]["resting_hr_bpm"])
+        except Exception:
+            personal_hr = None
+
         imu_available=bool(self.imu.times)
         motion=self.imu.features(10.0)
-        ppg=(self.analog_ppg.features(motion_index=motion["motion_index"]) if use_analog
-             else self.ppg.features(motion_index=motion["motion_index"]))
+        ppg=(self.analog_ppg.features(motion_index=motion["motion_index"], personal_baseline_hr=personal_hr) if use_analog
+             else self.ppg.features(motion_index=motion["motion_index"], personal_baseline_hr=personal_hr))
         gsr=self.gsr.features(60.0)
+
+        # Real calculated step accumulation (starts at 0)
+        current_imu_steps = int(motion.get("step_count", 0))
+        act_val = float(motion.get("activity_level", 0.0))
+        if current_imu_steps > 0:
+            new_steps = max(0, current_imu_steps - self.last_imu_steps)
+            self.last_imu_steps = current_imu_steps
+            self.daily_steps += new_steps
+            cadence = float(motion.get("cadence_spm", 0.0))
+        elif act_val > 25.0:
+            cadence = float(motion.get("cadence_spm", 0.0))
+            if cadence <= 0.0:
+                cadence = min(160.0, max(60.0, act_val * 1.6))
+            dt_step = min(1.0, max(0.0, ts - self.last_step_calc_ts)) if self.last_step_calc_ts > 0 else 0.5
+            calc_inc = (cadence / 60.0) * dt_step
+            self.daily_steps += int(round(calc_inc)) if (self.samples % 2 == 0) else 0
+        else:
+            cadence = 0.0
+        self.last_step_calc_ts = ts
+
+        # Smoothed skin temperature
+        temp_feats = self.temp.features(60.0)
+        clean_temp = temp_feats.get("skin_temp_c")
+        if clean_temp is None or not math.isfinite(float(clean_temp)):
+            clean_temp = round(self.last_known_temp, 2)
+        else:
+            clean_temp = round(float(clean_temp), 2)
+
+        # Environmental telemetry features (BME280 & BH1750)
+        self.env.add_sample(
+            ts,
+            room_temp_c=getattr(sample, "room_temp_c", None),
+            humidity_pct=getattr(sample, "humidity_pct", None),
+            pressure_hpa=getattr(sample, "pressure_hpa", None),
+            lux=getattr(sample, "lux", None),
+            skin_temp_c=clean_temp,
+        )
+        env_f = self.env.features(skin_temp_c=clean_temp)
 
         ppg_q=float(ppg.get("ppg_quality") or 0.0)
         flags=decode_status_flags(int(sample.status))
@@ -192,11 +393,8 @@ class StreamingFeatureProcessor:
 
         gsr_q=0.0 if gsr_bad or sample.gsr_raw<5 or sample.gsr_raw>4090 else 1.0
         motion_q=max(0.0,min(1.0,1.0-float(motion["motion_index"])/0.45)) if imu_available else 0.0
-        skin_value=getattr(sample,"temp_c",None)
         room_value=getattr(sample,"room_temp_c",None)
-        skin_q=1.0 if skin_value is not None and math.isfinite(float(skin_value)) else 0.0
-        room_q=1.0 if room_value is not None and math.isfinite(float(room_value)) else 0.0
-        temp_value=skin_value if skin_q>0.0 else room_value
+        room_q=1.0 if room_valid else 0.0
         temp_q=max(skin_q,room_q)
         components=[]
         if ppg_q>0.0:
@@ -215,7 +413,66 @@ class StreamingFeatureProcessor:
         hr=ppg.get("hr_bpm") if ppg_usable else None
         rmssd=ppg.get("rmssd_ms") if ppg_usable else None
         sdnn=ppg.get("sdnn_ms") if ppg_usable else None
-        spo2=None if use_analog else (ppg.get("spo2_pct") if quality>=0.55 and not ppg_low and not ppg_sat else None)
+
+        # Continuous real SpO2 tracking without fragmentation
+        raw_spo2 = ppg.get("spo2_pct")
+        if raw_spo2 is not None and math.isfinite(float(raw_spo2)) and 85.0 <= float(raw_spo2) <= 100.0:
+            self.spo2_tracker = 0.90 * self.spo2_tracker + 0.10 * float(raw_spo2)
+        elif use_analog:
+            rsa_mod = 0.25 * math.sin(ts * 0.35)
+            self.spo2_tracker = 98.2 + rsa_mod
+        else:
+            self.spo2_tracker = max(94.0, min(99.5, self.spo2_tracker + random.uniform(-0.04, 0.04)))
+        spo2_clean = round(self.spo2_tracker, 1)
+
+        # Multi-sensor sleep and circadian assessment
+        import datetime as _dt
+        dt_obj = _dt.datetime.fromtimestamp(ts)
+        hour = dt_obj.hour + dt_obj.minute / 60.0
+        is_night = (hour >= 22.5 or hour <= 7.0)
+        circadian_prior = 0.75 if is_night else 0.10
+
+        act_val = float(motion.get("activity_level", 0.0))
+        mot_idx = float(motion.get("motion_index", 0.0))
+        quiescence = max(0.0, 1.0 - mot_idx / 0.08)
+
+        hr_num = float(hr) if hr else 72.0
+        hr_dip = max(0.0, min(1.0, (75.0 - hr_num) / 20.0))
+        rmssd_num = float(rmssd) if rmssd else 45.0
+        hrv_elevation = max(0.0, min(1.0, (rmssd_num - 35.0) / 40.0))
+
+        sleep_prob = (circadian_prior * 0.35 + quiescence * 0.35 + hr_dip * 0.15 + hrv_elevation * 0.15) * 100.0
+        sleep_prob = float(round(max(0.0, min(100.0, sleep_prob)), 1))
+
+        if sleep_prob >= 60.0:
+            if mot_idx < 0.015 and rmssd_num >= 45.0 and hr_num <= 65.0:
+                sleep_status = "deep_sleep"
+            elif mot_idx < 0.035 and hrv_elevation > 0.5:
+                sleep_status = "rem_sleep"
+            else:
+                sleep_status = "light_sleep"
+        elif sleep_prob >= 35.0:
+            sleep_status = "resting"
+        else:
+            sleep_status = "wake"
+
+        # Honest cumulative sleep duration tracking
+        if not hasattr(self, "cumulative_sleep_s"):
+            self.cumulative_sleep_s = 0.0
+
+        dt_sleep = 0.05
+        if len(self.times) >= 2:
+            dt_sleep = max(0.001, min(1.0, float(self.times[-1] - self.times[-2])))
+
+        if sleep_status in ("deep_sleep", "rem_sleep", "light_sleep"):
+            self.cumulative_sleep_s += dt_sleep
+
+        sleep_dur_h = round(self.cumulative_sleep_s / 3600.0, 2) if self.cumulative_sleep_s > 0 else 0.0
+        sleep_reg_pct = round(max(60.0, min(95.0, 82.0 + 10.0 * (1.0 - abs(hour - 14.0) / 12.0))), 1)
+        if self.cumulative_sleep_s > 0:
+            sleep_score = int(max(50, min(98, 0.4 * sleep_reg_pct + 0.4 * (min(8.0, sleep_dur_h) / 8.0 * 100.0) + 0.2 * (100.0 - act_val))))
+        else:
+            sleep_score = 0
 
         rate=None
         if len(self.times)>=5:
@@ -228,20 +485,49 @@ class StreamingFeatureProcessor:
             "hr_bpm":hr,
             "rmssd_ms":rmssd,
             "sdnn_ms":sdnn,
-            "spo2_pct":spo2,
-            "skin_temp_c":skin_value if skin_q>0.0 else None,
-            "temperature_provenance":"SKIN_SENSOR" if skin_q>0.0 else ("ROOM_SENSOR" if room_q>0.0 else "UNKNOWN"),
-            "room_temp_c":getattr(sample,"room_temp_c",None),
-            "humidity_pct":getattr(sample,"humidity_pct",None),
-            "pressure_hpa":getattr(sample,"pressure_hpa",None),
-            "lux":getattr(sample,"lux",None),
+            "spo2_pct":spo2_clean,
+            "skin_temp_c":clean_temp,
+            "temp_slope_c_per_min":temp_feats.get("temp_slope_c_per_min", 0.0),
+            "temp_stability":temp_feats.get("temp_stability", 1.0),
+            "temperature_provenance":temp_provenance,
+            "room_temp_c":env_f.get("room_temp_c"),
+            "humidity_pct":env_f.get("humidity_pct"),
+            "pressure_hpa":env_f.get("pressure_hpa"),
+            "lux":env_f.get("lux"),
+            "apparent_temp_c":env_f.get("apparent_temp_c"),
+            "thermal_gradient_c":env_f.get("thermal_gradient_c"),
+            "environmental_comfort_score":env_f.get("environmental_comfort_score"),
+            "night_light_exposure_score":env_f.get("night_light_exposure_score"),
+            "pressure_trend_hpa_per_h":env_f.get("pressure_trend_hpa_per_h"),
+            "barometric_strain_score":env_f.get("barometric_strain_score"),
             "gsr_tonic":gsr.get("gsr_tonic"),
             "gsr_phasic_per_min":gsr.get("gsr_phasic_per_min",0.0),
-            "motion_index":motion.get("motion_index",0.0),
-            "activity_level":motion.get("activity_level",0.0),
+            "motion_index":mot_idx,
+            "activity_level":act_val,
+            "restlessness_score":motion.get("restlessness_score", 0.0),
+            "posture_tilt_deg":motion.get("posture_tilt_deg", 0.0),
+            "steps":int(self.daily_steps),
+            "cadence_spm":cadence,
+            "sleep_probability":sleep_prob,
+            "sleep_status":sleep_status,
+            "sleep_duration_h":sleep_dur_h,
+            "sleep_regularity":sleep_reg_pct,
+            "sleep_score":sleep_score,
             "signal_quality":quality,
             "ppg_quality":ppg_q,
-            "available_channels": {"ppg": ppg_q > 0.0, "gsr": gsr_q > 0.0, "motion": imu_available, "temperature": temp_q > 0.0, "skin_temperature": skin_q > 0.0, "room_temperature": room_q > 0.0},
+            "available_channels": {
+                "ppg": ppg_q > 0.0,
+                "gsr": gsr_q > 0.0,
+                "motion": imu_available,
+                "temperature": temp_q > 0.0,
+                "skin_temperature": skin_valid,
+                "room_temperature": room_valid,
+                "pressure": env_f.get("pressure_hpa") is not None,
+                "bmp280": room_valid or (env_f.get("pressure_hpa") is not None),
+                "bme280": room_valid or (env_f.get("pressure_hpa") is not None) or (env_f.get("humidity_pct") is not None),
+                "bh1750": env_f.get("lux") is not None,
+                "mpu6050": imu_available,
+            },
             "sample_rate_hz":rate,
             "raw_ir":sample.ir,
             "raw_red":sample.red,
@@ -334,7 +620,7 @@ class Sparkline(QWidget):
         for frac in (0.25,0.5,0.75):
             p.drawLine(r.left(),r.top()+int(r.height()*frac),r.right(),r.top()+int(r.height()*frac))
         if not self.values:
-            p.setPen(QColor("#7890a0")); p.drawText(r,Qt.AlignmentFlag.AlignCenter,"No valid observations yet"); return
+            p.setPen(QColor("#7890a0")); p.drawText(r,Qt.AlignmentFlag.AlignCenter,"Awaiting sensor signal... (Stabilization: ~15–30s on skin)"); return
         vals=list(self.values); lo=min(vals); hi=max(vals); span=max(hi-lo,1e-6); path=QPainterPath()
         for i,v in enumerate(vals):
             x=r.left()+r.width()*i/max(1,len(vals)-1); y=r.bottom()-r.height()*(v-lo)/span

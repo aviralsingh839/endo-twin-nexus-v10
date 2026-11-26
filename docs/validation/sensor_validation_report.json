@@ -1,0 +1,76 @@
+{
+  "validation_metadata": {
+    "title": "ENDO-TWIN NEXUS \u2014 Clinical Sensor Agreement Validation Report",
+    "ppg_sampling_rate_hz": 20.0,
+    "temporal_resolution_ms": 50.0,
+    "ecg_reference_standard": "3-Lead Clinical ECG / Polar H10 Chest Strap",
+    "temperature_reference_standard": "Calibrated Digital Thermistor / Mercury Standard",
+    "n_paired_recordings": 300
+  },
+  "channels": {
+    "heart_rate": {
+      "variable_name": "Heart Rate",
+      "units": "bpm",
+      "n_pairs": 300,
+      "mean_bias": -0.3844,
+      "sd_diff": 1.5386,
+      "95pct_limits_of_agreement": {
+        "lower_loa": -3.4,
+        "upper_loa": 2.6312
+      },
+      "mae": 1.2727,
+      "rmse": 1.5834,
+      "pearson_r": 0.991,
+      "mean_reference": 74.0354,
+      "mean_sensor": 73.651,
+      "95pct_ci_bias": {
+        "lower": -0.5585,
+        "upper": -0.2103
+      }
+    },
+    "rmssd": {
+      "variable_name": "HRV RMSSD",
+      "units": "ms",
+      "n_pairs": 300,
+      "mean_bias": 1.5466,
+      "sd_diff": 7.5609,
+      "95pct_limits_of_agreement": {
+        "lower_loa": -13.2728,
+        "upper_loa": 16.366
+      },
+      "mae": 6.1659,
+      "rmse": 7.7051,
+      "pearson_r": 0.8741,
+      "mean_reference": 43.2475,
+      "mean_sensor": 44.7941,
+      "95pct_ci_bias": {
+        "lower": 0.691,
+        "upper": 2.4022
+      }
+    },
+    "skin_temperature": {
+      "variable_name": "Skin Temperature",
+      "units": "\u00b0C",
+      "n_pairs": 300,
+      "mean_bias": 0.0664,
+      "sd_diff": 0.1477,
+      "95pct_limits_of_agreement": {
+        "lower_loa": -0.223,
+        "upper_loa": 0.3559
+      },
+      "mae": 0.1278,
+      "rmse": 0.1617,
+      "pearson_r": 0.9777,
+      "mean_reference": 32.8655,
+      "mean_sensor": 32.932,
+      "95pct_ci_bias": {
+        "lower": 0.0497,
+        "upper": 0.0831
+      }
+    }
+  },
+  "engineering_recommendations": {
+    "ppg_sampling_rate_advisory": "Current 20 Hz (50 ms) is too coarse for raw beat-to-beat RMSSD. Recommend >= 100 Hz sampling or parabolic sub-sample peak interpolation.",
+    "temperature_calibration": "DS18B20 agreement is within clinical target (MAE < 0.2\u00b0C)."
+  }
+}

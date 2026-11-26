@@ -95,6 +95,7 @@ except ImportError:
 from src.personal_twin.profile_store import get_profile, load_state, profile_summary, select_participant
 from src.personal_twin.adaptive_model import PersonalAdaptiveModel
 from src.personal_twin.baseline_store import baseline_summary
+from desktop.model_trainer_widget import ModelTrainingWidget
 
 DISCLAIMER = "Research prototype - Understand your physiological patterns over time - Not a medical diagnosis"
 
@@ -453,6 +454,7 @@ if PYSIDE_AVAILABLE:
             ai_label.setWordWrap(True)
             ai_layout.addWidget(ai_label)
             tabs.addTab(ai_tab, "AI & Models - General")
+            tabs.addTab(ModelTrainingWidget(PROJECT_ROOT), "Model Training & Accuracy")
             
             layout.addWidget(tabs)
             

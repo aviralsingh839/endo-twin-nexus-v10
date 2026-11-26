@@ -1,0 +1,25 @@
+Comment,Designator,Footprint,LCSC Part #,Description,Unit Price (USD)
+ESP32-S3-MINI-1-N8,U1,MODULE-13.2x16.6mm,C2934560,Espressif Dual-Core 240MHz BLE 5.0 MCU with 8MB Flash,$2.15
+LMV358IDR,U2,SOIC-8,C7951,Dual Rail-to-Rail Low-Power Op-Amp for PPG & GSR Conditioning,$0.12
+DS18B20Z+T&R,U3,SOIC-8,C14660,Maxim Dallas 1-Wire Digital Thermal Sensor (Skin Contact),$0.55
+MPU-6050,U4,QFN-24_4x4mm,C24112,TDK InvenSense 6-Axis Accelerometer + Gyroscope IMU,$0.85
+BME280,U5,LGA-8_2.5x2.5mm,C91949,Bosch Barometric Pressure + Humidity + Ambient Temp Sensor,$1.65
+BH1750FVI-TR,U6,WSOF6_1.6x1.6mm,C78960,Rohm Digital 16-Bit Ambient Light Sensor (Circadian Lux),$0.42
+TP4056-42-ESOP8,U7,ESOP-8,C16581,1A Standalone Linear Li-Ion Battery Charger IC,$0.14
+ME6211C33M5G,U8,SOT-23-5,C82942,Micropower 500mA Ultra-Low Dropout LDO 3.3V Output,$0.08
+10uF 10V X5R,C1 C2 C3 C4 C5,0603,C19702,SMD Multilayer Ceramic Decoupling Capacitor,$0.02
+0.1uF 50V X7R,C6 C7 C8 C9 C10 C11 C12,0402,C1525,SMD High-Frequency Noise Filter Capacitor,$0.01
+1uF 16V X7R,C13 C14,0402,C15849,Filter Capacitor for Op-Amp & LDO,$0.01
+4.7k 1% 1/16W,R1 R2 R3 R4,0402,C25900,I2C & 1-Wire Pull-Up Resistors,$0.01
+10k 1% 1/16W,R5 R6 R7,0402,C25744,Voltage Divider & Enable Pull-Up Resistors,$0.01
+100k 1% 1/16W,R8 R9,0402,C25741,GSR Voltage Divider & Battery Sensing Resistors,$0.01
+1k 1% 1/16W,R10 R11 R12,0402,C11702,LED Current-Limiting Resistors,$0.01
+Green LED 525nm,D1,0603,C72043,High-Efficiency Green Pulse Optical Transmitter LED,$0.04
+Phototransistor / Photodiode,D2,0805,C96554,High-Sensitivity Silicon Optical Bio-Receiver,$0.08
+Dual Blue/Red Status LED,D3,0603,C84267,Bi-Color Connection & Charging Indicator,$0.03
+1N5819WS Schottky,D4,SOD-323,C8598,Reverse Battery Protection Diode,$0.03
+Tactile Push Button,SW1 SW2,SMD-3x4mm,C318884,Micro Reset & Boot Flash Buttons,$0.05
+Type-C 6-Pin Receptacle,J1,TYPE-C-SMD,C2835408,USB-C Receptacle for 5V Charging & Serial Flashing,$0.18
+2-Pin JST-SH 1.0mm,J2,CONN-SMD-1.0mm,C136657,Battery Connector for 3.7V 200mAh LiPo Cell,$0.06
+2x Gold ENIG Contact Pads,PAD1 PAD2,CIRCULAR-8mm,PCB-PAD,Skin Contact Electrodermal (GSR) Gold-Plated Electrodes,$0.00
+Exposed Copper Thermal Via Area,PAD3,RECT-6x6mm,PCB-PAD,Skin Direct Thermal Conduction Slug for DS18B20,$0.00

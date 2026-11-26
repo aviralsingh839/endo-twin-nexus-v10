@@ -67,6 +67,10 @@ String hex2(uint8_t value) {
   return String(buf);
 }
 
+String fmtFloat(float val, int prec) {
+  return isnan(val) ? "nan" : String(val, prec);
+}
+
 void sendLine(const String& line) {
   Serial.println(line);
   if (tcpClient && tcpClient.connected()) tcpClient.println(line);
@@ -136,14 +140,14 @@ String makePacket() {
   String payload = "$CP2," +
     String(ms) + "," +
     String(ir) + "," + String(red) + "," +
-    String(ax, 4) + "," + String(ay, 4) + "," + String(az, 4) + "," +
-    String(gx, 3) + "," + String(gy, 3) + "," + String(gz, 3) + "," +
-    String(skinTemp, 2) + "," + String(NAN, 2) + "," +
+    fmtFloat(ax, 4) + "," + fmtFloat(ay, 4) + "," + fmtFloat(az, 4) + "," +
+    fmtFloat(gx, 3) + "," + fmtFloat(gy, 3) + "," + fmtFloat(gz, 3) + "," +
+    fmtFloat(skinTemp, 2) + ",nan," +
     String(gsr) + "," +
     "-1,-1,-1,-1,-1,-1," +
-    String(roomTemp, 2) + "," +
-    String(humidity, 2) + "," +
-    String(pressure, 2) + "," +
+    fmtFloat(roomTemp, 2) + "," +
+    fmtFloat(humidity, 2) + "," +
+    fmtFloat(pressure, 2) + "," +
     "0," + String(status);
 
   return payload + "," + hex2(xorCrc(payload));

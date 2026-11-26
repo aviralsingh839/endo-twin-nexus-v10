@@ -29,19 +29,22 @@ from src.disease_modules.pcos_complications import PCOSComplicationContextEngine
 from src.serial_io.arduino_reader import ArduinoReader
 from src.personal_twin.adaptive_model import PersonalAdaptiveModel
 from src.personal_twin.baseline_capture import BaselineCapture
-from src.personal_twin.profile_store import get_profile, save_profile, select_participant
+from src.personal_twin.profile_store import get_profile, resolve_patient_name, save_profile, select_participant
 from src.serial_io.network_reader import NetworkReader
 from src.utils.demo_stream import DemoSensorStream
 from desktop.unified_engine import DISCLAIMER, context_ready, compute_research_index
 from desktop.model_lab import ModelLabWidget
-from desktop.workstation_runtime import StreamingFeatureProcessor
+from desktop.model_trainer_widget import ModelTrainingWidget
+from desktop.clinical_simulator_widget import ClinicalSimulatorWidget
+from desktop.workstation_runtime import StreamingFeatureProcessor, bring_window_to_front
+from desktop.ui_components import HeartbeatWaveformWidget
 
 APP_QSS = """
 QWidget{background:#07111f;color:#edf5f9;font-family:"Noto Sans","DejaVu Sans",sans-serif;}
 QFrame#sidebar{background:#0b1725;border-right:1px solid #173149;}
-QFrame#topbar{background:#8e93bc;border-bottom:1px solid #a9abd0;}
-QFrame#card{background:#0c1c2b;border:1px solid #1c3850;border-radius:14px;}
-QFrame#hero{background:#10283a;border:1px solid #285875;border-radius:16px;}
+QFrame#topbar{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #0f172a,stop:0.5 #1e1b4b,stop:1 #0f172a);border-bottom:1px solid #2e3856;}
+QFrame#card{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #0c1a2e,stop:0.5 #0c1527,stop:1 #080e1a);border:1px solid #1c3249;border-radius:14px;}
+QFrame#hero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #1a103c,stop:0.5 #141836,stop:1 #0b1124);border:1px solid #4f46e5;border-radius:16px;}
 QLabel#brand{font-size:19px;font-weight:900;color:#f8fbff;}
 QLabel#eyebrow{font-size:10px;font-weight:850;letter-spacing:1px;color:#7dbcd5;}
 QLabel#muted{color:#98aaba;font-size:11px;}
@@ -51,9 +54,9 @@ QLabel#risk{font-size:42px;font-weight:950;color:#73e0cf;}
 QLabel#warning{background:#392b18;color:#f1c46d;border:1px solid #684f27;border-radius:10px;padding:9px;}
 QPushButton#nav{background:transparent;border:0;border-radius:9px;padding:10px 12px;text-align:left;color:#bdcddb;font-weight:750;}
 QPushButton#nav:hover{background:#11283a;color:#fff;}
-QPushButton#nav:checked{background:#17384e;color:#72d7e7;border-left:3px solid #46cadf;}
-QPushButton#primary{background:#28b5d4;color:#04131c;border:0;border-radius:10px;padding:10px 14px;font-weight:900;}
-QPushButton#secondary{background:#0f2435;color:#d6e6ee;border:1px solid #294a61;border-radius:10px;padding:9px 13px;font-weight:750;}
+QPushButton#nav:checked{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #1e1b4b,stop:1 #0f2744);color:#72d7e7;border-left:3px solid #46cadf;}
+QPushButton#primary{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #4f46e5,stop:0.5 #3b82f6,stop:1 #06b6d4);color:#ffffff;border:0;border-radius:10px;padding:10px 14px;font-weight:900;}
+QPushButton#secondary{background:#111a2e;color:#d6e6ee;border:1px solid #294a61;border-radius:10px;padding:9px 13px;font-weight:750;}
 QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QTextEdit{background:#091725;color:#ecf4f8;border:1px solid #244158;border-radius:9px;padding:8px;}
 QTableWidget{background:#091725;border:1px solid #1a364d;gridline-color:#173149;selection-background-color:#173e55;}
 QHeaderView::section{background:#102638;color:#9eb7c4;border:0;padding:7px;font-weight:800;}
@@ -240,13 +243,13 @@ class UnifiedWorkstation(QMainWindow):
         side=QFrame(); side.setObjectName("sidebar"); side.setFixedWidth(215); sv=QVBoxLayout(side); sv.setContentsMargins(14,18,10,16)
         b=QLabel("Endo-Twin Nexus"); b.setObjectName("brand"); sv.addWidget(b); x=QLabel("UNIFIED WORKSTATION"); x.setObjectName("eyebrow"); sv.addWidget(x); d=QLabel("Patient + Doctor + Prototype Lab"); d.setObjectName("muted"); sv.addWidget(d); sv.addSpacing(15)
         self.nav={}; 
-        for k,t in [("patient","◉  Patient"),("doctor","♙  Doctor"),("complications","⚕  PCOS Complications"),("lab","⌁  Prototype Lab"),("model","⌁  Model Lab"),("settings","⚙  Settings")]:
+        for k,t in [("patient","◉  Patient"),("doctor","♙  Doctor"),("complications","⚕  PMOS Complications"),("simulator","🔬  Clinical Simulator & XAI"),("lab","⌁  Prototype Lab"),("model","⌁  Model Lab"),("model_trainer","🧠  Model Trainer & Accuracy"),("settings","⚙  Settings")]:
             q=QPushButton(t); q.setObjectName("nav"); q.setCheckable(True); q.clicked.connect(lambda _,kk=k:self._go(kk)); self.nav[k]=q; sv.addWidget(q)
         sv.addStretch(); m=QFrame(); m.setObjectName("hero"); mv=QVBoxLayout(m); e=QLabel("SESSION"); e.setObjectName("eyebrow"); mv.addWidget(e); self.mode_lbl=QLabel(); self.mode_lbl.setObjectName("value"); mv.addWidget(self.mode_lbl); self.state_lbl=QLabel("starting"); self.state_lbl.setObjectName("muted"); mv.addWidget(self.state_lbl); sv.addWidget(m); shell.addWidget(side,0,0)
         right=QWidget(); rv=QVBoxLayout(right); rv.setContentsMargins(0,0,0,0); rv.setSpacing(0)
         top=QFrame(); top.setObjectName("topbar"); tv=QHBoxLayout(top); tv.setContentsMargins(16,7,16,7); brand=QLabel("ENDO-TWIN"); brand.setStyleSheet("font-size:16px;font-weight:900;color:#fff;"); tv.addWidget(brand); sub=QLabel("Personalized Physiological Modelling Platform"); sub.setStyleSheet("color:#e8eaff;font-size:10px;font-weight:700;"); tv.addWidget(sub); tv.addStretch(); self.patient_lbl=QLabel("No patient"); self.patient_lbl.setStyleSheet("color:#fff;font-weight:850;"); tv.addWidget(self.patient_lbl); self.quality=QLabel("Quality —"); self.quality.setStyleSheet("color:#fff;"); tv.addWidget(self.quality); rv.addWidget(top)
         self.stack=QStackedWidget(); rv.addWidget(self.stack,1); shell.addWidget(right,0,1)
-        self.stack.addWidget(self._patient_page()); self.stack.addWidget(self._doctor_page()); self.stack.addWidget(self._complications_page()); self.stack.addWidget(self._lab_page()); self.stack.addWidget(ModelLabWidget(ROOT)); self.stack.addWidget(self._settings_page()); self._go("patient")
+        self.stack.addWidget(self._patient_page()); self.stack.addWidget(self._doctor_page()); self.stack.addWidget(self._complications_page()); self.stack.addWidget(ClinicalSimulatorWidget(ROOT)); self.stack.addWidget(self._lab_page()); self.stack.addWidget(ModelLabWidget(ROOT)); self.stack.addWidget(ModelTrainingWidget(ROOT)); self.stack.addWidget(self._settings_page()); self._go("patient")
     def _card(self,t,val="—",detail=""):
         f=QFrame(); f.setObjectName("card"); v=QVBoxLayout(f); v.addWidget(QLabel(t)); q=v.itemAt(0).widget(); q.setObjectName("eyebrow"); z=QLabel(str(val)); z.setObjectName("value"); v.addWidget(z); m=QLabel(detail); m.setObjectName("muted"); m.setWordWrap(True); v.addWidget(m); return f
     def _patient_page(self):
@@ -255,7 +258,7 @@ class UnifiedWorkstation(QMainWindow):
 
         hero=QFrame(); hero.setObjectName("hero"); hv=QVBoxLayout(hero)
         hrow=QHBoxLayout(); 
-        htitle=QLabel("CHRONO-PCOS RESEARCH INDEX"); htitle.setObjectName("eyebrow"); hrow.addWidget(htitle); hrow.addStretch()
+        htitle=QLabel("CHRONO-PMOS RESEARCH INDEX"); htitle.setObjectName("eyebrow"); hrow.addWidget(htitle); hrow.addStretch()
         self.cal_badge=QLabel("AUTO-CALIBRATION • WARMING UP"); self.cal_badge.setObjectName("muted"); hrow.addWidget(self.cal_badge)
         hv.addLayout(hrow)
         self.risk=QLabel("UNKNOWN"); self.risk.setObjectName("risk"); hv.addWidget(self.risk)
@@ -275,9 +278,12 @@ class UnifiedWorkstation(QMainWindow):
         v.addLayout(grid)
 
         waveform=QFrame(); waveform.setObjectName("card"); wv=QVBoxLayout(waveform)
-        wh=QHBoxLayout(); wl=QLabel("LIVE ANALOG PPG"); wl.setObjectName("eyebrow"); wh.addWidget(wl); wh.addStretch()
+        wh=QHBoxLayout(); wl=QLabel("LIVE ANALOG PPG & HEARTBEAT WAVEFORM"); wl.setObjectName("eyebrow"); wh.addWidget(wl); wh.addStretch()
         self.ppg_mode=QLabel("Waiting for CP3 wearable stream"); self.ppg_mode.setObjectName("muted"); wh.addWidget(self.ppg_mode); wv.addLayout(wh)
-        self.ppg_plot=pg.PlotWidget(); self.ppg_plot.setMinimumHeight(210); self.ppg_plot.setBackground("#091725"); self.ppg_plot.showGrid(x=True,y=True,alpha=0.15); self.ppg_plot.setLabel("left","Amplitude (calibrated)"); self.ppg_plot.setLabel("bottom","Seconds"); self.ppg_curve=self.ppg_plot.plot(pen=pg.mkPen("#45d9ff",width=2)); wv.addWidget(self.ppg_plot)
+        self.heartbeat_waveform = HeartbeatWaveformWidget("Cardiovascular Pulse Waveform & Heartbeat", accent_color="#38bdf8")
+        self.heartbeat_waveform.setMinimumHeight(150)
+        wv.addWidget(self.heartbeat_waveform)
+        self.ppg_plot=pg.PlotWidget(); self.ppg_plot.setMinimumHeight(170); self.ppg_plot.setBackground("#091725"); self.ppg_plot.showGrid(x=True,y=True,alpha=0.15); self.ppg_plot.setLabel("left","Amplitude (calibrated)"); self.ppg_plot.setLabel("bottom","Seconds"); self.ppg_curve=self.ppg_plot.plot(pen=pg.mkPen("#45d9ff",width=2)); wv.addWidget(self.ppg_plot)
         v.addWidget(waveform)
 
         cal=QFrame(); cal.setObjectName("card"); cv=QVBoxLayout(cal)
@@ -306,13 +312,13 @@ class UnifiedWorkstation(QMainWindow):
         self.roster=QTableWidget(0,7); self.roster.setHorizontalHeaderLabels(["ID","Alias","Age","BMI","Cycle","Gate","Updated"]); self.roster.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows); self.roster.cellClicked.connect(lambda r,_:self._select(r)); v.addWidget(self.roster,1); self.doctor_summary=QTextEdit(); self.doctor_summary.setReadOnly(True); self.doctor_summary.setMaximumHeight(170); v.addWidget(self.doctor_summary); return p
     def _complications_page(self):
         p=QWidget(); v=QVBoxLayout(p); v.setContentsMargins(18,16,18,16)
-        t=QLabel("PCOS / PMOS Complication Context"); t.setObjectName("title"); v.addWidget(t)
+        t=QLabel("PMOS Complication Context"); t.setObjectName("title"); v.addWidget(t)
         n=QLabel("Research surveillance only. The wearable can provide longitudinal physiological context, but it does not diagnose complications or replace laboratory, clinical, or validated questionnaire assessment."); n.setObjectName("warning"); n.setWordWrap(True); v.addWidget(n)
         head=QFrame(); head.setObjectName("hero"); hv=QVBoxLayout(head)
         self.comp_summary=QLabel("Select a patient to populate this panel."); self.comp_summary.setObjectName("muted"); self.comp_summary.setWordWrap(True); hv.addWidget(self.comp_summary)
         v.addWidget(head)
         self.comp_table=QTableWidget(0,4); self.comp_table.setHorizontalHeaderLabels(["Domain","Status","Current context","Data / assessment needed"]); self.comp_table.setWordWrap(True); v.addWidget(self.comp_table,1)
-        foot=QLabel("The terminology on this page follows the current international terminology context while preserving CHRONO-PCOS as the project's model name. All wearable findings are contextual and unvalidated."); foot.setObjectName("muted"); foot.setWordWrap(True); v.addWidget(foot)
+        foot=QLabel("The terminology on this page follows the current international terminology context while preserving CHRONO-PMOS as the project's model name. All wearable findings are contextual and unvalidated."); foot.setObjectName("muted"); foot.setWordWrap(True); v.addWidget(foot)
         return p
 
     def _refresh_calibration_table(self,f):
@@ -363,7 +369,7 @@ class UnifiedWorkstation(QMainWindow):
         for label,cmd in [("PING","PING"),("LED green","LED,G"),("BEEP","BEEP")]:
             b=QPushButton(label); b.setObjectName("secondary"); b.clicked.connect(lambda _,cc=cmd:self.session.command(cc)); c.addWidget(b)
         c.addStretch(); self.test_btn=QPushButton("Run 15 s acceptance test"); self.test_btn.setObjectName("primary"); self.test_btn.clicked.connect(self._start_test); c.addWidget(self.test_btn); ex=QPushButton("Export report"); ex.setObjectName("secondary"); ex.clicked.connect(self._export_test); c.addWidget(ex); v.addLayout(c)
-        self.modules=QTableWidget(8,4); self.modules.setHorizontalHeaderLabels(["Module","Signal","State","Meaning"]); names=[("Analog Pulse PPG • GPIO4","—","NOT TESTED","single-channel pulse waveform / HR"),("MPU6050 • I²C 21/22","—","NOT TESTED","accel/gyro motion"),("GSR/EDA • GPIO34","—","NOT TESTED","12-bit ADC electrodermal context"),("BME280 • I²C 21/22","—","NOT TESTED","room temperature / humidity / pressure"),("BH1750 • I²C 21/22","—","OPTIONAL","ambient light"),("ESP32-S3 transport","—","NOT TESTED","USB Serial + TCP 7777"),("Raw auto-calibrator","—","NOT TESTED","robust offsets / baselines"),("CHRONO-PCOS context","—","RESEARCH","longitudinal physiological context")]
+        self.modules=QTableWidget(8,4); self.modules.setHorizontalHeaderLabels(["Module","Signal","State","Meaning"]); names=[("Analog Pulse PPG • GPIO4","—","NOT TESTED","single-channel pulse waveform / HR"),("MPU6050 • I²C 21/22","—","NOT TESTED","accel/gyro motion"),("GSR/EDA • GPIO34","—","NOT TESTED","12-bit ADC electrodermal context"),("BME280 • I²C 21/22","—","NOT TESTED","room temperature / humidity / pressure"),("BH1750 • I²C 21/22","—","OPTIONAL","ambient light"),("ESP32-S3 transport","—","NOT TESTED","USB Serial + TCP 7777"),("Raw auto-calibrator","—","NOT TESTED","robust offsets / baselines"),("CHRONO-PMOS context","—","RESEARCH","longitudinal physiological context")]
         for r0,row in enumerate(names):
             for c0,val in enumerate(row): self.modules.setItem(r0,c0,QTableWidgetItem(val))
         v.addWidget(self.modules,1); self.lab_log=QTextEdit(); self.lab_log.setReadOnly(True); self.lab_log.setMaximumHeight(155); v.addWidget(self.lab_log); return p
@@ -376,9 +382,9 @@ class UnifiedWorkstation(QMainWindow):
         bv.addWidget(QLabel("Transport: USB Serial 115200 or Wi-Fi TCP 7777 (ESP32 SoftAP default: 192.168.4.1)"))
         v.addWidget(box); v.addStretch(); return p
 
-    def _go(self,k): self.stack.setCurrentIndex(["patient","doctor","complications","lab","model","settings"].index(k)); [b.setChecked(kk==k) for kk,b in self.nav.items()]
+    def _go(self,k): self.stack.setCurrentIndex(["patient","doctor","complications","simulator","lab","model","model_trainer","settings"].index(k)); [b.setChecked(kk==k) for kk,b in self.nav.items()]
     def _seed_demo(self):
-        if self.cfg.mode=="demo": self.current={"patient_id":"DEMO-021","anonymous_id":"DEMO-021","display_name":"Mira","age_years":23.0,"bmi":24.7,"cycle_irregular":True,"cycle_length":42,"years_post_menarche":10,"hyperandrogenism":True,"pcom_present":False,"exclusions_completed":True,"glucose_mg_dl":98.0,"demo":True}
+        if self.cfg.mode=="demo": self.current={"patient_id":"DEMO-021","anonymous_id":"DEMO-021","display_name":"Sarah Connor","age_years":23.0,"bmi":24.7,"cycle_irregular":True,"cycle_length":42,"years_post_menarche":10,"hyperandrogenism":True,"pcom_present":False,"exclusions_completed":True,"glucose_mg_dl":98.0,"demo":True}
     def _enrich(self,p):
         out=dict(p); pid=out.get("patient_id")
         if pid:
@@ -488,7 +494,12 @@ class UnifiedWorkstation(QMainWindow):
         self._refresh_roster(); self._refresh_current()
     def _refresh_current(self):
         if not self.current:return
-        self.patient_lbl.setText(f"Patient: {self.current.get('anonymous_id','—')}"); ok,msg=context_ready(self.current); self.context.setText(f"ID {self.current.get('anonymous_id')} • age {self.current.get('age_years','—')} • BMI {self.current.get('bmi','—')} • evidence gate: {'READY' if ok else 'INCOMPLETE'} — {msg}"); self._compute_risk(); self.doctor_summary.setPlainText(f"{self.current.get('anonymous_id')}\n\n{DISCLAIMER}\n\n{msg}")
+        p_name = self.current.get("display_name") or resolve_patient_name(str(self.current.get("anonymous_id") or self.current.get("patient_id") or "")) or self.current.get("anonymous_id", "—")
+        self.patient_lbl.setText(f"Patient: {p_name}")
+        ok,msg=context_ready(self.current)
+        self.context.setText(f"{p_name} • ID {self.current.get('anonymous_id')} • age {self.current.get('age_years','—')} • BMI {self.current.get('bmi','—')} • evidence gate: {'READY' if ok else 'INCOMPLETE'} — {msg}")
+        self._compute_risk()
+        self.doctor_summary.setPlainText(f"Patient: {p_name} ({self.current.get('anonymous_id')})\n\n{DISCLAIMER}\n\n{msg}")
     def _on_sample(self,s):
         self.last_raw_sample=s
         if self.test_active:
@@ -517,6 +528,12 @@ class UnifiedWorkstation(QMainWindow):
             self.test_features.append(f)
         for k,val in [("hr_bpm",getattr(f,"hr_bpm",None)),("rmssd_ms",getattr(f,"rmssd_ms",None)),("skin_temp_c",getattr(f,"skin_temp_c",None)),("activity_level",getattr(f,"activity_level",None)),("gsr_tonic",getattr(f,"gsr_tonic",None)),("signal_quality",getattr(f,"signal_quality",None))]:
             if k in self.metrics:self._set_metric(k,val)
+        if hasattr(self, "heartbeat_waveform"):
+            hr_v = float(getattr(f, "hr_bpm", 72.0) or 72.0)
+            rmssd_v = float(getattr(f, "rmssd_ms", 48.0) or 48.0)
+            sq_v = float(getattr(f, "signal_quality", 0.95) or 0.95)
+            base_hr_v = float((get_profile(self.participant_id) or {}).get("resting_hr_bpm") or 70.0)
+            self.heartbeat_waveform.update_vitals(hr_bpm=hr_v, rmssd_ms=rmssd_v, signal_quality=sq_v, baseline_hr=base_hr_v)
         self.quality.setText(f"Quality {float(getattr(f,'signal_quality',0.0))*100:.0f}%")
         self.lab_packets.findChildren(QLabel)[1].setText(str(self.session.samples))
         self.lab_q.findChildren(QLabel)[1].setText(f"{float(getattr(f,'signal_quality',0.0))*100:.0f}%")
@@ -580,7 +597,21 @@ class UnifiedWorkstation(QMainWindow):
         Path(p).parent.mkdir(parents=True,exist_ok=True); Path(p).write_text("ENDO-TWIN NEXUS V8.7 PROTOTYPE TEST REPORT\n"+"="*58+"\n"+f"Mode: {self.cfg.mode}\nSource: {self.cfg.source}\n\n"+self.lab_log.toPlainText(),encoding="utf-8"); QMessageBox.information(self,"Prototype Lab",f"Saved: {p}")
 
 def main():
-    app=QApplication(sys.argv); app.setApplicationName("ENDO-TWIN NEXUS V8.7"); d=StartupDialog()
-    if d.exec()!=QDialog.DialogCode.Accepted or d.config is None:return 0
-    w=UnifiedWorkstation(d.config); w.show(); return app.exec()
+    app = QApplication(sys.argv)
+    app.setApplicationName("ENDO-TWIN NEXUS V8.7")
+    for arg in sys.argv[1:]:
+        if arg in ("--demo", "-d"):
+            w = UnifiedWorkstation(LiveConfig("demo", "demo"))
+            bring_window_to_front(w, "ENDO-TWIN NEXUS")
+            return app.exec()
+        if arg in ("--wifi", "-w"):
+            w = UnifiedWorkstation(LiveConfig("wifi", "tcp", host="192.168.4.1", tcp_port=7777))
+            bring_window_to_front(w, "ENDO-TWIN NEXUS")
+            return app.exec()
+    d = StartupDialog()
+    if d.exec() != QDialog.DialogCode.Accepted or d.config is None:
+        return 0
+    w = UnifiedWorkstation(d.config)
+    bring_window_to_front(w, "ENDO-TWIN NEXUS")
+    return app.exec()
 if __name__=="__main__": raise SystemExit(main())

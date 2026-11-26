@@ -96,10 +96,18 @@ class FeatureVector:
     room_temp_c: Optional[float] = None
     humidity_pct: Optional[float] = None
     pressure_hpa: Optional[float] = None
+    apparent_temp_c: Optional[float] = None
+    thermal_gradient_c: Optional[float] = None
+    environmental_comfort_score: float = 50.0
+    night_light_exposure_score: float = 0.0
+    pressure_trend_hpa_per_h: float = 0.0
+    barometric_strain_score: float = 0.0
     mv_challenge_risk: float = 0.0
     # Activity / motion
     motion_index: float = 0.0
     activity_level: float = 0.0
+    restlessness_score: float = 0.0
+    posture_tilt_deg: Optional[float] = None
     # Temperature
     skin_temp_c: Optional[float] = None
     temp_slope_c_per_min: float = 0.0
@@ -198,6 +206,19 @@ class SharedPhysiologicalFeatures:
     autonomic_imbalance: float = 0.0
     # Recovery
     recovery_score: float = 50.0
+    # Environment (BME280 & BH1750)
+    ambient_lux: Optional[float] = None
+    room_temp_c: Optional[float] = None
+    humidity_pct: Optional[float] = None
+    pressure_hpa: Optional[float] = None
+    apparent_temp_c: Optional[float] = None
+    thermal_gradient_c: Optional[float] = None
+    environmental_comfort_score: float = 50.0
+    night_light_exposure_score: float = 0.0
+    pressure_trend_hpa_per_h: float = 0.0
+    barometric_strain_score: float = 0.0
+    restlessness_score: float = 0.0
+    posture_tilt_deg: Optional[float] = None
     # Baseline deviations
     baseline_deviations: Dict[str, float] = field(default_factory=dict)
     trend_features: Dict[str, float] = field(default_factory=dict)
@@ -227,6 +248,18 @@ class SharedPhysiologicalFeatures:
             "skin_temp_c": self.skin_temp_c,
             "temperature_trend_c_per_day": self.temperature_trend_c_per_day,
             "temperature_rhythm_disruption": self.temperature_rhythm_disruption,
+            "ambient_lux": self.ambient_lux,
+            "room_temp_c": self.room_temp_c,
+            "humidity_pct": self.humidity_pct,
+            "pressure_hpa": self.pressure_hpa,
+            "apparent_temp_c": self.apparent_temp_c,
+            "thermal_gradient_c": self.thermal_gradient_c,
+            "environmental_comfort_score": self.environmental_comfort_score,
+            "night_light_exposure_score": self.night_light_exposure_score,
+            "pressure_trend_hpa_per_h": self.pressure_trend_hpa_per_h,
+            "barometric_strain_score": self.barometric_strain_score,
+            "restlessness_score": self.restlessness_score,
+            "posture_tilt_deg": self.posture_tilt_deg,
             "gsr_tonic": self.gsr_tonic,
             "stress_index": self.stress_index,
             "autonomic_imbalance": self.autonomic_imbalance,
@@ -315,6 +348,10 @@ class SleepMetrics:
     circadian_disruption_pct: float = 50.0
     regularity_score: float = 0.0
     timing_sd_h: Optional[float] = None
+    night_light_lux: Optional[float] = None
+    bedroom_temp_c: Optional[float] = None
+    bedroom_humidity_pct: Optional[float] = None
+    environmental_comfort_pct: float = 50.0
 
 
 @dataclass

@@ -1,4 +1,4 @@
-# 19 - UI/UX Design - V8.3+
+# 19 - UI/UX Design - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Consistent Visual Identity
 - Patient App: simple friendly, large readable, accessibility-friendly, low complexity, clear explanations, understandable language Data quality Good not raw technical unless advanced, multilingual-ready
@@ -8,7 +8,7 @@
 
 ## Typography
 - Clean sans-serif: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial
-- Logo: CHRONO-PCOS V8.3+ text-based, version accent color
+- Logo: ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027) text-based, version accent color
 - Headings: bold, letter-spacing -0.5px, primary #0f172a
 - Body: line-height 1.6, text #0f172a, muted #64748b
 - Code: monospace for packet protocol, architecture preview

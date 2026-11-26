@@ -119,11 +119,13 @@ class NetworkReader(QObject):
                     if not line:
                         continue
                     try:
-                        # Ignore firmware diagnostics/ACKs; only CP/CP2/CP3 and PCAL are data.
-                        if line.startswith("[") or line.startswith("$ACK,"):
+                        # Firmware diagnostics, boot logs, and ACKs are human-readable and are not data packets.
+                        if not line.startswith("$") or line.startswith("$ACK,"):
                             continue
                         if line.startswith("$PCAL,"):
                             self.calibration_received.emit(self.parser.parse_calibration_event(line))
+                            continue
+                        if not (line.startswith("$CP3,") or line.startswith("$CP2,") or line.startswith("$CP,")):
                             continue
                         sample = self.parser.parse(line)
                         with self._sample_lock:

@@ -86,7 +86,7 @@ class PCODProgressPanel(QWidget):
 
     pcod_status_changed = Signal(object)
 
-    def __init__(self, title="PCOD Healing & Complications", parent=None):
+    def __init__(self, title="PMOS Healing & Complications", parent=None):
         super().__init__(parent)
         self.participant_id = None
         self.profile = {}
@@ -106,14 +106,14 @@ class PCODProgressPanel(QWidget):
         state.setObjectName("hero")
         sv = QHBoxLayout(state)
         left = QVBoxLayout()
-        ey = QLabel("PCOD / PCOS STATUS")
+        ey = QLabel("PMOS STATUS")
         ey.setObjectName("eyebrow")
         left.addWidget(ey)
         self.status_text = QLabel("UNKNOWN — not reported")
         self.status_text.setStyleSheet("font-size:20px;font-weight:900;")
         left.addWidget(self.status_text)
         self.status_note = QLabel(
-            "Status is patient-reported. PCOD-specific complication context stays off until Yes."
+            "Status is patient-reported. PMOS-specific complication context stays off until Yes."
         )
         self.status_note.setWordWrap(True)
         self.status_note.setObjectName("muted")
@@ -122,8 +122,8 @@ class PCODProgressPanel(QWidget):
         self.status_combo = QComboBox()
         self.status_combo.addItems([
             "Unknown",
-            "Yes — has PCOD/PCOS",
-            "No — does not report PCOD/PCOS",
+            "Yes — has PMOS",
+            "No — does not report PMOS",
         ])
         self.status_combo.currentTextChanged.connect(self._status_changed)
         sv.addWidget(self.status_combo)
@@ -154,7 +154,7 @@ class PCODProgressPanel(QWidget):
         overall = QFrame()
         overall.setObjectName("card")
         ov = QHBoxLayout(overall)
-        self.overall_value = QLabel("PCOD progress not active")
+        self.overall_value = QLabel("PMOS progress not active")
         self.overall_value.setStyleSheet("font-size:21px;font-weight:900;")
         ov.addWidget(self.overall_value)
         self.overall_detail = QLabel()
@@ -164,7 +164,7 @@ class PCODProgressPanel(QWidget):
         root.addWidget(overall)
 
         root.addWidget(section_header(
-            "PCOD Healing / Longitudinal Progress",
+            "PMOS Healing / Longitudinal Progress",
             "Uses the existing LongitudinalEngine recovery/trend classifications."
         ))
         self.progress_table = QTableWidget(0, 7)
@@ -176,8 +176,8 @@ class PCODProgressPanel(QWidget):
         root.addWidget(self.progress_table, 1)
 
         root.addWidget(section_header(
-            "PCOD Complication Context",
-            "Existing PCOSComplicationContextEngine output; evaluated only when PCOD = Yes."
+            "PMOS Complication Context",
+            "Existing PMOS complication-context engine output; evaluated only when PMOS = Yes."
         ))
         self.complication_table = QTableWidget(0, 4)
         self.complication_table.setHorizontalHeaderLabels([
@@ -188,7 +188,7 @@ class PCODProgressPanel(QWidget):
         root.addWidget(self.complication_table, 1)
 
         footer = QLabel(
-            "Research prototype. Longitudinal movement toward a personal baseline is not proof of PCOD/PCOS healing or resolution. Complication rows are context prompts, not diagnoses."
+            "Research prototype. Longitudinal movement toward a personal baseline is not proof of PMOS healing or resolution. Complication rows are context prompts, not diagnoses."
         )
         footer.setWordWrap(True)
         footer.setObjectName("warning")
@@ -196,7 +196,7 @@ class PCODProgressPanel(QWidget):
 
     @staticmethod
     def _status_value(profile):
-        value = profile.get("has_pcod", profile.get("has_pcos"))
+        value = profile.get("has_pmos", profile.get("has_pcod", profile.get("has_pcos")))
         return "yes" if value is True else "no" if value is False else None
 
     @staticmethod
@@ -230,22 +230,23 @@ class PCODProgressPanel(QWidget):
         if self._setting_status:
             return
         key = "yes" if text.startswith("Yes") else "no" if text.startswith("No") else None
-        self.profile["has_pcod"] = True if key == "yes" else False if key == "no" else None
+        self.profile["has_pmos"] = True if key == "yes" else False if key == "no" else None
+        self.profile["has_pcod"] = self.profile["has_pmos"]
         self._apply_status(key)
         self.pcod_status_changed.emit(key)
 
     def _apply_status(self, key):
         self.status_text.setText(
-            "YES — PCOD/PCOS reported" if key == "yes"
-            else "NO — PCOD/PCOS not reported" if key == "no"
+            "YES — PMOS reported" if key == "yes"
+            else "NO — PMOS not reported" if key == "no"
             else "UNKNOWN — not reported"
         )
         self.status_note.setText(
-            "PCOD/PCOS is recorded for this patient. Longitudinal recovery and complication context are enabled."
+            "PMOS is recorded for this patient. Longitudinal recovery and complication context are enabled."
             if key == "yes"
-            else "PCOD/PCOS is not reported. PCOD-specific complication context is disabled."
+            else "PMOS is not reported. PMOS-specific complication context is disabled."
             if key == "no"
-            else "Ask the patient and confirm status in Self-Learning Model before using PCOD-specific complication context."
+            else "Ask the patient and confirm status in Self-Learning Model before using PMOS-specific complication context."
         )
         self._render_progress()
         self._render_complications()
@@ -280,15 +281,15 @@ class PCODProgressPanel(QWidget):
         key = self._status_value(self.profile)
         if key != "yes":
             msg = (
-                "Ask / confirm PCOD status first."
+                "Ask / confirm PMOS status first."
                 if key is None else
-                "PCOD marked No — healing assessment is not applicable."
+                "PMOS marked No — healing assessment is not applicable."
             )
             self.progress_table.insertRow(0)
-            self.progress_table.setItem(0, 0, QTableWidgetItem("PCOD status"))
+            self.progress_table.setItem(0, 0, QTableWidgetItem("PMOS status"))
             self.progress_table.setItem(0, 5, QTableWidgetItem(msg))
             self.progress_table.setItem(0, 6, QTableWidgetItem("DISABLED"))
-            self.overall_value.setText("PCOD progress not active")
+            self.overall_value.setText("PMOS progress not active")
             self.overall_detail.setText(msg)
             return
 
@@ -358,13 +359,13 @@ class PCODProgressPanel(QWidget):
         key = self._status_value(self.profile)
         if key != "yes":
             msg = (
-                "Disabled until patient reports PCOD/PCOS = Yes."
+                "Disabled until patient reports PMOS = Yes."
                 if key is None else
-                "PCOD/PCOS marked No — complication context disabled."
+                "PMOS marked No — complication context disabled."
             )
             self.complication_table.insertRow(0)
             for col, value in enumerate([
-                "PCOD gate", "OFF", msg, "Patient status confirmation"
+                "PMOS gate", "OFF", msg, "Patient status confirmation"
             ]):
                 self.complication_table.setItem(0, col, QTableWidgetItem(value))
             return
@@ -384,6 +385,10 @@ class PCODProgressPanel(QWidget):
         for item in rows:
             row = self.complication_table.rowCount()
             self.complication_table.insertRow(row)
-            for col, key in enumerate(("domain", "status", "finding", "data_needed")):
-                self.complication_table.setItem(row, col, QTableWidgetItem(str(item.get(key, "—"))))
         self.complication_table.resizeColumnsToContents()
+
+
+# Rebranding aliases for PMOS
+PMOSProgressPanel = PCODProgressPanel
+PMOSComplicationPanel = PCOSComplicationPanel
+

@@ -1,4 +1,4 @@
-# 24 - Performance - V8.3+
+# 24 - Performance - ENDO-TWIN NEXUS (V8.6.1 / V9.5 & CBSE 2026–2027)
 
 ## Ordinary Hardware
 Avoid heavy cloud, expensive APIs, proprietary paid, unnecessary frameworks. Prefer free/open-source: Python, PySide6, PyQtGraph, NumPy, Pandas, PySerial, sklearn, Kivy. Do NOT introduce Dash/Plotly/Flask/Electron/browser dashboard unless architectural reason not replacing existing.

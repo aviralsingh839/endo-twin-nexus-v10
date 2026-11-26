@@ -1,4 +1,9 @@
-# 03 - Hardware Design - V8.3+
+# 03 - Hardware Design - ENDO-TWIN NEXUS ESP32-S3 Cyber-Physical Pod (V8.6.1 / V9.5)
+
+> **Microcontroller:** ESP32-S3 WROOM-1 (240MHz Xtensa Dual-Core, 16MB Flash, 8MB PSRAM)
+> **Protocol:** CP3 Serial/BLE with 16-bit CRC Checksum
+> **Watchdog:** 1,500ms Disconnection Isoelectric Flatline Safeguard ('Zero Fake Data')
+> **Total Bill of Materials (BoM):** Under ₹1,800 INR (~$22 USD)
 
 ## Wearable Pod — Adafruit Feather ESP32-S3 V9
 - MCU: Adafruit Feather ESP32-S3 2MB PSRAM

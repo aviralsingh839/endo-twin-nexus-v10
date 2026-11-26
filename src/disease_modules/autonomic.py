@@ -33,7 +33,10 @@ class AutonomicModule(DiseaseModule):
     @property
     def optional_features(self) -> List[str]:
         return ["activity_level", "sleep_duration_h", "skin_temp_c",
-                "stress_index", "autonomic_imbalance", "circadian_disruption"]
+                "stress_index", "autonomic_imbalance", "circadian_disruption",
+                "apparent_temp_c", "room_temp_c", "humidity_pct",
+                "barometric_strain_score", "thermal_gradient_c",
+                "environmental_comfort_score", "motion_index"]
 
     def _assess_hrv(self, shared: SharedPhysiologicalFeatures) -> tuple[float, str]:
         if shared.hrv_rmssd is None:
@@ -77,6 +80,17 @@ class AutonomicModule(DiseaseModule):
             return si, f"elevated stress {si:.0f}%"
         return si, f"high stress {si:.0f}%"
 
+    def _assess_environmental_strain(self, shared: SharedPhysiologicalFeatures) -> tuple[float, str]:
+        """Assess environmental autonomic strain from BME280 barometric and thermal discomfort."""
+        baro = shared.barometric_strain_score
+        comfort = shared.environmental_comfort_score
+        if baro > 25.0:
+            return baro, f"barometric pressure drop strain {baro:.0f}% (weather-induced autonomic sensitivity)"
+        if comfort < 45.0 and shared.room_temp_c is not None:
+            discomfort = max(0.0, 100.0 - comfort)
+            return discomfort, f"ambient thermal strain ({shared.room_temp_c:.1f}°C, {shared.humidity_pct or 50:.0f}% RH)"
+        return 15.0, "stable ambient environmental conditions"
+
     def _separate_acute_persistent(self, shared: SharedPhysiologicalFeatures, history: Optional[List]) -> tuple[str, float, str]:
         """Separate acute vs persistent."""
         if not history or len(history) < 5:
@@ -117,14 +131,24 @@ class AutonomicModule(DiseaseModule):
         hrv_score, hrv_desc = self._assess_hrv(shared)
         gsr_score, gsr_desc, gsr_persistent = self._assess_gsr(shared, history)
         stress_score, stress_desc = self._assess_stress_index(shared)
+        env_score, env_desc = self._assess_environmental_strain(shared)
         acute_persistent_type, ap_score, ap_desc = self._separate_acute_persistent(shared, history)
 
-        # Overall autonomic deviation
-        overall = (
-            0.35 * hrv_score +
-            0.25 * gsr_score +
-            0.40 * stress_score
-        )
+        # Overall autonomic deviation with environmental context
+        has_env = shared.room_temp_c is not None or shared.barometric_strain_score > 0.0
+        if has_env:
+            overall = (
+                0.30 * hrv_score +
+                0.25 * gsr_score +
+                0.30 * stress_score +
+                0.15 * env_score
+            )
+        else:
+            overall = (
+                0.35 * hrv_score +
+                0.25 * gsr_score +
+                0.40 * stress_score
+            )
         overall = clamp(overall, 0, 100)
 
         # Adjust for persistent
@@ -160,10 +184,16 @@ class AutonomicModule(DiseaseModule):
         if shared.sleep_duration_h is not None and shared.sleep_duration_h < 6:
             sleep_note = f" Short sleep {shared.sleep_duration_h:.1f}h may affect autonomic balance."
 
+        # Motion context
+        motion_note = ""
+        if shared.motion_index > 0.20:
+            motion_note = f" Physical movement detected (motion index {shared.motion_index:.2f}); heart rate reflects active exertion."
+
         drivers = [
             {"domain": "hrv", "score": round(hrv_score, 1), "description": hrv_desc, "type": "autonomic"},
             {"domain": "gsr", "score": round(gsr_score, 1), "description": gsr_desc, "type": "arousal", "persistent": gsr_persistent},
             {"domain": "stress_index", "score": round(stress_score, 1), "description": stress_desc, "type": "stress"},
+            {"domain": "environmental_strain", "score": round(env_score, 1), "description": env_desc, "type": "environment"},
             {"domain": "temporal_pattern", "score": round(ap_score, 1), "description": ap_desc, "type": acute_persistent_type},
         ]
         drivers.sort(key=lambda x: x["score"], reverse=True)
@@ -171,13 +201,14 @@ class AutonomicModule(DiseaseModule):
         explanation = (
             f"Autonomic/stress regulation signal: {overall:.0f}% ({level}). "
             f"Primary: {drivers[0]['description']}. "
-            f"Pattern: {ap_desc}.{recovery_note}{sleep_note} "
+            f"Pattern: {ap_desc}.{recovery_note}{sleep_note}{motion_note} "
             f"This reflects physiological regulation, not a mental-health diagnosis."
         )
 
         provenance = {
-            "wearable_physiology": 0.6,
-            "longitudinal": 0.3 if history else 0.1,
+            "wearable_physiology": 0.5,
+            "environment_sensors": 0.2 if has_env else 0.0,
+            "longitudinal": 0.2 if history else 0.1,
             "clinical": 0.1,
         }
 
@@ -200,6 +231,10 @@ class AutonomicModule(DiseaseModule):
                 "stress_index": shared.stress_index,
                 "recovery_score": shared.recovery_score,
                 "autonomic_imbalance": shared.autonomic_imbalance,
+                "apparent_temp_c": shared.apparent_temp_c,
+                "thermal_gradient_c": shared.thermal_gradient_c,
+                "barometric_strain_score": shared.barometric_strain_score,
+                "motion_index": shared.motion_index,
             }
         )
 

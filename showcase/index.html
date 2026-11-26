@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#141517" />
+  <title>ENDO-TWIN NEXUS | Multimodal AI Digital Hormone Twin</title>
+  <meta name="description" content="ENDO-TWIN NEXUS — Multimodal AI Digital Hormone Twin research prototype by Aviral Singh: ESP32-S3 wearable, five disease branches, Rotterdam 2023 framework, V10.0 honest ML evaluation, desktop, Android & web. Not a medical device." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Manrope:wght@300..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    try {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('et-intro-seen')) {
+        var d = document.documentElement;
+        d.dataset.intro = 'playing';
+        setTimeout(function () {
+          if (d.dataset.intro === 'playing') {
+            d.dataset.intro = 'done';
+            dispatchEvent(new Event('intro-done'));
+          }
+        }, 7000);
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- ============ CINEMATIC SPLIT-CURTAIN INTRO ============ -->
+  <div class="cinematic-intro" aria-hidden="true">
+    <div class="intro-panel intro-panel-top"></div>
+    <div class="intro-panel intro-panel-bottom"></div>
+    <i class="intro-blob b1"></i>
+    <i class="intro-blob b2"></i>
+    <i class="intro-blob b3"></i>
+    <div class="intro-spot"></div>
+    <div class="intro-content">
+      <p class="intro-line intro-kicker"><span>ENDO-TWIN NEXUS · V10.0 RESEARCH PROTOTYPE</span></p>
+      <p class="intro-line"><span>Your hormones</span></p>
+      <p class="intro-line"><span>have a <em>twin</em><b>.</b></span></p>
+      <div class="intro-bar"><i></i></div>
+    </div>
+    <button class="intro-skip" type="button">Skip intro ↵</button>
+  </div>
+
+  <!-- ============ FIXED HEADER ============ -->
+  <header class="site-header">
+    <a class="header-identity" href="#home" aria-label="Endo-Twin Nexus — home">
+      <span class="monogram">ET<span>.</span></span>
+      <span class="header-name">Endo-Twin Nexus</span>
+    </a>
+
+    <nav id="main-nav" class="main-nav" aria-label="Main navigation">
+      <a href="#home" aria-current="location"><span class="nav-roll"><span>Explore</span><span aria-hidden="true">Explore</span></span></a>
+      <a href="#twin"><span class="nav-roll"><span>Twin</span><span aria-hidden="true">Twin</span></span></a>
+      <a href="#pipeline"><span class="nav-roll"><span>Pipeline</span><span aria-hidden="true">Pipeline</span></span></a>
+      <a href="#branches"><span class="nav-roll"><span>Branches</span><span aria-hidden="true">Branches</span></span></a>
+      <a href="#lab-sim"><span class="nav-roll"><span>Simulator</span><span aria-hidden="true">Simulator</span></span></a>
+      <a href="#platform"><span class="nav-roll"><span>Platform</span><span aria-hidden="true">Platform</span></span></a>
+      <a href="#hardware"><span class="nav-roll"><span>Hardware</span><span aria-hidden="true">Hardware</span></span></a>
+      <a href="#contact"><span class="nav-roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a>
+    </nav>
+
+    <div class="header-actions">
+      <svg class="venom-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="venom-goo" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="blur"></feGaussianBlur>
+            <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -9.5"></feColorMatrix>
+          </filter>
+        </defs>
+      </svg>
+      <canvas class="venom-canvas" aria-hidden="true"></canvas>
+      <a class="venom-btn" href="https://github.com/aviralsingh839/endo-twin-nexus-v8.3" target="_blank" rel="noopener noreferrer" data-magnetic title="View ENDO-TWIN NEXUS on GitHub">
+        <span>View the code</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+      </a>
+      <button class="menu-toggle icon-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="page-progress" aria-hidden="true"></div>
+
+  <!-- ============ CUSTOM POINTER & AMBIENT LAYERS ============ -->
+  <div class="pointer-ring" aria-hidden="true"></div>
+  <div class="pointer-glow" aria-hidden="true"></div>
+  <canvas class="pointer-sparks" aria-hidden="true"></canvas>
+
+  <!-- ============ RIGHT-EDGE SECTION RAIL ============ -->
+  <nav class="rail" aria-label="Page sections">
+    <a href="#home" class="is-on" aria-current="true"><span>00 Home</span><i></i></a>
+    <a href="#twin"><span>01 Twin</span><i></i></a>
+    <a href="#pipeline"><span>02 Pipeline</span><i></i></a>
+    <a href="#branches"><span>03 Branches</span><i></i></a>
+    <a href="#lab-sim"><span>04 Simulator</span><i></i></a>
+    <a href="#platform"><span>05 Platform</span><i></i></a>
+    <a href="#hardware"><span>06 Hardware</span><i></i></a>
+    <a href="#contact"><span>07 Contact</span><i></i></a>
+  </nav>
+
+  <!-- ============ FLOATING CONTROLS: CHAT LAUNCHER, CONSOLE CHIP, DESK BOT ============ -->
+  <a class="query-launcher" href="#discovery" aria-label="Ask the twin">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+      <circle class="launcher-dot" cx="8.5" cy="12" r=".7" fill="currentColor"/>
+      <circle class="launcher-dot" cx="12" cy="12" r=".7" fill="currentColor"/>
+      <circle class="launcher-dot" cx="15.5" cy="12" r=".7" fill="currentColor"/>
+    </svg>
+    <span class="launcher-tip" aria-hidden="true">Ask the twin</span>
+  </a>
+
+  <button type="button" class="console-chip" id="open-console" aria-label="Open the bench console">
+    <kbd>/</kbd> console
+  </button>
+
+  <button type="button" class="bot" id="desk-bot" title="Endo-Bot — click to chat" aria-label="Endo-Bot companion">
+    <span class="bot-ant"></span>
+    <span class="bot-head"><span class="bot-eyes"><i></i><i></i></span></span>
+    <span class="bot-body"></span>
+    <span class="bot-z" aria-hidden="true">z z</span>
+  </button>
+
+  <div class="kbd-tip" id="kbd-tip" role="status" aria-live="polite">
+    tip: press <kbd>j</kbd> / <kbd>k</kbd> to hop between sections · <kbd>/</kbd> for console.
+    <button type="button" id="kbd-tip-close" aria-label="Dismiss tip">×</button>
+  </div>
+
+  <!-- ============ BENCH CONSOLE MODAL (NATIVE <dialog>) ============ -->
+  <dialog class="console-dialog" id="bench-console" closedby="any" aria-label="Bench command console">
+    <div class="console-box">
+      <div class="console-head">
+        <span class="micro">ENDO-TWIN BENCH CONSOLE · V10.0</span>
+        <button type="button" class="console-close" id="close-console" aria-label="Close console">ESC</button>
+      </div>
+      <input type="search" id="console-input" placeholder="Type a command or section (e.g. simulator, break, replay, eval)…" autocomplete="off" autofocus />
+      <ul id="console-list" role="listbox" aria-label="Commands"></ul>
+      <div class="console-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate · <kbd>↵</kbd> run · <kbd>Esc</kbd> close</span>
+        <span id="console-count"></span>
+      </div>
+    </div>
+  </dialog>
+
+  <main id="main-content">
+
+    <!-- ============ HERO / CHAT-FIRST STAGE ============ -->
+    <section id="home" class="chat-home" tabindex="-1" aria-labelledby="hero-title">
+      <div class="hero-ruler" aria-hidden="true"></div>
+      <div class="hero-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="chat-layout" id="discovery">
+        <aside class="chat-sidebar hero-slide" style="--d:0ms" aria-label="Project shortcuts">
+          <button class="new-chat" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+            New conversation
+          </button>
+          <span class="sidebar-caption">EXPLORE</span>
+          <nav aria-label="Explore project">
+            <a href="#twin">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              <span>The digital twin</span><i>↗</i>
+            </a>
+            <a href="#pipeline">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg>
+              <span>Signal pipeline</span><i>↗</i>
+            </a>
+            <a href="#branches">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.8 5.41a2 2 0 0 1-1.27 1.27L7.76 16.24l1.8-5.41a2 2 0 0 1 1.27-1.27z"/></svg>
+              <span>Five branches</span><i>↗</i>
+            </a>
+            <a href="#lab-sim">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
+              <span>Twin simulator</span><i>↗</i>
+            </a>
+            <a href="#platform">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+              <span>Apps &amp; platform</span><i>↗</i>
+            </a>
+            <a href="#hardware">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+              <span>ESP32-S3 wearable</span><i>↗</i>
+            </a>
+            <a href="#contact">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.99 5.73a2 2 0 0 1-2.02 0L2 7"/></svg>
+              <span>Get in touch</span><i>↗</i>
+            </a>
+          </nav>
+
+          <div class="sidebar-profile">
+            <span class="mini-twin" aria-hidden="true"></span>
+            <div>
+              <strong>Aviral Singh</strong>
+              <span>ENDO-TWIN NEXUS · V10.0</span>
+              <span class="sidebar-live"><i aria-hidden="true"></i><em id="sidebar-clock">--:--</em> IST · local-first</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="chat-main">
+          <div class="chat-stage">
+            <div class="chat-greeting">
+              <div class="chat-avatar hero-rise" style="--d:80ms" data-tilt>
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="avg" x1="0" x2="1" y1="0" y2="1">
+                      <stop offset="0" stop-color="#fa5e2e"/>
+                      <stop offset="1" stop-color="#b9a1e1"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="32" cy="32" r="30" fill="#1d1f22"/>
+                  <path d="M10 34 h10 l4 -10 l6 20 l5 -14 l3 4 h16" fill="none" stroke="url(#avg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span aria-hidden="true"></span>
+              </div>
+              <p class="hero-rise" style="--d:160ms">Hey, I’m Endo-Twin Nexus.</p>
+              <h1 id="hero-title" class="pop-text" data-pop data-text="What would you like|to know?" style="--delay:220ms"></h1>
+              <span class="chat-subtitle hero-rise" style="--d:520ms">Ask about the digital twin, honest AI evaluation, 5 disease branches, or the ESP32-S3 wearable.</span>
+            </div>
+            <div class="chat-thread" aria-live="polite"></div>
+          </div>
+
+          <div class="hero-kicker-strip hero-rise" style="--d:460ms" aria-hidden="true">
+            <span>RESEARCH</span><i>/</i><span id="hero-rotator">MULTIMODAL AI · ENDOCRINOLOGY</span>
+          </div>
+
+          <div class="chat-composer-area hero-rise" style="--d:560ms">
+            <form class="chat-composer" role="search" data-spotlight>
+              <label class="sr-only" for="explore-query">Ask about Endo-Twin Nexus</label>
+              <textarea id="explore-query" maxlength="240" rows="2" placeholder="Ask anything about ENDO-TWIN NEXUS…" autocomplete="off"></textarea>
+              <div class="composer-bottom">
+                <span><span class="composer-dot"></span>Answers verified from project docs &amp; honest_eval.json</span>
+                <button type="submit" class="send-query" aria-label="Send question" disabled data-magnetic>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+                </button>
+              </div>
+            </form>
+            <div class="chat-suggestions">
+              <button type="button" data-q="What is Endo-Twin Nexus?">What is the twin?</button>
+              <button type="button" data-q="Which five diseases does it screen?">5 Disease branches</button>
+              <button type="button" data-q="What are the honest V10.0 evaluation numbers?">V10.0 Honest AI</button>
+              <button type="button" data-q="Tell me about the ESP32-S3 wearable hardware">Wearable hardware</button>
+              <button type="button" data-q="How does the live simulator work?">Try Simulator</button>
+            </div>
+            <div class="chat-options">
+              <span>Research screening prototype — not a medical device.</span>
+              <label><input type="checkbox" id="guide-me" checked /> Guide me to sections</label>
+            </div>
+          </div>
+          <a href="#specimen" class="chat-browse">Or just scroll to explore ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FIG. 01 — SPECIMEN PCB X-RAY + STICKERS ============ -->
+    <section id="specimen" class="specimen section-shell" aria-label="Endo-Twin Nexus specimen">
+      <div class="specimen-top">
+        <span>Fig. 01 — Specimen</span>
+        <span class="live-clock"><i></i><span id="clock">--:--:--</span> IST</span>
+        <span id="coords">X 0000 · Y 0000</span>
+      </div>
+      <div class="specimen-stack" role="img" aria-label="Endo Twin Nexus">
+        <p class="specimen-name" aria-hidden="true"><span>Endo-Twin</span><span>Nexus<i>.</i></span></p>
+        <div class="specimen-name specimen-reveal" aria-hidden="true"><span>Endo-Twin</span><span>Nexus<i>.</i></span></div>
+        <div class="specimen-ring" aria-hidden="true"><b>PCB VIEW ×40</b></div>
+      </div>
+      <div class="stickers" aria-hidden="true">
+        <span class="sticker st-a" style="right:6%;top:36%;rotate:-5deg">not a medical device</span>
+        <span class="sticker st-b" style="right:21%;top:18%;rotate:4deg">ESP32-S3 ✓</span>
+        <span class="sticker st-dashed" style="right:11%;top:64%;rotate:-3deg">TODO: SLEEP</span>
+        <span class="sticker st-paper" style="right:33%;top:76%;rotate:3deg">REAL DATA ONLY</span>
+      </div>
+      <p class="specimen-note"><em>The body speaks in signals;</em> the twin listens with firmware, calibrated models and honest maths.</p>
+    </section>
+
+    <!-- ============ TILTED EDITORIAL ORANGE MARQUEE RIBBON ============ -->
+    <section class="marquee" aria-hidden="true">
+      <div class="marquee-row" data-direction="1"><div class="marquee-track" data-items="Python|PySide6|scikit-learn|CatBoost|SHAP|DiCE|MAPIE|Neural ODE|OpenCV|SQLite|FHIR R4|Kotlin|Compose|BLE GATT|ESP32-S3|Arduino|pyqtgraph|pandas|NumPy|SciPy"></div></div>
+      <div class="marquee-row is-reverse" data-direction="-1"><div class="marquee-track" data-items="PCOS|Endometriosis|Type 2 Diabetes|POTS|Thyroid|PPG|GSR|Skin Temp|Circadian Rhythm|Honest Eval|Local Privacy|Rotterdam 2023"></div></div>
+    </section>
+
+    <!-- ============ FIG. 02 — STRESS TEST (BREAK MY TWIN) ============ -->
+    <section class="stress section-shell" id="lab" tabindex="-1" aria-labelledby="lab-title">
+      <div class="specimen-top"><span>Fig. 02 · Stress test</span><span>Load rating: 1 g</span></div>
+      <h2 id="lab-title" class="pop-text" data-pop data-text="Break my|twin."></h2>
+      <div class="stress-grid">
+        <div class="stress-plate">
+          <div class="stress-plate-inner">
+            <span class="stress-warn">⚠ DO NOT PRESS</span>
+            <div class="stress-rings" aria-hidden="true"></div>
+            <div class="stress-stage">
+              <i class="stress-base" aria-hidden="true"></i>
+              <button type="button" class="stress-btn" disabled aria-label="Press to break the page"><span class="stress-count"></span></button>
+              <button type="button" class="stress-cover"><span>LIFT COVER</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="stress-side">
+          <p class="stress-copy">Everything on this page is real, live DOM. Lift the safety cover, press the button, and gravity gets switched on for every heading, button and letter on your screen.</p>
+          <div class="stress-meter" role="group" aria-label="Page telemetry">
+            <div class="stress-row"><span>STATUS</span><b id="st-status" data-state="idle">STABLE</b></div>
+            <div class="stress-row"><span>GRAVITY</span><b id="st-g">0.0 G</b></div>
+            <div class="stress-row"><span>PIECES</span><b id="st-pieces">0</b></div>
+            <div class="stress-row"><span>INTEGRITY</span><b id="st-int">100%</b></div>
+            <div class="stress-track" aria-hidden="true"><div class="stress-fill" style="width:100%"></div></div>
+          </div>
+          <p class="stress-copy stress-after">Then grab pieces and throw them around, press <kbd>G</kbd> to flip gravity, or <kbd>B</kbd> to set off a blast. <kbd>Esc</kbd> rebuilds it all.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 01 THE TWIN + V10.0 HONEST EVAL ============ -->
+    <section id="twin" class="about-section section-shell section-space" tabindex="-1" aria-labelledby="twin-title">
+      <div class="section-label"><span class="section-number">01</span><span class="eyebrow">THE DIGITAL TWIN</span><span class="section-rule"></span></div>
+      <div class="about-layout">
+        <div class="portrait-composition" data-reveal="left">
+          <div class="portrait-frame" data-tilt>
+            <div class="portrait-lines"></div>
+            <canvas class="twin-canvas" aria-label="Illustrative animated hormone rhythm visual" role="img"></canvas>
+            <span class="portrait-tag">PERSONAL TWIN · ILLUSTRATION</span>
+          </div>
+          <div class="portrait-footer"><span>Multimodal AI Digital Hormone Twin</span><span>Aviral Singh · V10.0</span></div>
+        </div>
+
+        <div class="about-copy" data-reveal="right">
+          <h2 id="twin-title" class="pop-text" data-pop data-text="Meet your|twin."></h2>
+          <p class="about-lead">A personal, local-first, self-learning model of one body’s hormonal and autonomic rhythms — built from wearable signals, labs, and symptoms.</p>
+          <p>ENDO-TWIN NEXUS fuses an ESP32-S3 wearable (PPG, GSR, skin temperature, motion) with clinical biomarkers, then runs five isolated disease branches that each learn a personal baseline. Every risk estimate ships with calibrated uncertainty, SHAP explanations, DiCE counterfactual recourse, and — when data is insufficient — an honest abstain gate.</p>
+          <blockquote class="source-quote">“Risk screening with calibrated receipts — never a clinical diagnosis.”</blockquote>
+
+          <div class="stat-row">
+            <div><b data-count="541">0</b><span>real patients (CV)</span></div>
+            <div><b data-count="5">0</b><span>disease branches</span></div>
+            <div><b data-count="38">0</b><span>pytest suites</span></div>
+            <div><b data-count="3">0</b><span>platforms</span></div>
+          </div>
+
+          <!-- Verified V10.0 Honest Evaluation Gate Matrix -->
+          <div class="eval-strip" aria-label="V10.0 Honest Evaluation Summary">
+            <div class="eval-head">
+              <span class="micro">V10.0 HONEST EVAL · 5×5 REPEATED STRATIFIED NESTED CV (ZERO LEAKAGE)</span>
+              <span class="eval-pill">ALL GATES PASS</span>
+            </div>
+            <div class="eval-grid">
+              <div class="eval-tier">
+                <span class="micro">TIER A · WEARABLE + SYMPTOMS (15 FEATS)</span>
+                <strong>0.884 <em>ROC-AUC</em></strong>
+                <small>ECE 0.032 · zero blood or ultrasound</small>
+              </div>
+              <div class="eval-tier">
+                <span class="micro">TIER B · + LAB BIOMARKERS (22 FEATS)</span>
+                <strong>0.884 <em>ROC-AUC</em></strong>
+                <small>ECE 0.041 · calibrated sigmoid</small>
+              </div>
+              <div class="eval-tier is-highlight">
+                <span class="micro">TIER C · + ULTRASOUND CV (25 FEATS)</span>
+                <strong>0.957 <em>ROC-AUC</em></strong>
+                <small>95% CI 0.949–0.965 · Sens@90%Spec 88.6%</small>
+              </div>
+            </div>
+          </div>
+
+          <a class="text-button" href="#pipeline">See the signal pipeline <span>→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 THE PIPELINE (INTERACTIVE ORBITAL) ============ -->
+    <section id="pipeline" class="journey-section section-shell section-space" tabindex="-1" aria-labelledby="pipeline-title">
+      <div class="section-label"><span class="section-number">02</span><span class="eyebrow">THE PIPELINE</span><span class="section-rule"></span></div>
+      <div class="section-heading" data-reveal>
+        <h2 id="pipeline-title" class="pop-text" data-pop data-from="left" data-text="Signal to|insight."></h2>
+        <p>Follow the traveling pulse around the orbital loop, or pick any stage to inspect its module.</p>
+      </div>
+      <div class="journey-layout">
+        <div class="journey-visual">
+          <div class="scene-topline"><span class="eyebrow"><span class="status-dot"></span> THE PATH OF A SIGNAL</span><span class="micro">DRAG TO ROTATE · CLICK NODE</span></div>
+          <div class="journey-canvas"><canvas id="orbit" aria-label="Interactive orbital diagram of pipeline stages" role="img"></canvas></div>
+          <div class="scene-bottomline">
+            <span class="micro">SELECT A STAGE TO EXPLORE</span>
+            <div class="scene-controls">
+              <button class="icon-button" id="orbit-pause" type="button" aria-label="Pause orbit rotation">❚❚</button>
+              <button class="icon-button" id="orbit-reset" type="button" aria-label="Reset orbit view">↺</button>
+            </div>
+          </div>
+        </div>
+        <div class="journey-story">
+          <p class="eyebrow">STAGES</p>
+          <div class="journey-tabs" aria-label="Pipeline stages"></div>
+          <div class="milestone-story" aria-live="polite">
+            <span class="micro" id="ms-kicker"></span>
+            <h3 id="ms-title"></h3>
+            <p id="ms-body"></p>
+            <code id="ms-file"></code>
+          </div>
+          <div class="journey-step">
+            <span class="micro" id="ms-count">01 / 07</span>
+            <div>
+              <button class="icon-button" id="ms-prev" type="button" aria-label="Previous stage">←</button>
+              <button class="icon-button" id="ms-next" type="button" aria-label="Next stage">→</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 FIVE DISEASE BRANCHES + ROTTERDAM 2023 ============ -->
+    <section id="branches" class="skills-section section-shell section-space" tabindex="-1" aria-labelledby="branches-title">
+      <div class="section-label"><span class="section-number">03</span><span class="eyebrow">DISEASE BRANCHES</span><span class="section-rule"></span></div>
+      <div class="skills-layout">
+        <div class="skills-intro" data-reveal="left">
+          <h2 id="branches-title" class="pop-text" data-pop data-text="Five|branches."></h2>
+          <p>Each branch is strictly isolated per patient: its own clinical engine, trained model artifact, and self-learning baseline twin.</p>
+          <div class="branch-banner">
+            <img id="branch-img" src="assets/pcos_banner.png" alt="PCOS disease branch digital twin banner" loading="lazy" />
+          </div>
+          <span class="micro branch-caption" id="branch-caption">PHASE III · ROTTERDAM 2023 CONSENSUS</span>
+        </div>
+
+        <div class="capability-list">
+          <details class="capability" open data-img="pcos_banner.png" data-caption="PHASE III · ROTTERDAM 2023 CONSENSUS">
+            <summary><span class="micro">01</span><h3>PCOS &amp; reproductive-endocrine</h3><span class="capability-plus">+</span></summary>
+            <div class="capability-content">
+              <div class="tags"><span>Rotterdam 2023</span><span>Ultrasound Follicle CV</span><span>30-Day HPO Neural ODE</span><span>Weibull Menses Forecast</span><span>Healing Trajectory</span></div>
+              <p class="capability-context"><code>PCOSEngine</code> · <code>pcos_rotterdam_ai.joblib</code> — Phenotypes A/B/C/D screening with calibrated ML risk estimates and DiCE counterfactual recourse.</p>
+            </div>
+          </details>
+          <details class="capability" data-img="endometriosis_banner.png" data-caption="PHASE I · rASRM STAGING &amp; FLARE HAZARD">
+            <summary><span class="micro">02</span><h3>Endometriosis &amp; adenomyosis</h3><span class="capability-plus">+</span></summary>
+            <div class="capability-content">
+              <div class="tags"><span>4-Quadrant Pain Map</span><span>rASRM Staging</span><span>Flare Hazard Radar</span><span>DIE MRI OCR</span><span>XAI Attribution</span></div>
+              <p class="capability-context"><code>EndometriosisEngine</code> · <code>endometriosis_ai.joblib</code> — cycle-linked pelvic pain &amp; flare surveillance framed strictly as research risk screening.</p>
+            </div>
+          </details>
+          <details class="capability" data-img="diabetes_banner.png" data-caption="PHASE II · GLYCEMIC TIR &amp; HOMA-IR">
+            <summary><span class="micro">03</span><h3>Type 2 diabetes &amp; cardiometabolic</h3><span class="capability-plus">+</span></summary>
+            <div class="capability-content">
+              <div class="tags"><span>TIR 70–140 Tracker</span><span>HOMA-IR &amp; eA1c</span><span>Dawn Phenomenon</span><span>HRV Autonomic Link</span><span>Conformal Intervals</span></div>
+              <p class="capability-context"><code>DiabetesEngine</code> · <code>diabetes_ai.joblib</code> — postprandial and metabolic strain fused with wearable autonomic telemetry.</p>
+            </div>
+          </details>
+          <details class="capability" data-img="autonomic_pots_banner.png" data-caption="PHASE IV · ORTHOSTATIC STANDING DELTA">
+            <summary><span class="micro">04</span><h3>POTS &amp; autonomic dysregulation</h3><span class="capability-plus">+</span></summary>
+            <div class="capability-content">
+              <div class="tags"><span>NASA 10-Min Stand Test</span><span>Orthostatic ΔHR ≥30</span><span>Baroreflex Buffer</span><span>PPG Quality Gates</span><span>GSR Electrodermal</span></div>
+              <p class="capability-context"><code>AutonomicPOTSEngine</code> · <code>pots_ai.joblib</code> — posture-aware heart rate surge detection using quality-gated PPG and MPU6050 orientation.</p>
+            </div>
+          </details>
+          <details class="capability" data-img="thyroid_banner.png" data-caption="PHASE V · BASAL METABOLISM &amp; BBT NADIR">
+            <summary><span class="micro">05</span><h3>Thyroid &amp; basal metabolism</h3><span class="capability-plus">+</span></summary>
+            <div class="capability-content">
+              <div class="tags"><span>Barnes BBT Nadir</span><span>TSH / fT3:fT4 Kinetics</span><span>RMR Battery</span><span>Resting HR Trend</span><span>Personal Baseline</span></div>
+              <p class="capability-context"><code>ThyroidEngine</code> · <code>thyroid_ai.joblib</code> — slow-rhythm metabolic and thermoregulatory drift tracked against an adaptive personal baseline.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Rotterdam 2023 Phenotype Matrix -->
+      <div class="rotterdam-strip" data-reveal>
+        <div class="rotterdam-head">
+          <span class="micro">ROTTERDAM 2023 CONSENSUS MATRIX</span>
+          <span class="micro">HA = HYPERANDROGENISM · OD = OVULATORY DYSFUNCTION · PCOM = POLYCYSTIC MORPHOLOGY</span>
+        </div>
+        <div class="rotterdam-grid">
+          <article class="pheno-card" data-spotlight>
+            <span class="pheno-tag is-a">PHENOTYPE A · CLASSIC</span>
+            <h4>HA + OD + PCOM</h4>
+            <p>All three cardinal criteria. Highest metabolic &amp; insulin-resistance screening priority.</p>
+          </article>
+          <article class="pheno-card" data-spotlight>
+            <span class="pheno-tag is-b">PHENOTYPE B · ANOVULATORY</span>
+            <h4>HA + OD (non-PCOM)</h4>
+            <p>Androgen excess and oligomenorrhea without polycystic ultrasound morphology.</p>
+          </article>
+          <article class="pheno-card" data-spotlight>
+            <span class="pheno-tag is-c">PHENOTYPE C · OVULATORY</span>
+            <h4>HA + PCOM</h4>
+            <p>Elevated androgens and follicular morphology with largely regular 21–35d cycles.</p>
+          </article>
+          <article class="pheno-card" data-spotlight>
+            <span class="pheno-tag is-d">PHENOTYPE D · NON-ANDROGENIC</span>
+            <h4>OD + PCOM</h4>
+            <p>Cycle irregularity and PCOM without hyperandrogenism; requires clinical exclusion.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 INTERACTIVE LAB: SIMULATOR + ULTRASOUND AI ============ -->
+    <section id="lab-sim" class="projects-section section-space" tabindex="-1" aria-labelledby="sim-title">
+      <div class="section-shell">
+        <div class="section-label"><span class="section-number">04</span><span class="eyebrow">INTERACTIVE LAB</span><span class="section-rule"></span></div>
+        <div class="section-heading" data-reveal>
+          <h2 id="sim-title" class="pop-text" data-pop data-from="right" data-text="Interactive|twin lab."></h2>
+          <p>Tune wearable &amp; endocrine sliders to explore screening logic, or inspect the synthetic Ultrasound Follicle CV demo.</p>
+        </div>
+
+        <div class="game-frame">
+          <div class="game-topbar">
+            <span class="micro"><span class="status-dot"></span> TWIN LAB <span class="game-status">/ ILLUSTRATIVE SCREENING PLAYGROUND · NOT MEDICAL ADVICE</span></span>
+            <div class="lab-tabs" role="tablist" aria-label="Interactive lab modes">
+              <button type="button" role="tab" aria-selected="true" data-lab="sim">01 Risk Simulator</button>
+              <button type="button" role="tab" aria-selected="false" data-lab="us">02 Ultrasound Follicle CV</button>
+            </div>
+          </div>
+
+          <!-- TAB 1: DIGITAL TWIN INFERENCE SIMULATOR -->
+          <div class="lab-pane is-active" id="pane-sim" role="tabpanel">
+            <div class="sim-presets">
+              <span class="micro">PRESET PROFILES</span>
+              <div>
+                <button type="button" class="preset-btn is-active" data-preset="default">Moderate Baseline</button>
+                <button type="button" class="preset-btn" data-preset="healthy">Low-Risk Normative</button>
+                <button type="button" class="preset-btn" data-preset="phenoA">Classic Phenotype A</button>
+                <button type="button" class="preset-btn" data-preset="pots">Autonomic Strain</button>
+              </div>
+            </div>
+
+            <div class="sim-grid">
+              <div class="sim-controls">
+                <div class="slider-group">
+                  <div class="slider-top"><label for="simAge">Age</label><b id="valAge">24 yrs</b></div>
+                  <input type="range" id="simAge" min="16" max="48" value="24" step="1" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-top"><label for="simBmi">Body Mass Index (BMI)</label><b id="valBmi">27.2 kg/m²</b></div>
+                  <input type="range" id="simBmi" min="17" max="42" value="27.2" step="0.1" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-top"><label for="simGlucose">Fasting Glucose</label><b id="valGlucose">104 mg/dL</b></div>
+                  <input type="range" id="simGlucose" min="70" max="160" value="104" step="1" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-top"><label for="simBp">Systolic Blood Pressure</label><b id="valBp">124 mmHg</b></div>
+                  <input type="range" id="simBp" min="90" max="165" value="124" step="1" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-top"><label for="simHr">Resting Heart Rate (PPG)</label><b id="valHr">78 bpm</b></div>
+                  <input type="range" id="simHr" min="50" max="115" value="78" step="1" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-top"><label for="simHrv">HRV RMSSD (PPG)</label><b id="valHrv">32 ms</b></div>
+                  <input type="range" id="simHrv" min="12" max="95" value="32" step="1" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-top"><label for="simTemp">Basal Skin Temp (DS18B20)</label><b id="valTemp">34.2 °C</b></div>
+                  <input type="range" id="simTemp" min="33.0" max="36.5" value="34.2" step="0.1" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-top"><label for="simCycle">Cycle Length</label><b id="valCycle">42 days</b></div>
+                  <input type="range" id="simCycle" min="21" max="90" value="42" step="1" />
+                </div>
+                <div class="cycle-toggle" role="group" aria-label="Cycle regularity">
+                  <button type="button" id="btnIrreg" class="is-on" data-irreg="1">Irregular / Oligomenorrhea</button>
+                  <button type="button" id="btnReg" data-irreg="0">Regular (28±3 days)</button>
+                </div>
+              </div>
+
+              <div class="sim-output">
+                <div class="sim-gauge-row">
+                  <div class="gauge-wrap">
+                    <svg viewBox="0 0 160 160" width="148" height="148" aria-hidden="true">
+                      <circle cx="80" cy="80" r="66" class="gauge-bg" />
+                      <circle cx="80" cy="80" r="66" class="gauge-fill" id="simGaugeFill" />
+                    </svg>
+                    <div class="gauge-center">
+                      <strong id="simPct">61%</strong>
+                      <span>SCREEN INDEX</span>
+                    </div>
+                  </div>
+                  <div class="sim-verdict">
+                    <span class="verdict-pill" id="simBadge">MODERATE SCREENING SIGNAL</span>
+                    <h4 id="simVerdictTitle">Borderline Infradian Regulatory Strain</h4>
+                    <p id="simVerdictDesc">Illustrative client-side heuristic reflecting metabolic, cycle, and autonomic balance. Not a clinical diagnosis.</p>
+                    <div class="uncertainty-band" id="simCI">Conformal band (demo): 53% – 69% · Sufficient signals</div>
+                  </div>
+                </div>
+
+                <div class="comp-bars">
+                  <span class="micro">5 MULTI-ORGAN SCREENING AXES (ILLUSTRATIVE)</span>
+                  <div class="comp-row"><div><span>Glycemic / Insulin Resistance</span><b id="cGly">34%</b></div><i><u id="bGly"></u></i></div>
+                  <div class="comp-row"><div><span>Cardiovascular / BP Strain</span><b id="cCardio">31%</b></div><i><u id="bCardio"></u></i></div>
+                  <div class="comp-row"><div><span>Metabolic Adiposity Axis</span><b id="cMeta">31%</b></div><i><u id="bMeta"></u></i></div>
+                  <div class="comp-row"><div><span>Endometrial / Cycle Irregularity</span><b id="cEndo">54%</b></div><i><u id="bEndo"></u></i></div>
+                  <div class="comp-row"><div><span>Autonomic / HRV Stress</span><b id="cAuto">42%</b></div><i><u id="bAuto"></u></i></div>
+                </div>
+
+                <div class="shap-strip">
+                  <span class="micro">TOP FEATURE DRIVERS (XAI ILLUSTRATION)</span>
+                  <div class="tags" id="simDrivers"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: ULTRASOUND FOLLICLE CV DEMO -->
+          <div class="lab-pane" id="pane-us" role="tabpanel" hidden>
+            <div class="us-layout">
+              <div class="us-stage">
+                <div class="us-toolbar">
+                  <span class="micro">SYNTHETIC SONOGRAM DEMO · <code>ultrasound_cv_ai.py</code></span>
+                  <div class="us-btns">
+                    <button type="button" id="usToggle" class="is-on">AI Contours: ON</button>
+                    <button type="button" id="usZoom">Zoom: 1.0×</button>
+                  </div>
+                </div>
+                <div class="us-viewport">
+                  <svg viewBox="0 0 600 340" id="usSvg" class="us-svg" role="img" aria-label="Synthetic pelvic ultrasound demonstration with AI follicle contours">
+                    <defs>
+                      <radialGradient id="usBeam" cx="50%" cy="0%" r="92%">
+                        <stop offset="0%" stop-color="#263138"/>
+                        <stop offset="70%" stop-color="#111618"/>
+                        <stop offset="100%" stop-color="#07090a"/>
+                      </radialGradient>
+                    </defs>
+                    <path d="M220,10 L380,10 L570,325 Q300,348 30,325 Z" fill="url(#usBeam)" stroke="#ffffff14"/>
+                    <!-- Ovarian stroma contour -->
+                    <ellipse cx="300" cy="185" rx="135" ry="76" fill="#1b2226" stroke="#ffffff1c" stroke-width="1.5"/>
+                    <!-- Peripheral "string-of-pearls" synthetic follicles -->
+                    <g fill="#07090b" stroke="#7c8b94" stroke-width="1">
+                      <circle cx="195" cy="168" r="14"/><circle cx="215" cy="140" r="12"/><circle cx="248" cy="126" r="13"/>
+                      <circle cx="286" cy="120" r="11"/><circle cx="324" cy="122" r="13"/><circle cx="360" cy="133" r="12"/>
+                      <circle cx="390" cy="154" r="14"/><circle cx="404" cy="185" r="12"/><circle cx="388" cy="215" r="13"/>
+                      <circle cx="356" cy="233" r="11"/><circle cx="318" cy="242" r="13"/><circle cx="278" cy="242" r="12"/>
+                      <circle cx="238" cy="232" r="14"/><circle cx="206" cy="206" r="12"/><circle cx="242" cy="184" r="10"/>
+                      <circle cx="348" cy="182" r="11"/>
+                    </g>
+                    <!-- AI Detection Overlay -->
+                    <g id="usOverlay" class="us-overlay">
+                      <ellipse cx="300" cy="185" rx="142" ry="82" fill="none" stroke="#fa5e2e" stroke-width="1.5" stroke-dasharray="6 4"/>
+                      <g fill="none" stroke="#b6ff5a" stroke-width="1.6">
+                        <circle cx="195" cy="168" r="15"/><circle cx="215" cy="140" r="13"/><circle cx="248" cy="126" r="14"/>
+                        <circle cx="286" cy="120" r="12"/><circle cx="324" cy="122" r="14"/><circle cx="360" cy="133" r="13"/>
+                        <circle cx="390" cy="154" r="15"/><circle cx="404" cy="185" r="13"/><circle cx="388" cy="215" r="14"/>
+                        <circle cx="356" cy="233" r="12"/><circle cx="318" cy="242" r="14"/><circle cx="278" cy="242" r="13"/>
+                        <circle cx="238" cy="232" r="15"/><circle cx="206" cy="206" r="13"/><circle cx="242" cy="184" r="11"/>
+                        <circle cx="348" cy="182" r="12"/>
+                      </g>
+                      <text x="164" y="96" fill="#fa5e2e" font-family="IBM Plex Mono, monospace" font-size="11">OVARY ROI · PERIPHERAL DISTRIBUTION</text>
+                      <text x="164" y="294" fill="#b6ff5a" font-family="IBM Plex Mono, monospace" font-size="11">DETECTED FOLLICLES: 16 (2–9 mm) · SYNTHETIC DEMO</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+              <div class="us-meta">
+                <span class="micro">MORPHOMETRY PREVIEW</span>
+                <h4>Ultrasound Follicle Contour CV</h4>
+                <p>The desktop module <code>UltrasoundFollicleAnalyzer</code> applies contrast normalization, morphological filtering, and circularity screening to flag candidate follicles for clinician review.</p>
+                <div class="us-stats">
+                  <div><span>Candidate count</span><b>16</b></div>
+                  <div><span>Diameter range</span><b>2.4–8.8 mm</b></div>
+                  <div><span>Rotterdam threshold</span><b>≥ 20 / ovary</b></div>
+                  <div><span>Provenance</span><b>Synthetic demo</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 05 THE PLATFORM (HORIZONTAL SCROLL-PINNED RAIL) ============ -->
+      <div class="project-sequence" id="platform" tabindex="-1">
+        <div class="section-shell">
+          <div class="section-label"><span class="section-number">05</span><span class="eyebrow">THE PLATFORM</span><span class="section-rule"></span></div>
+          <div class="project-heading">
+            <h3>One twin, every screen — the code behind ENDO-TWIN NEXUS</h3>
+            <span class="micro rail-hint">SCROLL TO EXPLORE →</span>
+          </div>
+        </div>
+        <div class="project-pin">
+          <div class="project-viewport">
+            <div class="project-track">
+              <article class="project-card" data-spotlight><span class="project-card-number">01</span><h3>Patient App</h3><p>PySide6 desktop workstation: personal twin dashboard, live wearable telemetry, 5 disease branch tabs, cycle calendar, and PDF dossiers.</p><div class="tags"><span>PySide6</span><span>pyqtgraph</span><span>SQLite</span></div><span class="project-code-link">desktop/patient_app/main.py</span></article>
+              <article class="project-card" data-spotlight><span class="project-card-number">02</span><h3>Doctor Workstation</h3><p>Clinician cockpit with strict patient isolation, cohort triage, SHAP explanations, DiCE counterfactuals, and HL7 FHIR R4 export.</p><div class="tags"><span>PySide6</span><span>SHAP</span><span>FHIR R4</span></div><span class="project-code-link">desktop/doctor_app/main_enhanced.py</span></article>
+              <article class="project-card" data-spotlight><span class="project-card-number">03</span><h3>Unified Workstation</h3><p>Dual-pane command center combining all five disease branches, live hardware stream monitoring, and ultrasound AI viewer.</p><div class="tags"><span>PySide6</span><span>Multimodal Fusion</span></div><span class="project-code-link">LAUNCH/UNIFIED_WORKSTATION.sh</span></article>
+              <article class="project-card" data-spotlight><span class="project-card-number">04</span><h3>Model Trainer Lab</h3><p>Train branch models on real cohorts with leakage-free nested CV splits, calibration plots, and 4-criterion PASS/FAIL gate verdicts.</p><div class="tags"><span>scikit-learn</span><span>CatBoost</span><span>MAPIE</span></div><span class="project-code-link">desktop/model_trainer_widget.py</span></article>
+              <article class="project-card" data-spotlight><span class="project-card-number">05</span><h3>Android Patient</h3><p>Native Kotlin + Jetpack Compose app with BLE GATT &amp; Wi-Fi TCP clients, Room local SQLite DB, and 3-day public wearable study mode.</p><div class="tags"><span>Kotlin</span><span>Compose</span><span>BLE GATT</span></div><span class="project-code-link">android/patient/</span></article>
+              <article class="project-card" data-spotlight><span class="project-card-number">06</span><h3>Android Doctor</h3><p>LAN-connected clinician companion connecting to the local workstation bridge for rapid ward-side patient review.</p><div class="tags"><span>Kotlin</span><span>LAN TCP Bridge</span></div><span class="project-code-link">android/doctor/</span></article>
+              <article class="project-card" data-spotlight><span class="project-card-number">07</span><h3>ESP32-S3 Wearable</h3><p>Custom firmware &amp; PCB Gerbers streaming PPG, GSR, DS18B20 temperature, and MPU6050 motion as CRC-checked <code>$CP3</code> frames.</p><div class="tags"><span>C++</span><span>BLE</span><span>Wi-Fi TCP</span></div><span class="project-code-link">hardware/esp32s3/</span></article>
+              <article class="project-card" data-spotlight><span class="project-card-number">08</span><h3>Honest Eval V10.0</h3><p>Provenance verification, abstain gates, Expected Calibration Error (ECE), and 1,000-iteration bootstrap confidence intervals.</p><div class="tags"><span>Nested CV</span><span>Bootstrap CI</span></div><span class="project-code-link">src/evaluation/honest_eval.py</span></article>
+              <article class="project-card" data-spotlight><span class="project-card-number">09</span><h3>Previous Web Portal</h3><p>The original v8.6 clinical web showcase &amp; reference matrix, preserved cleanly alongside this new edition.</p><div class="tags"><span>HTML</span><span>CSS</span><span>JS</span></div><a class="project-code-link" href="../website/index.html">Compare previous site ↗</a></article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 06 WEARABLE HARDWARE ============ -->
+    <section id="hardware" class="hardware-section section-shell section-space" tabindex="-1" aria-labelledby="hw-title">
+      <div class="section-label"><span class="section-number">06</span><span class="eyebrow">WEARABLE HARDWARE</span><span class="section-rule"></span></div>
+      <div class="hw-layout">
+        <div class="hw-copy" data-reveal="left">
+          <h2 id="hw-title" class="pop-text" data-pop data-text="On the|wrist."></h2>
+          <p>An ESP32-S3 wearable streams four physiological channels over USB serial, Wi-Fi TCP, or BLE GATT. Every packet carries an XOR CRC checksum, and our apps enforce strict <strong>hardware honesty</strong>: zero fabricated signals when disconnected.</p>
+          <ul class="pinout">
+            <li><span>Optical PPG</span><b>GPIO4</b><em>heart rate · quality-gated HRV</em></li>
+            <li><span>Electrodermal GSR</span><b>GPIO5</b><em>sympathetic stress conductance</em></li>
+            <li><span>DS18B20 Temp</span><b>GPIO6</b><em>basal skin thermoregulation</em></li>
+            <li><span>MPU6050 IMU</span><b>I²C</b><em>posture · orthostatic motion</em></li>
+          </ul>
+          <p class="hw-pcb-note">Full JLCPCB BOM, netlist, 3D enclosure specs, and Gerber archive live in <code>hardware/pcb/</code>.</p>
+        </div>
+        <div class="scope" data-reveal="right" data-spotlight>
+          <div class="scope-top">
+            <span class="micro"><span class="status-dot demo-dot"></span> TELEMETRY PREVIEW</span>
+            <span class="demo-badge">DEMO · SYNTHETIC SIGNAL</span>
+          </div>
+          <canvas id="scope" aria-label="Synthetic demonstration PPG waveform" role="img"></canvas>
+          <div class="scope-readout">
+            <div><span>HR</span><b id="r-hr">--</b><i>bpm</i></div>
+            <div><span>GSR</span><b id="r-gsr">--</b><i>µS</i></div>
+            <div><span>TEMP</span><b id="r-temp">--</b><i>°C</i></div>
+            <div><span>PKT</span><b id="r-pkt">$CP3</b><i>crc ok</i></div>
+          </div>
+          <p class="scope-note">Illustrative browser animation only — not live wearable telemetry. Real desktop/Android streams carry explicit hardware provenance tags.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 CONTACT + INTERACTIVE 3D CUBE SCULPTURE ============ -->
+    <section id="contact" class="contact-section section-shell section-space" tabindex="-1" aria-labelledby="contact-title">
+      <div class="section-label"><span class="section-number">07</span><span class="eyebrow">CONNECT &amp; EXPLORE</span><span class="section-rule"></span></div>
+
+      <div class="contact-heading">
+        <div>
+          <h2 id="contact-title" class="pop-text contact-title" data-pop data-from="left" data-text="Let’s build|the twin."></h2>
+          <a class="contact-address" href="https://github.com/aviralsingh839/endo-twin-nexus-v8.3" target="_blank" rel="noopener noreferrer">
+            github.com/aviralsingh839/endo-twin-nexus-v8.3 ↗
+          </a>
+        </div>
+
+        <!-- Interactive 3D Rotating Cube Sculpture (inspired by portfolio 3D cube) -->
+        <div class="contact-sculpture">
+          <div class="contact-cta">
+            <span class="cta-icon" aria-hidden="true">✦</span>
+            <span><strong>Drag or click a face</strong><small>GitHub · Simulator · Hardware · Branches · Eval · Portal</small></span>
+          </div>
+          <div class="cube-stage" id="cube-stage" aria-label="Interactive 3D navigation cube">
+            <div class="cube-orbit" aria-hidden="true"></div>
+            <div class="cube" id="cube3d">
+              <button type="button" class="cube-face f-front" data-href="https://github.com/aviralsingh839/endo-twin-nexus-v8.3" data-external="1"><span>01</span><strong>GitHub ↗</strong></button>
+              <button type="button" class="cube-face f-back" data-href="../website/index.html"><span>02</span><strong>v8.6 Portal ↗</strong></button>
+              <button type="button" class="cube-face f-right" data-href="#lab-sim"><span>03</span><strong>Simulator</strong></button>
+              <button type="button" class="cube-face f-left" data-href="#hardware"><span>04</span><strong>ESP32-S3</strong></button>
+              <button type="button" class="cube-face f-top" data-href="#branches"><span>05</span><strong>5 Branches</strong></button>
+              <button type="button" class="cube-face f-bottom" data-href="#twin"><span>06</span><strong>Honest Eval</strong></button>
+            </div>
+          </div>
+          <span class="micro cube-hint">DRAG TO ROTATE · TAP A FACE TO JUMP</span>
+        </div>
+      </div>
+
+      <div class="contact-bottom" data-reveal>
+        <div class="contact-socials">
+          <div class="social-grid">
+            <a href="https://github.com/aviralsingh839/endo-twin-nexus-v8.3" target="_blank" rel="noopener noreferrer"><span><strong>GitHub Repo</strong><small>Source &amp; firmware</small></span><i>↗</i></a>
+            <a href="../website/index.html"><span><strong>Previous Site</strong><small>Compare v8.6 showcase</small></span><i>↗</i></a>
+            <a href="#lab-sim"><span><strong>Twin Simulator</strong><small>Interactive risk lab</small></span><i>↗</i></a>
+            <a href="#discovery"><span><strong>Ask the Twin</strong><small>Project Q&amp;A chat</small></span><i>↗</i></a>
+          </div>
+          <p class="disclaimer">
+            <b>Research Disclaimer.</b> ENDO-TWIN NEXUS is an academic research &amp; risk-screening prototype authored by Aviral Singh. It is <strong>not</strong> a certified medical device and never provides clinical diagnoses. Always consult a qualified physician.
+          </p>
+        </div>
+
+        <div class="contact-form-wrap">
+          <form class="contact-form" id="contact-form">
+            <div class="form-row">
+              <label>Your name<input required maxlength="80" placeholder="Your name" name="name" autocomplete="name" /></label>
+              <label>Your email<input required type="email" maxlength="160" placeholder="you@example.com" name="email" autocomplete="email" /></label>
+            </div>
+            <label>What’s on your mind?<textarea required name="message" maxlength="2000" rows="3" placeholder="Research collaboration, clinical feedback, or hardware notes…"></textarea></label>
+            <div class="form-action">
+              <button class="button-primary" type="submit" data-magnetic>Prepare message ↗</button>
+              <span>Local-first static page — copies your note or opens a mail draft. Zero tracking.</span>
+            </div>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          </form>
+          <div class="email-direct">
+            <span class="micro">REPO URL</span>
+            <code>github.com/aviralsingh839/endo-twin-nexus-v8.3</code>
+            <button type="button" class="icon-button" id="copy-repo" aria-label="Copy repository URL" title="Copy repository URL">⧉</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ VIBRANT ORANGE EDITORIAL FOOTER WITH FALLING LETTERS ============ -->
+  <footer class="site-footer section-shell">
+    <div class="footer-top">
+      <a class="footer-name" href="#home" aria-label="Endo-Twin Nexus — back to top">
+        <span class="fall-name" id="fall-name" data-lines="Endo-Twin|Nexus."></span>
+      </a>
+      <a class="back-top" href="#home" aria-label="Back to top" data-magnetic>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+      </a>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Aviral Singh · ENDO-TWIN NEXUS · Research Prototype (Not a Medical Device)</span>
+      <button type="button" class="replay-btn" id="replay-intro">Replay opening ↗</button>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
