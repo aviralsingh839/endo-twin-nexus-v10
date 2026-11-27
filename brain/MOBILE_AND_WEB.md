@@ -55,11 +55,15 @@ Static HTML/CSS/JS portal served locally.
 
 ## 4. Interactive Project Showcase Website (`showcase/`)
 
-Editorial-engineering interactive project website (zero external runtime dependencies; inspired by kinetic dark-editorial portfolios).
-- `showcase/index.html` — Split-curtain intro, chat-first Q&A hero, PCB X-ray specimen + stickers, tilted orange marquee, 2D gravity stress test, V10.0 honest eval matrix, orbital pipeline, 5 disease branches + Rotterdam 2023 matrix, interactive Twin Simulator & Ultrasound CV demo, horizontal platform rail, synthetic ESP32-S3 scope, 3D contact cube, bench console (`<dialog>`), and orange falling-letter footer
-- `showcase/style.css` — Full responsive styling & motion system (`prefers-reduced-motion` compliant)
-- `showcase/script.js` — Vanilla JS interaction & canvas/physics engine
+Editorial-engineering interactive project website (zero external runtime dependencies; **Lavender & Pastel** feminine palette with Velvet Lavender ↔ Pastel Light toggle).
+- `showcase/index.html` — Split-curtain intro, chat-first Q&A hero, PCB X-ray specimen + stickers, tilted lavender-rose marquee, 2D gravity stress test (`#lab`), V10.0 honest eval matrix, orbital pipeline, 5 disease branches + Rotterdam 2023 matrix, **03B Trust Challenge Mini-Game (`#trust-game`)**, **03C Myth-Buster Flashmenu (`#myth-flash`)**, interactive Twin Simulator & Ultrasound CV demo (`#lab-sim`), horizontal platform rail, synthetic ESP32-S3 scope, 3D contact cube, bench console (`<dialog>`), and pastel falling-letter physics footer
+- `showcase/style.css` — Full responsive Lavender & Pastel styling (`html.pastel-light` mode, 3D flip flashcards, motion/physics system, `prefers-reduced-motion` compliant)
+- `showcase/script.js` — Vanilla JS interaction, canvas/physics engine, theme toggle, 3-round Trust Challenge game, 8-card Myth-Buster Flashmenu, live Gemini proxy chat (`/api/chat`) with automatic offline in-browser ML chatbot fallback
+- `showcase/server.py` — Zero-dependency Python HTTP server + Gemini API proxy (`GET /api/chat/status`, `POST /api/chat`; loads `GEMINI_API_KEY` from env or git-ignored `.env`)
+- `showcase/api/chat.js` — Zero-dependency Vercel Serverless Function for `/api/chat` (deploy with Vercel Root Directory = `showcase`; paired with `showcase/.vercelignore`)
+- `showcase/chatbot_model.js` — Exported TF-IDF + Logistic Regression weights trained on `data/chatbot_qa/endo_twin_qa_10k.jsonl` (17 intents, zero runtime deps; used as offline fallback)
 - `showcase/assets/` — Self-contained copies of all 5 disease branch banners
-- Launch: `./LAUNCH/SHOWCASE.sh`
+- `showcase_backup/` — Preserved backup of the original dark-orange showcase website
+- Launch: `./LAUNCH/SHOWCASE.sh` (runs `showcase/server.py`)
 - Test: `.venv/bin/pytest tests/test_showcase_website.py`
 

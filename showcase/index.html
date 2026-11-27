@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#141517" />
+  <meta name="theme-color" content="#151022" />
   <title>ENDO-TWIN NEXUS | Multimodal AI Digital Hormone Twin</title>
   <meta name="description" content="ENDO-TWIN NEXUS — Multimodal AI Digital Hormone Twin research prototype by Aviral Singh: ESP32-S3 wearable, five disease branches, Rotterdam 2023 framework, V10.0 honest ML evaluation, desktop, Android & web. Not a medical device." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -57,6 +57,8 @@
       <a href="#twin"><span class="nav-roll"><span>Twin</span><span aria-hidden="true">Twin</span></span></a>
       <a href="#pipeline"><span class="nav-roll"><span>Pipeline</span><span aria-hidden="true">Pipeline</span></span></a>
       <a href="#branches"><span class="nav-roll"><span>Branches</span><span aria-hidden="true">Branches</span></span></a>
+      <a href="#trust-game"><span class="nav-roll"><span>Trust Game</span><span aria-hidden="true">Trust Game</span></span></a>
+      <a href="#myth-flash"><span class="nav-roll"><span>Myths</span><span aria-hidden="true">Myths</span></span></a>
       <a href="#lab-sim"><span class="nav-roll"><span>Simulator</span><span aria-hidden="true">Simulator</span></span></a>
       <a href="#platform"><span class="nav-roll"><span>Platform</span><span aria-hidden="true">Platform</span></span></a>
       <a href="#hardware"><span class="nav-roll"><span>Hardware</span><span aria-hidden="true">Hardware</span></span></a>
@@ -64,6 +66,7 @@
     </nav>
 
     <div class="header-actions">
+      <button type="button" id="theme-toggle" class="theme-pill-btn" aria-pressed="false" title="Switch between Velvet Lavender and Pastel Light">☀️ Pastel</button>
       <svg class="venom-defs" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>
           <filter id="venom-goo" color-interpolation-filters="sRGB">
@@ -96,6 +99,8 @@
     <a href="#twin"><span>01 Twin</span><i></i></a>
     <a href="#pipeline"><span>02 Pipeline</span><i></i></a>
     <a href="#branches"><span>03 Branches</span><i></i></a>
+    <a href="#trust-game"><span>03B Trust Game</span><i></i></a>
+    <a href="#myth-flash"><span>03C Myths</span><i></i></a>
     <a href="#lab-sim"><span>04 Simulator</span><i></i></a>
     <a href="#platform"><span>05 Platform</span><i></i></a>
     <a href="#hardware"><span>06 Hardware</span><i></i></a>
@@ -171,6 +176,14 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.8 5.41a2 2 0 0 1-1.27 1.27L7.76 16.24l1.8-5.41a2 2 0 0 1 1.27-1.27z"/></svg>
               <span>Five branches</span><i>↗</i>
             </a>
+            <a href="#trust-game">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Trust Challenge Game</span><i>↗</i>
+            </a>
+            <a href="#myth-flash">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/><path d="M9 10h6"/></svg>
+              <span>Myth Flashcards</span><i>↗</i>
+            </a>
             <a href="#lab-sim">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
               <span>Twin simulator</span><i>↗</i>
@@ -206,11 +219,11 @@
                 <svg viewBox="0 0 64 64" aria-hidden="true">
                   <defs>
                     <linearGradient id="avg" x1="0" x2="1" y1="0" y2="1">
-                      <stop offset="0" stop-color="#fa5e2e"/>
-                      <stop offset="1" stop-color="#b9a1e1"/>
+                      <stop offset="0" stop-color="#f472b6"/>
+                      <stop offset="1" stop-color="#d8b4fe"/>
                     </linearGradient>
                   </defs>
-                  <circle cx="32" cy="32" r="30" fill="#1d1f22"/>
+                  <circle cx="32" cy="32" r="30" fill="#231938"/>
                   <path d="M10 34 h10 l4 -10 l6 20 l5 -14 l3 4 h16" fill="none" stroke="url(#avg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
                 <span aria-hidden="true"></span>
@@ -489,6 +502,91 @@
       </div>
     </section>
 
+    <!-- ============ 03B TRUST CHALLENGE MINI-GAME ============ -->
+    <section id="trust-game" class="section-shell section-space" tabindex="-1" aria-labelledby="trust-title">
+      <div class="section-label"><span class="section-number">03B</span><span class="eyebrow">TRUST CHALLENGE GAME</span><span class="section-rule"></span></div>
+      <div class="section-heading" data-reveal>
+        <h2 id="trust-title" class="pop-text" data-pop data-from="left" data-text="Beat the 1-day|clinic snapshot."></h2>
+        <p>Play 3 real women’s health scenarios. Compare a single clinic snapshot against our transparent 28-day Digital Twin and see how it avoids both missed patterns and anxiety-inducing false alarms.</p>
+      </div>
+
+      <div class="trust-card" id="trustCard">
+        <div class="trust-top">
+          <div class="trust-badges">
+            <span class="trust-round-pill" id="trustRoundPill">Case 1 of 3</span>
+            <h3 id="trustCaseTitle" style="margin:0;font-size:1.05rem;">Loading scenario…</h3>
+          </div>
+          <span class="trust-score-pill" id="trustScorePill">Trust Score: 0 / 3</span>
+        </div>
+
+        <div class="trust-grid">
+          <div class="trust-panel">
+            <div class="trust-panel-head">
+              <span class="trust-kicker">🩺 Traditional 1-Day Visit</span>
+              <span class="micro">SINGLE SNAPSHOT</span>
+            </div>
+            <p id="trustSnapStory" style="margin:0;color:var(--muted);font-size:14px;"></p>
+            <div class="trust-metrics" id="trustSnapMetrics"></div>
+          </div>
+
+          <div class="trust-panel is-twin">
+            <div class="trust-panel-head">
+              <span class="trust-kicker">✨ ENDO-TWIN 28-Day Lens</span>
+              <button type="button" class="trust-reveal-btn" id="trustRevealBtn">Turn On Twin Lens</button>
+            </div>
+            <div class="trust-locked" id="trustLocked">
+              <div style="font-size:26px;margin-bottom:6px;">🔮</div>
+              Click <strong>“Turn On Twin Lens”</strong> to inspect her 28-day wearable rhythm, explainable factors, and AI uncertainty check before making your call.
+            </div>
+            <div id="trustUnlocked" hidden>
+              <p id="trustTwinInsight" style="margin:0 0 12px;font-size:14px;"></p>
+              <div id="trustTwinFactors"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="micro" style="display:block;color:var(--muted);margin-bottom:4px;">YOUR CALL — WHAT IS THE MOST TRUSTWORTHY GUIDANCE FOR HER?</span>
+          <div class="trust-choices" id="trustChoices"></div>
+        </div>
+
+        <div class="trust-feedback" id="trustFeedback" hidden>
+          <div class="trust-feedback-head">
+            <strong id="trustFeedbackHead"></strong>
+            <button type="button" class="trust-reveal-btn" id="trustNextBtn">Next Case →</button>
+          </div>
+          <p id="trustFeedbackBody" style="margin:0;font-size:13.5px;color:var(--muted);"></p>
+          <div class="trust-takeaway" id="trustTakeaway"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03C MYTH-BUSTER FLASHCARD MENU ============ -->
+    <section id="myth-flash" class="section-shell section-space" tabindex="-1" aria-labelledby="myth-title">
+      <div class="section-label"><span class="section-number">03C</span><span class="eyebrow">MYTH-BUSTER FLASHMENU</span><span class="section-rule"></span></div>
+      <div class="section-heading" data-reveal>
+        <h2 id="myth-title" class="pop-text" data-pop data-from="right" data-text="Hormone myths,|busted clearly."></h2>
+        <p>Tap any flashcard to flip from common women’s endocrine myths to the real clinical facts — and see exactly how ENDO-TWIN NEXUS helps screen and support you.</p>
+      </div>
+
+      <div class="flashmenu-bar" role="toolbar" aria-label="Myth categories">
+        <div class="flashmenu-tabs" id="flashTabs" role="tablist">
+          <button type="button" class="flash-tab is-active" data-cat="all" role="tab" aria-selected="true">All Myths (8)</button>
+          <button type="button" class="flash-tab" data-cat="pcos" role="tab" aria-selected="false">PCOS &amp; Cycles</button>
+          <button type="button" class="flash-tab" data-cat="body" role="tab" aria-selected="false">Lean &amp; Weight</button>
+          <button type="button" class="flash-tab" data-cat="multi" role="tab" aria-selected="false">Endo &amp; Thyroid</button>
+          <button type="button" class="flash-tab" data-cat="ai" role="tab" aria-selected="false">AI &amp; Privacy</button>
+        </div>
+        <div class="flashmenu-actions">
+          <span class="trust-score-pill" id="flashProgress">Busted: 0 / 8</span>
+          <button type="button" class="flash-ctrl-btn" id="flashFlipAll">Flip All</button>
+          <button type="button" class="flash-ctrl-btn" id="flashReset">Reset</button>
+        </div>
+      </div>
+
+      <div class="flash-grid" id="flashGrid" aria-live="polite"></div>
+    </section>
+
     <!-- ============ 04 INTERACTIVE LAB: SIMULATOR + ULTRASOUND AI ============ -->
     <section id="lab-sim" class="projects-section section-space" tabindex="-1" aria-labelledby="sim-title">
       <div class="section-shell">
@@ -630,8 +728,8 @@
                     </g>
                     <!-- AI Detection Overlay -->
                     <g id="usOverlay" class="us-overlay">
-                      <ellipse cx="300" cy="185" rx="142" ry="82" fill="none" stroke="#fa5e2e" stroke-width="1.5" stroke-dasharray="6 4"/>
-                      <g fill="none" stroke="#b6ff5a" stroke-width="1.6">
+                      <ellipse cx="300" cy="185" rx="142" ry="82" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="6 4"/>
+                      <g fill="none" stroke="#a7f3d0" stroke-width="1.6">
                         <circle cx="195" cy="168" r="15"/><circle cx="215" cy="140" r="13"/><circle cx="248" cy="126" r="14"/>
                         <circle cx="286" cy="120" r="12"/><circle cx="324" cy="122" r="14"/><circle cx="360" cy="133" r="13"/>
                         <circle cx="390" cy="154" r="15"/><circle cx="404" cy="185" r="13"/><circle cx="388" cy="215" r="14"/>
@@ -639,8 +737,8 @@
                         <circle cx="238" cy="232" r="15"/><circle cx="206" cy="206" r="13"/><circle cx="242" cy="184" r="11"/>
                         <circle cx="348" cy="182" r="12"/>
                       </g>
-                      <text x="164" y="96" fill="#fa5e2e" font-family="IBM Plex Mono, monospace" font-size="11">OVARY ROI · PERIPHERAL DISTRIBUTION</text>
-                      <text x="164" y="294" fill="#b6ff5a" font-family="IBM Plex Mono, monospace" font-size="11">DETECTED FOLLICLES: 16 (2–9 mm) · SYNTHETIC DEMO</text>
+                      <text x="164" y="96" fill="#f472b6" font-family="IBM Plex Mono, monospace" font-size="11">OVARY ROI · PERIPHERAL DISTRIBUTION</text>
+                      <text x="164" y="294" fill="#a7f3d0" font-family="IBM Plex Mono, monospace" font-size="11">DETECTED FOLLICLES: 16 (2–9 mm) · SYNTHETIC DEMO</text>
                     </g>
                   </svg>
                 </div>
@@ -805,6 +903,7 @@
     </div>
   </footer>
 
+  <script src="chatbot_model.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>

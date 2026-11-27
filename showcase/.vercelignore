@@ -1,0 +1,6 @@
+# Do not deploy local Python server or local secrets to Vercel
+server.py
+.env
+.env.*
+__pycache__/
+*.pyc

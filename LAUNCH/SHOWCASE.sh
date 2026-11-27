@@ -11,9 +11,9 @@ if [[ ! -f "$SHOWCASE_DIR/index.html" ]]; then
   exit 1
 fi
 
-echo "Serving ENDO-TWIN NEXUS Showcase at http://localhost:$PORT/showcase/"
+echo "Serving ENDO-TWIN NEXUS Showcase at http://localhost:$PORT/showcase/index.html"
 cd "$PROJECT_ROOT"
-python3 -m http.server "$PORT" &
+python3 "$SHOWCASE_DIR/server.py" --port "$PORT" &
 SERVER_PID=$!
 trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
 

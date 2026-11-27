@@ -56,3 +56,8 @@ catboost_info/
 data/train_patients_current.csv
 ENDO_TWIN_NEXUS_AI_ASSESSMENT.zip
 ENDO_TWIN_NEXUS_CHATBOT_READY.zip
+
+# Local secrets / API keys
+.env
+showcase/.env
+
