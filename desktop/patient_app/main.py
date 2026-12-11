@@ -83,8 +83,9 @@ from src.disease_branches.thyroid_engine import ThyroidEngine
 from src.disease_branches.pcos_engine import PCOSEngine
 from desktop.patient_app.disease_branch_views import create_branch_view
 from desktop.workstation_runtime import (
-    LiveSession, ModeConfig, Sparkline, choose_mode, metric_card, trend_panel, bring_window_to_front
+    BleScanWorker, LiveSession, ModeConfig, Sparkline, choose_mode, metric_card, trend_panel, bring_window_to_front
 )
+from src.serial_io.ble_reader import BLEReader
 from desktop.workstation_theme import branch_accent_qss, card, qss_tint, section_header, status_badge, get_app_qss
 APP_QSS = get_app_qss("dark")
 from services.bridge.server import EndoTwinBridgeServer
@@ -328,8 +329,8 @@ class PatientWindow(QMainWindow):
         """
         hub = QWidget()
         hv = QVBoxLayout(hub)
-        hv.setContentsMargins(18, 14, 18, 14)
-        hv.setSpacing(12)
+        hv.setContentsMargins(24, 20, 24, 20)
+        hv.setSpacing(18)
 
         meta = get_branch_meta(self.active_branch)
         grad, border = meta.primary_color, meta.accent_color
@@ -340,30 +341,30 @@ class PatientWindow(QMainWindow):
         top_strip.setStyleSheet(f"""
             QFrame#hubHeader {{
                 background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
-                    stop:0 {qss_tint(grad, 12)}, stop:0.35 #0d1424, stop:1 #0a1120);
+                    stop:0 {qss_tint(grad, 12)}, stop:0.35 #1C182B, stop:1 #151220);
                 border: 1px solid {qss_tint(grad, 18)};
                 border-left: 3px solid {border};
                 border-radius: 12px;
             }}
         """)
         t_layout = QHBoxLayout(top_strip)
-        t_layout.setContentsMargins(14, 10, 14, 10)
-        t_layout.setSpacing(12)
+        t_layout.setContentsMargins(20, 14, 20, 14)
+        t_layout.setSpacing(16)
 
         col = QVBoxLayout()
-        col.setSpacing(2)
+        col.setSpacing(4)
         h_title = QLabel(title)
-        h_title.setStyleSheet("color:#f8fafc;font-size:15px;font-weight:900;letter-spacing:0.3px;")
+        h_title.setStyleSheet("color:#F2EDF8;font-size:15px;font-weight:900;letter-spacing:0.3px;")
         col.addWidget(h_title)
         h_sub = QLabel(subtitle)
-        h_sub.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:600;")
+        h_sub.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
         col.addWidget(h_sub)
         t_layout.addLayout(col, 1)
 
         badge = QLabel("PATIENT HUB")
         badge.setStyleSheet(
             f"color:{border};font-size:9px;font-weight:800;letter-spacing:1px;"
-            f"border:1px solid {qss_tint(grad, 30)};border-radius:7px;padding:4px 10px;"
+            f"border:1px solid {qss_tint(grad, 30)};border-radius:7px;padding:5px 12px;"
             f"background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {qss_tint(grad, 12)},stop:1 transparent);"
         )
         t_layout.addWidget(badge)
@@ -378,18 +379,19 @@ class PatientWindow(QMainWindow):
             QTabWidget::pane {{
                 border: 1px solid {qss_tint(grad, 25)};
                 border-top: 2px solid {qss_tint(grad, 38)};
-                background: #080c16;
+                background: #0D0B14;
                 border-radius: 0 10px 10px 10px;
+                padding: 8px;
             }}
             QTabBar {{
-                spacing: 6px;
+                spacing: 10px;
             }}
             QTabBar::tab {{
-                background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #131c2e,stop:1 #0e1526);
-                color: #8aa0b8;
-                padding: 11px 22px;
-                margin-right: 6px;
-                border: 1px solid #1d2c47;
+                background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #1C182B,stop:1 #151220);
+                color: #A49BB8;
+                padding: 12px 24px;
+                margin-right: 10px;
+                border: 1px solid #30283F;
                 border-bottom: none;
                 border-top-left-radius: 11px;
                 border-top-right-radius: 11px;
@@ -398,22 +400,25 @@ class PatientWindow(QMainWindow):
                 letter-spacing: 0.4px;
             }}
             QTabBar::tab:hover {{
-                background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #1b2740,stop:1 #111a2e);
-                color: #e2e8f0;
+                background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #1C182B,stop:1 #151220);
+                color: #F2EDF8;
                 border-color: {qss_tint(grad, 30)};
             }}
             QTabBar::tab:selected {{
                 background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
-                    stop:0 {qss_tint(grad, 16)}, stop:0.5 #182337, stop:1 #0c1322);
-                color: #ffffff;
+                    stop:0 {qss_tint(grad, 16)}, stop:0.5 #1C182B, stop:1 #151220);
+                color: #F2EDF8;
                 font-weight: 900;
                 border-color: {qss_tint(grad, 45)};
-                padding-bottom: 11px;
+                padding-bottom: 12px;
             }}
         """)
 
         for _key, tab_title, page_widget in tabs:
             tabs_w.addTab(page_widget, tab_title)
+        if os.environ.get("ENDO_EXT") == "1":
+            from extensions.ui.patient_panel import attach_patient_tabs
+            attach_patient_tabs(tabs_w)
         tabs_w.setCurrentIndex(0)
 
         hv.addWidget(tabs_w, 1)
@@ -456,7 +461,7 @@ class PatientWindow(QMainWindow):
         # Dedicated Disease Workstation View
         self.disease_branch_container = QWidget()
         self.disease_branch_layout = QVBoxLayout(self.disease_branch_container)
-        self.disease_branch_layout.setContentsMargins(16, 16, 16, 16)
+        self.disease_branch_layout.setContentsMargins(22, 18, 22, 18)
         self.active_branch_view = create_branch_view(self.active_branch, self.branch_twin)
         self.disease_branch_layout.addWidget(self.active_branch_view)
 
@@ -614,7 +619,7 @@ class PatientWindow(QMainWindow):
         # Footer disclaimer
         foot = QLabel(f"⚠️ {DISCLAIMER} • Local-First • Offline-Safe")
         foot.setObjectName("muted")
-        foot.setStyleSheet("background:#080c16;color:#64748b;padding:5px 16px;border-top:1px solid #141c2e;font-size:10px;")
+        foot.setStyleSheet("background:#0D0B14;color:#A49BB8;padding:5px 16px;border-top:1px solid #30283F;font-size:10px;")
         rv.addWidget(foot)
 
         layout.addWidget(right, 1)
@@ -629,42 +634,30 @@ class PatientWindow(QMainWindow):
         top.setFixedHeight(64)
         top.setStyleSheet("""
             QFrame#topbar {
-                background: #090e1a;
-                border-bottom: 1px solid #162033;
+                background: #151220;
+                border-bottom: 1px solid rgba(184, 161, 245, 16%);
             }
         """)
         tl = QHBoxLayout(top)
-        tl.setContentsMargins(18, 10, 18, 10)
-        tl.setSpacing(16)
+        tl.setContentsMargins(20, 10, 20, 10)
+        tl.setSpacing(14)
 
-        # Search Bar with Ctrl+K shortcut
-        search_box = QFrame()
-        search_box.setStyleSheet("background:#101726;border:1px solid #1e293b;border-radius:10px;")
-        search_box.setFixedWidth(440)
-        sb_layout = QHBoxLayout(search_box)
-        sb_layout.setContentsMargins(12, 4, 10, 4)
-        sb_layout.setSpacing(8)
-
-        s_icon = QLabel("🔍")
-        s_icon.setStyleSheet("color:#64748b;font-size:13px;border:none;background:transparent;")
-        sb_layout.addWidget(s_icon)
-
-        self.search_input = QLineEdit()
-        self.search_input.setPlaceholderText("Search anything (symptoms, reports, patients, doctors, research...)")
-        self.search_input.setStyleSheet("border:none;background:transparent;color:#f8fafc;font-size:11px;")
-        self.search_input.returnPressed.connect(self._trigger_search)
-        sb_layout.addWidget(self.search_input, 1)
-
-        ctrl_k = QLabel("Ctrl + K")
-        ctrl_k.setStyleSheet("background:#1e293b;color:#94a3b8;border-radius:4px;padding:2px 6px;font-size:9px;font-weight:700;")
-        sb_layout.addWidget(ctrl_k)
-        tl.addWidget(search_box)
+        # V10.0 Research Prototype Badge (matching Stitch topbar)
+        proto_badge = QLabel("V10.0 RESEARCH PROTOTYPE")
+        proto_badge.setStyleSheet(
+            "background:#282039;color:#F2EDF8;border:1px solid rgba(164, 155, 184, 18%);"
+            "border-radius:6px;padding:4px 9px;font-size:9px;font-weight:800;letter-spacing:0.8px;"
+        )
+        tl.addWidget(proto_badge)
 
         # Disease Branch Selector
         branch_box = QFrame()
-        branch_box.setStyleSheet("background:#101726;border:1px solid #1e293b;border-radius:10px;")
+        branch_box.setObjectName("branchBox")
+        branch_box.setStyleSheet(
+            "QFrame#branchBox{background:#282039;border:1px solid rgba(184, 161, 245, 22%);border-radius:8px;}"
+        )
         bb_layout = QHBoxLayout(branch_box)
-        bb_layout.setContentsMargins(10, 4, 10, 4)
+        bb_layout.setContentsMargins(10, 3, 10, 3)
         bb_layout.setSpacing(6)
         b_icon = QLabel("🧬")
         b_icon.setStyleSheet("font-size:12px;background:transparent;border:none;")
@@ -676,18 +669,18 @@ class PatientWindow(QMainWindow):
         self.branch_combo.setStyleSheet("""
             QComboBox {
                 background: transparent;
-                color: #f8fafc;
+                color: #F2EDF8;
                 border: none;
                 font-size: 11px;
                 font-weight: 700;
                 padding: 2px 4px;
             }
             QComboBox QAbstractItemView {
-                background: #0f172a;
-                color: #f8fafc;
-                selection-background-color: #38bdf8;
-                selection-color: #0f172a;
-                border: 1px solid #334155;
+                background: #1C182B;
+                color: #F2EDF8;
+                selection-background-color: #B8A1F5;
+                selection-color: #0D0B14;
+                border: 1px solid rgba(184, 161, 245, 30%);
                 border-radius: 8px;
                 padding: 4px;
             }
@@ -702,93 +695,147 @@ class PatientWindow(QMainWindow):
         bb_layout.addWidget(self.branch_combo)
         tl.addWidget(branch_box)
 
+        # Search Bar with Ctrl+K shortcut
+        search_box = QFrame()
+        search_box.setObjectName("searchBox")
+        search_box.setStyleSheet(
+            "QFrame#searchBox{background:#1C182B;border:1px solid rgba(164, 155, 184, 16%);border-radius:8px;}"
+        )
+        search_box.setMinimumWidth(160)
+        search_box.setMaximumWidth(220)
+        sb_layout = QHBoxLayout(search_box)
+        sb_layout.setContentsMargins(10, 5, 8, 5)
+        sb_layout.setSpacing(6)
+
+        s_icon = QLabel("🔍")
+        s_icon.setStyleSheet("color:#A49BB8;font-size:11px;border:none;background:transparent;")
+        sb_layout.addWidget(s_icon)
+
+        self.search_input = QLineEdit()
+        self.search_input.setPlaceholderText("Search telemetry...")
+        self.search_input.setStyleSheet("border:none;background:transparent;color:#F2EDF8;font-size:11px;")
+        self.search_input.returnPressed.connect(self._trigger_search)
+        sb_layout.addWidget(self.search_input, 1)
+
+        ctrl_k = QLabel("⌘K")
+        ctrl_k.setStyleSheet(
+            "background:#282039;color:#A49BB8;border:1px solid rgba(164, 155, 184, 18%);"
+            "border-radius:4px;padding:1px 5px;font-size:9px;font-weight:700;"
+        )
+        sb_layout.addWidget(ctrl_k)
+        tl.addWidget(search_box)
+
         tl.addStretch()
 
-        # Wearable Connection Status Pill
+        # Wearable Connection Status Pill (strict hardware honesty)
         if self.mode.mode == "demo":
-            self.wearable_pill = QPushButton("🟠  DEMO SIMULATION   |   Synthetic Data (No Hardware)  ⚠️")
+            self.wearable_pill = QPushButton("●  DEMO SIM · Synthetic Data")
             self.wearable_pill.setStyleSheet("""
                 QPushButton {
-                    background: #2b1800;
-                    color: #fbbf24;
-                    border: 1px solid #d97706;
-                    border-radius: 18px;
-                    padding: 6px 14px;
-                    font-size: 11px;
-                    font-weight: 700;
+                    background: rgba(242, 192, 120, 14%);
+                    color: #F2C078;
+                    border: 1px solid rgba(242, 192, 120, 45%);
+                    border-radius: 15px;
+                    padding: 5px 12px;
+                    font-size: 10px;
+                    font-weight: 800;
                 }
                 QPushButton:hover {
-                    background: #451a03;
-                    color: #ffffff;
+                    background: rgba(242, 192, 120, 24%);
+                    color: #F2C078;
                 }
             """)
         else:
-            self.wearable_pill = QPushButton("🔴  Wearable Disconnected   |   Searching for Hardware...  📶")
+            if self.mode.mode == "ble":
+                pill_txt = f"●  ESP32-S3 BLE ({self.mode.ble_device or 'ENDO-TWIN-BLE'}) · Connecting…"
+            elif self.mode.mode == "wifi":
+                pill_txt = f"●  ESP32-S3 Wi-Fi ({self.mode.host}:{self.mode.tcp_port}) · Offline"
+            else:
+                pill_txt = "●  ESP32-S3 Offline · Connect BLE / USB / Wi-Fi"
+            self.wearable_pill = QPushButton(pill_txt)
             self.wearable_pill.setStyleSheet("""
                 QPushButton {
-                    background: #2a0e14;
-                    color: #f87171;
-                    border: 1px solid #dc2626;
-                    border-radius: 18px;
-                    padding: 6px 14px;
-                    font-size: 11px;
-                    font-weight: 700;
+                    background: rgba(239, 115, 127, 14%);
+                    color: #EF737F;
+                    border: 1px solid rgba(239, 115, 127, 48%);
+                    border-radius: 15px;
+                    padding: 5px 12px;
+                    font-size: 10px;
+                    font-weight: 800;
                 }
                 QPushButton:hover {
-                    background: #4c0519;
-                    color: #ffffff;
+                    background: rgba(239, 115, 127, 24%);
+                    color: #EF737F;
                 }
             """)
+        self.wearable_pill.setToolTip("Click to switch or connect ESP32-S3 via Bluetooth LE (BLE), USB Serial, Wi-Fi TCP, or Demo")
         self.wearable_pill.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.wearable_pill.clicked.connect(self._reconnect_wearable)
+        self.wearable_pill.clicked.connect(lambda: self._reconnect_wearable(auto_scan_ble=False))
         tl.addWidget(self.wearable_pill)
+
+        # Quick one-click ESP32-S3 Bluetooth LE (BLE) Connect button in top bar
+        self.quick_ble_btn = QPushButton("📡 Connect BLE")
+        self.quick_ble_btn.setToolTip("Scan & connect ESP32-S3 wearable wirelessly over Bluetooth LE (ENDO-TWIN-BLE)")
+        self.quick_ble_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.quick_ble_btn.setStyleSheet("""
+            QPushButton {
+                background: rgba(184, 161, 245, 22%);
+                color: #D8C9FF;
+                border: 1px solid rgba(184, 161, 245, 58%);
+                border-radius: 15px;
+                padding: 5px 12px;
+                font-size: 10px;
+                font-weight: 800;
+            }
+            QPushButton:hover {
+                background: #B8A1F5;
+                color: #0D0B14;
+                border-color: #B8A1F5;
+            }
+        """)
+        self.quick_ble_btn.clicked.connect(lambda: self._reconnect_wearable(auto_scan_ble=True))
+        tl.addWidget(self.quick_ble_btn)
 
         # Live Date & Clock
         self.clock_label = QLabel(datetime.now().strftime("%a, %d %b %Y  |  %I:%M %p"))
-        self.clock_label.setStyleSheet("color:#94a3b8;font-size:11px;font-weight:600;")
+        self.clock_label.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:700;")
         tl.addWidget(self.clock_label)
 
         # Notification Bell
-        self.notif_btn = QPushButton("🔔  3")
-        self.notif_btn.setFixedSize(48, 34)
+        self.notif_btn = QPushButton("🔔 3")
+        self.notif_btn.setFixedSize(44, 32)
         self.notif_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.notif_btn.setStyleSheet("""
             QPushButton {
-                background: #111a2e;
-                color: #f43f5e;
-                border: 1px solid #223254;
+                background: #282039;
+                color: #EF737F;
+                border: 1px solid rgba(164, 155, 184, 18%);
                 border-radius: 8px;
                 font-size: 11px;
                 font-weight: 800;
             }
             QPushButton:hover {
-                background: #1e293b;
+                background: #1C182B;
+                border-color: rgba(184, 161, 245, 40%);
             }
         """)
         self.notif_btn.clicked.connect(self._show_notifications)
         tl.addWidget(self.notif_btn)
 
-        # Sun / Moon theme icon
-        theme_btn = QPushButton("☀️")
-        theme_btn.setFixedSize(34, 34)
-        theme_btn.setStyleSheet("background:#111a2e;border:1px solid #223254;border-radius:8px;font-size:13px;")
-        theme_btn.clicked.connect(lambda: QMessageBox.information(self, "Theme", "Currently running in optimized high-contrast Medical Dark Mode."))
-        tl.addWidget(theme_btn)
-
-        # Profile Pill (Avatar + Name + Patient View)
+        # Profile Pill (Avatar + Name + Patient ID)
         prof_btn = QPushButton()
         prof_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         prof_btn.setStyleSheet("""
             QPushButton {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #10192d, stop:1 #1e293b);
-                border: 1px solid #223455;
+                background: #282039;
+                border: 1px solid rgba(184, 161, 245, 22%);
                 border-radius: 18px;
-                padding: 2px 8px;
+                padding: 2px 10px;
                 text-align: left;
             }
             QPushButton:hover {
-                border-color: #38bdf8;
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #14223d, stop:1 #243552);
+                border-color: #B8A1F5;
+                background: #282039;
             }
         """)
         pfl = QHBoxLayout(prof_btn)
@@ -799,8 +846,8 @@ class PatientWindow(QMainWindow):
         self.avatar_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.avatar_lbl.setFixedSize(28, 28)
         self.avatar_lbl.setStyleSheet(
-            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #4f46e5, stop:1 #06b6d4);"
-            "color: #ffffff;"
+            "background: #B8A1F5;"
+            "color: #0D0B14;"
             "border-radius: 14px;"
             "font-weight: 900;"
             "font-size: 12px;"
@@ -810,10 +857,11 @@ class PatientWindow(QMainWindow):
         name_col = QVBoxLayout()
         name_col.setSpacing(0)
         self.top_name_lbl = QLabel(self.patient_name)
-        self.top_name_lbl.setStyleSheet("color:#f8fafc;font-size:11px;font-weight:700;")
+        self.top_name_lbl.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;")
         name_col.addWidget(self.top_name_lbl)
-        sub_lbl = QLabel("Patient View ⌵")
-        sub_lbl.setStyleSheet("color:#64748b;font-size:9px;font-weight:600;")
+        pid_short = getattr(self, "participant_id", "PT-001")
+        sub_lbl = QLabel(f"ID: {pid_short} ⌵")
+        sub_lbl.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:600;")
         name_col.addWidget(sub_lbl)
         pfl.addLayout(name_col)
 
@@ -828,16 +876,18 @@ class PatientWindow(QMainWindow):
     # =========================================================================
     def _build_sidebar(self) -> QWidget:
         self.side_scroll = QScrollArea()
-        self.side_scroll.setFixedWidth(245)
+        self.side_scroll.setFixedWidth(252)
         self.side_scroll.setWidgetResizable(True)
         self.side_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.side_scroll.setStyleSheet("QScrollArea{background:#090e1a;border:none;border-right:1px solid #162033;}")
+        self.side_scroll.setStyleSheet(
+            "QScrollArea{background:#151220;border:none;border-right:1px solid rgba(184, 161, 245, 16%);}"
+        )
 
         self.sidebar_widget = QWidget()
         self.sidebar_widget.setObjectName("sidebar")
         self.sidebar_layout = QVBoxLayout(self.sidebar_widget)
-        self.sidebar_layout.setContentsMargins(12, 16, 12, 20)
-        self.sidebar_layout.setSpacing(3)
+        self.sidebar_layout.setContentsMargins(14, 16, 14, 16)
+        self.sidebar_layout.setSpacing(6)
 
         self._populate_sidebar()
 
@@ -864,25 +914,38 @@ class PatientWindow(QMainWindow):
         # Brand header
         brand_row = QHBoxLayout()
         butterfly = QLabel(meta.icon)
-        butterfly.setStyleSheet("font-size:24px;")
+        butterfly.setStyleSheet("font-size:22px;")
         brand_row.addWidget(butterfly)
 
         bv = QVBoxLayout()
         bv.setSpacing(1)
         b_title = QLabel("ENDO-TWIN NEXUS")
-        b_title.setStyleSheet("color:#f8fafc;font-size:13px;font-weight:900;letter-spacing:0.5px;")
+        b_title.setStyleSheet("color:#F2EDF8;font-size:13px;font-weight:900;letter-spacing:0.6px;")
         bv.addWidget(b_title)
         b_sub = QLabel(f"{meta.display_name} Edition")
-        b_sub.setStyleSheet(f"color:{meta.primary_color};font-size:9px;font-weight:700;")
+        b_sub.setStyleSheet("color:#B8A1F5;font-size:9px;font-weight:700;")
         bv.addWidget(b_sub)
         brand_row.addLayout(bv)
         brand_row.addStretch()
         self.sidebar_layout.addLayout(brand_row)
-        self.sidebar_layout.addSpacing(10)
+
+        # CLINICAL WORKSTATION eyebrow with emerald pulse dot (matching Stitch rail)
+        cw_row = QHBoxLayout()
+        cw_row.setContentsMargins(4, 6, 4, 2)
+        cw_lbl = QLabel("CLINICAL WORKSTATION")
+        cw_lbl.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;letter-spacing:1.1px;")
+        cw_row.addWidget(cw_lbl)
+        cw_row.addStretch()
+        cw_dot = QLabel("●")
+        cw_dot.setStyleSheet("color:#6DD6A0;font-size:8px;")
+        cw_row.addWidget(cw_dot)
+        self.sidebar_layout.addLayout(cw_row)
 
         # SEGREGATED MODE SELECTOR
         seg_box = QFrame()
-        seg_box.setStyleSheet("background:#0d1424;border:1px solid #1e293b;border-radius:10px;padding:2px;")
+        seg_box.setStyleSheet(
+            "background:#1C182B;border:1px solid rgba(184, 161, 245, 18%);border-radius:8px;padding:2px;"
+        )
         seg_lo = QHBoxLayout(seg_box)
         seg_lo.setContentsMargins(2, 2, 2, 2)
         seg_lo.setSpacing(3)
@@ -891,14 +954,14 @@ class PatientWindow(QMainWindow):
         self.btn_seg_disease.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_seg_disease.clicked.connect(lambda: self._switch_sidebar_mode("disease"))
 
-        self.btn_seg_health = QPushButton("🌸  Health Sanctuary")
+        self.btn_seg_health = QPushButton("🌸  Dashboard")
         self.btn_seg_health.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_seg_health.clicked.connect(lambda: self._switch_sidebar_mode("health"))
 
         seg_lo.addWidget(self.btn_seg_disease, 1)
         seg_lo.addWidget(self.btn_seg_health, 1)
         self.sidebar_layout.addWidget(seg_box)
-        self.sidebar_layout.addSpacing(8)
+        self.sidebar_layout.addSpacing(6)
 
         # =========================================================================
         # 1. SEGREGATED DISEASE TWIN COCKPIT CONTAINER
@@ -911,9 +974,9 @@ class PatientWindow(QMainWindow):
         btn_cal_disease = QPushButton("🎯   Sensor Calibration")
         btn_cal_disease.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_cal_disease.setStyleSheet(
-            "QPushButton{background:#0f2435;color:#38bdf8;border:1px solid #1e3a5f;border-radius:10px;"
+            "QPushButton{background:#1C182B;color:#B8A1F5;border:1px solid #30283F;border-radius:10px;"
             "padding:9px 12px;font-size:11px;font-weight:800;text-align:left;}"
-            "QPushButton:hover{background:#16324a;color:#ffffff;}"
+            "QPushButton:hover{background:#1C182B;color:#F2EDF8;}"
         )
         btn_cal_disease.clicked.connect(lambda: self._go("calibration"))
         dv.addWidget(btn_cal_disease)
@@ -927,7 +990,7 @@ class PatientWindow(QMainWindow):
 
         # Disease Daily Protocol Section
         daily_label = QLabel("⚡  DAILY PROTOCOL (WHOOP STYLE)")
-        daily_label.setStyleSheet("color:#475569;font-size:9px;font-weight:800;letter-spacing:1px;padding:6px 6px 3px 6px;")
+        daily_label.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;letter-spacing:1px;padding:6px 6px 3px 6px;")
         dv.addWidget(daily_label)
 
         branch_daily_items = {
@@ -979,7 +1042,7 @@ class PatientWindow(QMainWindow):
 
         # Disease Clinical Digital Twin Section
         clinical_label = QLabel(f"🔬  CLINICAL DIGITAL TWIN")
-        clinical_label.setStyleSheet("color:#475569;font-size:9px;font-weight:800;letter-spacing:1px;padding:6px 6px 3px 6px;")
+        clinical_label.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;letter-spacing:1px;padding:6px 6px 3px 6px;")
         dv.addWidget(clinical_label)
 
         branch_clinical_items = {
@@ -1029,9 +1092,9 @@ class PatientWindow(QMainWindow):
         b_to_health.setCursor(Qt.CursorShape.PointingHandCursor)
         b_to_health.setStyleSheet("""
             QPushButton {
-                background: #111927;
-                color: #38bdf8;
-                border: 1px solid #1e293b;
+                background: #151220;
+                color: #B8A1F5;
+                border: 1px solid #30283F;
                 border-radius: 8px;
                 padding: 8px 10px;
                 font-size: 10px;
@@ -1039,8 +1102,8 @@ class PatientWindow(QMainWindow):
                 text-align: center;
             }
             QPushButton:hover {
-                background: #1e293b;
-                color: #ffffff;
+                background: #282039;
+                color: #F2EDF8;
             }
         """)
         b_to_health.clicked.connect(lambda: self._switch_sidebar_mode("health"))
@@ -1068,7 +1131,7 @@ class PatientWindow(QMainWindow):
         hv.addSpacing(6)
 
         hub_label = QLabel("MY WELLNESS SPACES")
-        hub_label.setStyleSheet("color:#475569;font-size:9px;font-weight:800;letter-spacing:1px;padding:6px 6px 3px 6px;")
+        hub_label.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;letter-spacing:1px;padding:6px 6px 3px 6px;")
         hv.addWidget(hub_label)
 
         health_hubs = [
@@ -1089,9 +1152,9 @@ class PatientWindow(QMainWindow):
         b_to_disease.setCursor(Qt.CursorShape.PointingHandCursor)
         b_to_disease.setStyleSheet(f"""
             QPushButton {{
-                background: #111927;
+                background: #151220;
                 color: {meta.primary_color};
-                border: 1px solid #1e293b;
+                border: 1px solid #30283F;
                 border-radius: 8px;
                 padding: 8px 10px;
                 font-size: 10px;
@@ -1099,8 +1162,8 @@ class PatientWindow(QMainWindow):
                 text-align: center;
             }}
             QPushButton:hover {{
-                background: #1e293b;
-                color: #ffffff;
+                background: #282039;
+                color: #F2EDF8;
             }}
         """)
         b_to_disease.clicked.connect(lambda: self._switch_sidebar_mode("disease"))
@@ -1119,24 +1182,65 @@ class PatientWindow(QMainWindow):
         self.sidebar_stack.addWidget(self.sidebar_health_widget)    # Index 1: health
         self.sidebar_layout.addWidget(self.sidebar_stack, 1)
 
+        # Bottom TELEMETRY SYNC status card (matching Stitch left rail footer; hardware-honest)
+        sync_box = QFrame()
+        sync_box.setStyleSheet(
+            "QFrame{background:#1C182B;border:1px solid rgba(184, 161, 245, 18%);border-radius:8px;}"
+        )
+        sv = QVBoxLayout(sync_box)
+        sv.setContentsMargins(10, 8, 10, 8)
+        sv.setSpacing(5)
+        sh = QHBoxLayout()
+        sh_lbl = QLabel("TELEMETRY SYNC")
+        sh_lbl.setStyleSheet("color:#A49BB8;font-size:8px;font-weight:800;letter-spacing:0.9px;border:none;")
+        sh.addWidget(sh_lbl)
+        sh.addStretch()
+        is_demo_mode = (self.mode.mode == "demo")
+        self.sidebar_sync_status = QLabel("DEMO SIM" if is_demo_mode else "OFFLINE")
+        self.sidebar_sync_status.setStyleSheet(
+            f"color:{'#F2C078' if is_demo_mode else '#EF737F'};font-size:8px;font-weight:800;letter-spacing:0.6px;border:none;"
+        )
+        sh.addWidget(self.sidebar_sync_status)
+        sv.addLayout(sh)
+
+        self.sidebar_sync_bar = QProgressBar()
+        self.sidebar_sync_bar.setRange(0, 100)
+        self.sidebar_sync_bar.setValue(100 if is_demo_mode else 0)
+        self.sidebar_sync_bar.setTextVisible(False)
+        self.sidebar_sync_bar.setFixedHeight(4)
+        self.sidebar_sync_bar.setStyleSheet(
+            f"QProgressBar{{background:#30283F;border:none;border-radius:2px;}}"
+            f"QProgressBar::chunk{{background:{'#F2C078' if is_demo_mode else '#6DD6A0'};border-radius:2px;}}"
+        )
+        sv.addWidget(self.sidebar_sync_bar)
+
+        sf = QHBoxLayout()
+        self.sidebar_crc_lbl = QLabel("SYNTHETIC" if is_demo_mode else "NO HARDWARE")
+        self.sidebar_crc_lbl.setStyleSheet("color:#F2EDF8;font-size:8px;font-weight:600;border:none;")
+        sf.addWidget(self.sidebar_crc_lbl)
+        sf.addStretch()
+        self.sidebar_rate_lbl = QLabel("20 Hz SIM" if is_demo_mode else "0 S/s")
+        self.sidebar_rate_lbl.setStyleSheet("color:#A49BB8;font-size:8px;font-weight:700;border:none;")
+        sf.addWidget(self.sidebar_rate_lbl)
+        sv.addLayout(sf)
+        self.sidebar_layout.addWidget(sync_box)
+
         # Initial sidebar mode
         initial_mode = "disease" if self.initial_page == "disease_workstation" else "health"
         self._switch_sidebar_mode(initial_mode)
 
     def _switch_sidebar_mode(self, mode: str):
         """Toggle between segregated Disease Twin navigation and Universal Health Suite navigation."""
-        meta = get_branch_meta(self.active_branch)
         if mode == "disease":
             if hasattr(self, "sidebar_stack"):
                 self.sidebar_stack.setCurrentIndex(0)
             if hasattr(self, "btn_seg_disease"):
                 self.btn_seg_disease.setStyleSheet(
-                    f"background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {meta.primary_color},stop:1 #4f46e5);"
-                    "color:#ffffff;font-size:10px;font-weight:800;border:none;border-radius:7px;padding:6px 8px;"
+                    "background:#B8A1F5;color:#0D0B14;font-size:10px;font-weight:800;border:none;border-radius:6px;padding:6px 8px;"
                 )
             if hasattr(self, "btn_seg_health"):
                 self.btn_seg_health.setStyleSheet(
-                    "background:transparent;color:#94a3b8;font-size:10px;font-weight:600;border:none;border-radius:7px;padding:6px 8px;"
+                    "background:transparent;color:#A49BB8;font-size:10px;font-weight:600;border:none;border-radius:6px;padding:6px 8px;"
                 )
             if hasattr(self, "stack") and self.stack.currentWidget() != self.disease_branch_container and self.sender() == getattr(self, "btn_seg_disease", None):
                 self._go("disease_workstation")
@@ -1145,12 +1249,11 @@ class PatientWindow(QMainWindow):
                 self.sidebar_stack.setCurrentIndex(1)
             if hasattr(self, "btn_seg_health"):
                 self.btn_seg_health.setStyleSheet(
-                    "background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #3b82f6,stop:1 #06b6d4);"
-                    "color:#ffffff;font-size:10px;font-weight:800;border:none;border-radius:7px;padding:6px 8px;"
+                    "background:#B8A1F5;color:#0D0B14;font-size:10px;font-weight:800;border:none;border-radius:6px;padding:6px 8px;"
                 )
             if hasattr(self, "btn_seg_disease"):
                 self.btn_seg_disease.setStyleSheet(
-                    "background:transparent;color:#94a3b8;font-size:10px;font-weight:600;border:none;border-radius:7px;padding:6px 8px;"
+                    "background:transparent;color:#A49BB8;font-size:10px;font-weight:600;border:none;border-radius:6px;padding:6px 8px;"
                 )
             if hasattr(self, "stack") and self.stack.currentWidget() == self.disease_branch_container and self.sender() == getattr(self, "btn_seg_health", None):
                 self._go("dashboard")
@@ -1161,7 +1264,7 @@ class PatientWindow(QMainWindow):
         b.setStyleSheet("""
             QPushButton {
                 background: transparent;
-                color: #94a3b8;
+                color: #F2EDF8;
                 border: none;
                 border-radius: 6px;
                 padding: 6px 10px;
@@ -1170,8 +1273,8 @@ class PatientWindow(QMainWindow):
                 text-align: left;
             }
             QPushButton:hover {
-                background: #111e33;
-                color: #f1f5f9;
+                background: #282039;
+                color: #B8A1F5;
             }
         """)
         b.clicked.connect(lambda _=False, k=section_key: self._navigate_to_branch_section(k))
@@ -1187,44 +1290,52 @@ class PatientWindow(QMainWindow):
         b = QPushButton(text)
         b.setCheckable(True)
         b.setCursor(Qt.CursorShape.PointingHandCursor)
-        meta = get_branch_meta(self.active_branch)
         if is_main:
-            b.setStyleSheet(f"""
-                QPushButton {{
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {meta.primary_color}, stop:1 #3b82f6);
-                    color: #ffffff;
-                    border: none;
-                    border-radius: 10px;
-                    padding: 10px 12px;
-                    font-size: 12px;
+            b.setStyleSheet("""
+                QPushButton {
+                    background: #282039;
+                    color: #F2EDF8;
+                    border: 1px solid rgba(184, 161, 245, 22%);
+                    border-radius: 8px;
+                    padding: 9px 12px;
+                    font-size: 11px;
                     font-weight: 800;
                     text-align: left;
-                }}
-                QPushButton:hover {{
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #6366f1, stop:1 {meta.primary_color});
-                }}
+                }
+                QPushButton:hover {
+                    background: #282039;
+                    border-color: #B8A1F5;
+                    color: #B8A1F5;
+                }
+                QPushButton:checked {
+                    background: #B8A1F5;
+                    color: #0D0B14;
+                    border: 1px solid #B8A1F5;
+                    font-weight: 900;
+                }
             """)
         else:
             b.setStyleSheet("""
                 QPushButton {
                     background: transparent;
-                    color: #94a3b8;
-                    border: none;
+                    color: #F2EDF8;
+                    border: 1px solid transparent;
                     border-radius: 8px;
-                    padding: 7px 10px;
+                    padding: 8px 10px;
                     font-size: 11px;
                     font-weight: 600;
                     text-align: left;
                 }
                 QPushButton:hover {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #1a2744, stop:1 #131d33);
-                    color: #f1f5f9;
+                    background: #282039;
+                    color: #F2EDF8;
+                    border: 1px solid rgba(184, 161, 245, 16%);
                 }
                 QPushButton:checked {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {meta.primary_color}, stop:0.6 {meta.secondary_color}, stop:1 #16203a);
-                    color: #ffffff;
-                    font-weight: 800;
-                    border-left: 3px solid {meta.accent_color};
+                    background: #B8A1F5;
+                    color: #0D0B14;
+                    font-weight: 900;
+                    border: 1px solid #B8A1F5;
                 }
             """)
         b.clicked.connect(lambda _=False, k=key: self._go(k))
@@ -1355,124 +1466,258 @@ class PatientWindow(QMainWindow):
     # DASHBOARD (IMAGE REPLICA)
     # =========================================================================
     def _build_dashboard(self) -> QWidget:
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setStyleSheet("QScrollArea{background:#080c16;border:none;}")
+        """Bio-Telemetry Twin Core Patient Dashboard with telemetry strip, page navigation, and clinical disclaimer."""
+        wrapper = QWidget()
+        wrapper.setStyleSheet("background:#0D0B14;")
+        root_v = QVBoxLayout(wrapper)
+        root_v.setContentsMargins(0, 0, 0, 0)
+        root_v.setSpacing(0)
 
-        content = QWidget()
-        v = QVBoxLayout(content)
-        v.setContentsMargins(18, 16, 18, 24)
-        v.setSpacing(14)
+        # Top Clinical Telemetry Stream Header + Page Switcher Bar
+        nav_bar = QFrame()
+        nav_bar.setStyleSheet(
+            "QFrame { background:#151220; border-bottom:1px solid rgba(184, 161, 245, 16%); }"
+        )
+        nb_l = QHBoxLayout(nav_bar)
+        nb_l.setContentsMargins(24, 10, 24, 10)
+        nb_l.setSpacing(8)
 
-        # 1. Hero Row (Good Afternoon, Aviral! + Digital Twin Cyber Card)
-        v.addLayout(self._build_dashboard_hero())
+        self.dashboard_page_defs = [
+            ("overview", "Overview & Vitals"),
+            ("telemetry", "Live Sensors & Cycle"),
+            ("timeline", "Timeline & Actions"),
+            ("analysis", "Analysis & Reports"),
+        ]
+        self.dashboard_page_buttons: Dict[str, QPushButton] = {}
+        for idx, (pkey, plabel) in enumerate(self.dashboard_page_defs):
+            btn = QPushButton(plabel)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn.clicked.connect(lambda _, i=idx: self._switch_dashboard_page(i))
+            self.dashboard_page_buttons[pkey] = btn
+            nb_l.addWidget(btn)
 
-        # 2. 6 Top Vital Cards Row
-        v.addLayout(self._build_vital_cards_row())
+        nb_l.addStretch()
 
-        # 3. Environmental & Circadian Telemetry (BME280 & BH1750 Installed)
-        v.addWidget(self._build_environmental_circadian_card())
+        # Hardware-honest stream validation chip (matching Stitch telemetry header)
+        is_demo = (self.mode.mode == "demo")
+        self.dash_stream_chip = QLabel(
+            "●  STREAM: DEMO SIMULATION" if is_demo else "●  STREAM: AWAITING HARDWARE"
+        )
+        self.dash_stream_chip.setStyleSheet(
+            "background:rgba(242, 192, 120, 14%);color:#F2C078;border:1px solid rgba(242, 192, 120, 42%);"
+            "border-radius:6px;padding:4px 10px;font-size:9px;font-weight:800;letter-spacing:0.7px;"
+            if is_demo else
+            "background:rgba(239, 115, 127, 14%);color:#EF737F;border:1px solid rgba(239, 115, 127, 42%);"
+            "border-radius:6px;padding:4px 10px;font-size:9px;font-weight:800;letter-spacing:0.7px;"
+        )
+        nb_l.addWidget(self.dash_stream_chip)
 
-        # 4. Middle Row 1: Live Sensor Data (60%) + Hormonal Score (18%) + Cycle Tracker (22%) + AI Insights
-        v.addLayout(self._build_row_live_and_insights())
+        pid_label = QLabel(f"FRAME-ID: {getattr(self, 'participant_id', 'PT-001')}  /  1.5s WATCHDOG NOMINAL")
+        pid_label.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:700;letter-spacing:0.5px;padding:0 6px;")
+        nb_l.addWidget(pid_label)
 
-        # 4. Middle Row 2: Today's Timeline + Quick Actions + Your Progress
-        v.addLayout(self._build_row_timeline_actions_progress())
+        self.dashboard_page_counter = QLabel("Page 1 of 4")
+        self.dashboard_page_counter.setStyleSheet(
+            "color:#F2EDF8;font-size:10px;font-weight:700;"
+            "background:#282039;border:1px solid rgba(164, 155, 184, 16%);border-radius:6px;padding:4px 10px;"
+        )
+        nb_l.addWidget(self.dashboard_page_counter)
+        root_v.addWidget(nav_bar)
 
-        # 5. Bottom Row 3: Recent Analysis + Ultrasound Analysis + Reports & Export + Upcoming Reminders
-        v.addLayout(self._build_row_analysis_ultrasound_reminders())
+        def _make_dash_page():
+            sc = QScrollArea()
+            sc.setWidgetResizable(True)
+            sc.setStyleSheet("QScrollArea{background:#0D0B14;border:none;}")
+            c = QWidget()
+            c.setStyleSheet("background:#0D0B14;")
+            vl = QVBoxLayout(c)
+            vl.setContentsMargins(24, 20, 24, 28)
+            vl.setSpacing(18)
+            sc.setWidget(c)
+            return sc, vl
 
-        scroll.setWidget(content)
-        return scroll
+        self.dashboard_stack = QStackedWidget()
+
+        # Page 1: Overview & Vitals (Hero + 6 Vital Cards + Environment)
+        p1_scroll, p1_v = _make_dash_page()
+        p1_v.addLayout(self._build_dashboard_hero())
+        p1_v.addLayout(self._build_vital_cards_row())
+        p1_v.addWidget(self._build_environmental_circadian_card())
+        p1_v.addStretch()
+        self.dashboard_stack.addWidget(p1_scroll)
+
+        # Page 2: Live Sensors & Cycle (Live Graph + Hormonal Score + Cycle Tracker + AI Insights)
+        p2_scroll, p2_v = _make_dash_page()
+        p2_v.addLayout(self._build_row_live_and_insights())
+        p2_v.addStretch()
+        self.dashboard_stack.addWidget(p2_scroll)
+
+        # Page 3: Timeline & Actions (Today's Timeline + Quick Actions + Your Progress)
+        p3_scroll, p3_v = _make_dash_page()
+        p3_v.addLayout(self._build_row_timeline_actions_progress())
+        p3_v.addStretch()
+        self.dashboard_stack.addWidget(p3_scroll)
+
+        # Page 4: Analysis & Reports (Recent Analysis + Ultrasound + Reports + Reminders)
+        p4_scroll, p4_v = _make_dash_page()
+        p4_v.addLayout(self._build_row_analysis_ultrasound_reminders())
+        p4_v.addStretch()
+        self.dashboard_stack.addWidget(p4_scroll)
+
+        root_v.addWidget(self.dashboard_stack, 1)
+
+        # Bottom Prev / Next Page + Persistent Clinical Disclaimer Bar (matching Stitch footer)
+        pager = QFrame()
+        pager.setStyleSheet(
+            "QFrame { background:#151220; border-top:1px solid rgba(184, 161, 245, 16%); }"
+        )
+        pl = QHBoxLayout(pager)
+        pl.setContentsMargins(24, 8, 24, 8)
+        pl.setSpacing(14)
+
+        self.dash_prev_btn = QPushButton("←  Previous")
+        self.dash_prev_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.dash_prev_btn.setStyleSheet(
+            "QPushButton { background:#1C182B;color:#B8A1F5;border:1px solid rgba(184, 161, 245, 30%);border-radius:7px;padding:6px 14px;font-size:10px;font-weight:700; }"
+            "QPushButton:hover { background:#282039;border-color:#B8A1F5; }"
+            "QPushButton:disabled { color:#A49BB8;border-color:rgba(164, 155, 184, 14%); }"
+        )
+        self.dash_prev_btn.clicked.connect(lambda: self._switch_dashboard_page(self.dashboard_stack.currentIndex() - 1))
+        pl.addWidget(self.dash_prev_btn)
+
+        disclaimer_lbl = QLabel(
+            "Research Prototype / Risk-Screening — Not a Medical Device. Intended for non-invasive longitudinal screening under clinician supervision."
+        )
+        disclaimer_lbl.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:600;")
+        pl.addWidget(disclaimer_lbl)
+
+        pl.addStretch()
+        self.dash_footer_lbl = QLabel("")
+        self.dash_footer_lbl.setStyleSheet("color:#F2EDF8;font-size:10px;font-weight:700;")
+        pl.addWidget(self.dash_footer_lbl)
+
+        self.dash_next_btn = QPushButton("Next  →")
+        self.dash_next_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.dash_next_btn.setStyleSheet(
+            "QPushButton { background:#B8A1F5;color:#0D0B14;border:none;border-radius:7px;padding:6px 16px;font-size:10px;font-weight:800; }"
+            "QPushButton:hover { background:#1C182B; }"
+            "QPushButton:disabled { background:#282039;color:#A49BB8; }"
+        )
+        self.dash_next_btn.clicked.connect(lambda: self._switch_dashboard_page(self.dashboard_stack.currentIndex() + 1))
+        pl.addWidget(self.dash_next_btn)
+
+        root_v.addWidget(pager)
+
+        self._switch_dashboard_page(0)
+        return wrapper
+
+    def _switch_dashboard_page(self, target: int | str):
+        """Switch the active page of the multi-page Patient Dashboard."""
+        if isinstance(target, str):
+            keys = [k for k, _ in self.dashboard_page_defs]
+            idx = keys.index(target) if target in keys else 0
+        else:
+            idx = max(0, min(len(self.dashboard_page_defs) - 1, int(target)))
+
+        self.dashboard_stack.setCurrentIndex(idx)
+        active_key, active_label = self.dashboard_page_defs[idx]
+        total = len(self.dashboard_page_defs)
+        self.dashboard_page_counter.setText(f"Page {idx + 1} of {total}")
+        self.dash_footer_lbl.setText(f"{active_label}  ·  {idx + 1}/{total}")
+        self.dash_prev_btn.setEnabled(idx > 0)
+        self.dash_next_btn.setEnabled(idx < total - 1)
+
+        for pkey, btn in self.dashboard_page_buttons.items():
+            if pkey == active_key:
+                btn.setStyleSheet(
+                    "QPushButton { background:#B8A1F5;color:#0D0B14;border:1px solid #B8A1F5;"
+                    "border-radius:7px;padding:6px 14px;font-size:10px;font-weight:800; }"
+                )
+            else:
+                btn.setStyleSheet(
+                    "QPushButton { background:#282039;color:#F2EDF8;border:1px solid rgba(164, 155, 184, 16%);"
+                    "border-radius:7px;padding:6px 14px;font-size:10px;font-weight:700; }"
+                    "QPushButton:hover { background:#1C182B;color:#F2EDF8;border-color:rgba(184, 161, 245, 40%); }"
+                )
 
     def _build_dashboard_hero(self) -> QHBoxLayout:
         row = QHBoxLayout()
-        row.setSpacing(14)
+        row.setSpacing(16)
 
-        # Left Hero Banner
+        # Left Hero Banner (Bio-Telemetry clinical container)
         left_hero = QFrame()
+        left_hero.setObjectName("heroCard")
         left_hero.setStyleSheet("""
-            QFrame {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #2e1065, stop:0.4 #1e1b4b, stop:1 #0f172a);
-                border: 1px solid #6366f1;
-                border-radius: 16px;
+            QFrame#heroCard {
+                background: #1C182B;
+                border: 1px solid rgba(184, 161, 245, 24%);
+                border-radius: 10px;
             }
         """)
         lh = QHBoxLayout(left_hero)
         lh.setContentsMargins(20, 16, 20, 16)
         lh.setSpacing(16)
 
-        avatar_art = QLabel("🌸")
-        avatar_art.setStyleSheet("font-size:38px;background:transparent;")
+        avatar_art = QLabel("🧬")
+        avatar_art.setStyleSheet("font-size:32px;background:transparent;border:none;")
         lh.addWidget(avatar_art)
 
         txt_col = QVBoxLayout()
-        txt_col.setSpacing(3)
+        txt_col.setSpacing(4)
         self.hero_title = QLabel(f"Good Afternoon, {self.patient_name}!")
-        self.hero_title.setStyleSheet("color:#f8fafc;font-size:22px;font-weight:900;")
+        self.hero_title.setStyleSheet("color:#F2EDF8;font-size:20px;font-weight:800;border:none;background:transparent;")
         txt_col.addWidget(self.hero_title)
 
-        hero_sub = QLabel("Your personalized hormonal health dashboard powered by ENDO-TWIN NEXUS")
-        hero_sub.setStyleSheet("color:#94a3b8;font-size:11px;font-weight:500;")
+        hero_sub = QLabel("In-Silico Digital Hormone Twin  ·  Real-Time Bio-Telemetry & Longitudinal Screening")
+        hero_sub.setStyleSheet("color:#A49BB8;font-size:11px;font-weight:600;border:none;background:transparent;")
         txt_col.addWidget(hero_sub)
 
         # Interactive Badges & Edit Details Action
         badge_row = QHBoxLayout()
         badge_row.setSpacing(8)
 
-        self.hero_cycle_btn = QPushButton(f"🩸 Cycle: Day {self.current_cycle_day} of {self.cycle_length}")
+        self.hero_cycle_btn = QPushButton(f"Cycle: Day {self.current_cycle_day} / {self.cycle_length}")
         self.hero_cycle_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.hero_cycle_btn.setToolTip("Click to adjust cycle day & parameters")
         self.hero_cycle_btn.setStyleSheet(
-            "QPushButton { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #4a044e,stop:1 #831843);color:#f472b6;border:1px solid #db2777;border-radius:12px;padding:3px 10px;font-size:10px;font-weight:700; }"
-            "QPushButton:hover { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #831843,stop:1 #db2777);color:#ffffff; }"
+            "QPushButton { background:rgba(184, 161, 245, 12%);color:#B8A1F5;border:1px solid rgba(184, 161, 245, 35%);border-radius:6px;padding:3px 10px;font-size:10px;font-weight:700; }"
+            "QPushButton:hover { background:#B8A1F5;color:#0D0B14; }"
         )
         self.hero_cycle_btn.clicked.connect(self._edit_cycle_dialog)
         badge_row.addWidget(self.hero_cycle_btn)
 
         bmi_val = float(self.profile.get("bmi") or 23.5)
-        self.hero_bmi_btn = QPushButton(f"⚖️ BMI: {bmi_val:.1f}")
+        self.hero_bmi_btn = QPushButton(f"BMI: {bmi_val:.1f}")
         self.hero_bmi_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.hero_bmi_btn.setToolTip("Click to view & edit body metrics")
         self.hero_bmi_btn.setStyleSheet(
-            "QPushButton { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #083344,stop:1 #0c4a6e);color:#38bdf8;border:1px solid #0284c7;border-radius:12px;padding:3px 10px;font-size:10px;font-weight:700; }"
-            "QPushButton:hover { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #0284c7,stop:1 #38bdf8);color:#ffffff; }"
+            "QPushButton { background:rgba(16, 185, 129, 12%);color:#6DD6A0;border:1px solid rgba(16, 185, 129, 38%);border-radius:6px;padding:3px 10px;font-size:10px;font-weight:700; }"
+            "QPushButton:hover { background:#6DD6A0;color:#0D0B14; }"
         )
         self.hero_bmi_btn.clicked.connect(self._edit_patient_details_dialog)
         badge_row.addWidget(self.hero_bmi_btn)
 
         age_val = int(self.profile.get("age_years") or 22)
-        self.hero_age_btn = QPushButton(f"🎂 Age: {age_val} yrs")
+        self.hero_age_btn = QPushButton(f"Age: {age_val} yrs")
         self.hero_age_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.hero_age_btn.setToolTip("Click to view & edit age & profile")
         self.hero_age_btn.setStyleSheet(
-            "QPushButton { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #064e3b,stop:1 #065f46);color:#34d399;border:1px solid #059669;border-radius:12px;padding:3px 10px;font-size:10px;font-weight:700; }"
-            "QPushButton:hover { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #059669,stop:1 #10b981);color:#ffffff; }"
+            "QPushButton { background:rgba(99, 102, 241, 14%);color:#B8A1F5;border:1px solid rgba(99, 102, 241, 40%);border-radius:6px;padding:3px 10px;font-size:10px;font-weight:700; }"
+            "QPushButton:hover { background:#B8A1F5;color:#0D0B14; }"
         )
         self.hero_age_btn.clicked.connect(self._edit_patient_details_dialog)
         badge_row.addWidget(self.hero_age_btn)
 
-        btn_edit_details = QPushButton("✏️ Edit Details")
+        btn_edit_details = QPushButton("Edit Profile")
         btn_edit_details.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_edit_details.setToolTip("Open full patient profile and vitals editor")
         btn_edit_details.setStyleSheet(
-            "QPushButton { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #4f46e5,stop:0.5 #3b82f6,stop:1 #06b6d4);color:white;border:none;border-radius:12px;padding:3px 12px;font-size:10px;font-weight:700; }"
-            "QPushButton:hover { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #6366f1,stop:0.5 #60a5fa,stop:1 #22d3ee); }"
+            "QPushButton { background:#B8A1F5;color:#0D0B14;border:none;border-radius:6px;padding:3px 12px;font-size:10px;font-weight:800; }"
+            "QPushButton:hover { background:#1C182B; }"
         )
         btn_edit_details.clicked.connect(self._edit_patient_details_dialog)
         badge_row.addWidget(btn_edit_details)
 
-        quote = QLabel("“Small daily insights, big healthier tomorrows”")
-        quote.setStyleSheet("""
-            background: qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #3b0764,stop:1 #4c1d95);
-            color: #c084fc;
-            border: 1px solid #7c3aed;
-            border-radius: 12px;
-            padding: 3px 10px;
-            font-size: 10px;
-            font-weight: 700;
-        """)
-        badge_row.addWidget(quote)
         badge_row.addStretch()
 
         txt_col.addLayout(badge_row)
@@ -1480,34 +1725,35 @@ class PatientWindow(QMainWindow):
         lh.addStretch()
         row.addWidget(left_hero, 7)
 
-        # Right Cyber Twin Card
+        # Right Clinician Attestation / Digital Twin Card (matching Stitch top-right card)
         twin_card = QFrame()
+        twin_card.setObjectName("twinCard")
         twin_card.setStyleSheet("""
-            QFrame {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #083344, stop:0.45 #0f2744, stop:1 #080e1e);
-                border: 1px solid #0284c7;
-                border-radius: 16px;
+            QFrame#twinCard {
+                background: #151220;
+                border: 1px solid rgba(184, 161, 245, 22%);
+                border-radius: 10px;
             }
         """)
         th = QHBoxLayout(twin_card)
-        th.setContentsMargins(18, 14, 18, 14)
-        th.setSpacing(14)
+        th.setContentsMargins(16, 14, 16, 14)
+        th.setSpacing(12)
 
         t_col = QVBoxLayout()
-        t_col.setSpacing(2)
-        tt = QLabel("🦋  ENDO-TWIN NEXUS")
-        tt.setStyleSheet("color:#38bdf8;font-size:13px;font-weight:800;")
+        t_col.setSpacing(3)
+        tt = QLabel("ENDO-TWIN NEXUS  ·  IN-SILICO TWIN")
+        tt.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:800;letter-spacing:0.8px;border:none;background:transparent;")
         t_col.addWidget(tt)
-        ts = QLabel("Your Digital Hormonal Twin")
-        ts.setStyleSheet("color:#f8fafc;font-size:12px;font-weight:700;")
+        ts = QLabel("Personal Baseline Engine Active")
+        ts.setStyleSheet("color:#F2EDF8;font-size:13px;font-weight:700;border:none;background:transparent;")
         t_col.addWidget(ts)
-        tp = QLabel("Sense • Model • Predict • Personalize")
-        tp.setStyleSheet("color:#64748b;font-size:9px;font-weight:600;")
+        tp = QLabel("Welford Online Variance  ·  Leak-Free Multi-Modal Screening")
+        tp.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;border:none;background:transparent;")
         t_col.addWidget(tp)
         th.addLayout(t_col)
 
-        brain_icon = QLabel("👤✨")
-        brain_icon.setStyleSheet("font-size:32px;background:transparent;")
+        brain_icon = QLabel("🛡️")
+        brain_icon.setStyleSheet("font-size:26px;background:transparent;border:none;")
         th.addWidget(brain_icon)
 
         row.addWidget(twin_card, 4)
@@ -1519,97 +1765,109 @@ class PatientWindow(QMainWindow):
         card.setObjectName("card")
         card.setStyleSheet("""
             QFrame#card {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #091f33, stop:0.45 #0b172a, stop:1 #080f1d);
-                border: 1px solid #0284c7;
-                border-radius: 14px;
+                background: #1C182B;
+                border: 1px solid rgba(184, 161, 245, 18%);
+                border-radius: 10px;
             }
         """)
         cv = QVBoxLayout(card)
-        cv.setContentsMargins(16, 12, 16, 12)
-        cv.setSpacing(10)
+        cv.setContentsMargins(20, 16, 20, 16)
+        cv.setSpacing(14)
 
         # Header
         ch = QHBoxLayout()
-        ct = QLabel("🌿  Room Environment & Restful Sleep")
-        ct.setStyleSheet("color:#f8fafc;font-size:13px;font-weight:700;")
+        ct = QLabel("BH1750 · BME280  —  CHRONO-ENVIRONMENTAL TELEMETRY")
+        ct.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:800;letter-spacing:0.7px;border:none;background:transparent;")
         ch.addWidget(ct)
         ch.addStretch()
 
         is_demo = (self.mode.mode == "demo")
-        self.env_comfort_badge = QLabel("Environment: Optimal Comfort" if is_demo else "Awaiting Sensor Stream...")
-        self.env_comfort_badge.setStyleSheet("background:#0284c722;color:#38bdf8;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
+        self.env_comfort_badge = QLabel("SYNCED · OPTIMAL COMFORT" if is_demo else "AWAITING SENSOR STREAM")
+        self.env_comfort_badge.setStyleSheet(
+            "background:rgba(16, 185, 129, 14%);color:#6DD6A0;border:1px solid rgba(16, 185, 129, 40%);"
+            "border-radius:6px;padding:3px 10px;font-size:9px;font-weight:800;letter-spacing:0.6px;"
+            if is_demo else
+            "background:rgba(164, 155, 184, 12%);color:#F2EDF8;border:1px solid rgba(164, 155, 184, 24%);"
+            "border-radius:6px;padding:3px 10px;font-size:9px;font-weight:800;letter-spacing:0.6px;"
+        )
         ch.addWidget(self.env_comfort_badge)
         cv.addLayout(ch)
 
         # 4 Metric Columns: Lux, Room Temp, Humidity, Pressure
         grid = QHBoxLayout()
-        grid.setSpacing(10)
+        grid.setSpacing(12)
+
+        tile_style = "QFrame#envTile{background:#151220;border:1px solid rgba(164, 155, 184, 14%);border-radius:8px;}"
 
         # 1. Ambient Light
         b1 = QFrame()
-        b1.setStyleSheet("background:#101726;border:1px solid #1e293b;border-radius:10px;padding:8px;")
+        b1.setObjectName("envTile")
+        b1.setStyleSheet(tile_style)
         v1 = QVBoxLayout(b1)
-        v1.setContentsMargins(6, 6, 6, 6)
-        v1.setSpacing(2)
-        l1 = QLabel("💡 Room Lighting")
-        l1.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:600;")
+        v1.setContentsMargins(12, 10, 12, 10)
+        v1.setSpacing(4)
+        l1 = QLabel("AMBIENT PHOTOPERIOD")
+        l1.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;letter-spacing:0.7px;border:none;background:transparent;")
         v1.addWidget(l1)
         self.env_lux_lbl = QLabel("120 Lux" if is_demo else "-- Lux")
-        self.env_lux_lbl.setStyleSheet("color:#fbbf24;font-size:16px;font-weight:800;")
+        self.env_lux_lbl.setStyleSheet("color:#D8C9FF;font-size:18px;font-weight:800;border:none;background:transparent;")
         v1.addWidget(self.env_lux_lbl)
         self.env_lux_sub = QLabel("Melatonin: Protective Dark (<10 lux)" if is_demo else "Awaiting Photoperiod...")
-        self.env_lux_sub.setStyleSheet("color:#64748b;font-size:9px;")
+        self.env_lux_sub.setStyleSheet("color:#6DD6A0;font-size:9px;font-weight:600;border:none;background:transparent;")
         v1.addWidget(self.env_lux_sub)
         grid.addWidget(b1)
 
         # 2. Room Temp
         b2 = QFrame()
-        b2.setStyleSheet("background:#101726;border:1px solid #1e293b;border-radius:10px;padding:8px;")
+        b2.setObjectName("envTile")
+        b2.setStyleSheet(tile_style)
         v2 = QVBoxLayout(b2)
-        v2.setContentsMargins(6, 6, 6, 6)
-        v2.setSpacing(2)
-        l2 = QLabel("🌡 Room Temperature")
-        l2.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:600;")
+        v2.setContentsMargins(12, 10, 12, 10)
+        v2.setSpacing(4)
+        l2 = QLabel("AMBIENT TEMPERATURE")
+        l2.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;letter-spacing:0.7px;border:none;background:transparent;")
         v2.addWidget(l2)
         self.env_temp_lbl = QLabel("22.0 °C" if is_demo else "-- °C")
-        self.env_temp_lbl.setStyleSheet("color:#38bdf8;font-size:16px;font-weight:800;")
+        self.env_temp_lbl.setStyleSheet("color:#B8A1F5;font-size:18px;font-weight:800;border:none;background:transparent;")
         v2.addWidget(self.env_temp_lbl)
         self.env_temp_sub = QLabel("Gradient: +12.2 °C (Skin-Room)" if is_demo else "Awaiting Temperature...")
-        self.env_temp_sub.setStyleSheet("color:#64748b;font-size:9px;")
+        self.env_temp_sub.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:600;border:none;background:transparent;")
         v2.addWidget(self.env_temp_sub)
         grid.addWidget(b2)
 
         # 3. Humidity
         b3 = QFrame()
-        b3.setStyleSheet("background:#101726;border:1px solid #1e293b;border-radius:10px;padding:8px;")
+        b3.setObjectName("envTile")
+        b3.setStyleSheet(tile_style)
         v3 = QVBoxLayout(b3)
-        v3.setContentsMargins(6, 6, 6, 6)
-        v3.setSpacing(2)
-        l3 = QLabel("💧 Air Humidity")
-        l3.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:600;")
+        v3.setContentsMargins(12, 10, 12, 10)
+        v3.setSpacing(4)
+        l3 = QLabel("RELATIVE HUMIDITY")
+        l3.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;letter-spacing:0.7px;border:none;background:transparent;")
         v3.addWidget(l3)
         self.env_hum_lbl = QLabel("48.0 %" if is_demo else "-- %")
-        self.env_hum_lbl.setStyleSheet("color:#34d399;font-size:16px;font-weight:800;")
+        self.env_hum_lbl.setStyleSheet("color:#6DD6A0;font-size:18px;font-weight:800;border:none;background:transparent;")
         v3.addWidget(self.env_hum_lbl)
         self.env_hum_sub = QLabel("Moisture: Healthy Band (40-60%)" if is_demo else "Awaiting Humidity...")
-        self.env_hum_sub.setStyleSheet("color:#64748b;font-size:9px;")
+        self.env_hum_sub.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:600;border:none;background:transparent;")
         v3.addWidget(self.env_hum_sub)
         grid.addWidget(b3)
 
         # 4. Air Pressure
         b4 = QFrame()
-        b4.setStyleSheet("background:#101726;border:1px solid #1e293b;border-radius:10px;padding:8px;")
+        b4.setObjectName("envTile")
+        b4.setStyleSheet(tile_style)
         v4 = QVBoxLayout(b4)
-        v4.setContentsMargins(6, 6, 6, 6)
-        v4.setSpacing(2)
-        l4 = QLabel("⏲ Air Pressure")
-        l4.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:600;")
+        v4.setContentsMargins(12, 10, 12, 10)
+        v4.setSpacing(4)
+        l4 = QLabel("BAROMETRIC PRESSURE")
+        l4.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;letter-spacing:0.7px;border:none;background:transparent;")
         v4.addWidget(l4)
         self.env_press_lbl = QLabel("1013.2 hPa" if is_demo else "-- hPa")
-        self.env_press_lbl.setStyleSheet("color:#c084fc;font-size:16px;font-weight:800;")
+        self.env_press_lbl.setStyleSheet("color:#B8A1F5;font-size:18px;font-weight:800;border:none;background:transparent;")
         v4.addWidget(self.env_press_lbl)
         self.env_press_sub = QLabel("Weather: Isobaric Stable" if is_demo else "Awaiting Barometer...")
-        self.env_press_sub.setStyleSheet("color:#64748b;font-size:9px;")
+        self.env_press_sub.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:600;border:none;background:transparent;")
         v4.addWidget(self.env_press_sub)
         grid.addWidget(b4)
 
@@ -1618,7 +1876,7 @@ class PatientWindow(QMainWindow):
 
     def _build_vital_cards_row(self) -> QHBoxLayout:
         row = QHBoxLayout()
-        row.setSpacing(12)
+        row.setSpacing(10)
 
         is_demo = (self.mode.mode == "demo")
         initial_hr = "72 bpm" if is_demo else "--"
@@ -1626,15 +1884,15 @@ class PatientWindow(QMainWindow):
         initial_temp = "34.2 °C" if is_demo else "--"
         initial_gsr = "0.28 µS" if is_demo else "--"
         initial_spo2 = "98%" if is_demo else "--"
-        initial_status = "Normal" if is_demo else "Waiting..."
+        initial_status = "NORM" if is_demo else "WAITING"
         initial_kind = "normal" if is_demo else "waiting"
 
-        self.card_hr = MetricCardWidget("♥", "Heart Rate", initial_hr, "bpm", initial_status, initial_kind, "#ec4899", "wave", initial_history=[])
-        self.card_hrv = MetricCardWidget("∿", "HRV (RMSSD)", initial_hrv, "ms", initial_status, initial_kind, "#38bdf8", "wave", initial_history=[])
-        self.card_temp = MetricCardWidget("🌡", "Skin Temperature", initial_temp, "°C", initial_status, initial_kind, "#fbbf24", "wave", initial_history=[])
-        self.card_gsr = MetricCardWidget("⚡", "GSR (Stress)", initial_gsr, "µS", initial_status, initial_kind, "#c084fc", "wave", initial_history=[])
-        self.card_act = MetricCardWidget("👟", "Activity", "0 steps", "steps", "Resting", "light", "#34d399", "bar", initial_history=[])
-        self.card_spo2 = MetricCardWidget("💧", "SpO2", initial_spo2, "%", initial_status, initial_kind, "#3b82f6", "wave", initial_history=[])
+        self.card_hr = MetricCardWidget("♥", "Heart Rate", initial_hr, "bpm", initial_status, initial_kind, "#B8A1F5", "wave", initial_history=[])
+        self.card_hrv = MetricCardWidget("∿", "HRV (RMSSD)", initial_hrv, "ms", initial_status, initial_kind, "#6DD6A0", "wave", initial_history=[])
+        self.card_temp = MetricCardWidget("🌡", "Core Skin Temp", initial_temp, "°C", initial_status, initial_kind, "#D8C9FF", "wave", initial_history=[])
+        self.card_gsr = MetricCardWidget("⚡", "GSR Conductance", initial_gsr, "µS", initial_status, initial_kind, "#6DD6A0", "wave", initial_history=[])
+        self.card_act = MetricCardWidget("👟", "Activity", "0 steps", "steps", "RESTING", "light", "#B8A1F5", "bar", initial_history=[])
+        self.card_spo2 = MetricCardWidget("💧", "SpO2", initial_spo2, "%", initial_status, initial_kind, "#B8A1F5", "wave", initial_history=[])
 
         row.addWidget(self.card_hr)
         row.addWidget(self.card_hrv)
@@ -1646,46 +1904,46 @@ class PatientWindow(QMainWindow):
 
     def _build_row_live_and_insights(self) -> QHBoxLayout:
         row = QHBoxLayout()
-        row.setSpacing(12)
+        row.setSpacing(16)
         is_demo = (self.mode.mode == "demo")
 
-        # 1. Live Sensor Data Card
+        # 1. Live Sensor Data Card (Stitch Zero-Fabrication Hardware Stream)
         live_card = QFrame()
         live_card.setObjectName("card")
         live_card.setStyleSheet(
             "QFrame#card {"
-            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #0d1e38, stop:0.45 #0c152a, stop:1 #080e1d);"
-            "border: 1px solid #1e3a6d;"
-            "border-radius: 14px;"
+            "background: #1C182B;"
+            "border: 1px solid rgba(184, 161, 245, 22%);"
+            "border-radius: 10px;"
             "}"
         )
         lv = QVBoxLayout(live_card)
-        lv.setContentsMargins(16, 14, 16, 14)
-        lv.setSpacing(8)
+        lv.setContentsMargins(20, 16, 20, 16)
+        lv.setSpacing(12)
 
         # Live header
         l_head = QHBoxLayout()
-        lt = QLabel("Live Sensor Data")
-        lt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        lt = QLabel("ZERO-FABRICATION HARDWARE STREAM")
+        lt.setStyleSheet("color:#F2EDF8;font-size:12px;font-weight:800;letter-spacing:0.6px;")
         l_head.addWidget(lt)
 
         if is_demo:
-            self.live_conn_badge = QLabel("● Demo Simulation")
-            self.live_conn_badge.setStyleSheet("background:#f59e0b22;color:#fbbf24;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
+            self.live_conn_badge = QLabel("● DEMO SIMULATION")
+            self.live_conn_badge.setStyleSheet("background:rgba(242, 192, 120, 14%);color:#F2C078;border:1px solid rgba(242, 192, 120, 42%);border-radius:6px;padding:2px 8px;font-size:9px;font-weight:800;")
         else:
-            self.live_conn_badge = QLabel("● Disconnected")
-            self.live_conn_badge.setStyleSheet("background:#ef444422;color:#f87171;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
+            self.live_conn_badge = QLabel("● DISCONNECTED")
+            self.live_conn_badge.setStyleSheet("background:rgba(239, 115, 127, 14%);color:#EF737F;border:1px solid rgba(239, 115, 127, 42%);border-radius:6px;padding:2px 8px;font-size:9px;font-weight:800;")
         l_head.addWidget(self.live_conn_badge)
         l_head.addStretch()
 
         win_combo = QComboBox()
         win_combo.addItems(["10 min", "30 min", "1 hour", "Live (20 Hz)"])
-        win_combo.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:3px 8px;font-size:10px;")
+        win_combo.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid rgba(164, 155, 184, 18%);border-radius:6px;padding:3px 8px;font-size:10px;")
         l_head.addWidget(win_combo)
 
         btn_expand = QPushButton("⛶")
         btn_expand.setFixedSize(26, 26)
-        btn_expand.setStyleSheet("background:#1e293b;color:#94a3b8;border:none;border-radius:6px;")
+        btn_expand.setStyleSheet("background:#282039;color:#B8A1F5;border:1px solid rgba(184, 161, 245, 24%);border-radius:6px;")
         btn_expand.clicked.connect(lambda: self._go("live_monitoring"))
         l_head.addWidget(btn_expand)
         lv.addLayout(l_head)
@@ -1694,17 +1952,17 @@ class PatientWindow(QMainWindow):
         leg_row = QHBoxLayout()
         leg_row.setSpacing(10)
         self.live_graph = LiveSensorGraph()
-        for ch, color in [("Heart Rate", "#ff4d79"), ("HRV", "#38bdf8"), ("Skin Temp", "#fbbf24"), ("GSR", "#c084fc"), ("Activity", "#34d399"), ("SpO2", "#60a5fa")]:
+        for ch, color in [("Heart Rate", "#B8A1F5"), ("HRV", "#6DD6A0"), ("Skin Temp", "#D8C9FF"), ("GSR", "#B8A1F5"), ("Activity", "#6DD6A0"), ("SpO2", "#F2C078")]:
             cb = QCheckBox(ch)
             cb.setChecked(self.live_graph.active_channels.get(ch, False))
-            cb.setStyleSheet(f"QCheckBox{{color:#cbd5e1;font-size:10px;font-weight:600;}} QCheckBox::indicator:checked{{background:{color};border:1px solid {color};}}")
+            cb.setStyleSheet(f"QCheckBox{{color:#F2EDF8;font-size:10px;font-weight:700;}} QCheckBox::indicator:checked{{background:{color};border:1px solid {color};}}")
             cb.toggled.connect(lambda val, c=ch: self.live_graph.toggle_channel(c, val))
             leg_row.addWidget(cb)
         leg_row.addStretch()
         lv.addLayout(leg_row)
 
-        # Live Pulse Waveform & Heartbeat Monitor
-        self.dash_heartbeat = HeartbeatWaveformWidget("Live Arterial PPG & Heartbeat Pulse", accent_color="#ec4899")
+        # Live Pulse Waveform & Heartbeat Monitor (Stitch Cyan PPG)
+        self.dash_heartbeat = HeartbeatWaveformWidget("CH1: Analog PPG (Infrared) & Heartbeat Pulse", accent_color="#B8A1F5")
         self.dash_heartbeat.setMinimumHeight(155)
         if not is_demo:
             self.dash_heartbeat.set_connected(False)
@@ -1725,36 +1983,36 @@ class PatientWindow(QMainWindow):
             "spo2": QLabel("💧 98%" if is_demo else "💧 --"),
         }
         for lbl in self.ribbon_vals.values():
-            lbl.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:700;")
+            lbl.setStyleSheet("color:#F2EDF8;font-size:10px;font-weight:700;")
             val_ribbon.addWidget(lbl)
         val_ribbon.addStretch()
         lv.addLayout(val_ribbon)
 
         row.addWidget(live_card, 5)
 
-        # 2. Hormonal Health Score Card
+        # 2. Hormonal Health Score / Multi-System Recovery Card
         score_card = QFrame()
         score_card.setObjectName("card")
         score_card.setStyleSheet(
             "QFrame#card {"
-            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1e1338, stop:0.45 #14162e, stop:1 #0a0f20);"
-            "border: 1px solid #6366f1;"
-            "border-radius: 14px;"
+            "background: #1C182B;"
+            "border: 1px solid rgba(184, 161, 245, 22%);"
+            "border-radius: 10px;"
             "}"
         )
         sv = QVBoxLayout(score_card)
         sv.setContentsMargins(16, 14, 16, 14)
         sv.setSpacing(8)
 
-        st = QLabel("Hormonal Health Score")
-        st.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        st = QLabel("MULTI-SYSTEM RECOVERY SCORE")
+        st.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:800;letter-spacing:0.6px;")
         sv.addWidget(st)
 
-        # Donut Gauge
+        # Donut Gauge (Stitch Cyan -> Emerald ring)
         donut_box = QHBoxLayout()
         self.score_donut = RingProgressWidget(
             percent=50.0, title="--", subtitle="",
-            start_color="#06b6d4", end_color="#3b82f6", track_color="#17253d",
+            start_color="#B8A1F5", end_color="#6DD6A0", track_color="#30283F",
             ring_width=14, diameter=130
         )
         donut_box.addStretch()
@@ -1765,29 +2023,29 @@ class PatientWindow(QMainWindow):
         # Risk label
         self.score_risk_lbl = QLabel("Evaluating Risk...")
         self.score_risk_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.score_risk_lbl.setStyleSheet("color:#fbbf24;font-size:14px;font-weight:800;")
+        self.score_risk_lbl.setStyleSheet("color:#6DD6A0;font-size:13px;font-weight:800;")
         sv.addWidget(self.score_risk_lbl)
 
         self.score_desc_lbl = QLabel("Evaluating multimodal telemetry and patient profile...")
         self.score_desc_lbl.setWordWrap(True)
         self.score_desc_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.score_desc_lbl.setStyleSheet("color:#94a3b8;font-size:10px;line-height:1.3;")
+        self.score_desc_lbl.setStyleSheet("color:#A49BB8;font-size:10px;line-height:1.3;")
         sv.addWidget(self.score_desc_lbl)
 
         btn_det = QPushButton("View Detailed Analysis →")
         btn_det.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_det.setStyleSheet("""
             QPushButton {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #4f46e5, stop:1 #3b82f6);
-                color: white;
+                background: #B8A1F5;
+                color: #0D0B14;
                 border: none;
-                border-radius: 8px;
+                border-radius: 7px;
                 padding: 7px 12px;
                 font-size: 11px;
-                font-weight: 700;
+                font-weight: 800;
             }
             QPushButton:hover {
-                background: #6366f1;
+                background: #1C182B;
             }
         """)
         btn_det.clicked.connect(lambda: self._go("ai_risk"))
@@ -1810,9 +2068,9 @@ class PatientWindow(QMainWindow):
         ins_card.setObjectName("card")
         ins_card.setStyleSheet(
             "QFrame#card {"
-            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #0f2238, stop:0.45 #0d182e, stop:1 #090e1c);"
-            "border: 1px solid #0ea5e9;"
-            "border-radius: 14px;"
+            "background: #1C182B;"
+            "border: 1px solid rgba(184, 161, 245, 22%);"
+            "border-radius: 10px;"
             "}"
         )
         iv = QVBoxLayout(ins_card)
@@ -1821,15 +2079,15 @@ class PatientWindow(QMainWindow):
         self.ai_insights_layout = iv
 
         ih = QHBoxLayout()
-        it = QLabel("AI Insights")
-        it.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        it = QLabel("IN-SILICO AI INSIGHTS")
+        it.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:800;letter-spacing:0.6px;")
         ih.addWidget(it)
-        ib = QLabel("Beta")
-        ib.setStyleSheet("background:#6366f133;color:#818cf8;border-radius:5px;padding:2px 6px;font-size:9px;font-weight:700;")
+        ib = QLabel("LIVE")
+        ib.setStyleSheet("background:rgba(99, 102, 241, 16%);color:#B8A1F5;border:1px solid rgba(99, 102, 241, 40%);border-radius:5px;padding:1px 6px;font-size:9px;font-weight:800;")
         ih.addWidget(ib)
         ih.addStretch()
         see_all = QPushButton("See All →")
-        see_all.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:700;background:transparent;border:none;")
+        see_all.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:700;background:transparent;border:none;")
         see_all.clicked.connect(lambda: self._go("trends_insights"))
         ih.addWidget(see_all)
         iv.addLayout(ih)
@@ -1841,31 +2099,31 @@ class PatientWindow(QMainWindow):
 
     def _build_row_timeline_actions_progress(self) -> QHBoxLayout:
         row = QHBoxLayout()
-        row.setSpacing(12)
+        row.setSpacing(16)
 
         # 1. Today's Timeline Card
         time_card = QFrame()
         time_card.setObjectName("card")
         time_card.setStyleSheet(
             "QFrame#card {"
-            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1a1836, stop:0.45 #111528, stop:1 #090e1c);"
-            "border: 1px solid #4f46e5;"
-            "border-radius: 14px;"
+            "background: #1C182B;"
+            "border: 1px solid rgba(184, 161, 245, 20%);"
+            "border-radius: 10px;"
             "}"
         )
         tv = QVBoxLayout(time_card)
-        tv.setContentsMargins(16, 14, 16, 14)
-        tv.setSpacing(8)
+        tv.setContentsMargins(20, 16, 20, 16)
+        tv.setSpacing(12)
         self.timeline_events_layout = tv
 
         th = QHBoxLayout()
-        tt = QLabel("Today's Timeline")
-        tt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        tt = QLabel("TODAY'S TELEMETRY TIMELINE")
+        tt.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:800;letter-spacing:0.6px;")
         th.addWidget(tt)
         th.addStretch()
         t_filter = QComboBox()
         t_filter.addItems(["Today", "Yesterday", "Last 7 Days"])
-        t_filter.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:2px 8px;font-size:10px;")
+        t_filter.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid rgba(164, 155, 184, 18%);border-radius:6px;padding:4px 10px;font-size:10px;")
         th.addWidget(t_filter)
         tv.addLayout(th)
 
@@ -1873,62 +2131,62 @@ class PatientWindow(QMainWindow):
 
         row.addWidget(time_card, 3)
 
-        # 2. Quick Actions Card (8 grid action buttons)
+        # 2. Quick Actions Card (Stitch Validated Clinical Operator Actions)
         act_card = QFrame()
         act_card.setObjectName("card")
         act_card.setStyleSheet(
             "QFrame#card {"
-            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1e1435, stop:0.45 #13172e, stop:1 #090e1e);"
-            "border: 1px solid #8b5cf6;"
-            "border-radius: 14px;"
+            "background: #1C182B;"
+            "border: 1px solid rgba(184, 161, 245, 20%);"
+            "border-radius: 10px;"
             "}"
         )
         av = QVBoxLayout(act_card)
-        av.setContentsMargins(16, 14, 16, 14)
-        av.setSpacing(8)
+        av.setContentsMargins(20, 16, 20, 16)
+        av.setSpacing(12)
 
         ah = QHBoxLayout()
-        at = QLabel("Quick Actions")
-        at.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        at = QLabel("CLINICAL OPERATOR ACTIONS")
+        at.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:800;letter-spacing:0.6px;")
         ah.addWidget(at)
         ah.addStretch()
         a_cust = QPushButton("Customize ⌵")
-        a_cust.setStyleSheet("background:transparent;color:#64748b;border:none;font-size:10px;")
+        a_cust.setStyleSheet("background:transparent;color:#A49BB8;border:none;font-size:10px;")
         ah.addWidget(a_cust)
         av.addLayout(ah)
 
         grid = QGridLayout()
-        grid.setSpacing(8)
+        grid.setSpacing(12)
 
-        b1 = QuickActionButton("➕", "Log Symptoms", "#ec4899", "#be185d")
+        b1 = QuickActionButton("➕", "Log Symptoms", "#B8A1F5", "#30283F")
         b1.clicked.connect(self._log_symptoms_dialog)
         grid.addWidget(b1, 0, 0)
 
-        b2 = QuickActionButton("🩸", "Edit Cycle", "#ec4899", "#be185d")
+        b2 = QuickActionButton("🩸", "Edit Cycle", "#B8A1F5", "#B8A1F5")
         b2.clicked.connect(self._edit_cycle_dialog)
         grid.addWidget(b2, 0, 1)
 
-        b3 = QuickActionButton("📷", "Scan Ultrasound", "#f59e0b", "#b45309")
+        b3 = QuickActionButton("📷", "Scan Ultrasound", "#F2C078", "#F2C078")
         b3.clicked.connect(self._upload_ultrasound_dialog)
         grid.addWidget(b3, 0, 2)
 
-        b4 = QuickActionButton("📶", "Connect Wearable", "#06b6d4", "#0e7490")
+        b4 = QuickActionButton("📶", "Connect Wearable", "#6DD6A0", "#6DD6A0")
         b4.clicked.connect(self._reconnect_wearable)
         grid.addWidget(b4, 0, 3)
 
-        b5 = QuickActionButton("🤖", "AI Risk Analysis", "#3b82f6", "#1d4ed8")
+        b5 = QuickActionButton("🤖", "AI Risk Analysis", "#B8A1F5", "#B8A1F5")
         b5.clicked.connect(lambda: self._go("ai_risk"))
         grid.addWidget(b5, 1, 0)
 
-        b6 = QuickActionButton("📄", "View Reports", "#14b8a6", "#0f766e")
+        b6 = QuickActionButton("📄", "View Reports", "#6DD6A0", "#30283F")
         b6.clicked.connect(lambda: self._go("reports_export"))
         grid.addWidget(b6, 1, 1)
 
-        b7 = QuickActionButton("👤", "Edit Profile", "#3b82f6", "#1d4ed8")
+        b7 = QuickActionButton("👤", "Edit Profile", "#B8A1F5", "#B8A1F5")
         b7.clicked.connect(self._edit_patient_details_dialog)
         grid.addWidget(b7, 1, 2)
 
-        b8 = QuickActionButton("🍃", "Lifestyle Plan", "#f43f5e", "#be123c")
+        b8 = QuickActionButton("🍃", "Lifestyle Plan", "#EF737F", "#EF737F")
         b8.clicked.connect(lambda: self._go("nutrition_lifestyle"))
         grid.addWidget(b8, 1, 3)
 
@@ -1940,44 +2198,44 @@ class PatientWindow(QMainWindow):
         prog_card.setObjectName("card")
         prog_card.setStyleSheet(
             "QFrame#card {"
-            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #0c242c, stop:0.45 #0d1929, stop:1 #080f1d);"
-            "border: 1px solid #059669;"
-            "border-radius: 14px;"
+            "background: #1C182B;"
+            "border: 1px solid rgba(184, 161, 245, 20%);"
+            "border-radius: 10px;"
             "}"
         )
         pv = QVBoxLayout(prog_card)
-        pv.setContentsMargins(16, 14, 16, 14)
-        pv.setSpacing(8)
+        pv.setContentsMargins(20, 16, 20, 16)
+        pv.setSpacing(12)
 
         ph = QHBoxLayout()
-        pt = QLabel("Your Progress")
-        pt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        pt = QLabel("LONGITUDINAL RECOVERY PROGRESS")
+        pt.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:800;letter-spacing:0.6px;")
         ph.addWidget(pt)
         ph.addStretch()
         p_filter = QComboBox()
         p_filter.addItems(["Last 30 Days", "Last 7 Days", "Last 90 Days"])
-        p_filter.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:2px 8px;font-size:10px;")
+        p_filter.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid rgba(164, 155, 184, 18%);border-radius:6px;padding:4px 10px;font-size:10px;")
         ph.addWidget(p_filter)
         pv.addLayout(ph)
 
         # 4 Progress Donut Rings
         rings_row = QHBoxLayout()
-        rings_row.setSpacing(6)
+        rings_row.setSpacing(14)
 
         is_demo = (self.mode.mode == "demo")
         if is_demo:
-            self.ring_consistency = RingProgressWidget(85.0, "85%", "Data Consistency", "#38bdf8", "#0284c7", ring_width=8, diameter=82)
-            self.ring_activity = RingProgressWidget(72.0, "72%", "Activity Goal", "#fbbf24", "#d97706", ring_width=8, diameter=82)
-            self.ring_sleep = RingProgressWidget(90.0, "90%", "Sleep Goal", "#3b82f6", "#1d4ed8", ring_width=8, diameter=82)
-            self.ring_symptoms = RingProgressWidget(65.0, "65%", "Symptom Tracking", "#a855f7", "#7e22ce", ring_width=8, diameter=82)
+            self.ring_consistency = RingProgressWidget(85.0, "85%", "Data Consistency", "#B8A1F5", "#B8A1F5", ring_width=8, diameter=82)
+            self.ring_activity = RingProgressWidget(72.0, "72%", "Activity Goal", "#F2C078", "#F2C078", ring_width=8, diameter=82)
+            self.ring_sleep = RingProgressWidget(90.0, "90%", "Sleep Goal", "#B8A1F5", "#B8A1F5", ring_width=8, diameter=82)
+            self.ring_symptoms = RingProgressWidget(65.0, "65%", "Symptom Tracking", "#9675DC", "#9675DC", ring_width=8, diameter=82)
         else:
-            self.ring_consistency = RingProgressWidget(0.0, "--", "Data Consistency", "#38bdf8", "#0284c7", ring_width=8, diameter=82)
+            self.ring_consistency = RingProgressWidget(0.0, "--", "Data Consistency", "#B8A1F5", "#B8A1F5", ring_width=8, diameter=82)
             self.ring_consistency.setToolTip("Wearable disconnected. Stream live telemetry to calculate data consistency.")
-            self.ring_activity = RingProgressWidget(0.0, "--", "Activity Goal", "#fbbf24", "#d97706", ring_width=8, diameter=82)
+            self.ring_activity = RingProgressWidget(0.0, "--", "Activity Goal", "#F2C078", "#F2C078", ring_width=8, diameter=82)
             self.ring_activity.setToolTip("0 / 5,000 steps — connect ESP32-S3 to track steps.")
-            self.ring_sleep = RingProgressWidget(0.0, "--", "Sleep Goal", "#3b82f6", "#1d4ed8", ring_width=8, diameter=82)
+            self.ring_sleep = RingProgressWidget(0.0, "--", "Sleep Goal", "#B8A1F5", "#B8A1F5", ring_width=8, diameter=82)
             self.ring_sleep.setToolTip(f"Target: {self.profile.get('sleep_goal', 7.5)}h — wear device overnight to record sleep.")
-            self.ring_symptoms = RingProgressWidget(0.0, "--", "Symptom Tracking", "#a855f7", "#7e22ce", ring_width=8, diameter=82)
+            self.ring_symptoms = RingProgressWidget(0.0, "--", "Symptom Tracking", "#9675DC", "#9675DC", ring_width=8, diameter=82)
             self.ring_symptoms.setToolTip("Wearable disconnected. No live symptom logs recorded today.")
 
         rings_row.addWidget(self.ring_consistency)
@@ -1988,7 +2246,7 @@ class PatientWindow(QMainWindow):
 
         # Underneath sparkline with legend
         is_demo = (self.mode.mode == "demo")
-        prog_spark = WaveSparkline([30, 42, 38, 55, 60, 52, 70, 68, 75, 82, 85] if is_demo else [], color="#38bdf8")
+        prog_spark = WaveSparkline([30, 42, 38, 55, 60, 52, 70, 68, 75, 82, 85] if is_demo else [], color="#B8A1F5")
         prog_spark.setFixedHeight(48)
         pv.addWidget(prog_spark)
 
@@ -1999,7 +2257,7 @@ class PatientWindow(QMainWindow):
             dt_str = (now_dt - timedelta(days=28 - i * 7)).strftime("%d %b")
             d_row.addWidget(QLabel(dt_str))
         d_row.addStretch()
-        for name, col in [("HRV", "#38bdf8"), ("Skin Temp", "#fbbf24"), ("GSR", "#c084fc")]:
+        for name, col in [("HRV", "#B8A1F5"), ("Skin Temp", "#F2C078"), ("GSR", "#9675DC")]:
             leg = QLabel(f"● {name}")
             leg.setStyleSheet(f"color:{col};font-size:9px;font-weight:700;")
             d_row.addWidget(leg)
@@ -2012,29 +2270,29 @@ class PatientWindow(QMainWindow):
         is_demo = (self.mode.mode == "demo")
         now_dt = datetime.now()
         row = QHBoxLayout()
-        row.setSpacing(12)
+        row.setSpacing(18)
 
         # 1. Recent Analysis Card (Risk Trend across recent months)
         rec_card = QFrame()
         rec_card.setObjectName("card")
         rec_card.setStyleSheet(
             "QFrame#card {"
-            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1d1b42, stop:0.45 #111830, stop:1 #090f20);"
-            "border: 1px solid #3b82f6;"
+            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1C182B, stop:0.45 #1C182B, stop:1 #151220);"
+            "border: 1px solid #B8A1F5;"
             "border-radius: 14px;"
             "}"
         )
         rv = QVBoxLayout(rec_card)
-        rv.setContentsMargins(16, 14, 16, 14)
-        rv.setSpacing(8)
+        rv.setContentsMargins(22, 18, 22, 18)
+        rv.setSpacing(14)
 
         rh = QHBoxLayout()
         rt = QLabel("Recent Analysis")
-        rt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        rt.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         rh.addWidget(rt)
         rh.addStretch()
         r_all = QPushButton("View All →")
-        r_all.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:700;background:transparent;border:none;")
+        r_all.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:700;background:transparent;border:none;")
         r_all.clicked.connect(lambda: self._go("trends_insights"))
         rh.addWidget(r_all)
         rv.addLayout(rh)
@@ -2045,8 +2303,8 @@ class PatientWindow(QMainWindow):
             tb = QPushButton(tname)
             tb.setStyleSheet("""
                 QPushButton {
-                    background: #1e293b;
-                    color: #cbd5e1;
+                    background: #282039;
+                    color: #F2EDF8;
                     border: none;
                     border-radius: 6px;
                     padding: 3px 8px;
@@ -2054,7 +2312,7 @@ class PatientWindow(QMainWindow):
                     font-weight: 600;
                 }
                 QPushButton:hover {
-                    background: #4f46e5;
+                    background: #B8A1F5;
                     color: white;
                 }
             """)
@@ -2064,12 +2322,12 @@ class PatientWindow(QMainWindow):
 
         # Trajectory trend wave
         # Trajectory trend wave
-        self.risk_trend_spark = WaveSparkline([20, 25, 45, 52, 48, 62, 58, 73] if is_demo else [], color="#8b5cf6")
+        self.risk_trend_spark = WaveSparkline([20, 25, 45, 52, 48, 62, 58, 73] if is_demo else [], color="#9675DC")
         self.risk_trend_spark.setFixedHeight(82)
         rv.addWidget(self.risk_trend_spark)
 
         self.risk_trend_note = QLabel("" if is_demo else "Awaiting wearable diagnostic data (10 min continuous wear)")
-        self.risk_trend_note.setStyleSheet("color:#64748b;font-size:9px;font-style:italic;")
+        self.risk_trend_note.setStyleSheet("color:#A49BB8;font-size:9px;font-style:italic;")
         self.risk_trend_note.setAlignment(Qt.AlignmentFlag.AlignCenter)
         rv.addWidget(self.risk_trend_note)
 
@@ -2078,7 +2336,7 @@ class PatientWindow(QMainWindow):
         for i in range(4):
             lbl_m = (now_dt - timedelta(days=(3 - i) * 30)).strftime("%b")
             lbl = QLabel(lbl_m)
-            lbl.setStyleSheet("color:#64748b;font-size:9px;font-weight:700;")
+            lbl.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:700;")
             m_row.addWidget(lbl)
         m_row.addStretch()
         rv.addLayout(m_row)
@@ -2090,8 +2348,8 @@ class PatientWindow(QMainWindow):
         us_card.setObjectName("card")
         us_card.setStyleSheet(
             "QFrame#card {"
-            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #0e2738, stop:0.45 #0d192b, stop:1 #080f1e);"
-            "border: 1px solid #06b6d4;"
+            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1C182B, stop:0.45 #151220, stop:1 #0D0B14);"
+            "border: 1px solid #B8A1F5;"
             "border-radius: 14px;"
             "}"
         )
@@ -2101,14 +2359,14 @@ class PatientWindow(QMainWindow):
 
         uh = QHBoxLayout()
         ut = QLabel("Ultrasound Analysis")
-        ut.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        ut.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         uh.addWidget(ut)
         ai_badge = QLabel("✦ AI Powered")
-        ai_badge.setStyleSheet("background:#6366f122;color:#818cf8;border-radius:5px;padding:2px 6px;font-size:9px;font-weight:700;")
+        ai_badge.setStyleSheet("background:rgba(184, 161, 245, 34);color:#B8A1F5;border-radius:5px;padding:2px 6px;font-size:9px;font-weight:700;")
         uh.addWidget(ai_badge)
         uh.addStretch()
         u_all = QPushButton("View All →")
-        u_all.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:700;background:transparent;border:none;")
+        u_all.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:700;background:transparent;border:none;")
         u_all.clicked.connect(self._view_ultrasound_report)
         uh.addWidget(u_all)
         uv.addLayout(uh)
@@ -2140,15 +2398,15 @@ class PatientWindow(QMainWindow):
         for name, val in stats:
             sr = QHBoxLayout()
             s_name = QLabel(name)
-            s_name.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:600;")
+            s_name.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
             sr.addWidget(s_name)
             s_val = QLabel(val)
             if val == "Possible":
-                s_val.setStyleSheet("background:#f59e0b22;color:#fbbf24;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:800;")
+                s_val.setStyleSheet("background:rgba(242, 192, 120, 34);color:#F2C078;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:800;")
             elif val == "Awaiting Scan":
-                s_val.setStyleSheet("background:#33415544;color:#94a3b8;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700;")
+                s_val.setStyleSheet("background:rgba(48, 40, 63, 68);color:#A49BB8;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700;")
             else:
-                s_val.setStyleSheet("color:#f8fafc;font-size:10px;font-weight:800;")
+                s_val.setStyleSheet("color:#F2EDF8;font-size:10px;font-weight:800;")
             sr.addWidget(s_val)
             sr.addStretch()
             stats_col.addLayout(sr)
@@ -2160,17 +2418,17 @@ class PatientWindow(QMainWindow):
         ub_row = QHBoxLayout()
         ub_row.setSpacing(6)
         b_up = QPushButton("↑ Upload Scan")
-        b_up.setStyleSheet("background:#6366f1;color:white;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;")
+        b_up.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;")
         b_up.clicked.connect(self._upload_ultrasound_dialog)
         ub_row.addWidget(b_up)
 
         b_ai = QPushButton("✦ Analyse with AI")
-        b_ai.setStyleSheet("background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;")
+        b_ai.setStyleSheet("background:#282039;color:#B8A1F5;border:1px solid #30283F;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;")
         b_ai.clicked.connect(self._run_ultrasound_ai)
         ub_row.addWidget(b_ai)
 
         b_rep = QPushButton("📄 View Report")
-        b_rep.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:600;")
+        b_rep.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:600;")
         b_rep.clicked.connect(self._view_ultrasound_report)
         ub_row.addWidget(b_rep)
         uv.addLayout(ub_row)
@@ -2182,8 +2440,8 @@ class PatientWindow(QMainWindow):
         rep_card.setObjectName("card")
         rep_card.setStyleSheet(
             "QFrame#card {"
-            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #221535, stop:0.45 #13172a, stop:1 #0a0e1c);"
-            "border: 1px solid #a855f7;"
+            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1C182B, stop:0.45 #151220, stop:1 #0D0B14);"
+            "border: 1px solid #B8A1F5;"
             "border-radius: 14px;"
             "}"
         )
@@ -2193,35 +2451,35 @@ class PatientWindow(QMainWindow):
 
         rh2 = QHBoxLayout()
         rt2 = QLabel("Reports & Export")
-        rt2.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        rt2.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         rh2.addWidget(rt2)
         rh2.addStretch()
         rv2.addLayout(rh2)
 
         sub2 = QLabel("Generate detailed reports")
-        sub2.setStyleSheet("color:#64748b;font-size:10px;")
+        sub2.setStyleSheet("color:#A49BB8;font-size:10px;")
         rv2.addWidget(sub2)
 
         rep_grid = QGridLayout()
         rep_grid.setSpacing(8)
 
         b_pat_rep = QPushButton("📄  Patient Report\n      PDF")
-        b_pat_rep.setStyleSheet("background:#be123c33;color:#fda4af;border:1px solid #be123c88;border-radius:8px;padding:8px;font-size:10px;font-weight:700;text-align:left;")
+        b_pat_rep.setStyleSheet("background:rgba(239, 115, 127, 51);color:#EF737F;border:1px solid rgba(184, 161, 245, 136);border-radius:8px;padding:8px;font-size:10px;font-weight:700;text-align:left;")
         b_pat_rep.clicked.connect(self._export_patient_pdf)
         rep_grid.addWidget(b_pat_rep, 0, 0)
 
         b_doc_rep = QPushButton("🩺  Doctor Report\n      With Analysis")
-        b_doc_rep.setStyleSheet("background:#04785733;color:#6ee7b7;border:1px solid #04785788;border-radius:8px;padding:8px;font-size:10px;font-weight:700;text-align:left;")
+        b_doc_rep.setStyleSheet("background:rgba(109, 214, 160, 51);color:#6DD6A0;border:1px solid rgba(48, 40, 63, 136);border-radius:8px;padding:8px;font-size:10px;font-weight:700;text-align:left;")
         b_doc_rep.clicked.connect(self._export_doctor_analysis)
         rep_grid.addWidget(b_doc_rep, 0, 1)
 
         b_csv_rep = QPushButton("📊  Data Export\n      CSV / Excel")
-        b_csv_rep.setStyleSheet("background:#0369a133;color:#7dd3fc;border:1px solid #0369a188;border-radius:8px;padding:8px;font-size:10px;font-weight:700;text-align:left;")
+        b_csv_rep.setStyleSheet("background:rgba(184, 161, 245, 51);color:#B8A1F5;border:1px solid rgba(184, 161, 245, 136);border-radius:8px;padding:8px;font-size:10px;font-weight:700;text-align:left;")
         b_csv_rep.clicked.connect(self._export_csv_data)
         rep_grid.addWidget(b_csv_rep, 1, 0)
 
         b_link_rep = QPushButton("🔗  Share with Doctor\n      Secure Link")
-        b_link_rep.setStyleSheet("background:#4338ca33;color:#a5b4fc;border:1px solid #4338ca88;border-radius:8px;padding:8px;font-size:10px;font-weight:700;text-align:left;")
+        b_link_rep.setStyleSheet("background:rgba(184, 161, 245, 51);color:#D8C9FF;border:1px solid rgba(184, 161, 245, 136);border-radius:8px;padding:8px;font-size:10px;font-weight:700;text-align:left;")
         b_link_rep.clicked.connect(self._generate_doctor_share_link)
         rep_grid.addWidget(b_link_rep, 1, 1)
 
@@ -2233,8 +2491,8 @@ class PatientWindow(QMainWindow):
         rem_card.setObjectName("card")
         rem_card.setStyleSheet(
             "QFrame#card {"
-            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #261b14, stop:0.45 #171724, stop:1 #0a0e18);"
-            "border: 1px solid #d97706;"
+            "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #151220, stop:0.45 #151220, stop:1 #0D0B14);"
+            "border: 1px solid #B8A1F5;"
             "border-radius: 14px;"
             "}"
         )
@@ -2244,22 +2502,22 @@ class PatientWindow(QMainWindow):
 
         rem_h = QHBoxLayout()
         rem_t = QLabel("Upcoming Reminders")
-        rem_t.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        rem_t.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         rem_h.addWidget(rem_t)
         rem_h.addStretch()
         rem_all = QPushButton("View All →")
-        rem_all.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:700;background:transparent;border:none;")
+        rem_all.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:700;background:transparent;border:none;")
         rem_all.clicked.connect(lambda: QMessageBox.information(self, "Reminders", "You have 5 active scheduled reminders."))
         rem_h.addWidget(rem_all)
         rem_v.addLayout(rem_h)
 
         now_rem = datetime.now()
         reminders = [
-            ("📝", "#ec4899", "Log today's symptoms", "in 2 hrs"),
-            ("💊", "#fb7185", "Take supplement (Inositol)", "in 4 hrs"),
-            ("🔋", "#fbbf24", "Wearable battery low", "Charge soon"),
-            ("📅", "#38bdf8", "Doctor appointment", (now_rem + timedelta(days=3)).strftime("%d %b, 4:00 PM")),
-            ("📷", "#818cf8", "Ultrasound scan", (now_rem + timedelta(days=7)).strftime("%d %b, 10:00 AM")),
+            ("📝", "#9675DC", "Log today's symptoms", "in 2 hrs"),
+            ("💊", "#EF737F", "Take supplement (Inositol)", "in 4 hrs"),
+            ("🔋", "#F2C078", "Wearable battery low", "Charge soon"),
+            ("📅", "#B8A1F5", "Doctor appointment", (now_rem + timedelta(days=3)).strftime("%d %b, 4:00 PM")),
+            ("📷", "#B8A1F5", "Ultrasound scan", (now_rem + timedelta(days=7)).strftime("%d %b, 10:00 AM")),
         ]
         for icon, col, title, due in reminders:
             rr = QHBoxLayout()
@@ -2271,14 +2529,14 @@ class PatientWindow(QMainWindow):
             rr.addWidget(ric)
 
             rtit = QLabel(title)
-            rtit.setStyleSheet("color:#cbd5e1;font-size:10px;font-weight:600;")
+            rtit.setStyleSheet("color:#F2EDF8;font-size:10px;font-weight:600;")
             rr.addWidget(rtit, 1)
 
             rdue = QLabel(due)
             if "Charge" in due:
-                rdue.setStyleSheet("background:#fbbf2422;color:#fbbf24;border-radius:4px;padding:1px 5px;font-size:9px;font-weight:700;")
+                rdue.setStyleSheet("background:rgba(242, 192, 120, 34);color:#F2C078;border-radius:4px;padding:1px 5px;font-size:9px;font-weight:700;")
             else:
-                rdue.setStyleSheet("color:#64748b;font-size:9px;font-weight:600;")
+                rdue.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:600;")
             rr.addWidget(rdue)
             rem_v.addLayout(rr)
 
@@ -2291,7 +2549,7 @@ class PatientWindow(QMainWindow):
     def _create_scrollable_page(self, title: str, subtitle: str) -> Tuple[QWidget, QVBoxLayout]:
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setStyleSheet("QScrollArea{background:#080c16;border:none;}")
+        scroll.setStyleSheet("QScrollArea{background:#0D0B14;border:none;}")
         content = QWidget()
         v = QVBoxLayout(content)
         v.setContentsMargins(24, 20, 24, 24)
@@ -2299,14 +2557,14 @@ class PatientWindow(QMainWindow):
 
         # Header banner
         head = QFrame()
-        head.setStyleSheet("background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;")
+        head.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:12px;padding:12px;")
         hl = QHBoxLayout(head)
         txt = QVBoxLayout()
         t = QLabel(title)
-        t.setStyleSheet("color:#f8fafc;font-size:18px;font-weight:800;")
+        t.setStyleSheet("color:#F2EDF8;font-size:18px;font-weight:800;")
         txt.addWidget(t)
         s = QLabel(subtitle)
-        s.setStyleSheet("color:#94a3b8;font-size:11px;")
+        s.setStyleSheet("color:#A49BB8;font-size:11px;")
         txt.addWidget(s)
         hl.addLayout(txt)
         hl.addStretch()
@@ -2322,31 +2580,31 @@ class PatientWindow(QMainWindow):
         )
 
         # Dedicated Arterial Pulse & Heartbeat Monitor
-        self.mon_heartbeat = HeartbeatWaveformWidget("Cardiovascular Pulse Contour & Real-Time Heartbeat Telemetry", accent_color="#ec4899")
+        self.mon_heartbeat = HeartbeatWaveformWidget("Cardiovascular Pulse Contour & Real-Time Heartbeat Telemetry", accent_color="#9675DC")
         self.mon_heartbeat.setMinimumHeight(165)
         v.addWidget(self.mon_heartbeat)
 
         lg_card = QFrame()
-        lg_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;")
+        lg_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;")
         lgv = QVBoxLayout(lg_card)
         lgv.setContentsMargins(16, 14, 16, 14)
         lgv.setSpacing(8)
 
         lm_head = QHBoxLayout()
         lm_title = QLabel("📡  Live Sensor Data — 20 Hz Streaming")
-        lm_title.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        lm_title.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         lm_head.addWidget(lm_title)
         lm_head.addStretch()
         is_demo = (self.mode.mode == "demo")
         self.lm_status = QLabel("● Streaming (Simulation)" if is_demo else "● Disconnected (~15-30s stabilization)")
         if is_demo:
-            self.lm_status.setStyleSheet("background:#f59e0b22;color:#fbbf24;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
+            self.lm_status.setStyleSheet("background:rgba(242, 192, 120, 34);color:#F2C078;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
         else:
-            self.lm_status.setStyleSheet("background:#ef444422;color:#f87171;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
+            self.lm_status.setStyleSheet("background:rgba(239, 115, 127, 34);color:#EF737F;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
         lm_head.addWidget(self.lm_status)
         win_sel = QComboBox()
         win_sel.addItems(["Live (20 Hz)", "10 min", "30 min", "1 hour"])
-        win_sel.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:3px 8px;font-size:10px;")
+        win_sel.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:3px 8px;font-size:10px;")
         win_sel.currentIndexChanged.connect(lambda idx: self._on_live_window_changed(idx))
         lm_head.addWidget(win_sel)
         lgv.addLayout(lm_head)
@@ -2355,10 +2613,10 @@ class PatientWindow(QMainWindow):
         ch_row.setSpacing(10)
         self.mon_graph = LiveSensorGraph()
         self.mon_graph.setMinimumHeight(300)
-        for ch, color in [("Heart Rate","#ff4d79"),("HRV","#38bdf8"),("Skin Temp","#fbbf24"),("GSR","#c084fc"),("Activity","#34d399"),("SpO2","#60a5fa")]:
+        for ch, color in [("Heart Rate","#EF737F"),("HRV","#B8A1F5"),("Skin Temp","#F2C078"),("GSR","#9675DC"),("Activity","#6DD6A0"),("SpO2","#B8A1F5")]:
             cb = QCheckBox(ch)
             cb.setChecked(self.mon_graph.active_channels.get(ch, False))
-            cb.setStyleSheet(f"QCheckBox{{color:#cbd5e1;font-size:10px;font-weight:600;}} QCheckBox::indicator:checked{{background:{color};border:1px solid {color};}}")
+            cb.setStyleSheet(f"QCheckBox{{color:#F2EDF8;font-size:10px;font-weight:600;}} QCheckBox::indicator:checked{{background:{color};border:1px solid {color};}}")
             cb.toggled.connect(lambda val, c=ch: self.mon_graph.toggle_channel(c, val))
             ch_row.addWidget(cb)
         ch_row.addStretch()
@@ -2373,7 +2631,7 @@ class PatientWindow(QMainWindow):
         initial_temp_s = "34.2 °C" if is_demo else "--"
         initial_gsr_s = "0.28 µS" if is_demo else "--"
         initial_spo2_s = "98%" if is_demo else "--"
-        for key, lbl_text, col in [("hr", f"♥ {initial_hr_s}","#ff4d79"),("hrv", f"∿ {initial_hrv_s}","#38bdf8"),("temp", f"🌡 {initial_temp_s}","#fbbf24"),("gsr", f"⚡ {initial_gsr_s}","#c084fc"),("act", "👟 0","#34d399"),("spo2", f"💧 {initial_spo2_s}","#60a5fa")]:
+        for key, lbl_text, col in [("hr", f"♥ {initial_hr_s}","#EF737F"),("hrv", f"∿ {initial_hrv_s}","#B8A1F5"),("temp", f"🌡 {initial_temp_s}","#F2C078"),("gsr", f"⚡ {initial_gsr_s}","#9675DC"),("act", "👟 0","#6DD6A0"),("spo2", f"💧 {initial_spo2_s}","#B8A1F5")]:
             rl = QLabel(lbl_text)
             rl.setStyleSheet(f"color:{col};font-size:11px;font-weight:700;")
             self.mon_ribbon_vals[key] = rl
@@ -2384,26 +2642,26 @@ class PatientWindow(QMainWindow):
 
         grid = QGridLayout()
         grid.setSpacing(12)
-        grid.addWidget(trend_panel("PPG Pulse Wave", unit=" mV", accent="#ff4d79", height=150), 0, 0)
-        grid.addWidget(trend_panel("Electrodermal Activity (GSR)", unit=" µS", accent="#c084fc", height=150), 0, 1)
-        grid.addWidget(trend_panel("Skin Temperature", unit=" °C", accent="#fbbf24", height=150), 1, 0)
-        grid.addWidget(trend_panel("IMU Motion Index", unit=" m/s²", accent="#34d399", height=150), 1, 1)
+        grid.addWidget(trend_panel("PPG Pulse Wave", unit=" mV", accent="#EF737F", height=150), 0, 0)
+        grid.addWidget(trend_panel("Electrodermal Activity (GSR)", unit=" µS", accent="#9675DC", height=150), 0, 1)
+        grid.addWidget(trend_panel("Skin Temperature", unit=" °C", accent="#F2C078", height=150), 1, 0)
+        grid.addWidget(trend_panel("IMU Motion Index", unit=" m/s²", accent="#6DD6A0", height=150), 1, 1)
         v.addLayout(grid)
 
         readings_card = QFrame()
-        readings_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;")
+        readings_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;")
         rv_lo = QVBoxLayout(readings_card)
         rv_lo.setContentsMargins(16, 12, 16, 12)
         rv_lo.setSpacing(8)
         rt_lbl = QLabel("Current Readings — Snapshot")
-        rt_lbl.setStyleSheet("color:#f8fafc;font-size:13px;font-weight:700;")
+        rt_lbl.setStyleSheet("color:#F2EDF8;font-size:13px;font-weight:700;")
         rv_lo.addWidget(rt_lbl)
         readings_row = QHBoxLayout()
         readings_row.setSpacing(12)
         self.snapshot_readings_labels = {}
-        for icon, title, val, unit, col in [("♥","Heart Rate", initial_hr_s, "", "#ec4899"),("∿","HRV RMSSD", initial_hrv_s, "", "#38bdf8"),("🌡","Skin Temp", initial_temp_s, "", "#fbbf24"),("⚡","GSR", initial_gsr_s, "", "#c084fc"),("👟","Activity","0","steps","#34d399"),("💧","SpO2", initial_spo2_s, "", "#60a5fa")]:
+        for icon, title, val, unit, col in [("♥","Heart Rate", initial_hr_s, "", "#9675DC"),("∿","HRV RMSSD", initial_hrv_s, "", "#B8A1F5"),("🌡","Skin Temp", initial_temp_s, "", "#F2C078"),("⚡","GSR", initial_gsr_s, "", "#9675DC"),("👟","Activity","0","steps","#6DD6A0"),("💧","SpO2", initial_spo2_s, "", "#B8A1F5")]:
             rc = QFrame()
-            rc.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:10px;")
+            rc.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:10px;")
             rcv_lo = QVBoxLayout(rc)
             rcv_lo.setContentsMargins(12, 10, 12, 10)
             rcv_lo.setSpacing(2)
@@ -2412,7 +2670,7 @@ class PatientWindow(QMainWindow):
             ri.setAlignment(Qt.AlignmentFlag.AlignCenter)
             rcv_lo.addWidget(ri)
             rn = QLabel(title)
-            rn.setStyleSheet("color:#64748b;font-size:9px;font-weight:600;")
+            rn.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:600;")
             rn.setAlignment(Qt.AlignmentFlag.AlignCenter)
             rcv_lo.addWidget(rn)
             rv2_lbl = QLabel(f"{val} {unit}".strip())
@@ -2433,20 +2691,20 @@ class PatientWindow(QMainWindow):
 
         # 1. Calibration Readiness Card
         ready_card = QFrame()
-        ready_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;")
+        ready_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;")
         rcv = QVBoxLayout(ready_card)
         rcv.setContentsMargins(16, 14, 16, 14)
         rcv.setSpacing(10)
 
         head = QHBoxLayout()
         ht = QLabel("🎯  Live Sensor Calibration Status")
-        ht.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:800;")
+        ht.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:800;")
         head.addWidget(ht)
         head.addStretch()
 
         self.cal_status_badge = QLabel("Awaiting Sensor Stream...")
         self.cal_status_badge.setStyleSheet(
-            "background:#0284c722;color:#38bdf8;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;"
+            "background:rgba(184, 161, 245, 34);color:#B8A1F5;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;"
         )
         head.addWidget(self.cal_status_badge)
         rcv.addLayout(head)
@@ -2456,9 +2714,9 @@ class PatientWindow(QMainWindow):
         self.cal_progress.setValue(0)
         self.cal_progress.setFormat("Auto-Calibration Readiness: %p%")
         self.cal_progress.setStyleSheet(
-            "QProgressBar{background:#09111f;border:1px solid #1e293b;border-radius:8px;height:20px;"
-            "color:#e2e8f0;font-size:10px;font-weight:700;text-align:center;}"
-            "QProgressBar::chunk{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #0ea5e9,stop:1 #10b981);border-radius:7px;}"
+            "QProgressBar{background:#151220;border:1px solid #30283F;border-radius:8px;height:20px;"
+            "color:#F2EDF8;font-size:10px;font-weight:700;text-align:center;}"
+            "QProgressBar::chunk{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #B8A1F5,stop:1 #6DD6A0);border-radius:7px;}"
         )
         rcv.addWidget(self.cal_progress)
 
@@ -2468,19 +2726,19 @@ class PatientWindow(QMainWindow):
 
         b_auto = QPushButton("⚡  Run Full Auto-Calibration (PPG + IMU)")
         b_auto.setCursor(Qt.CursorShape.PointingHandCursor)
-        b_auto.setStyleSheet("background:#0ea5e9;color:#04131c;border-radius:8px;padding:9px 16px;font-size:11px;font-weight:800;")
+        b_auto.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:9px 16px;font-size:11px;font-weight:800;")
         b_auto.clicked.connect(self._auto_calibrate_wearable)
         btn_row.addWidget(b_auto)
 
         b_bmp = QPushButton("🌡  Probe BMP280 / BME280")
         b_bmp.setCursor(Qt.CursorShape.PointingHandCursor)
-        b_bmp.setStyleSheet("background:#1e293b;color:#c084fc;border:1px solid #334155;border-radius:8px;padding:9px 16px;font-size:11px;font-weight:700;")
+        b_bmp.setStyleSheet("background:#282039;color:#9675DC;border:1px solid #30283F;border-radius:8px;padding:9px 16px;font-size:11px;font-weight:700;")
         b_bmp.clicked.connect(self._send_bmp280_check)
         btn_row.addWidget(b_bmp)
 
         b_rec = QPushButton("🔗  Connect / Reconnect")
         b_rec.setCursor(Qt.CursorShape.PointingHandCursor)
-        b_rec.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:9px 16px;font-size:11px;font-weight:700;")
+        b_rec.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:8px;padding:9px 16px;font-size:11px;font-weight:700;")
         b_rec.clicked.connect(self._reconnect_wearable)
         btn_row.addWidget(b_rec)
         btn_row.addStretch()
@@ -2489,20 +2747,20 @@ class PatientWindow(QMainWindow):
 
         # 2. Personal Heart Rate Reference Anchor Card
         hr_card = QFrame()
-        hr_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;")
+        hr_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;")
         hcv = QHBoxLayout(hr_card)
         hcv.setContentsMargins(16, 12, 16, 12)
         hcv.setSpacing(12)
 
         hr_info = QVBoxLayout()
         hr_t = QLabel("♥  Resting Heart Rate Reference Baseline")
-        hr_t.setStyleSheet("color:#f8fafc;font-size:12px;font-weight:700;")
+        hr_t.setStyleSheet("color:#F2EDF8;font-size:12px;font-weight:700;")
         hr_info.addWidget(hr_t)
         hr_d = QLabel(
             "Optional reference from a pulse oximeter or manual pulse check (45–120 BPM). "
             "Used only as a gentle motion/low-quality prior — live PPG always uses measured sampling rate & subharmonic protection."
         )
-        hr_d.setStyleSheet("color:#94a3b8;font-size:10px;")
+        hr_d.setStyleSheet("color:#A49BB8;font-size:10px;")
         hr_d.setWordWrap(True)
         hr_info.addWidget(hr_d)
         hcv.addLayout(hr_info, 1)
@@ -2512,30 +2770,30 @@ class PatientWindow(QMainWindow):
         cur_rhr = int(round(float(self.profile.get("resting_hr_bpm") or 72)))
         self.cal_hr_spin.setValue(max(45, min(120, cur_rhr)))
         self.cal_hr_spin.setSuffix(" bpm")
-        self.cal_hr_spin.setStyleSheet("background:#0f172a;border:1px solid #334155;border-radius:8px;padding:6px 10px;color:#f8fafc;font-weight:700;")
+        self.cal_hr_spin.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:8px;padding:6px 10px;color:#F2EDF8;font-weight:700;")
         hcv.addWidget(self.cal_hr_spin)
 
         b_save_hr = QPushButton("💾  Save HR Baseline")
         b_save_hr.setCursor(Qt.CursorShape.PointingHandCursor)
-        b_save_hr.setStyleSheet("background:#10b981;color:#04131c;border-radius:8px;padding:8px 14px;font-size:11px;font-weight:800;")
+        b_save_hr.setStyleSheet("background:#6DD6A0;color:#0D0B14;border-radius:8px;padding:8px 14px;font-size:11px;font-weight:800;")
         b_save_hr.clicked.connect(self._save_resting_hr_calibration)
         hcv.addWidget(b_save_hr)
         v.addWidget(hr_card)
 
         # 3. Live Per-Sensor Calibration & Telemetry Table (includes BMP280 Room Temp + Pressure)
         tbl_card = QFrame()
-        tbl_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;")
+        tbl_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;")
         tcv = QVBoxLayout(tbl_card)
         tcv.setContentsMargins(16, 14, 16, 14)
         tcv.setSpacing(8)
         tt = QLabel("📡  Live Channel Readings & Calibration State")
-        tt.setStyleSheet("color:#f8fafc;font-size:13px;font-weight:700;")
+        tt.setStyleSheet("color:#F2EDF8;font-size:13px;font-weight:700;")
         tcv.addWidget(tt)
 
         cal_tbl = QTableWidget(6, 5)
         cal_tbl.setHorizontalHeaderLabels(["Sensor Module", "Interface", "Live Reading", "Secondary / Detail", "Status"])
         cal_tbl.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        cal_tbl.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;")
+        cal_tbl.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;")
         cal_tbl.setMinimumHeight(215)
         for i, row_init in enumerate([
             ("MAX30102 Optical PPG", "I2C 0x57", "-- bpm", "Quality: --", "⏳ Waiting"),
@@ -2553,17 +2811,17 @@ class PatientWindow(QMainWindow):
 
         # 4. Calibration Event Log
         log_card = QFrame()
-        log_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;")
+        log_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;")
         lcv = QVBoxLayout(log_card)
         lcv.setContentsMargins(16, 14, 16, 14)
         lt = QLabel("📋  Calibration & Hardware Probe Log")
-        lt.setStyleSheet("color:#f8fafc;font-size:13px;font-weight:700;")
+        lt.setStyleSheet("color:#F2EDF8;font-size:13px;font-weight:700;")
         lcv.addWidget(lt)
 
         self.cal_log = QTextEdit()
         self.cal_log.setReadOnly(True)
         self.cal_log.setMaximumHeight(130)
-        self.cal_log.setStyleSheet("background:#020617;border:1px solid #1e293b;color:#38bdf8;font-family:monospace;font-size:10px;padding:8px;")
+        self.cal_log.setStyleSheet("background:#0D0B14;border:1px solid #30283F;color:#B8A1F5;font-family:monospace;font-size:10px;padding:8px;")
         self.cal_log.setPlainText(
             "Ready for live calibration.\n"
             "• Place finger steadily on MAX30102 for 8–10 seconds for clean HR lock.\n"
@@ -2617,21 +2875,21 @@ class PatientWindow(QMainWindow):
             "ESP32-S3 BLE/USB communication, firmware status, sensor diagnostics, and calibration."
         )
         conn_card = QFrame()
-        conn_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;")
+        conn_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;")
         ccv = QVBoxLayout(conn_card)
         ccv.setContentsMargins(16, 14, 16, 14)
         ccv.setSpacing(10)
 
         cc_head = QHBoxLayout()
         cc_title = QLabel("📶  Connection Status")
-        cc_title.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        cc_title.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         cc_head.addWidget(cc_title)
         cc_head.addStretch()
         is_conn = (self.is_hardware_connected or self.mode.mode == "demo")
         wd_status_badge = QLabel("🟢  Connected" if is_conn else "🔴  Disconnected")
         wd_status_badge.setStyleSheet(
-            "background:#10b98122;color:#34d399;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;" if is_conn
-            else "background:#ef444422;color:#f87171;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;"
+            "background:rgba(109, 214, 160, 34);color:#6DD6A0;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;" if is_conn
+            else "background:rgba(239, 115, 127, 34);color:#EF737F;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;"
         )
         self.wd_status_badge = wd_status_badge
         cc_head.addWidget(wd_status_badge)
@@ -2641,32 +2899,75 @@ class PatientWindow(QMainWindow):
         info_grid.setSpacing(8)
         last_pkt_str = datetime.now().strftime("%H:%M:%S") if is_conn else "None (Awaiting Connection)"
         sig_quality = "High (0.85)" if is_conn else "None (0.00)"
+        mode_target = (
+            getattr(self.mode, "ble_device", "ENDO-TWIN-BLE")
+            if self.mode.mode == "ble"
+            else (f"{self.mode.host}:{self.mode.tcp_port}" if self.mode.mode == "wifi" else (self.mode.port or "Auto-detect"))
+        )
+        proto_str = "BLE GATT 29-byte NexusPacket (25 Hz)" if self.mode.mode == "ble" else "$CP3 (18 fields)"
         wd_info = [
-            ("Mode", self.mode.mode.upper()), ("Port", self.mode.port or "Auto-detect"),
-            ("Baud Rate", str(self.mode.baud)), ("Protocol", "$CP3 (17 fields)"),
-            ("Firmware", "ESP32-S3 v2.3.1"), ("Packet Rate", "20 Hz" if is_conn else "0 Hz"),
+            ("Mode", self.mode.mode.upper()), ("Target / Port", mode_target),
+            ("Baud / Link", "BLE GATT" if self.mode.mode == "ble" else str(self.mode.baud)), ("Protocol", proto_str),
+            ("Firmware", "ESP32-S3 V11"), ("Packet Rate", "25 Hz" if (is_conn and self.mode.mode == "ble") else ("40 Hz" if is_conn else "0 Hz")),
             ("Last Packet", last_pkt_str), ("Signal Quality", sig_quality),
         ]
+        self.wd_info_labels: Dict[str, QLabel] = {}
         for idx, (k, val) in enumerate(wd_info):
             kl = QLabel(k + ":")
-            kl.setStyleSheet("color:#64748b;font-size:11px;font-weight:600;")
+            kl.setStyleSheet("color:#A49BB8;font-size:11px;font-weight:600;")
             vl = QLabel(val)
-            vl.setStyleSheet("color:#e2e8f0;font-size:11px;font-weight:700;font-family:monospace;")
+            vl.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;font-family:monospace;")
             info_grid.addWidget(kl, idx // 2, (idx % 2) * 2)
             info_grid.addWidget(vl, idx // 2, (idx % 2) * 2 + 1)
+            self.wd_info_labels[k] = vl
         ccv.addLayout(info_grid)
 
+        # Direct ESP32-S3 Bluetooth LE (BLE GATT) Wireless Connection Bar
+        ble_box = QFrame()
+        ble_box.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:10px;")
+        ble_v = QVBoxLayout(ble_box)
+        ble_v.setContentsMargins(12, 10, 12, 10)
+        ble_v.setSpacing(6)
+        ble_hdr = QLabel("📡  ESP32-S3 Bluetooth LE (BLE GATT) Wireless Connect")
+        ble_hdr.setStyleSheet("color:#D8C9FF;font-size:11px;font-weight:800;")
+        ble_v.addWidget(ble_hdr)
+        ble_row = QHBoxLayout()
+        ble_row.setSpacing(8)
+        self.wd_ble_combo = QComboBox()
+        self.wd_ble_combo.setEditable(True)
+        self.wd_ble_combo.addItem(getattr(self.mode, "ble_device", "ENDO-TWIN-BLE") or "ENDO-TWIN-BLE")
+        self.wd_ble_combo.setStyleSheet("background:#1C182B;color:#F2EDF8;border:1px solid #30283F;border-radius:7px;padding:6px 10px;font-size:11px;")
+        self.wd_ble_scan_btn = QPushButton("🔍  Scan BLE")
+        self.wd_ble_scan_btn.setStyleSheet("background:#282039;color:#D8C9FF;border:1px solid #30283F;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
+        self.wd_ble_scan_btn.clicked.connect(self._scan_ble_wearable)
+        self.wd_ble_conn_btn = QPushButton("📡  Connect ESP32 via BLE")
+        self.wd_ble_conn_btn.setStyleSheet("background:#6DD6A0;color:#0D0B14;border-radius:8px;padding:7px 16px;font-size:11px;font-weight:800;")
+        self.wd_ble_conn_btn.clicked.connect(self._connect_ble_wearable)
+        ble_row.addWidget(self.wd_ble_combo, 1)
+        ble_row.addWidget(self.wd_ble_scan_btn)
+        ble_row.addWidget(self.wd_ble_conn_btn)
+        ble_v.addLayout(ble_row)
+        self.wd_ble_status = QLabel(
+            "Ready — click 'Scan BLE' to discover ENDO-TWIN-BLE, or click 'Connect ESP32 via BLE' directly."
+            if BLEReader.is_available()
+            else "BLE library 'bleak' not installed. Run: pip install bleak"
+        )
+        self.wd_ble_status.setStyleSheet("color:#A49BB8;font-size:10px;")
+        self.wd_ble_status.setWordWrap(True)
+        ble_v.addWidget(self.wd_ble_status)
+        ccv.addWidget(ble_box)
+
         btn_row = QHBoxLayout()
-        b_rec = QPushButton("🔗  Connect / Reconnect")
-        b_rec.setStyleSheet("background:#4f46e5;color:white;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_rec = QPushButton("🔗  Switch Mode (BLE / USB / Wi-Fi / Demo)")
+        b_rec.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_rec.clicked.connect(self._reconnect_wearable)
         btn_row.addWidget(b_rec)
         b_cal = QPushButton("⚡  Auto-Calibrate")
-        b_cal.setStyleSheet("background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_cal.setStyleSheet("background:#282039;color:#B8A1F5;border:1px solid #30283F;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_cal.clicked.connect(self._auto_calibrate_wearable)
         btn_row.addWidget(b_cal)
         b_diag = QPushButton("🔬  Run Diagnostics")
-        b_diag.setStyleSheet("background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_diag.setStyleSheet("background:#282039;color:#F2C078;border:1px solid #30283F;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_diag.clicked.connect(lambda: QMessageBox.information(self, "Diagnostics", "All sensors responding. No errors detected.\n✅ PPG  ✅ MPU6050  ✅ DS18B20  ✅ BME280  ✅ GSR"))
         btn_row.addWidget(b_diag)
         btn_row.addStretch()
@@ -2674,16 +2975,16 @@ class PatientWindow(QMainWindow):
         v.addWidget(conn_card)
 
         sensor_card = QFrame()
-        sensor_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;")
+        sensor_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;")
         scv = QVBoxLayout(sensor_card)
         scv.setContentsMargins(16, 14, 16, 14)
         sc_title = QLabel("🔌  Sensor Channels")
-        sc_title.setStyleSheet("color:#f8fafc;font-size:13px;font-weight:700;")
+        sc_title.setStyleSheet("color:#F2EDF8;font-size:13px;font-weight:700;")
         scv.addWidget(sc_title)
         sensor_tbl = QTableWidget(5, 5)
         sensor_tbl.setHorizontalHeaderLabels(["Sensor", "Interface", "Rate", "Status", "Last Value"])
         sensor_tbl.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        sensor_tbl.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;")
+        sensor_tbl.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;")
         sensor_tbl.setMaximumHeight(180)
         for i, (sn, iface, rate, status, last) in enumerate([
             ("MAX30102 (PPG)", "I2C 0x57", "20 Hz", "✅ Active", "-- bpm"),
@@ -2695,23 +2996,23 @@ class PatientWindow(QMainWindow):
             for j, cell in enumerate([sn, iface, rate, status, last]):
                 item = QTableWidgetItem(cell)
                 if j == 3:
-                    item.setForeground(QColor("#34d399"))
+                    item.setForeground(QColor("#6DD6A0"))
                 sensor_tbl.setItem(i, j, item)
         self.wd_sensor_tbl = sensor_tbl
         scv.addWidget(sensor_tbl)
         v.addWidget(sensor_card)
 
         pkt_card = QFrame()
-        pkt_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;")
+        pkt_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;")
         pkv = QVBoxLayout(pkt_card)
         pkv.setContentsMargins(16, 14, 16, 14)
         pk_title = QLabel("📋  Live Packet Log")
-        pk_title.setStyleSheet("color:#f8fafc;font-size:13px;font-weight:700;")
+        pk_title.setStyleSheet("color:#F2EDF8;font-size:13px;font-weight:700;")
         pkv.addWidget(pk_title)
         pkt_log = QTextEdit()
         pkt_log.setReadOnly(True)
         pkt_log.setMaximumHeight(130)
-        pkt_log.setStyleSheet("background:#020617;border:1px solid #1e293b;color:#34d399;font-family:monospace;font-size:10px;padding:8px;")
+        pkt_log.setStyleSheet("background:#0D0B14;border:1px solid #30283F;color:#6DD6A0;font-family:monospace;font-size:10px;padding:8px;")
         now_s = datetime.now().strftime("%H:%M:%S")
         pkt_log.setPlainText(
             f"[{now_s}] $CP3,72.1,48.3,34.21,0.283,0.12,0.08,0.04,22.4,58.1,1013.2,98.1,0,0,0,0.85,23*4A\n"
@@ -2732,11 +3033,11 @@ class PatientWindow(QMainWindow):
         ctrl = QHBoxLayout()
         ctrl.setSpacing(10)
         ref_btn = QPushButton("↻ Refresh")
-        ref_btn.setStyleSheet("background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:6px 14px;font-weight:700;")
+        ref_btn.setStyleSheet("background:#282039;color:#B8A1F5;border:1px solid #30283F;border-radius:6px;padding:6px 14px;font-weight:700;")
         ref_btn.clicked.connect(self._refresh_data_logger)
         ctrl.addWidget(ref_btn)
         exp_btn = QPushButton("⬇ Export CSV")
-        exp_btn.setStyleSheet("background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:6px 14px;font-weight:700;")
+        exp_btn.setStyleSheet("background:#282039;color:#F2C078;border:1px solid #30283F;border-radius:6px;padding:6px 14px;font-weight:700;")
         exp_btn.clicked.connect(self._export_csv_data)
         ctrl.addWidget(exp_btn)
         ctrl.addStretch()
@@ -2746,7 +3047,7 @@ class PatientWindow(QMainWindow):
         self.log_table = QTableWidget(20, 7)
         self.log_table.setHorizontalHeaderLabels(["Timestamp", "HR (bpm)", "HRV RMSSD (ms)", "Skin Temp (°C)", "GSR (µS)", "SpO2 (%)", "Quality"])
         self.log_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.log_table.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;")
+        self.log_table.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;")
         self.log_table.setAlternatingRowColors(True)
         self.log_table.setMinimumHeight(360)
         import random as _rand
@@ -2763,19 +3064,19 @@ class PatientWindow(QMainWindow):
             for j, cell in enumerate(row_vals):
                 item = QTableWidgetItem(cell)
                 if j == 6 and q > 0.75:
-                    item.setForeground(QColor("#34d399"))
+                    item.setForeground(QColor("#6DD6A0"))
                 self.log_table.setItem(i, j, item)
         v.addWidget(self.log_table)
 
         stat_card = QFrame()
-        stat_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:12px;")
+        stat_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:12px;")
         stv_lo = QVBoxLayout(stat_card)
         stv_lo.setContentsMargins(14, 12, 14, 12)
         stv_lo.addWidget(QLabel("Session Statistics"))
         stat_row = QHBoxLayout()
-        for label, val, col in [("Total Obs","20","#38bdf8"),("Avg HR","73.2 bpm","#ec4899"),("Avg HRV","47.8 ms","#38bdf8"),("Avg Temp","34.3 °C","#fbbf24"),("High Quality","18/20","#34d399")]:
+        for label, val, col in [("Total Obs","20","#B8A1F5"),("Avg HR","73.2 bpm","#9675DC"),("Avg HRV","47.8 ms","#B8A1F5"),("Avg Temp","34.3 °C","#F2C078"),("High Quality","18/20","#6DD6A0")]:
             sc_fr = QFrame()
-            sc_fr.setStyleSheet("background:#111927;border-radius:8px;")
+            sc_fr.setStyleSheet("background:#151220;border-radius:8px;")
             scvl = QVBoxLayout(sc_fr)
             scvl.setContentsMargins(10, 8, 10, 8)
             vl = QLabel(val)
@@ -2783,7 +3084,7 @@ class PatientWindow(QMainWindow):
             vl.setAlignment(Qt.AlignmentFlag.AlignCenter)
             scvl.addWidget(vl)
             kl = QLabel(label)
-            kl.setStyleSheet("color:#64748b;font-size:9px;font-weight:600;")
+            kl.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:600;")
             kl.setAlignment(Qt.AlignmentFlag.AlignCenter)
             scvl.addWidget(kl)
             stat_row.addWidget(sc_fr, 1)
@@ -2810,15 +3111,15 @@ class PatientWindow(QMainWindow):
 
         # Hormonal shifts during cycle card
         hormone_card = QFrame()
-        hormone_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        hormone_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         hcv = QVBoxLayout(hormone_card)
         hcv.setSpacing(10)
         ht = QLabel("📊  Current Phase Hormonal Dynamics")
-        ht.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        ht.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         hcv.addWidget(ht)
 
-        self.phase_dynamics_sub = QLabel("Phase: <span style='color:#ec4899;font-weight:700;'>Ovulatory Transition (Day 14)</span>")
-        self.phase_dynamics_sub.setStyleSheet("color:#94a3b8;font-size:12px;")
+        self.phase_dynamics_sub = QLabel("Phase: <span style='color:#9675DC;font-weight:700;'>Ovulatory Transition (Day 14)</span>")
+        self.phase_dynamics_sub.setStyleSheet("color:#A49BB8;font-size:12px;")
         hcv.addWidget(self.phase_dynamics_sub)
 
         self.hormone_boxes_layout = QVBoxLayout()
@@ -2831,17 +3132,17 @@ class PatientWindow(QMainWindow):
 
         # 7-Day Symptom Correlation Matrix
         matrix_card = QFrame()
-        matrix_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        matrix_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         mv = QVBoxLayout(matrix_card)
         mv.setSpacing(10)
 
         mh = QHBoxLayout()
         mt = QLabel("🗓  7-Day Symptom & Physiological Correlation Matrix")
-        mt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        mt.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         mh.addWidget(mt)
         mh.addStretch()
         btn_log_sym = QPushButton("＋ Log Today's Symptoms")
-        btn_log_sym.setStyleSheet("background:#ec4899;color:white;border-radius:6px;padding:6px 14px;font-size:11px;font-weight:700;")
+        btn_log_sym.setStyleSheet("background:#9675DC;color:#0D0B14;border-radius:6px;padding:6px 14px;font-size:11px;font-weight:700;")
         btn_log_sym.clicked.connect(self._log_symptoms_dialog)
         mh.addWidget(btn_log_sym)
         mv.addLayout(mh)
@@ -2849,7 +3150,7 @@ class PatientWindow(QMainWindow):
         s_table = QTableWidget(6, 8)
         s_table.setHorizontalHeaderLabels(["Symptom", "Day 9", "Day 10", "Day 11", "Day 12", "Day 13", "Day 14 (Today)", "Trend"])
         s_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        s_table.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;")
+        s_table.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;")
         s_table.setMaximumHeight(210)
 
         matrix_rows = [
@@ -2864,13 +3165,13 @@ class PatientWindow(QMainWindow):
             for c_idx, val in enumerate(r_data):
                 item = QTableWidgetItem(val)
                 if c_idx == 0:
-                    item.setForeground(QColor("#f8fafc"))
+                    item.setForeground(QColor("#F2EDF8"))
                 elif "Moderate" in val or "↗" in val:
-                    item.setForeground(QColor("#fbbf24"))
+                    item.setForeground(QColor("#F2C078"))
                 elif "34.2" in val or "Shift" in val:
-                    item.setForeground(QColor("#ec4899"))
+                    item.setForeground(QColor("#9675DC"))
                 elif "None" in val or "Calm" in val or "Normal" in val:
-                    item.setForeground(QColor("#34d399"))
+                    item.setForeground(QColor("#6DD6A0"))
                 s_table.setItem(r_idx, c_idx, item)
         mv.addWidget(s_table)
         v.addWidget(matrix_card)
@@ -2887,18 +3188,18 @@ class PatientWindow(QMainWindow):
 
         # Main Score Card with Donut
         main_risk_card = QFrame()
-        main_risk_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        main_risk_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         mrv = QVBoxLayout(main_risk_card)
         mrv.setSpacing(10)
 
         mrt = QLabel("Overall Multi-Domain Screening Score")
-        mrt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        mrt.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         mrv.addWidget(mrt)
 
         donut_box = QHBoxLayout()
         self.ai_donut = RingProgressWidget(
             percent=50.0, title="--", subtitle="",
-            start_color="#06b6d4", end_color="#3b82f6", track_color="#17253d",
+            start_color="#B8A1F5", end_color="#B8A1F5", track_color="#1C182B",
             ring_width=14, diameter=130
         )
         donut_box.addStretch()
@@ -2908,7 +3209,7 @@ class PatientWindow(QMainWindow):
 
         self.ai_risk_badge = QLabel("Evaluating Clinical Profile...")
         self.ai_risk_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.ai_risk_badge.setStyleSheet("color:#fbbf24;font-size:13px;font-weight:800;background:#fbbf2422;border-radius:6px;padding:4px 10px;")
+        self.ai_risk_badge.setStyleSheet("color:#F2C078;font-size:13px;font-weight:800;background:rgba(242, 192, 120, 34);border-radius:6px;padding:4px 10px;")
         mrv.addWidget(self.ai_risk_badge)
 
         r_desc = QLabel(
@@ -2916,38 +3217,38 @@ class PatientWindow(QMainWindow):
             "Evaluates multi-domain patterns: irregular cycle history, autonomic elevation, and morphology."
         )
         r_desc.setWordWrap(True)
-        r_desc.setStyleSheet("color:#94a3b8;font-size:10px;line-height:1.4;")
+        r_desc.setStyleSheet("color:#A49BB8;font-size:10px;line-height:1.4;")
         mrv.addWidget(r_desc)
 
         top_grid.addWidget(main_risk_card, 2)
 
         # 5 Domain Breakdown Card
         domain_card = QFrame()
-        domain_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        domain_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         dcv = QVBoxLayout(domain_card)
         dcv.setSpacing(8)
 
         dt = QLabel("🔬  Domain-by-Domain Risk Breakdown")
-        dt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        dt.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         dcv.addWidget(dt)
 
         self.ai_domain_bars = []
         domains = [
-            ("Menstrual & Ovulatory Irregularity", 68, "Variable cycle pattern, delayed luteal shift", "#ec4899"),
-            ("Autonomic Tone & Cardiovascular Recovery", 42, "Resting HR, HRV RMSSD parasympathetic recovery", "#38bdf8"),
-            ("Metabolic & BMI Homeostasis", 50, "BMI, adiposity & glucose regulation indicators", "#34d399"),
-            ("Circadian & Nocturnal Temperature Rhythm", 62, "Biphasic thermal shift & circadian stability", "#fbbf24"),
-            ("Ovarian Sonographic Morphology (PCOM)", 75, "Follicle count and ovarian volume criteria", "#a855f7"),
+            ("Menstrual & Ovulatory Irregularity", 68, "Variable cycle pattern, delayed luteal shift", "#9675DC"),
+            ("Autonomic Tone & Cardiovascular Recovery", 42, "Resting HR, HRV RMSSD parasympathetic recovery", "#B8A1F5"),
+            ("Metabolic & BMI Homeostasis", 50, "BMI, adiposity & glucose regulation indicators", "#6DD6A0"),
+            ("Circadian & Nocturnal Temperature Rhythm", 62, "Biphasic thermal shift & circadian stability", "#F2C078"),
+            ("Ovarian Sonographic Morphology (PCOM)", 75, "Follicle count and ovarian volume criteria", "#9675DC"),
         ]
         for name, pct, detail, col in domains:
             d_box = QFrame()
-            d_box.setStyleSheet("background:#111927;border-radius:8px;padding:6px;")
+            d_box.setStyleSheet("background:#151220;border-radius:8px;padding:6px;")
             dh = QVBoxLayout(d_box)
             dh.setContentsMargins(8, 6, 8, 6)
             dh.setSpacing(4)
             top_d = QHBoxLayout()
             dn = QLabel(name)
-            dn.setStyleSheet("color:#f8fafc;font-size:11px;font-weight:600;")
+            dn.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:600;")
             top_d.addWidget(dn)
             top_d.addStretch()
             dv = QLabel(f"{pct}%")
@@ -2960,11 +3261,11 @@ class PatientWindow(QMainWindow):
             pbar.setValue(pct)
             pbar.setTextVisible(False)
             pbar.setFixedHeight(5)
-            pbar.setStyleSheet(f"QProgressBar{{background:#1e293b;border-radius:2px;}} QProgressBar::chunk{{background:{col};border-radius:2px;}}")
+            pbar.setStyleSheet(f"QProgressBar{{background:#282039;border-radius:2px;}} QProgressBar::chunk{{background:{col};border-radius:2px;}}")
             dh.addWidget(pbar)
 
             sub = QLabel(detail)
-            sub.setStyleSheet("color:#64748b;font-size:9px;")
+            sub.setStyleSheet("color:#A49BB8;font-size:9px;")
             dh.addWidget(sub)
             dcv.addWidget(d_box)
             self.ai_domain_bars.append((name, pbar, dv, sub))
@@ -2974,12 +3275,12 @@ class PatientWindow(QMainWindow):
 
         # Rotterdam Diagnostic Context Checklist
         rot_card = QFrame()
-        rot_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        rot_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         rot_v = QVBoxLayout(rot_card)
         rot_v.setSpacing(10)
 
         rot_title = QLabel("📋  Rotterdam Consensus 2003 / 2023 Guidelines Criteria Match")
-        rot_title.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        rot_title.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         rot_v.addWidget(rot_title)
 
         rot_note = QLabel(
@@ -2987,29 +3288,29 @@ class PatientWindow(QMainWindow):
             "for clinical diagnosis. The system records observational screening indicators only."
         )
         rot_note.setWordWrap(True)
-        rot_note.setStyleSheet("color:#cbd5e1;font-size:11px;")
+        rot_note.setStyleSheet("color:#F2EDF8;font-size:11px;")
         rot_v.addWidget(rot_note)
 
         rot_grid = QHBoxLayout()
         rot_grid.setSpacing(12)
         self.rot_criteria_widgets = {}
         for criterion, c_key, status, note, col in [
-            ("Criterion 1: Ovulatory Dysfunction", "Criterion 1", "Evaluating...", "Oligo/amenorrhea, variable luteal phase", "#fbbf24"),
-            ("Criterion 2: Hyperandrogenism", "Criterion 2", "Evaluating...", "Clinical or biochemical hyperandrogenism", "#38bdf8"),
-            ("Criterion 3: Polycystic Ovaries (PCOM)", "Criterion 3", "Evaluating...", "12+ follicles, follicle diameter ≤9mm", "#ec4899"),
+            ("Criterion 1: Ovulatory Dysfunction", "Criterion 1", "Evaluating...", "Oligo/amenorrhea, variable luteal phase", "#F2C078"),
+            ("Criterion 2: Hyperandrogenism", "Criterion 2", "Evaluating...", "Clinical or biochemical hyperandrogenism", "#B8A1F5"),
+            ("Criterion 3: Polycystic Ovaries (PCOM)", "Criterion 3", "Evaluating...", "12+ follicles, follicle diameter ≤9mm", "#9675DC"),
         ]:
             c_card = QFrame()
-            c_card.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:10px;padding:12px;")
+            c_card.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:10px;padding:12px;")
             cv2 = QVBoxLayout(c_card)
             cv2.setSpacing(4)
             ct = QLabel(criterion)
-            ct.setStyleSheet("color:#f8fafc;font-size:11px;font-weight:700;")
+            ct.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;")
             cv2.addWidget(ct)
             cs = QLabel(status)
             cs.setStyleSheet(f"color:{col};font-size:11px;font-weight:800;")
             cv2.addWidget(cs)
             cn = QLabel(note)
-            cn.setStyleSheet("color:#64748b;font-size:9px;")
+            cn.setStyleSheet("color:#A49BB8;font-size:9px;")
             cn.setWordWrap(True)
             cv2.addWidget(cn)
             rot_grid.addWidget(c_card, 1)
@@ -3041,29 +3342,29 @@ class PatientWindow(QMainWindow):
 
         # Twin Header Card
         twin_head = QFrame()
-        twin_head.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        twin_head.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         thv = QVBoxLayout(twin_head)
         thv.setSpacing(10)
 
         top_info = QHBoxLayout()
         twin_avatar = QLabel("🧠")
-        twin_avatar.setStyleSheet("font-size:28px;background:#6366f122;border-radius:20px;padding:6px;")
+        twin_avatar.setStyleSheet("font-size:28px;background:rgba(184, 161, 245, 34);border-radius:20px;padding:6px;")
         twin_avatar.setFixedSize(48, 48)
         twin_avatar.setAlignment(Qt.AlignmentFlag.AlignCenter)
         top_info.addWidget(twin_avatar)
 
         t_details = QVBoxLayout()
         t_name = QLabel(f"Personal Health Twin — {self.patient_name}")
-        t_name.setStyleSheet("color:#f8fafc;font-size:16px;font-weight:800;")
+        t_name.setStyleSheet("color:#F2EDF8;font-size:16px;font-weight:800;")
         t_details.addWidget(t_name)
-        t_status = QLabel(f"Status: <span style='color:#34d399;font-weight:700;'>Calibrated & Active</span>  |  Observations: <span style='color:#38bdf8;font-weight:700;'>{obs_count} integrated</span>  |  Architecture: Dual-Layer (Population Baseline + Personal Learning)")
-        t_status.setStyleSheet("color:#94a3b8;font-size:11px;")
+        t_status = QLabel(f"Status: <span style='color:#6DD6A0;font-weight:700;'>Calibrated & Active</span>  |  Observations: <span style='color:#B8A1F5;font-weight:700;'>{obs_count} integrated</span>  |  Architecture: Dual-Layer (Population Baseline + Personal Learning)")
+        t_status.setStyleSheet("color:#A49BB8;font-size:11px;")
         t_details.addWidget(t_status)
         top_info.addLayout(t_details)
         top_info.addStretch()
 
         btn_recal = QPushButton("🔄 Refresh My Baseline")
-        btn_recal.setStyleSheet("background:#4f46e5;color:white;border-radius:8px;padding:8px 16px;font-size:11px;font-weight:700;")
+        btn_recal.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:8px 16px;font-size:11px;font-weight:700;")
         btn_recal.clicked.connect(lambda: QMessageBox.information(self, "Recalibration", "Baseline recalibration queued. Next 60 observations will update your personal ranges."))
         top_info.addWidget(btn_recal)
         thv.addLayout(top_info)
@@ -3074,24 +3375,24 @@ class PatientWindow(QMainWindow):
         param_grid.setSpacing(12)
         is_demo = (self.mode.mode == "demo")
         params = [
-            ("Resting Heart Baseline", f"{(self.profile or {}).get('resting_hr_bpm', 71.5)} bpm", "Resting heart rate anchor", "±3.2 bpm normal range", "#ec4899"),
-            ("Heart Recovery & HRV", "42.0 ms" if is_demo else "-- ms", "Recovery & relaxation balance", "+14.2% recovery score" if is_demo else "Awaiting stream", "#38bdf8"),
-            ("Cycle Temperature Shift", "0.42 °C" if is_demo else "-- °C", "Natural ovulatory thermal shift", "Post-ovulation rise" if is_demo else "Awaiting stream", "#fbbf24"),
-            ("Nervous System Stress Level", "0.28 µS" if is_demo else "-- µS", "Skin conductance baseline", "Calm & relaxed autonomic state" if is_demo else "Awaiting stream", "#c084fc"),
+            ("Resting Heart Baseline", f"{(self.profile or {}).get('resting_hr_bpm', 71.5)} bpm", "Resting heart rate anchor", "±3.2 bpm normal range", "#9675DC"),
+            ("Heart Recovery & HRV", "42.0 ms" if is_demo else "-- ms", "Recovery & relaxation balance", "+14.2% recovery score" if is_demo else "Awaiting stream", "#B8A1F5"),
+            ("Cycle Temperature Shift", "0.42 °C" if is_demo else "-- °C", "Natural ovulatory thermal shift", "Post-ovulation rise" if is_demo else "Awaiting stream", "#F2C078"),
+            ("Nervous System Stress Level", "0.28 µS" if is_demo else "-- µS", "Skin conductance baseline", "Calm & relaxed autonomic state" if is_demo else "Awaiting stream", "#9675DC"),
         ]
         for name, val, desc, delta, col in params:
             pc = QFrame()
-            pc.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:12px;padding:14px;")
+            pc.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:12px;padding:14px;")
             pv = QVBoxLayout(pc)
             pv.setSpacing(4)
             pt = QLabel(name)
-            pt.setStyleSheet("color:#64748b;font-size:10px;font-weight:600;")
+            pt.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
             pv.addWidget(pt)
             pv_lbl = QLabel(val)
             pv_lbl.setStyleSheet(f"color:{col};font-size:18px;font-weight:800;")
             pv.addWidget(pv_lbl)
             pd = QLabel(desc)
-            pd.setStyleSheet("color:#e2e8f0;font-size:10px;")
+            pd.setStyleSheet("color:#F2EDF8;font-size:10px;")
             pv.addWidget(pd)
             p_del = QLabel(delta)
             p_del.setStyleSheet(f"color:{col};font-size:9px;font-weight:700;")
@@ -3101,37 +3402,37 @@ class PatientWindow(QMainWindow):
 
         # Self-Learning Architecture Map
         arch_card = QFrame()
-        arch_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        arch_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         av = QVBoxLayout(arch_card)
         av.setSpacing(8)
 
         at = QLabel("🧬  How Your Personal Health Twin Learns Over Time")
-        at.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        at.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         av.addWidget(at)
 
         flow_row = QHBoxLayout()
         flow_row.setSpacing(8)
         flow_steps = [
-            ("1. SENSE", "Continuous Wearable Signals", "Heart rate, skin temp & movement", "#38bdf8"),
-            ("2. FILTER", "Smart Motion Filter", "Removes hand noise & movement artifacts", "#34d399"),
-            ("3. LEARN", "Personal Baseline Discovery", "Learns your body's unique normal ranges", "#ec4899"),
-            ("4. PREDICT", "Cycle & Hormone Forecast", "Predicts period windows & ovulation trends", "#fbbf24"),
-            ("5. GUIDE", "Tailored Daily Action Plan", "Custom sleep, nutrition & habit tips", "#a855f7"),
+            ("1. SENSE", "Continuous Wearable Signals", "Heart rate, skin temp & movement", "#B8A1F5"),
+            ("2. FILTER", "Smart Motion Filter", "Removes hand noise & movement artifacts", "#6DD6A0"),
+            ("3. LEARN", "Personal Baseline Discovery", "Learns your body's unique normal ranges", "#9675DC"),
+            ("4. PREDICT", "Cycle & Hormone Forecast", "Predicts period windows & ovulation trends", "#F2C078"),
+            ("5. GUIDE", "Tailored Daily Action Plan", "Custom sleep, nutrition & habit tips", "#9675DC"),
         ]
         for step, title, desc, col in flow_steps:
             s_box = QFrame()
-            s_box.setStyleSheet(f"background:#111927;border:1px solid {col}44;border-radius:10px;padding:10px;")
+            s_box.setStyleSheet(f"background:#151220;border:1px solid {col}44;border-radius:10px;padding:10px;")
             sv = QVBoxLayout(s_box)
             sv.setSpacing(3)
             st = QLabel(step)
             st.setStyleSheet(f"color:{col};font-size:11px;font-weight:800;")
             sv.addWidget(st)
             stit = QLabel(title)
-            stit.setStyleSheet("color:#f8fafc;font-size:10px;font-weight:700;")
+            stit.setStyleSheet("color:#F2EDF8;font-size:10px;font-weight:700;")
             stit.setWordWrap(True)
             sv.addWidget(stit)
             sdesc = QLabel(desc)
-            sdesc.setStyleSheet("color:#64748b;font-size:9px;")
+            sdesc.setStyleSheet("color:#A49BB8;font-size:9px;")
             sdesc.setWordWrap(True)
             sv.addWidget(sdesc)
             flow_row.addWidget(s_box, 1)
@@ -3159,13 +3460,13 @@ class PatientWindow(QMainWindow):
         )
 
         pred_card = QFrame()
-        pred_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        pred_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         pv = QVBoxLayout(pred_card)
         pv.setSpacing(12)
 
         p_head = QHBoxLayout()
         pt = QLabel("🔮  Upcoming Cycle Milestones & Fertile Window")
-        pt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        pt.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         p_head.addWidget(pt)
         p_head.addStretch()
 
@@ -3173,8 +3474,8 @@ class PatientWindow(QMainWindow):
         btn_adj.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_adj.setToolTip("Configure current day, typical length, and phase forecasting")
         btn_adj.setStyleSheet(
-            "QPushButton { background:#1e293b;color:#38bdf8;border:1px solid #0284c788;border-radius:6px;padding:4px 12px;font-size:10px;font-weight:700; }"
-            "QPushButton:hover { background:#0284c7;color:#ffffff; }"
+            "QPushButton { background:#282039;color:#B8A1F5;border:1px solid rgba(184, 161, 245, 136);border-radius:6px;padding:4px 12px;font-size:10px;font-weight:700; }"
+            "QPushButton:hover { background:#B8A1F5;color:#0D0B14; }"
         )
         btn_adj.clicked.connect(self._edit_cycle_dialog)
         p_head.addWidget(btn_adj)
@@ -3188,27 +3489,27 @@ class PatientWindow(QMainWindow):
         period_target = now_c + timedelta(days=max(1, self.cycle_length - self.current_cycle_day + 1))
         is_regular = (self.profile.get("cycle_regularity", "Regular").lower() == "regular")
         reg_badge = "✅ Regular Cycle" if is_regular else "⚠️ Irregular Cycle"
-        reg_color = "#34d399" if is_regular else "#fbbf24"
+        reg_color = "#6DD6A0" if is_regular else "#F2C078"
         milestones = [
-            ("ovul", "Ovulation Window", f"{(ovul_target - timedelta(days=1)).strftime('%d %b')} - {ovul_target.strftime('%d %b %Y')}", f"Peak in {(ovul_target - now_c).days} days", "#ec4899", "✦ High Fertility"),
-            ("luteal", "Luteal Phase Starts", luteal_target.strftime("%d %b %Y"), "Thermal rise expected", "#fbbf24", "🌡 +0.4°C shift"),
-            ("period", "Next Period Due", period_target.strftime("%d %b %Y"), f"In {(period_target - now_c).days} days", "#38bdf8", "🩸 Cycle Day 1"),
+            ("ovul", "Ovulation Window", f"{(ovul_target - timedelta(days=1)).strftime('%d %b')} - {ovul_target.strftime('%d %b %Y')}", f"Peak in {(ovul_target - now_c).days} days", "#9675DC", "✦ High Fertility"),
+            ("luteal", "Luteal Phase Starts", luteal_target.strftime("%d %b %Y"), "Thermal rise expected", "#F2C078", "🌡 +0.4°C shift"),
+            ("period", "Next Period Due", period_target.strftime("%d %b %Y"), f"In {(period_target - now_c).days} days", "#B8A1F5", "🩸 Cycle Day 1"),
             ("length", "Cycle Length Est.", f"{self.cycle_length} Days", "±1.5 day variance", reg_color, reg_badge),
         ]
         self.pred_milestone_labels: Dict[str, Tuple[QLabel, QLabel, QLabel]] = {}
         for key, title, date_str, desc, col, badge in milestones:
             mc = QFrame()
-            mc.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:10px;padding:12px;")
+            mc.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:10px;padding:12px;")
             mv = QVBoxLayout(mc)
             mv.setSpacing(4)
             mb = QLabel(badge)
             mb.setStyleSheet(f"background:{col}22;color:{col};border-radius:4px;padding:2px 6px;font-size:9px;font-weight:700;")
             mv.addWidget(mb)
             mt2 = QLabel(title)
-            mt2.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:600;")
+            mt2.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
             mv.addWidget(mt2)
             md = QLabel(date_str)
-            md.setStyleSheet("color:#f8fafc;font-size:13px;font-weight:800;")
+            md.setStyleSheet("color:#F2EDF8;font-size:13px;font-weight:800;")
             mv.addWidget(md)
             msub = QLabel(desc)
             msub.setStyleSheet(f"color:{col};font-size:10px;font-weight:700;")
@@ -3220,18 +3521,18 @@ class PatientWindow(QMainWindow):
 
         # 3-Month Projection Table
         proj_card = QFrame()
-        proj_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        proj_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         prv = QVBoxLayout(proj_card)
         prv.setSpacing(10)
 
         prt = QLabel("📅  3-Month Forward Longitudinal Projection")
-        prt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        prt.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         prv.addWidget(prt)
 
         self.pred_proj_tbl = QTableWidget(3, 5)
         self.pred_proj_tbl.setHorizontalHeaderLabels(["Cycle", "Predicted Period", "Ovulation Peak", "Length", "Confidence"])
         self.pred_proj_tbl.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.pred_proj_tbl.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;")
+        self.pred_proj_tbl.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;")
         self.pred_proj_tbl.setMaximumHeight(130)
 
         prv.addWidget(self.pred_proj_tbl)
@@ -3260,9 +3561,9 @@ class PatientWindow(QMainWindow):
             rb = QPushButton(r_name)
             self.trend_range_btns[r_name] = rb
             rb.setStyleSheet(
-                "background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:600;"
+                "background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:600;"
                 if r_name != "Last 30 Days" else
-                "background:#4f46e5;color:white;border:none;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:700;"
+                "background:#B8A1F5;color:#0D0B14;border:none;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:700;"
             )
             rb.clicked.connect(lambda _, n=r_name: self._set_trends_range(n))
             filter_row.addWidget(rb)
@@ -3271,36 +3572,36 @@ class PatientWindow(QMainWindow):
 
         grid = QGridLayout()
         grid.setSpacing(12)
-        grid.addWidget(trend_panel("Heart Rate Longitudinal Trend", unit=" bpm", accent="#ff4d79", height=160), 0, 0)
-        grid.addWidget(trend_panel("HRV RMSSD Longitudinal Recovery", unit=" ms", accent="#38bdf8", height=160), 0, 1)
-        grid.addWidget(trend_panel("Basal Temperature Biphasic Shift", unit=" °C", accent="#fbbf24", height=160), 1, 0)
-        grid.addWidget(trend_panel("Daily Physical Activity & Steps", unit=" steps", accent="#34d399", height=160), 1, 1)
+        grid.addWidget(trend_panel("Heart Rate Longitudinal Trend", unit=" bpm", accent="#EF737F", height=160), 0, 0)
+        grid.addWidget(trend_panel("HRV RMSSD Longitudinal Recovery", unit=" ms", accent="#B8A1F5", height=160), 0, 1)
+        grid.addWidget(trend_panel("Basal Temperature Biphasic Shift", unit=" °C", accent="#F2C078", height=160), 1, 0)
+        grid.addWidget(trend_panel("Daily Physical Activity & Steps", unit=" steps", accent="#6DD6A0", height=160), 1, 1)
         v.addLayout(grid)
 
         # AI Longitudinal Insights
         ins_box = QFrame()
-        ins_box.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        ins_box.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         iv = QVBoxLayout(ins_box)
         iv.setSpacing(8)
         it = QLabel("💡  Key Longitudinal Observations & Anomaly Analysis")
-        it.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        it.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         iv.addWidget(it)
 
         is_demo = (self.mode.mode == "demo")
         observations = [
-            ("🌡", "#fbbf24", "Biphasic Skin Temperature Shift", "Thermal shift of +0.42°C sustained across 4 consecutive nocturnal sessions, indicating successful ovulatory transition."),
-            ("∿", "#38bdf8", "Parasympathetic HRV Elevation (+14%)", "Weekly average RMSSD increased from 42ms to 48ms. Suggests decreased systemic autonomic stress."),
-            ("👟", "#34d399", "Consistent Step Cadence", "Average daily activity of 3,820 steps with minimal nocturnal restlessness."),
-            ("⚡", "#c084fc", "Low Autonomic Stress Reactivity", "Tonic electrodermal levels remained below 0.35 µS during resting windows."),
+            ("🌡", "#F2C078", "Biphasic Skin Temperature Shift", "Thermal shift of +0.42°C sustained across 4 consecutive nocturnal sessions, indicating successful ovulatory transition."),
+            ("∿", "#B8A1F5", "Parasympathetic HRV Elevation (+14%)", "Weekly average RMSSD increased from 42ms to 48ms. Suggests decreased systemic autonomic stress."),
+            ("👟", "#6DD6A0", "Consistent Step Cadence", "Average daily activity of 3,820 steps with minimal nocturnal restlessness."),
+            ("⚡", "#9675DC", "Low Autonomic Stress Reactivity", "Tonic electrodermal levels remained below 0.35 µS during resting windows."),
         ] if is_demo else [
-            ("🌡", "#fbbf24", "Basal Thermal Monitoring", "Awaiting nocturnal wearable sessions to determine baseline biphasic shift."),
-            ("∿", "#38bdf8", "Autonomic HRV Monitoring", "Awaiting live telemetry packets to compute RMSSD recovery trend."),
-            ("👟", "#34d399", "Daily Physical Activity", "Awaiting motion sensor packets from ESP32-S3 wearable."),
-            ("⚡", "#c084fc", "Electrodermal Galvanic Response", "Awaiting GSR electrode contact to calculate sympathetic arousal."),
+            ("🌡", "#F2C078", "Basal Thermal Monitoring", "Awaiting nocturnal wearable sessions to determine baseline biphasic shift."),
+            ("∿", "#B8A1F5", "Autonomic HRV Monitoring", "Awaiting live telemetry packets to compute RMSSD recovery trend."),
+            ("👟", "#6DD6A0", "Daily Physical Activity", "Awaiting motion sensor packets from ESP32-S3 wearable."),
+            ("⚡", "#9675DC", "Electrodermal Galvanic Response", "Awaiting GSR electrode contact to calculate sympathetic arousal."),
         ]
         for ic, col, headline, detail in observations:
             ib = QFrame()
-            ib.setStyleSheet("background:#111927;border-radius:8px;padding:8px;")
+            ib.setStyleSheet("background:#151220;border-radius:8px;padding:8px;")
             ih = QHBoxLayout(ib)
             ih.setContentsMargins(8, 4, 8, 4)
             ic_lbl = QLabel(ic)
@@ -3313,7 +3614,7 @@ class PatientWindow(QMainWindow):
             th.setStyleSheet(f"color:{col};font-size:11px;font-weight:700;")
             tv.addWidget(th)
             td = QLabel(detail)
-            td.setStyleSheet("color:#cbd5e1;font-size:10px;")
+            td.setStyleSheet("color:#F2EDF8;font-size:10px;")
             td.setWordWrap(True)
             tv.addWidget(td)
             ih.addLayout(tv, 1)
@@ -3328,7 +3629,7 @@ class PatientWindow(QMainWindow):
         )
 
         rule_card = QFrame()
-        rule_card.setStyleSheet("background:#172554;border:1px solid #1e40af;border-radius:12px;padding:12px;")
+        rule_card.setStyleSheet("background:#B8A1F5;border:1px solid #B8A1F5;border-radius:12px;padding:12px;")
         rv = QHBoxLayout(rule_card)
         ri = QLabel("🛡")
         ri.setStyleSheet("font-size:20px;")
@@ -3337,23 +3638,23 @@ class PatientWindow(QMainWindow):
             "<b>Primary Scientific Standard:</b> Comparison is strictly between the patient and their own established baseline. "
             "Never compares Patient A against Patient B to avoid confounding physiological heterogeneity."
         )
-        rt.setStyleSheet("color:#93c5fd;font-size:11px;line-height:1.4;")
+        rt.setStyleSheet("color:#D8C9FF;font-size:11px;line-height:1.4;")
         rt.setWordWrap(True)
         rv.addWidget(rt, 1)
         v.addWidget(rule_card)
 
         # Comparison Table
         comp_card = QFrame()
-        comp_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        comp_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         cv = QVBoxLayout(comp_card)
         cv.setSpacing(10)
         ct_row = QHBoxLayout()
         ct = QLabel("🔬  Signal Deviation Matrix")
-        ct.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        ct.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         ct_row.addWidget(ct)
         ct_row.addStretch()
         b_ref_comp = QPushButton("↻  Refresh Deviations")
-        b_ref_comp.setStyleSheet("background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:4px 12px;font-size:10px;font-weight:700;")
+        b_ref_comp.setStyleSheet("background:#282039;color:#B8A1F5;border:1px solid #30283F;border-radius:6px;padding:4px 12px;font-size:10px;font-weight:700;")
         b_ref_comp.clicked.connect(self._refresh_comparative_analysis)
         ct_row.addWidget(b_ref_comp)
         cv.addLayout(ct_row)
@@ -3361,7 +3662,7 @@ class PatientWindow(QMainWindow):
         self.comp_tbl = QTableWidget(6, 6)
         self.comp_tbl.setHorizontalHeaderLabels(["Signal", "Current Observation", "Personal Baseline", "Deviation (Δ)", "Z-Score", "Interpretation"])
         self.comp_tbl.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.comp_tbl.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;")
+        self.comp_tbl.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;")
         self.comp_tbl.setMaximumHeight(210)
 
         is_demo = (self.mode.mode == "demo")
@@ -3387,11 +3688,11 @@ class PatientWindow(QMainWindow):
             for j, val in enumerate(row):
                 item = QTableWidgetItem(val)
                 if j == 3 and "+" in val and "Temperature" in row[0]:
-                    item.setForeground(QColor("#fbbf24"))
+                    item.setForeground(QColor("#F2C078"))
                 elif j == 3 and "+" in val:
-                    item.setForeground(QColor("#34d399"))
+                    item.setForeground(QColor("#6DD6A0"))
                 elif j == 5 and "🟢" in val:
-                    item.setForeground(QColor("#34d399"))
+                    item.setForeground(QColor("#6DD6A0"))
                 self.comp_tbl.setItem(i, j, item)
         cv.addWidget(self.comp_tbl)
         v.addWidget(comp_card)
@@ -3405,7 +3706,7 @@ class PatientWindow(QMainWindow):
 
         top_bar = QHBoxLayout()
         b_add = QPushButton("＋  Log Symptoms Now")
-        b_add.setStyleSheet("background:#ec4899;color:white;border-radius:8px;padding:9px 18px;font-size:12px;font-weight:700;")
+        b_add.setStyleSheet("background:#9675DC;color:#0D0B14;border-radius:8px;padding:9px 18px;font-size:12px;font-weight:700;")
         b_add.clicked.connect(self._log_symptoms_dialog)
         top_bar.addWidget(b_add)
         top_bar.addStretch()
@@ -3413,17 +3714,17 @@ class PatientWindow(QMainWindow):
 
         # Historical Logs Table
         hist_card = QFrame()
-        hist_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        hist_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         hv = QVBoxLayout(hist_card)
         hv.setSpacing(10)
         ht = QLabel("📋  Recent Logged Symptom Entries")
-        ht.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        ht.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         hv.addWidget(ht)
 
         self.symptoms_table = QTableWidget(5, 7)
         self.symptoms_table.setHorizontalHeaderLabels(["Date", "Cycle Day", "Mood", "Acne (0-10)", "Pelvic Pain (0-10)", "Fatigue", "Notes"])
         self.symptoms_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.symptoms_table.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;")
+        self.symptoms_table.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;")
         self.symptoms_table.setMaximumHeight(180)
 
         now_sym = datetime.now()
@@ -3453,11 +3754,11 @@ class PatientWindow(QMainWindow):
 
         # Dietary Strategy Card
         diet_card = QFrame()
-        diet_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        diet_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         dv = QVBoxLayout(diet_card)
         dv.setSpacing(10)
         dt = QLabel("🥗  Low-Glycemic Index (GI) Dietary Plan")
-        dt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        dt.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         dv.addWidget(dt)
 
         for meal, desc, foods in [
@@ -3467,17 +3768,17 @@ class PatientWindow(QMainWindow):
             ("Dinner", "Anti-inflammatory & Light", "Lentil soup (dal), sautéed broccoli and zucchini, avocado slice."),
         ]:
             mb = QFrame()
-            mb.setStyleSheet("background:#111927;border-radius:8px;padding:8px;")
+            mb.setStyleSheet("background:#151220;border-radius:8px;padding:8px;")
             mv = QVBoxLayout(mb)
             mv.setSpacing(3)
             mh = QLabel(meal)
-            mh.setStyleSheet("color:#38bdf8;font-size:11px;font-weight:700;")
+            mh.setStyleSheet("color:#B8A1F5;font-size:11px;font-weight:700;")
             mv.addWidget(mh)
             ms = QLabel(desc)
-            ms.setStyleSheet("color:#94a3b8;font-size:9px;font-weight:600;")
+            ms.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:600;")
             mv.addWidget(ms)
             mf = QLabel(foods)
-            mf.setStyleSheet("color:#cbd5e1;font-size:10px;")
+            mf.setStyleSheet("color:#F2EDF8;font-size:10px;")
             mf.setWordWrap(True)
             mv.addWidget(mf)
             dv.addWidget(mb)
@@ -3485,11 +3786,11 @@ class PatientWindow(QMainWindow):
 
         # Supplement Plan Card
         supp_card = QFrame()
-        supp_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        supp_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         sv = QVBoxLayout(supp_card)
         sv.setSpacing(10)
         st = QLabel("💊  Targeted Supplement Protocol")
-        st.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        st.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         sv.addWidget(st)
 
         for name, dose, timing, benefit in [
@@ -3500,14 +3801,14 @@ class PatientWindow(QMainWindow):
             ("Spearmint Herbal Tea", "2 cups daily", "Afternoon", "Natural anti-androgenic support for skin"),
         ]:
             sb = QFrame()
-            sb.setStyleSheet("background:#111927;border-radius:8px;padding:8px;")
+            sb.setStyleSheet("background:#151220;border-radius:8px;padding:8px;")
             sv2 = QVBoxLayout(sb)
             sv2.setSpacing(3)
-            snh = QLabel(f"<b>{name}</b> — <span style='color:#ec4899;'>{dose}</span>")
-            snh.setStyleSheet("color:#f8fafc;font-size:11px;")
+            snh = QLabel(f"<b>{name}</b> — <span style='color:#9675DC;'>{dose}</span>")
+            snh.setStyleSheet("color:#F2EDF8;font-size:11px;")
             sv2.addWidget(snh)
             st_lbl = QLabel(f"⏰ {timing}  |  ✦ {benefit}")
-            st_lbl.setStyleSheet("color:#94a3b8;font-size:9px;")
+            st_lbl.setStyleSheet("color:#A49BB8;font-size:9px;")
             st_lbl.setWordWrap(True)
             sv2.addWidget(st_lbl)
             sv.addWidget(sb)
@@ -3516,12 +3817,12 @@ class PatientWindow(QMainWindow):
 
         n_btns = QHBoxLayout()
         b_n_export = QPushButton("📋  Export Nutrition & Supplement Protocol")
-        b_n_export.setStyleSheet("background:#4f46e5;color:white;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_n_export.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_n_export.clicked.connect(lambda: QMessageBox.information(self, "Protocol Exported", "Personalized Low-GI & Supplement Protocol saved to your exports folder."))
         n_btns.addWidget(b_n_export)
 
         b_n_log = QPushButton("➕  Log Meal / Supplement Compliance")
-        b_n_log.setStyleSheet("background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_n_log.setStyleSheet("background:#282039;color:#B8A1F5;border:1px solid #30283F;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_n_log.clicked.connect(lambda: QMessageBox.information(self, "Compliance Recorded", "Daily dietary adherence logged: 100% Low-GI protocol compliance recorded for today."))
         n_btns.addWidget(b_n_log)
         n_btns.addStretch()
@@ -3539,40 +3840,40 @@ class PatientWindow(QMainWindow):
 
         # Sleep stats
         s_card = QFrame()
-        s_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        s_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         sv = QVBoxLayout(s_card)
         sv.setSpacing(8)
         st = QLabel("🌙  Last Night's Sleep Architecture")
-        st.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        st.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         sv.addWidget(st)
 
         is_demo = (self.mode.mode == "demo")
         self.sleep_duration_lbl = QLabel("7h 20m" if is_demo else "--")
-        self.sleep_duration_lbl.setStyleSheet("color:#38bdf8;font-size:28px;font-weight:800;")
+        self.sleep_duration_lbl.setStyleSheet("color:#B8A1F5;font-size:28px;font-weight:800;")
         sv.addWidget(self.sleep_duration_lbl)
 
         self.sleep_score_lbl = QLabel(
-            "Sleep Quality Score: <span style='color:#34d399;font-weight:800;'>88 / 100 (Optimal)</span>"
+            "Sleep Quality Score: <span style='color:#6DD6A0;font-weight:800;'>88 / 100 (Optimal)</span>"
             if is_demo else
-            "Sleep Quality Score: <span style='color:#94a3b8;'>-- / 100 (Wear device overnight to record sleep architecture)</span>"
+            "Sleep Quality Score: <span style='color:#A49BB8;'>-- / 100 (Wear device overnight to record sleep architecture)</span>"
         )
-        self.sleep_score_lbl.setStyleSheet("color:#94a3b8;font-size:11px;")
+        self.sleep_score_lbl.setStyleSheet("color:#A49BB8;font-size:11px;")
         sv.addWidget(self.sleep_score_lbl)
 
         self.sleep_stage_labels = {}
         stage_tuples = [
-            ("Deep Sleep", "1h 45m", "24%", "#38bdf8"),
-            ("REM Sleep", "1h 50m", "25%", "#a855f7"),
-            ("Light Sleep", "3h 45m", "51%", "#64748b"),
+            ("Deep Sleep", "1h 45m", "24%", "#B8A1F5"),
+            ("REM Sleep", "1h 50m", "25%", "#9675DC"),
+            ("Light Sleep", "3h 45m", "51%", "#A49BB8"),
         ] if is_demo else [
-            ("Deep Sleep", "--", "--%", "#38bdf8"),
-            ("REM Sleep", "--", "--%", "#a855f7"),
-            ("Light Sleep", "--", "--%", "#64748b"),
+            ("Deep Sleep", "--", "--%", "#B8A1F5"),
+            ("REM Sleep", "--", "--%", "#9675DC"),
+            ("Light Sleep", "--", "--%", "#A49BB8"),
         ]
         for stage, dur, pct, col in stage_tuples:
             sh = QHBoxLayout()
             sl = QLabel(stage)
-            sl.setStyleSheet("color:#cbd5e1;font-size:10px;")
+            sl.setStyleSheet("color:#F2EDF8;font-size:10px;")
             sh.addWidget(sl)
             sh.addStretch()
             sv2 = QLabel(f"{dur} ({pct})")
@@ -3584,51 +3885,51 @@ class PatientWindow(QMainWindow):
 
         # Stress stats
         stress_card = QFrame()
-        stress_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        stress_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         stv = QVBoxLayout(stress_card)
         stv.setSpacing(8)
         stt = QLabel("⚡  Autonomic Stress & Nervous System Balance")
-        stt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        stt.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         is_demo = (self.mode.mode == "demo")
         self.stress_tonic_lbl = QLabel("0.28 µS" if is_demo else "-- µS")
-        self.stress_tonic_lbl.setStyleSheet("color:#c084fc;font-size:28px;font-weight:800;")
+        self.stress_tonic_lbl.setStyleSheet("color:#9675DC;font-size:28px;font-weight:800;")
         stv.addWidget(self.stress_tonic_lbl)
 
         self.stress_status_lbl = QLabel(
-            "Autonomic Status: <span style='color:#34d399;font-weight:800;'>Calm / Low Sympathetic Tone (Demo)</span>"
+            "Autonomic Status: <span style='color:#6DD6A0;font-weight:800;'>Calm / Low Sympathetic Tone (Demo)</span>"
             if is_demo else
-            "Autonomic Status: <span style='color:#94a3b8;'>-- (Awaiting Telemetry)</span>"
+            "Autonomic Status: <span style='color:#A49BB8;'>-- (Awaiting Telemetry)</span>"
         )
-        self.stress_status_lbl.setStyleSheet("color:#94a3b8;font-size:11px;")
+        self.stress_status_lbl.setStyleSheet("color:#A49BB8;font-size:11px;")
         stv.addWidget(self.stress_status_lbl)
 
         mh1 = QHBoxLayout()
         ml1 = QLabel("LF / HF Spectral Ratio")
-        ml1.setStyleSheet("color:#cbd5e1;font-size:10px;")
+        ml1.setStyleSheet("color:#F2EDF8;font-size:10px;")
         mh1.addWidget(ml1)
         mh1.addStretch()
         self.stress_lfhf_lbl = QLabel("1.1 (Parasympathetic Dominant)" if is_demo else "-- (Awaiting Telemetry)")
-        self.stress_lfhf_lbl.setStyleSheet("color:#34d399;font-size:10px;font-weight:700;")
+        self.stress_lfhf_lbl.setStyleSheet("color:#6DD6A0;font-size:10px;font-weight:700;")
         mh1.addWidget(self.stress_lfhf_lbl)
         stv.addLayout(mh1)
 
         mh2 = QHBoxLayout()
         ml2 = QLabel("Electrodermal Tonic Level")
-        ml2.setStyleSheet("color:#cbd5e1;font-size:10px;")
+        ml2.setStyleSheet("color:#F2EDF8;font-size:10px;")
         mh2.addWidget(ml2)
         mh2.addStretch()
         self.stress_eda_lbl = QLabel("0.28 µS (Low arousal)" if is_demo else "-- µS (Standby)")
-        self.stress_eda_lbl.setStyleSheet("color:#c084fc;font-size:10px;font-weight:700;")
+        self.stress_eda_lbl.setStyleSheet("color:#9675DC;font-size:10px;font-weight:700;")
         mh2.addWidget(self.stress_eda_lbl)
         stv.addLayout(mh2)
 
         mh3 = QHBoxLayout()
         ml3 = QLabel("Nocturnal HR Nadir")
-        ml3.setStyleSheet("color:#cbd5e1;font-size:10px;")
+        ml3.setStyleSheet("color:#F2EDF8;font-size:10px;")
         mh3.addWidget(ml3)
         mh3.addStretch()
         self.stress_nadir_lbl = QLabel("58 bpm (Healthy dip)" if is_demo else "-- bpm (Requires Overnight Recording)")
-        self.stress_nadir_lbl.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:700;")
+        self.stress_nadir_lbl.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:700;")
         mh3.addWidget(self.stress_nadir_lbl)
         stv.addLayout(mh3)
         top_row.addWidget(stress_card, 1)
@@ -3642,12 +3943,12 @@ class PatientWindow(QMainWindow):
         )
 
         sched_card = QFrame()
-        sched_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        sched_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         sv = QVBoxLayout(sched_card)
         sv.setSpacing(10)
 
         st = QLabel("💊  Today's Schedule & Adherence Checklist")
-        st.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        st.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         sv.addWidget(st)
 
         meds = [
@@ -3659,27 +3960,27 @@ class PatientWindow(QMainWindow):
         ]
         for name, t_str, instructions, taken in meds:
             mb = QFrame()
-            mb.setStyleSheet("background:#111927;border-radius:8px;padding:8px;")
+            mb.setStyleSheet("background:#151220;border-radius:8px;padding:8px;")
             mh = QHBoxLayout(mb)
             cb = QCheckBox()
             cb.setChecked(taken)
             cb.toggled.connect(lambda chk, m=name: QMessageBox.information(self, "Adherence Logged", f"Status for {m} updated: {'Completed ✅' if chk else 'Pending ⏰'}"))
             mh.addWidget(cb)
             mn = QLabel(f"<b>{name}</b>")
-            mn.setStyleSheet("color:#f8fafc;font-size:11px;")
+            mn.setStyleSheet("color:#F2EDF8;font-size:11px;")
             mh.addWidget(mn)
             mh.addStretch()
             mt = QLabel(t_str)
-            mt.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:700;")
+            mt.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:700;")
             mh.addWidget(mt)
             mi = QLabel(instructions)
-            mi.setStyleSheet("color:#64748b;font-size:10px;")
+            mi.setStyleSheet("color:#A49BB8;font-size:10px;")
             mh.addWidget(mi)
             sv.addWidget(mb)
 
         m_btn_row = QHBoxLayout()
         b_add_med = QPushButton("➕  Add Medication / Supplement")
-        b_add_med.setStyleSheet("background:#4f46e5;color:white;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_add_med.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_add_med.clicked.connect(lambda: QMessageBox.information(self, "Add Medication", "Prescription & Supplement manager: to add custom items, configure your daily protocol or update profile."))
         m_btn_row.addWidget(b_add_med)
         m_btn_row.addStretch()
@@ -3697,23 +3998,23 @@ class PatientWindow(QMainWindow):
         goals_row.setSpacing(12)
         is_demo = (self.mode.mode == "demo")
         goals = [
-            (85.0, "85%", "Consistency", "#38bdf8", "Data Sync Goal"),
-            (0.0, "0%", "0 / 5,000", "#fbbf24", "Step Goal"),
-            (97.0, "97%", "7.3 / 7.5 hrs", "#34d399", "Sleep Goal"),
-            (65.0, "65%", "4 / 6 Logged", "#a855f7", "Symptom Tracking"),
+            (85.0, "85%", "Consistency", "#B8A1F5", "Data Sync Goal"),
+            (0.0, "0%", "0 / 5,000", "#F2C078", "Step Goal"),
+            (97.0, "97%", "7.3 / 7.5 hrs", "#6DD6A0", "Sleep Goal"),
+            (65.0, "65%", "4 / 6 Logged", "#9675DC", "Symptom Tracking"),
         ] if is_demo else [
-            (0.0, "--", "Awaiting Sync", "#38bdf8", "Data Sync Goal"),
-            (0.0, "0%", "0 / 5,000", "#fbbf24", "Step Goal"),
-            (0.0, "--", f"0 / {self.profile.get('sleep_goal', 7.5)} hrs", "#34d399", "Sleep Goal"),
-            (0.0, "--", "No logs today", "#a855f7", "Symptom Tracking"),
+            (0.0, "--", "Awaiting Sync", "#B8A1F5", "Data Sync Goal"),
+            (0.0, "0%", "0 / 5,000", "#F2C078", "Step Goal"),
+            (0.0, "--", f"0 / {self.profile.get('sleep_goal', 7.5)} hrs", "#6DD6A0", "Sleep Goal"),
+            (0.0, "--", "No logs today", "#9675DC", "Symptom Tracking"),
         ]
         for pct, title, sub, col, header in goals:
             gc = QFrame()
-            gc.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+            gc.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
             gv = QVBoxLayout(gc)
             gv.setSpacing(8)
             gh = QLabel(header)
-            gh.setStyleSheet("color:#f8fafc;font-size:12px;font-weight:700;")
+            gh.setStyleSheet("color:#F2EDF8;font-size:12px;font-weight:700;")
             gh.setAlignment(Qt.AlignmentFlag.AlignCenter)
             gv.addWidget(gh)
             donut = RingProgressWidget(percent=pct, title=title, subtitle="", start_color=col, end_color=col, ring_width=10, diameter=100)
@@ -3731,7 +4032,7 @@ class PatientWindow(QMainWindow):
 
         goals_btn_row = QHBoxLayout()
         b_edit_goals = QPushButton("✏️  Edit Daily Wellness Targets")
-        b_edit_goals.setStyleSheet("background:#4f46e5;color:white;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_edit_goals.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_edit_goals.clicked.connect(self._edit_patient_details_dialog)
         goals_btn_row.addWidget(b_edit_goals)
         goals_btn_row.addStretch()
@@ -3745,22 +4046,22 @@ class PatientWindow(QMainWindow):
         )
         btn_row = QHBoxLayout()
         b1 = QPushButton("📄  Generate Patient PDF Report")
-        b1.setStyleSheet("background:#ec4899;color:white;border-radius:8px;padding:10px 16px;font-weight:700;")
+        b1.setStyleSheet("background:#9675DC;color:#0D0B14;border-radius:8px;padding:10px 16px;font-weight:700;")
         b1.clicked.connect(self._export_patient_pdf)
         btn_row.addWidget(b1)
 
         b2 = QPushButton("🩺  Doctor Clinical Report")
-        b2.setStyleSheet("background:#047857;color:white;border-radius:8px;padding:10px 16px;font-weight:700;")
+        b2.setStyleSheet("background:#6DD6A0;color:#0D0B14;border-radius:8px;padding:10px 16px;font-weight:700;")
         b2.clicked.connect(self._export_doctor_analysis)
         btn_row.addWidget(b2)
 
         b3 = QPushButton("🌐  Export HL7 FHIR R4 Bundle")
-        b3.setStyleSheet("background:#3b82f6;color:white;border-radius:8px;padding:10px 16px;font-weight:700;")
+        b3.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:10px 16px;font-weight:700;")
         b3.clicked.connect(self._export_fhir)
         btn_row.addWidget(b3)
 
         b4 = QPushButton("📊  Export CSV Observations")
-        b4.setStyleSheet("background:#0369a1;color:white;border-radius:8px;padding:10px 16px;font-weight:700;")
+        b4.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:10px 16px;font-weight:700;")
         b4.clicked.connect(self._export_csv_data)
         btn_row.addWidget(b4)
         btn_row.addStretch()
@@ -3772,46 +4073,46 @@ class PatientWindow(QMainWindow):
 
         # Visual Parameter Trends & Risk Trajectory Graphs Card
         chart_card = QFrame()
-        chart_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        chart_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         cc_v = QVBoxLayout(chart_card)
         cc_v.setSpacing(10)
 
         cc_head = QHBoxLayout()
         cc_t = QLabel("📈  CLINICAL PARAMETER TRENDS & MULTI-DOMAIN RISK PROGRESSION")
-        cc_t.setStyleSheet("color:#38bdf8;font-size:13px;font-weight:800;")
+        cc_t.setStyleSheet("color:#B8A1F5;font-size:13px;font-weight:800;")
         cc_head.addWidget(cc_t)
         cc_head.addStretch()
 
         b_refresh_c = QPushButton("🔄  Regenerate Report Graphs")
-        b_refresh_c.setStyleSheet("background:#1e293b;color:#38bdf8;border:1px solid #0284c7;border-radius:6px;padding:6px 12px;font-size:10px;font-weight:700;")
+        b_refresh_c.setStyleSheet("background:#282039;color:#B8A1F5;border:1px solid #B8A1F5;border-radius:6px;padding:6px 12px;font-size:10px;font-weight:700;")
         b_refresh_c.clicked.connect(self._refresh_report_charts)
         cc_head.addWidget(b_refresh_c)
         cc_v.addLayout(cc_head)
 
         cc_desc = QLabel("High-resolution vector charts showing how each physiological parameter is operating within normative population bands, followed by multi-domain complication risk evolution and the 90-day remission healing curve.")
-        cc_desc.setStyleSheet("color:#94a3b8;font-size:10px;")
+        cc_desc.setStyleSheet("color:#A49BB8;font-size:10px;")
         cc_desc.setWordWrap(True)
         cc_v.addWidget(cc_desc)
 
         # 1. Parameter Trends Graph Viewer
         l_p1 = QLabel("1. Continuous Physiological Parameter Telemetry Trends (HR, HRV, Skin Temp, GSR & SpO2)")
-        l_p1.setStyleSheet("color:#cbd5e1;font-size:11px;font-weight:700;margin-top:6px;")
+        l_p1.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;margin-top:6px;")
         cc_v.addWidget(l_p1)
 
         self.report_chart_vitals_lbl = QLabel("Rendering body parameters telemetry trends...")
         self.report_chart_vitals_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.report_chart_vitals_lbl.setStyleSheet("background:#080c16;border:1px solid #1e293b;border-radius:10px;padding:8px;")
+        self.report_chart_vitals_lbl.setStyleSheet("background:#0D0B14;border:1px solid #30283F;border-radius:10px;padding:8px;")
         self.report_chart_vitals_lbl.setMinimumHeight(240)
         cc_v.addWidget(self.report_chart_vitals_lbl)
 
         # 2. Risk Progression & Remission Trajectory Graph Viewer
         l_p2 = QLabel("2. Multi-Domain Complication Risk Progress & 90-Day Remission Healing Curve")
-        l_p2.setStyleSheet("color:#cbd5e1;font-size:11px;font-weight:700;margin-top:10px;")
+        l_p2.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;margin-top:10px;")
         cc_v.addWidget(l_p2)
 
         self.report_chart_risk_lbl = QLabel("Rendering multi-domain risk evolution and remission trajectory...")
         self.report_chart_risk_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.report_chart_risk_lbl.setStyleSheet("background:#080c16;border:1px solid #1e293b;border-radius:10px;padding:8px;")
+        self.report_chart_risk_lbl.setStyleSheet("background:#0D0B14;border:1px solid #30283F;border-radius:10px;padding:8px;")
         self.report_chart_risk_lbl.setMinimumHeight(240)
         cc_v.addWidget(self.report_chart_risk_lbl)
 
@@ -3819,13 +4120,13 @@ class PatientWindow(QMainWindow):
 
         # Text Summary Section Header
         t_hdr = QLabel("📝  CLINICAL SUMMARY & FORMAL REPORT TEXT")
-        t_hdr.setStyleSheet("color:#f8fafc;font-size:12px;font-weight:700;margin-top:8px;")
+        t_hdr.setStyleSheet("color:#F2EDF8;font-size:12px;font-weight:700;margin-top:8px;")
         v.addWidget(t_hdr)
 
         self.report_display = QTextEdit()
         self.report_display.setReadOnly(True)
         self.report_display.setMinimumHeight(240)
-        self.report_display.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;font-family:monospace;padding:14px;font-size:11px;")
+        self.report_display.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;font-family:monospace;padding:14px;font-size:11px;")
         v.addWidget(self.report_display)
         self._refresh_report_text()
         return w
@@ -3837,21 +4138,21 @@ class PatientWindow(QMainWindow):
         )
 
         c = QFrame()
-        c.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        c.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         cv = QVBoxLayout(c)
         cv.setSpacing(10)
 
         ct = QLabel("🔗  Secure Telemetry Link Generator")
-        ct.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        ct.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         cv.addWidget(ct)
 
         cd = QLabel("Generate an encrypted offline access token that allows your healthcare provider to review your longitudinal trends directly in the Doctor Workstation.")
-        cd.setStyleSheet("color:#94a3b8;font-size:11px;line-height:1.4;")
+        cd.setStyleSheet("color:#A49BB8;font-size:11px;line-height:1.4;")
         cd.setWordWrap(True)
         cv.addWidget(cd)
 
         b = QPushButton("🔗  Generate Secure Doctor Token Link")
-        b.setStyleSheet("background:#4f46e5;color:white;border-radius:8px;padding:10px 20px;font-weight:700;")
+        b.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:10px 20px;font-weight:700;")
         b.clicked.connect(self._generate_doctor_share_link)
         cv.addWidget(b)
         v.addWidget(c)
@@ -3864,7 +4165,7 @@ class PatientWindow(QMainWindow):
         )
 
         c = QFrame()
-        c.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        c.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         cv = QVBoxLayout(c)
         cv.setSpacing(10)
 
@@ -3875,22 +4176,22 @@ class PatientWindow(QMainWindow):
         ]
         for name, doc, dist, spec, rating in clinics:
             cb = QFrame()
-            cb.setStyleSheet("background:#111927;border-radius:8px;padding:10px;")
+            cb.setStyleSheet("background:#151220;border-radius:8px;padding:10px;")
             ch = QVBoxLayout(cb)
             ch.setSpacing(4)
-            cn = QLabel(f"<b>{name}</b>  <span style='color:#fbbf24;'>{rating}</span>")
-            cn.setStyleSheet("color:#f8fafc;font-size:12px;")
+            cn = QLabel(f"<b>{name}</b>  <span style='color:#F2C078;'>{rating}</span>")
+            cn.setStyleSheet("color:#F2EDF8;font-size:12px;")
             ch.addWidget(cn)
             cd = QLabel(f"👨‍⚕️ {doc}  |  📍 {dist}")
-            cd.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:600;")
+            cd.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:600;")
             ch.addWidget(cd)
             cs = QLabel(spec)
-            cs.setStyleSheet("color:#94a3b8;font-size:10px;")
+            cs.setStyleSheet("color:#A49BB8;font-size:10px;")
             ch.addWidget(cs)
 
             b_book = QPushButton("📞 Contact / Book Consultation")
             b_book.setCursor(Qt.CursorShape.PointingHandCursor)
-            b_book.setStyleSheet("background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:700;margin-top:4px;")
+            b_book.setStyleSheet("background:#282039;color:#B8A1F5;border:1px solid #30283F;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:700;margin-top:4px;")
             b_book.clicked.connect(lambda _, n=name, d=doc: QMessageBox.information(
                 self, "Specialist Consultation",
                 f"Directory Consultation Booking:\n\nClinic: {n}\nSpecialist: {d}\n\nClinic Contact: +91 (011) 2659-8200\nHours: Mon-Sat, 09:00 - 17:00 IST\nAddress: Sector 14 Diagnostic Hub\n\nYour clinical dossier export is ready to share."
@@ -3907,14 +4208,14 @@ class PatientWindow(QMainWindow):
         )
 
         c = QFrame()
-        c.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        c.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         cv = QVBoxLayout(c)
         cv.setSpacing(10)
 
         top_c = QHBoxLayout()
         b_new = QPushButton("＋ Start New Discussion")
         b_new.setCursor(Qt.CursorShape.PointingHandCursor)
-        b_new.setStyleSheet("background:#ec4899;color:white;border-radius:6px;padding:6px 14px;font-size:11px;font-weight:700;")
+        b_new.setStyleSheet("background:#9675DC;color:#0D0B14;border-radius:6px;padding:6px 14px;font-size:11px;font-weight:700;")
         b_new.clicked.connect(lambda: QMessageBox.information(
             self, "New Discussion Topic",
             "Start Community Topic:\n\nYour offline draft has been saved. In science exhibition mode, local community posts are saved in the local cohort journal."
@@ -3924,29 +4225,29 @@ class PatientWindow(QMainWindow):
         cv.addLayout(top_c)
 
         topics = [
-            ("💬 Managing energy levels and cravings during luteal phase", "34 replies • Last reply 20m ago", "#ec4899", "Nutrition & Cycle"),
-            ("💬 Inositol 40:1 vs Metformin: Personal experiences and tolerance", "58 replies • Last reply 1h ago", "#38bdf8", "Supplements"),
-            ("💬 Tracking continuous skin temperature for ovulation confirmation", "19 replies • Last reply 3h ago", "#fbbf24", "Wearables"),
-            ("💬 Low-GI breakfast ideas that don't cause midday energy crashes", "42 replies • Last reply 4h ago", "#34d399", "Recipes"),
+            ("💬 Managing energy levels and cravings during luteal phase", "34 replies • Last reply 20m ago", "#9675DC", "Nutrition & Cycle"),
+            ("💬 Inositol 40:1 vs Metformin: Personal experiences and tolerance", "58 replies • Last reply 1h ago", "#B8A1F5", "Supplements"),
+            ("💬 Tracking continuous skin temperature for ovulation confirmation", "19 replies • Last reply 3h ago", "#F2C078", "Wearables"),
+            ("💬 Low-GI breakfast ideas that don't cause midday energy crashes", "42 replies • Last reply 4h ago", "#6DD6A0", "Recipes"),
         ]
         for title, stats, col, tag in topics:
             tb = QFrame()
-            tb.setStyleSheet("background:#111927;border-radius:8px;padding:10px;")
+            tb.setStyleSheet("background:#151220;border-radius:8px;padding:10px;")
             th = QVBoxLayout(tb)
             th.setSpacing(3)
             tag_lbl = QLabel(f"● {tag}")
             tag_lbl.setStyleSheet(f"color:{col};font-size:9px;font-weight:700;")
             th.addWidget(tag_lbl)
             tt = QLabel(f"<b>{title}</b>")
-            tt.setStyleSheet("color:#f8fafc;font-size:11px;")
+            tt.setStyleSheet("color:#F2EDF8;font-size:11px;")
             th.addWidget(tt)
             ts = QLabel(stats)
-            ts.setStyleSheet("color:#64748b;font-size:9px;")
+            ts.setStyleSheet("color:#A49BB8;font-size:9px;")
             th.addWidget(ts)
 
             b_view = QPushButton("💬 Read Discussion & Reply")
             b_view.setCursor(Qt.CursorShape.PointingHandCursor)
-            b_view.setStyleSheet("background:#1e293b;color:#94a3b8;border:1px solid #334155;border-radius:5px;padding:3px 8px;font-size:10px;font-weight:600;")
+            b_view.setStyleSheet("background:#282039;color:#A49BB8;border:1px solid #30283F;border-radius:5px;padding:3px 8px;font-size:10px;font-weight:600;")
             b_view.clicked.connect(lambda _, t=title: QMessageBox.information(
                 self, "Peer Community Thread",
                 f"Topic: {t}\n\nRecent community insights emphasize dietary consistency, morning daylight exposure, and tracking nocturnal HRV recovery to anticipate cycle shifts."
@@ -3963,7 +4264,7 @@ class PatientWindow(QMainWindow):
         )
 
         c = QFrame()
-        c.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        c.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         cv = QVBoxLayout(c)
         cv.setSpacing(10)
 
@@ -3975,22 +4276,22 @@ class PatientWindow(QMainWindow):
         ]
         for title, author, meta in articles:
             ab = QFrame()
-            ab.setStyleSheet("background:#111927;border-radius:8px;padding:10px;")
+            ab.setStyleSheet("background:#151220;border-radius:8px;padding:10px;")
             ah = QVBoxLayout(ab)
             ah.setSpacing(3)
             at2 = QLabel(f"<b>{title}</b>")
-            at2.setStyleSheet("color:#f8fafc;font-size:11px;")
+            at2.setStyleSheet("color:#F2EDF8;font-size:11px;")
             ah.addWidget(at2)
             aa = QLabel(author)
-            aa.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:600;")
+            aa.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:600;")
             ah.addWidget(aa)
             am = QLabel(meta)
-            am.setStyleSheet("color:#64748b;font-size:9px;")
+            am.setStyleSheet("color:#A49BB8;font-size:9px;")
             ah.addWidget(am)
 
             b_read = QPushButton("📖 Read Clinical Summary")
             b_read.setCursor(Qt.CursorShape.PointingHandCursor)
-            b_read.setStyleSheet("background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:3px 8px;font-size:10px;font-weight:600;")
+            b_read.setStyleSheet("background:#282039;color:#B8A1F5;border:1px solid #30283F;border-radius:5px;padding:3px 8px;font-size:10px;font-weight:600;")
             b_read.clicked.connect(lambda _, t=title, a=author: QMessageBox.information(
                 self, "Medical Research Summary",
                 f"{t}\nSource: {a}\n\nKey Consensus Takeaway:\n• Diagnosis requires Rotterdam context (2 of 3 features with exclusions).\n• Non-invasive digital phenotyping using nocturnal HRV, basal temp, and lifestyle metrics supports early identification.\n• First-line management begins with lifestyle chronotherapy, sleep architecture stabilization, and insulin sensitization."
@@ -4007,7 +4308,7 @@ class PatientWindow(QMainWindow):
         )
 
         c = QFrame()
-        c.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        c.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         cv = QVBoxLayout(c)
         cv.setSpacing(10)
 
@@ -4019,28 +4320,28 @@ class PatientWindow(QMainWindow):
         ]
         for name, dt_str, desc, badge in events:
             eb = QFrame()
-            eb.setStyleSheet("background:#111927;border-radius:8px;padding:10px;")
+            eb.setStyleSheet("background:#151220;border-radius:8px;padding:10px;")
             ev = QVBoxLayout(eb)
             ev.setSpacing(3)
             eh = QHBoxLayout()
             en = QLabel(f"<b>{name}</b>")
-            en.setStyleSheet("color:#f8fafc;font-size:11px;")
+            en.setStyleSheet("color:#F2EDF8;font-size:11px;")
             eh.addWidget(en)
             eh.addStretch()
             ebdg = QLabel(badge)
-            ebdg.setStyleSheet("background:#4f46e533;color:#818cf8;border-radius:4px;padding:2px 6px;font-size:9px;font-weight:700;")
+            ebdg.setStyleSheet("background:rgba(184, 161, 245, 51);color:#B8A1F5;border-radius:4px;padding:2px 6px;font-size:9px;font-weight:700;")
             eh.addWidget(ebdg)
             ev.addLayout(eh)
             ed = QLabel(f"📅 {dt_str}")
-            ed.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:600;")
+            ed.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:600;")
             ev.addWidget(ed)
             edesc = QLabel(desc)
-            edesc.setStyleSheet("color:#94a3b8;font-size:10px;")
+            edesc.setStyleSheet("color:#A49BB8;font-size:10px;")
             ev.addWidget(edesc)
 
             b_reg = QPushButton("🎟 Register / Add to Calendar")
             b_reg.setCursor(Qt.CursorShape.PointingHandCursor)
-            b_reg.setStyleSheet("background:#4f46e5;color:white;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:700;margin-top:4px;")
+            b_reg.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:700;margin-top:4px;")
             b_reg.clicked.connect(lambda _, n=name, dt=dt_str: QMessageBox.information(
                 self, "Event Registration",
                 f"Registration Confirmed!\n\nEvent: {n}\nDate & Time: {dt}\n\nCalendar reminder added to your personal workstation."
@@ -4057,37 +4358,37 @@ class PatientWindow(QMainWindow):
         )
 
         c = QFrame()
-        c.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:20px;")
+        c.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:20px;")
         cv = QVBoxLayout(c)
         cv.setSpacing(18)
 
         # Section 1: Identity & Demographics
         sec1_title = QLabel("👤  Patient Identity & Demographics")
-        sec1_title.setStyleSheet("color:#38bdf8;font-size:13px;font-weight:800;border-bottom:1px solid #1e293b;padding-bottom:6px;")
+        sec1_title.setStyleSheet("color:#B8A1F5;font-size:13px;font-weight:800;border-bottom:1px solid #30283F;padding-bottom:6px;")
         cv.addWidget(sec1_title)
 
         f1 = QFormLayout()
         f1.setSpacing(10)
         self.p_alias = QLineEdit(self.patient_name)
-        self.p_alias.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_alias.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f1.addRow("Display Name / Alias:", self.p_alias)
 
         self.p_age = QSpinBox()
         self.p_age.setRange(12, 95)
         self.p_age.setValue(int(self.profile.get("age_years") or 22))
-        self.p_age.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_age.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f1.addRow("Age (Years):", self.p_age)
 
         self.p_sex = QComboBox()
         self.p_sex.addItems(["Female", "Other / Non-binary"])
         self.p_sex.setCurrentText(str(self.profile.get("sex") or "Female"))
-        self.p_sex.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_sex.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f1.addRow("Biological Sex:", self.p_sex)
         cv.addLayout(f1)
 
         # Section 2: Anthropometrics & Clinical Biomarkers
         sec2_title = QLabel("🩺  Anthropometrics & Clinical Biomarkers")
-        sec2_title.setStyleSheet("color:#34d399;font-size:13px;font-weight:800;border-bottom:1px solid #1e293b;padding-bottom:6px;margin-top:8px;")
+        sec2_title.setStyleSheet("color:#6DD6A0;font-size:13px;font-weight:800;border-bottom:1px solid #30283F;padding-bottom:6px;margin-top:8px;")
         cv.addWidget(sec2_title)
 
         f2 = QFormLayout()
@@ -4096,13 +4397,13 @@ class PatientWindow(QMainWindow):
         self.p_height = QDoubleSpinBox()
         self.p_height.setRange(100.0, 220.0)
         self.p_height.setValue(float(self.profile.get("height_cm") or 165.0))
-        self.p_height.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_height.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f2.addRow("Height (cm):", self.p_height)
 
         self.p_weight = QDoubleSpinBox()
         self.p_weight.setRange(30.0, 250.0)
         self.p_weight.setValue(float(self.profile.get("weight_kg") or 64.0))
-        self.p_weight.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_weight.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f2.addRow("Weight (kg):", self.p_weight)
 
         # Live BMI display + spinbox
@@ -4110,7 +4411,7 @@ class PatientWindow(QMainWindow):
         self.p_bmi = QDoubleSpinBox()
         self.p_bmi.setRange(10.0, 60.0)
         self.p_bmi.setValue(float(self.profile.get("bmi") or 23.5))
-        self.p_bmi.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_bmi.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         bmi_row.addWidget(self.p_bmi, 1)
 
         self.p_bmi_calc_lbl = QLabel()
@@ -4122,7 +4423,7 @@ class PatientWindow(QMainWindow):
                 b = w_k / (h_m * h_m)
                 self.p_bmi.setValue(round(b, 2))
                 cat = "Normal weight" if 18.5 <= b < 25 else "Underweight" if b < 18.5 else "Overweight" if b < 30 else "Obese"
-                col = "#34d399" if 18.5 <= b < 25 else "#38bdf8" if b < 18.5 else "#fbbf24" if b < 30 else "#ef4444"
+                col = "#6DD6A0" if 18.5 <= b < 25 else "#B8A1F5" if b < 18.5 else "#F2C078" if b < 30 else "#EF737F"
                 self.p_bmi_calc_lbl.setText(f"<span style='color:{col};'>Auto: {b:.1f} kg/m² ({cat})</span>")
         self.p_height.valueChanged.connect(recalc_pref_bmi)
         self.p_weight.valueChanged.connect(recalc_pref_bmi)
@@ -4134,9 +4435,9 @@ class PatientWindow(QMainWindow):
         self.p_waist = QDoubleSpinBox()
         self.p_waist.setRange(40.0, 160.0)
         self.p_waist.setValue(float(self.profile.get("waist_cm") or 76.0))
-        self.p_waist.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_waist.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         waist_hint = QLabel("📏 Enter in centimeters (cm). Conversion: 26 in = 66 cm • 28 in = 71 cm • 30 in = 76 cm")
-        waist_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        waist_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         waist_box.addWidget(self.p_waist)
         waist_box.addWidget(waist_hint)
         f2.addRow("Waist Circumference (cm):", waist_box)
@@ -4146,17 +4447,17 @@ class PatientWindow(QMainWindow):
         self.p_sbp = QSpinBox()
         self.p_sbp.setRange(70, 220)
         self.p_sbp.setValue(int(self.profile.get("systolic_bp") or 118))
-        self.p_sbp.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_sbp.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         bp_row.addWidget(self.p_sbp)
         bp_row.addWidget(QLabel("/"))
         self.p_dbp = QSpinBox()
         self.p_dbp.setRange(40, 140)
         self.p_dbp.setValue(int(self.profile.get("diastolic_bp") or 76))
-        self.p_dbp.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_dbp.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         bp_row.addWidget(self.p_dbp)
         bp_row.addWidget(QLabel("mmHg"))
         bp_hint = QLabel("💓 Normal resting: 110–120 (Systolic / top) over 70–80 (Diastolic / bottom) mmHg")
-        bp_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        bp_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         bp_box.addLayout(bp_row)
         bp_box.addWidget(bp_hint)
         f2.addRow("Resting Blood Pressure:", bp_box)
@@ -4165,9 +4466,9 @@ class PatientWindow(QMainWindow):
         self.p_glucose = QDoubleSpinBox()
         self.p_glucose.setRange(50.0, 350.0)
         self.p_glucose.setValue(float(self.profile.get("glucose_mg_dl") or 92.0))
-        self.p_glucose.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_glucose.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         glu_hint = QLabel("🩸 Normal morning fasting sugar: 70 to 99 mg/dL")
-        glu_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        glu_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         glu_box.addWidget(self.p_glucose)
         glu_box.addWidget(glu_hint)
         f2.addRow("Fasting Glucose (mg/dL):", glu_box)
@@ -4177,9 +4478,9 @@ class PatientWindow(QMainWindow):
         self.p_pcod.addItems(["Confirmed PCOS Diagnosis", "Suspected PCOS / Symptoms Present", "No Diagnosis / Healthy Control"])
         has_p = self.profile.get("has_pcod")
         self.p_pcod.setCurrentIndex(0 if has_p is True else 2 if has_p is False else 1)
-        self.p_pcod.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_pcod.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         pcod_hint = QLabel("🏥 Select 'No Diagnosis / Healthy Control' if the patient does not have PCOS/PCOD")
-        pcod_hint.setStyleSheet("color:#34d399;font-size:11px;font-weight:600;")
+        pcod_hint.setStyleSheet("color:#6DD6A0;font-size:11px;font-weight:600;")
         pcod_box.addWidget(self.p_pcod)
         pcod_box.addWidget(pcod_hint)
         f2.addRow("Clinical PCOS Status:", pcod_box)
@@ -4187,11 +4488,11 @@ class PatientWindow(QMainWindow):
 
         # Section 3: Menstrual Cycle Parameters
         sec3_title = QLabel("🩸  Menstrual Cycle Parameters")
-        sec3_title.setStyleSheet("color:#ec4899;font-size:13px;font-weight:800;border-bottom:1px solid #1e293b;padding-bottom:6px;margin-top:8px;")
+        sec3_title.setStyleSheet("color:#9675DC;font-size:13px;font-weight:800;border-bottom:1px solid #30283F;padding-bottom:6px;margin-top:8px;")
         cv.addWidget(sec3_title)
 
         cycle_guide_banner = QFrame()
-        cycle_guide_banner.setStyleSheet("background:#ec489915;border:1px solid #ec489944;border-radius:8px;padding:8px;")
+        cycle_guide_banner.setStyleSheet("background:rgba(150, 117, 220, 21);border:1px solid rgba(184, 161, 245, 68);border-radius:8px;padding:8px;")
         cgb_layout = QVBoxLayout(cycle_guide_banner)
         cgb_layout.setContentsMargins(10, 8, 10, 8)
         cgb_text = QLabel(
@@ -4199,7 +4500,7 @@ class PatientWindow(QMainWindow):
             "• <b>Cycle Length:</b> Days from <b>Day 1 of one period</b> until <b>Day 1 of the NEXT period</b> (typically 28 days, normal 21–35d). <i>⚠️ Do NOT enter your period bleeding days here!</i><br>"
             "• <b>Period Duration:</b> How many days the actual bleeding lasts (typically 4 to 6 days)."
         )
-        cgb_text.setStyleSheet("color:#f472b6;font-size:11px;line-height:1.4;")
+        cgb_text.setStyleSheet("color:#9675DC;font-size:11px;line-height:1.4;")
         cgb_layout.addWidget(cgb_text)
         cv.addWidget(cycle_guide_banner)
 
@@ -4210,9 +4511,9 @@ class PatientWindow(QMainWindow):
         self.p_cycle_day = QSpinBox()
         self.p_cycle_day.setRange(1, 90)
         self.p_cycle_day.setValue(self.current_cycle_day)
-        self.p_cycle_day.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_cycle_day.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         cday_hint = QLabel("📅 Days elapsed since Day 1 of your most recent period.")
-        cday_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        cday_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         cday_box.addWidget(self.p_cycle_day)
         cday_box.addWidget(cday_hint)
         f3.addRow("Current Cycle Day:", cday_box)
@@ -4221,9 +4522,9 @@ class PatientWindow(QMainWindow):
         self.p_cycle = QSpinBox()
         self.p_cycle.setRange(20, 60)
         self.p_cycle.setValue(self.cycle_length)
-        self.p_cycle.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_cycle.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         cycle_len_hint = QLabel("🗓️ Full gap from period start to next period start (Standard: 28 days). NOT bleeding days.")
-        cycle_len_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        cycle_len_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         cycle_len_box.addWidget(self.p_cycle)
         cycle_len_box.addWidget(cycle_len_hint)
         f3.addRow("Typical Cycle Length (Days):", cycle_len_box)
@@ -4232,9 +4533,9 @@ class PatientWindow(QMainWindow):
         self.p_period_duration = QSpinBox()
         self.p_period_duration.setRange(2, 12)
         self.p_period_duration.setValue(self.period_duration)
-        self.p_period_duration.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_period_duration.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         dur_hint = QLabel("🩸 How many days your menstrual bleeding lasts (Usually 4 to 6 days).")
-        dur_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        dur_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         dur_box.addWidget(self.p_period_duration)
         dur_box.addWidget(dur_hint)
         f3.addRow("Average Period Duration (Days):", dur_box)
@@ -4243,9 +4544,9 @@ class PatientWindow(QMainWindow):
         self.p_irregular = QComboBox()
         self.p_irregular.addItems(["Regular (21-35 days)", "Irregular / Variable (PCOS)", "Oligomenorrhea (>35 days)", "Amenorrhea (>90 days)"])
         self.p_irregular.setCurrentIndex(1 if self.cycle_irregular is True else 0)
-        self.p_irregular.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_irregular.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         cirr_hint = QLabel("Select 'Regular' if periods arrive predictably every month.")
-        cirr_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        cirr_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         cirr_box.addWidget(self.p_irregular)
         cirr_box.addWidget(cirr_hint)
         f3.addRow("Cycle Pattern / Regularity:", cirr_box)
@@ -4253,7 +4554,7 @@ class PatientWindow(QMainWindow):
 
         # Section 4: Daily Goals & Lifestyle Targets
         sec4_title = QLabel("🎯  Lifestyle Targets & Health Goals")
-        sec4_title.setStyleSheet("color:#fbbf24;font-size:13px;font-weight:800;border-bottom:1px solid #1e293b;padding-bottom:6px;margin-top:8px;")
+        sec4_title.setStyleSheet("color:#F2C078;font-size:13px;font-weight:800;border-bottom:1px solid #30283F;padding-bottom:6px;margin-top:8px;")
         cv.addWidget(sec4_title)
 
         f4 = QFormLayout()
@@ -4263,14 +4564,14 @@ class PatientWindow(QMainWindow):
         self.p_step_goal.setRange(2000, 30000)
         self.p_step_goal.setSingleStep(500)
         self.p_step_goal.setValue(int(self.profile.get("step_goal") or 5000))
-        self.p_step_goal.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_step_goal.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f4.addRow("Daily Step Target:", self.p_step_goal)
 
         self.p_sleep_goal = QDoubleSpinBox()
         self.p_sleep_goal.setRange(4.0, 12.0)
         self.p_sleep_goal.setSingleStep(0.5)
         self.p_sleep_goal.setValue(float(self.profile.get("sleep_goal") or 7.5))
-        self.p_sleep_goal.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_sleep_goal.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f4.addRow("Target Sleep Duration (Hours):", self.p_sleep_goal)
 
         self.p_actual_sleep = QDoubleSpinBox()
@@ -4278,14 +4579,14 @@ class PatientWindow(QMainWindow):
         self.p_actual_sleep.setSingleStep(0.5)
         self.p_actual_sleep.setSpecialValueText("Awaiting device / Not logged")
         self.p_actual_sleep.setValue(float(self.profile.get("actual_sleep_duration_h") or self.profile.get("last_night_sleep_h") or 0.0))
-        self.p_actual_sleep.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_actual_sleep.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f4.addRow("Actual Recorded Sleep (Hours):", self.p_actual_sleep)
 
         self.p_water_goal = QDoubleSpinBox()
         self.p_water_goal.setRange(1.0, 6.0)
         self.p_water_goal.setSingleStep(0.25)
         self.p_water_goal.setValue(float(self.profile.get("water_goal") or 2.5))
-        self.p_water_goal.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_water_goal.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f4.addRow("Daily Hydration Target (Liters):", self.p_water_goal)
 
         self.p_primary_goal = QComboBox()
@@ -4297,7 +4598,7 @@ class PatientWindow(QMainWindow):
             "Fertility Tracking & Conception"
         ])
         self.p_primary_goal.setCurrentText(str(self.profile.get("primary_goal") or "Cycle Regularity & Ovulation"))
-        self.p_primary_goal.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        self.p_primary_goal.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f4.addRow("Primary Health Objective:", self.p_primary_goal)
         cv.addLayout(f4)
 
@@ -4305,13 +4606,13 @@ class PatientWindow(QMainWindow):
         btn_row = QHBoxLayout()
         b_save = QPushButton("💾  Save All Profile Changes")
         b_save.setCursor(Qt.CursorShape.PointingHandCursor)
-        b_save.setStyleSheet("background:#4f46e5;color:white;border-radius:8px;padding:12px 24px;font-weight:700;font-size:12px;")
+        b_save.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:12px 24px;font-weight:700;font-size:12px;")
         b_save.clicked.connect(self._save_profile_settings)
         btn_row.addWidget(b_save)
 
         b_reload = QPushButton("🔄  Reload Profile")
         b_reload.setCursor(Qt.CursorShape.PointingHandCursor)
-        b_reload.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:12px 20px;font-weight:600;font-size:12px;")
+        b_reload.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:8px;padding:12px 20px;font-weight:600;font-size:12px;")
         b_reload.clicked.connect(self._reload_profile_inputs)
         btn_row.addWidget(b_reload)
         btn_row.addStretch()
@@ -4327,18 +4628,18 @@ class PatientWindow(QMainWindow):
         )
 
         c = QFrame()
-        c.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        c.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         cv = QVBoxLayout(c)
         cv.setSpacing(10)
 
         dt = QLabel("⚙️  Sensor Channel Hardware Mapping")
-        dt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        dt.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         cv.addWidget(dt)
 
         diag_tbl = QTableWidget(5, 5)
         diag_tbl.setHorizontalHeaderLabels(["Sensor Modality", "Bus / Pin", "Address", "Sample Rate", "Health"])
         diag_tbl.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        diag_tbl.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;")
+        diag_tbl.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;")
         diag_tbl.setMaximumHeight(180)
 
         diag_rows = [
@@ -4352,23 +4653,23 @@ class PatientWindow(QMainWindow):
             for j, val in enumerate(row):
                 item = QTableWidgetItem(val)
                 if j == 4:
-                    item.setForeground(QColor("#34d399"))
+                    item.setForeground(QColor("#6DD6A0"))
                 diag_tbl.setItem(i, j, item)
         cv.addWidget(diag_tbl)
 
         btn_box = QHBoxLayout()
         b_test = QPushButton("🔬  Run Sensor Diagnostics")
-        b_test.setStyleSheet("background:#4f46e5;color:white;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_test.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_test.clicked.connect(self._run_sensor_self_test)
         btn_box.addWidget(b_test)
 
         b_cal = QPushButton("⚡  Auto-Calibrate Sensors")
-        b_cal.setStyleSheet("background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_cal.setStyleSheet("background:#282039;color:#B8A1F5;border:1px solid #30283F;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_cal.clicked.connect(self._auto_calibrate_wearable)
         btn_box.addWidget(b_cal)
 
         b_rec = QPushButton("🔄  Reconnect Sensor Bus")
-        b_rec.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_rec.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_rec.clicked.connect(self._reconnect_wearable)
         btn_box.addWidget(b_rec)
         btn_box.addStretch()
@@ -4383,12 +4684,12 @@ class PatientWindow(QMainWindow):
         )
 
         c = QFrame()
-        c.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        c.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         cv = QVBoxLayout(c)
         cv.setSpacing(12)
 
         pt = QLabel("🔒  Offline-First Privacy Architecture Guarantees")
-        pt.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        pt.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         cv.addWidget(pt)
 
         points = [
@@ -4399,31 +4700,31 @@ class PatientWindow(QMainWindow):
         ]
         for title, desc in points:
             pb = QFrame()
-            pb.setStyleSheet("background:#111927;border-radius:8px;padding:10px;")
+            pb.setStyleSheet("background:#151220;border-radius:8px;padding:10px;")
             pv = QVBoxLayout(pb)
             pv.setSpacing(3)
             p_tit = QLabel(f"<b>{title}</b>")
-            p_tit.setStyleSheet("color:#38bdf8;font-size:11px;")
+            p_tit.setStyleSheet("color:#B8A1F5;font-size:11px;")
             pv.addWidget(p_tit)
             p_desc = QLabel(desc)
-            p_desc.setStyleSheet("color:#cbd5e1;font-size:10px;line-height:1.4;")
+            p_desc.setStyleSheet("color:#F2EDF8;font-size:10px;line-height:1.4;")
             p_desc.setWordWrap(True)
             pv.addWidget(p_desc)
             cv.addWidget(pb)
 
         priv_box = QHBoxLayout()
         b_verify = QPushButton("🛡  Verify Local DB Integrity")
-        b_verify.setStyleSheet("background:#047857;color:white;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_verify.setStyleSheet("background:#6DD6A0;color:#0D0B14;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_verify.clicked.connect(self._verify_database_integrity)
         priv_box.addWidget(b_verify)
 
         b_export = QPushButton("🌐  Export HL7 FHIR Bundle")
-        b_export.setStyleSheet("background:#3b82f6;color:white;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_export.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_export.clicked.connect(self._export_fhir)
         priv_box.addWidget(b_export)
 
         b_purge = QPushButton("🧹  Purge Cache")
-        b_purge.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
+        b_purge.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:8px;padding:9px 18px;font-size:11px;font-weight:700;")
         b_purge.clicked.connect(lambda: QMessageBox.information(self, "Cache Cleared", "In-memory telemetry and UI rendering cache successfully purged. Local database records remain intact."))
         priv_box.addWidget(b_purge)
         priv_box.addStretch()
@@ -4438,15 +4739,15 @@ class PatientWindow(QMainWindow):
         )
 
         c = QFrame()
-        c.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:16px;")
+        c.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:16px;")
         cv = QVBoxLayout(c)
         cv.setSpacing(12)
 
         about_text = QLabel(
-            "<h2 style='color:#f8fafc;margin:0;'>ENDO-TWIN NEXUS V9.0</h2>"
-            "<p style='color:#38bdf8;font-weight:700;font-size:12px;'>Multimodal AI Digital Hormone Twin for Non-Invasive PCOS/PCOD Risk Screening & Longitudinal Monitoring</p>"
-            "<hr style='border:1px solid #1e293b;'/>"
-            "<p style='color:#cbd5e1;font-size:11px;line-height:1.6;'>"
+            "<h2 style='color:#F2EDF8;margin:0;'>ENDO-TWIN NEXUS V9.0</h2>"
+            "<p style='color:#B8A1F5;font-weight:700;font-size:12px;'>Multimodal AI Digital Hormone Twin for Non-Invasive PCOS/PCOD Risk Screening & Longitudinal Monitoring</p>"
+            "<hr style='border:1px solid #30283F;'/>"
+            "<p style='color:#F2EDF8;font-size:11px;line-height:1.6;'>"
             "<b>Core Concept:</b> Sense → Model → Predict → Personalize<br/>"
             "<b>Author / Developer:</b> Aviral Singh (Class 11 Student Researcher)<br/>"
             "<b>Technology Stack:</b> Python 3.10+, PySide6, PyQtGraph, NumPy, Scikit-Learn, SQLite, ESP32-S3 Firmware<br/>"
@@ -4454,9 +4755,9 @@ class PatientWindow(QMainWindow):
             "<b>Clinical Framework:</b> 2003 / 2023 International Evidence-Based PCOS Guidelines (Rotterdam Criteria Context)<br/>"
             "<b>ML Model Performance:</b> Multi-domain gradient boosted classifier trained on 541-patient clinical cohort (ROC-AUC: 0.9594)<br/>"
             "</p>"
-            "<div style='background:#111927;border-left:4px solid #f59e0b;padding:10px;border-radius:4px;'>"
-            "<b style='color:#fbbf24;font-size:11px;'>RESEARCH PROTOTYPE DISCLAIMER:</b><br/>"
-            "<span style='color:#94a3b8;font-size:10px;'>This application is an educational, research, and science exhibition innovation prototype. "
+            "<div style='background:#151220;border-left:4px solid #B8A1F5;padding:10px;border-radius:4px;'>"
+            "<b style='color:#F2C078;font-size:11px;'>RESEARCH PROTOTYPE DISCLAIMER:</b><br/>"
+            "<span style='color:#A49BB8;font-size:10px;'>This application is an educational, research, and science exhibition innovation prototype. "
             "It does NOT diagnose medical conditions and must not be used as a standalone diagnostic medical device. "
             "All clinical decisions must be confirmed by qualified healthcare professionals.</span>"
             "</div>"
@@ -4477,8 +4778,8 @@ class PatientWindow(QMainWindow):
         hero_card.setObjectName("card")
         hero_card.setStyleSheet("""
             QFrame#card {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1a0f30, stop:0.45 #111429, stop:1 #080f1d);
-                border: 1px solid #7c3aed;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #151220, stop:0.45 #151220, stop:1 #0D0B14);
+                border: 1px solid #B8A1F5;
                 border-radius: 16px;
             }
         """)
@@ -4488,7 +4789,7 @@ class PatientWindow(QMainWindow):
 
         top_h = QHBoxLayout()
         th_t = QLabel("🧬  Longitudinal Remission Index & Recovery Trajectory")
-        th_t.setStyleSheet("color:#f8fafc;font-size:15px;font-weight:800;")
+        th_t.setStyleSheet("color:#F2EDF8;font-size:15px;font-weight:800;")
         top_h.addWidget(th_t)
         top_h.addStretch()
 
@@ -4496,8 +4797,8 @@ class PatientWindow(QMainWindow):
         b_recalc.setCursor(Qt.CursorShape.PointingHandCursor)
         b_recalc.setStyleSheet("""
             QPushButton {
-                background: #4f46e5;
-                color: #ffffff;
+                background: #B8A1F5;
+                color: #F2EDF8;
                 border: none;
                 border-radius: 8px;
                 padding: 6px 14px;
@@ -4505,7 +4806,7 @@ class PatientWindow(QMainWindow):
                 font-weight: 700;
             }
             QPushButton:hover {
-                background: #6366f1;
+                background: #B8A1F5;
             }
         """)
         b_recalc.clicked.connect(lambda: self._update_complications_healing())
@@ -4519,7 +4820,7 @@ class PatientWindow(QMainWindow):
         # Col 1: Remission Gauge Donut
         self.healing_donut = RingProgressWidget(
             percent=0.0, title="--", subtitle="Remission",
-            start_color="#34d399", end_color="#38bdf8", track_color="#182236",
+            start_color="#6DD6A0", end_color="#B8A1F5", track_color="#1C182B",
             ring_width=14, diameter=130
         )
         tri_row.addWidget(self.healing_donut)
@@ -4528,25 +4829,25 @@ class PatientWindow(QMainWindow):
         phase_col = QVBoxLayout()
         phase_col.setSpacing(4)
         self.healing_phase_lbl = QLabel("Evaluating Remission State...")
-        self.healing_phase_lbl.setStyleSheet("color:#38bdf8;font-size:15px;font-weight:900;")
+        self.healing_phase_lbl.setStyleSheet("color:#B8A1F5;font-size:15px;font-weight:900;")
         phase_col.addWidget(self.healing_phase_lbl)
 
         self.healing_phase_desc = QLabel("Loading multi-system remission telemetry...")
         self.healing_phase_desc.setWordWrap(True)
-        self.healing_phase_desc.setStyleSheet("color:#cbd5e1;font-size:11px;line-height:1.4;")
+        self.healing_phase_desc.setStyleSheet("color:#F2EDF8;font-size:11px;line-height:1.4;")
         phase_col.addWidget(self.healing_phase_desc)
 
         self.healing_slope_lbl = QLabel("Projected Velocity: --% / month")
-        self.healing_slope_lbl.setStyleSheet("color:#34d399;font-size:11px;font-weight:700;")
+        self.healing_slope_lbl.setStyleSheet("color:#6DD6A0;font-size:11px;font-weight:700;")
         phase_col.addWidget(self.healing_slope_lbl)
 
         # Overall Complication Burden Meter
         burd_box = QHBoxLayout()
         burd_lbl = QLabel("Multi-System Complication Burden:")
-        burd_lbl.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:600;")
+        burd_lbl.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
         burd_box.addWidget(burd_lbl)
         self.healing_burd_lbl = QLabel("--%")
-        self.healing_burd_lbl.setStyleSheet("color:#fbbf24;font-size:11px;font-weight:800;")
+        self.healing_burd_lbl.setStyleSheet("color:#F2C078;font-size:11px;font-weight:800;")
         burd_box.addWidget(self.healing_burd_lbl)
         burd_box.addStretch()
         phase_col.addLayout(burd_box)
@@ -4556,25 +4857,25 @@ class PatientWindow(QMainWindow):
         self.healing_burd_pbar.setValue(0)
         self.healing_burd_pbar.setTextVisible(False)
         self.healing_burd_pbar.setFixedHeight(6)
-        self.healing_burd_pbar.setStyleSheet("QProgressBar{background:#1e293b;border-radius:3px;} QProgressBar::chunk{{background:#fbbf24;border-radius:3px;}}")
+        self.healing_burd_pbar.setStyleSheet("QProgressBar{background:#282039;border-radius:3px;} QProgressBar::chunk{{background:#F2C078;border-radius:3px;}}")
         phase_col.addWidget(self.healing_burd_pbar)
 
         tri_row.addLayout(phase_col, 5)
 
         # Col 3: 30 / 60 / 90-Day Predictive Milestones
         proj_card = QFrame()
-        proj_card.setStyleSheet("background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;")
+        proj_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:12px;padding:10px;")
         pv = QVBoxLayout(proj_card)
         pv.setSpacing(6)
         pt = QLabel("📈 Projected Recovery Trajectory")
-        pt.setStyleSheet("color:#f8fafc;font-size:11px;font-weight:700;")
+        pt.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;")
         pv.addWidget(pt)
 
         # 30-Day
         r30 = QHBoxLayout()
         r30.addWidget(QLabel("30-Day Remission:"))
         self.proj_lbl_30d = QLabel("--%")
-        self.proj_lbl_30d.setStyleSheet("color:#38bdf8;font-weight:800;")
+        self.proj_lbl_30d.setStyleSheet("color:#B8A1F5;font-weight:800;")
         r30.addWidget(self.proj_lbl_30d)
         pv.addLayout(r30)
 
@@ -4582,7 +4883,7 @@ class PatientWindow(QMainWindow):
         r60 = QHBoxLayout()
         r60.addWidget(QLabel("60-Day Remission:"))
         self.proj_lbl_60d = QLabel("--%")
-        self.proj_lbl_60d.setStyleSheet("color:#34d399;font-weight:800;")
+        self.proj_lbl_60d.setStyleSheet("color:#6DD6A0;font-weight:800;")
         r60.addWidget(self.proj_lbl_60d)
         pv.addLayout(r60)
 
@@ -4590,7 +4891,7 @@ class PatientWindow(QMainWindow):
         r90 = QHBoxLayout()
         r90.addWidget(QLabel("90-Day Remission:"))
         self.proj_lbl_90d = QLabel("--%")
-        self.proj_lbl_90d.setStyleSheet("color:#a855f7;font-weight:800;")
+        self.proj_lbl_90d.setStyleSheet("color:#9675DC;font-weight:800;")
         r90.addWidget(self.proj_lbl_90d)
         pv.addLayout(r90)
 
@@ -4600,7 +4901,7 @@ class PatientWindow(QMainWindow):
 
         # 2. 6-Domain Multi-System Complication Matrix
         sec2_t = QLabel("⚕️ Multi-System PCOD Complication Surveillance Matrix")
-        sec2_t.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:800;margin-top:6px;")
+        sec2_t.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:800;margin-top:6px;")
         v.addWidget(sec2_t)
 
         dom_grid = QGridLayout()
@@ -4608,12 +4909,12 @@ class PatientWindow(QMainWindow):
         self.comp_domain_widgets = []
 
         domain_configs = [
-            ("🩸 Glycemic & Type 2 Diabetes Risk", "#ef4444"),
-            ("🫀 Cardiovascular & Hemodynamic Load", "#f43f5e"),
-            ("🧬 Metabolic & Visceral Adiposity (MASLD)", "#fbbf24"),
-            ("🌸 Endometrial Hyperplasia & Cycle Risk", "#ec4899"),
-            ("🌙 Sleep Apnea & Nocturnal Hypoxia", "#38bdf8"),
-            ("⚡ Autonomic & Sympathovagal Strain", "#c084fc"),
+            ("🩸 Glycemic & Type 2 Diabetes Risk", "#EF737F"),
+            ("🫀 Cardiovascular & Hemodynamic Load", "#EF737F"),
+            ("🧬 Metabolic & Visceral Adiposity (MASLD)", "#F2C078"),
+            ("🌸 Endometrial Hyperplasia & Cycle Risk", "#9675DC"),
+            ("🌙 Sleep Apnea & Nocturnal Hypoxia", "#B8A1F5"),
+            ("⚡ Autonomic & Sympathovagal Strain", "#9675DC"),
         ]
 
         for i, (dom_name, accent) in enumerate(domain_configs):
@@ -4621,8 +4922,8 @@ class PatientWindow(QMainWindow):
             d_box.setObjectName("card")
             d_box.setStyleSheet(f"""
                 QFrame#card {{
-                    background: #0d1424;
-                    border: 1px solid #1e293b;
+                    background: #1C182B;
+                    border: 1px solid #30283F;
                     border-left: 3px solid {accent};
                     border-radius: 12px;
                 }}
@@ -4633,7 +4934,7 @@ class PatientWindow(QMainWindow):
 
             dh = QHBoxLayout()
             dn = QLabel(dom_name)
-            dn.setStyleSheet("color:#f8fafc;font-size:11px;font-weight:700;")
+            dn.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;")
             dh.addWidget(dn)
             dh.addStretch()
 
@@ -4651,17 +4952,17 @@ class PatientWindow(QMainWindow):
             d_pbar.setValue(0)
             d_pbar.setTextVisible(False)
             d_pbar.setFixedHeight(5)
-            d_pbar.setStyleSheet(f"QProgressBar{{background:#1e293b;border-radius:2px;}} QProgressBar::chunk{{background:{accent};border-radius:2px;}}")
+            d_pbar.setStyleSheet(f"QProgressBar{{background:#282039;border-radius:2px;}} QProgressBar::chunk{{background:{accent};border-radius:2px;}}")
             dv.addWidget(d_pbar)
 
             d_find = QLabel("Evaluating physiological signals...")
             d_find.setWordWrap(True)
-            d_find.setStyleSheet("color:#cbd5e1;font-size:10px;line-height:1.3;")
+            d_find.setStyleSheet("color:#F2EDF8;font-size:10px;line-height:1.3;")
             dv.addWidget(d_find)
 
             d_labs = QLabel("Clinical data needed: Fasting insulin, lipid profile.")
             d_labs.setWordWrap(True)
-            d_labs.setStyleSheet("color:#64748b;font-size:9px;font-style:italic;")
+            d_labs.setStyleSheet("color:#A49BB8;font-size:9px;font-style:italic;")
             dv.addWidget(d_labs)
 
             self.comp_domain_widgets.append({
@@ -4678,13 +4979,13 @@ class PatientWindow(QMainWindow):
         # 3. Active Remission Milestones & Targeted Interventions
         int_card = QFrame()
         int_card.setObjectName("card")
-        int_card.setStyleSheet("background:#0d1424;border:1px solid #1e293b;border-radius:14px;padding:14px;")
+        int_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:14px;")
         iv = QVBoxLayout(int_card)
         iv.setSpacing(8)
 
         ih = QHBoxLayout()
         it = QLabel("🎯 Targeted Remission Interventions & Chronotherapy")
-        it.setStyleSheet("color:#f8fafc;font-size:13px;font-weight:800;")
+        it.setStyleSheet("color:#F2EDF8;font-size:13px;font-weight:800;")
         ih.addWidget(it)
         ih.addStretch()
         iv.addLayout(ih)
@@ -4697,19 +4998,19 @@ class PatientWindow(QMainWindow):
         # 4. Interactive Remission Trajectory Simulator
         sim_card = QFrame()
         sim_card.setObjectName("card")
-        sim_card.setStyleSheet("background:#0a1222;border:1px solid #1e3a6d;border-radius:14px;padding:14px;")
+        sim_card.setStyleSheet("background:#151220;border:1px solid #B8A1F5;border-radius:14px;padding:14px;")
         sm_v = QVBoxLayout(sim_card)
         sm_v.setSpacing(8)
 
         sm_head = QHBoxLayout()
         sm_title = QLabel("🔬 Interactive Remission Parameter Simulator")
-        sm_title.setStyleSheet("color:#38bdf8;font-size:13px;font-weight:800;")
+        sm_title.setStyleSheet("color:#B8A1F5;font-size:13px;font-weight:800;")
         sm_head.addWidget(sm_title)
         sm_head.addStretch()
         sm_v.addLayout(sm_head)
 
         sim_sub = QLabel("Simulate how metabolic, cycle, and autonomic improvements shift your projected 90-day healing trajectory.")
-        sim_sub.setStyleSheet("color:#94a3b8;font-size:10px;")
+        sim_sub.setStyleSheet("color:#A49BB8;font-size:10px;")
         sm_v.addWidget(sim_sub)
 
         sim_grid = QGridLayout()
@@ -4749,8 +5050,8 @@ class PatientWindow(QMainWindow):
         b_sim_run.setCursor(Qt.CursorShape.PointingHandCursor)
         b_sim_run.setStyleSheet("""
             QPushButton {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #059669, stop:1 #0284c7);
-                color: #ffffff;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #6DD6A0, stop:1 #B8A1F5);
+                color: #F2EDF8;
                 border: none;
                 border-radius: 8px;
                 padding: 8px 16px;
@@ -4758,7 +5059,7 @@ class PatientWindow(QMainWindow):
                 font-weight: 700;
             }
             QPushButton:hover {
-                background: #047857;
+                background: #6DD6A0;
             }
         """)
         b_sim_run.clicked.connect(self._run_remission_simulation)
@@ -4792,11 +5093,13 @@ class PatientWindow(QMainWindow):
         )
         calc_ms = (time.perf_counter() - t0) * 1000.0
         self._apply_healing_results_to_ui(res, calc_ms=calc_ms)
+        rem_str = f"{res.remission_score_pct:.0f}%" if res.remission_score_pct is not None else "Baseline Data Needed"
+        proj_str = f"{res.projected_90d_score:.0f}%" if res.projected_90d_score is not None else f"{res.trend_status} (No fabricated forecast)"
         QMessageBox.information(
             self, "Simulation Complete",
-            f"Simulated Remission Index: {res.remission_score_pct:.0f}%\n"
-            f"Projected 90-Day Trajectory: {res.projected_90d_score:.0f}%\n"
-            f"Remission Phase: {res.remission_phase}\n"
+            f"Baseline Stability Snapshot: {rem_str}\n"
+            f"Longitudinal Trend: {proj_str}\n"
+            f"Status: {res.remission_phase}\n"
             f"⏱️ Calculated in {calc_ms:.1f} ms"
         )
 
@@ -4813,7 +5116,7 @@ class PatientWindow(QMainWindow):
                 remission_score_pct=endo_res.remission_index_pct,
                 remission_phase=f"rASRM {endo_res.rasrm_stage} — {endo_res.resilience_status}",
                 phase_description=endo_res.clinical_recommendation,
-                phase_color="#e11d48",
+                phase_color="#EF737F",
                 trajectory_slope_pct_per_month=4.5,
                 projected_30d_score=min(100.0, endo_res.remission_index_pct + 4.0),
                 projected_60d_score=min(100.0, endo_res.remission_index_pct + 7.5),
@@ -4829,7 +5132,7 @@ class PatientWindow(QMainWindow):
                         name="Peritoneal Inflammation & Flare Hazard",
                         risk_level=endo_res.flare_risk_tier.split()[0].upper(),
                         risk_score_pct=endo_res.inflammatory_flare_hazard_pct,
-                        accent_color="#e11d48",
+                        accent_color="#EF737F",
                         key_findings=[
                             f"rASRM Score: {endo_res.rasrm_score} points ({endo_res.rasrm_stage})",
                             f"Triple Warning: {'Triggered (Temp ↑ + HRV ↓ + GSR ↑)' if endo_res.triple_warning_detected else 'Quiescent Buffer'}"
@@ -4842,7 +5145,7 @@ class PatientWindow(QMainWindow):
                         name="Deep Infiltrating Endometriosis & JZ",
                         risk_level="HIGH" if endo_res.mri_die_report.get("sliding_sign") == "Negative" else "MODERATE",
                         risk_score_pct=75.0 if endo_res.mri_die_report.get("sliding_sign") == "Negative" else 40.0,
-                        accent_color="#be123c",
+                        accent_color="#EF737F",
                         key_findings=[
                             f"TVUS Sliding Sign: {endo_res.mri_die_report.get('sliding_sign', 'Assessed')}",
                             f"Junctional Zone: {endo_res.mri_die_report.get('junctional_zone_mm', 10.0):.1f} mm"
@@ -4855,7 +5158,7 @@ class PatientWindow(QMainWindow):
                         name="Neuropathic Pain & Dyspareunia",
                         risk_level="HIGH" if endo_res.overall_pain_vas >= 7 else "MODERATE",
                         risk_score_pct=min(100.0, endo_res.overall_pain_vas * 10.0),
-                        accent_color="#fb7185",
+                        accent_color="#EF737F",
                         key_findings=[
                             f"Dysmenorrhea: {endo_res.dysmenorrhea_vas:.1f}/10 • Dyspareunia: {endo_res.dyspareunia_vas:.1f}/10",
                             f"Chronic Pelvic Pain: {endo_res.chronic_pelvic_pain_vas:.1f}/10"
@@ -4868,7 +5171,7 @@ class PatientWindow(QMainWindow):
                         name="Bowel / Rectovaginal Infiltration",
                         risk_level="ELEVATED" if endo_res.dyschezia_vas >= 5 else "LOW",
                         risk_score_pct=min(100.0, max(20.0, endo_res.dyschezia_vas * 10.0)),
-                        accent_color="#f59e0b",
+                        accent_color="#F2C078",
                         key_findings=[
                             f"Dyschezia Score: {endo_res.dyschezia_vas:.1f}/10",
                             "Pouch of Douglas and rectovaginal septum surveillance"
@@ -4881,7 +5184,7 @@ class PatientWindow(QMainWindow):
                         name="Excision Recurrence & Suppression",
                         risk_level="MODERATE",
                         risk_score_pct=round(max(10.0, 100.0 - float(endo_res.surgical_suppression_timeline.get("recurrence_free_survival_pct", 75.0))), 1),
-                        accent_color="#8b5cf6",
+                        accent_color="#9675DC",
                         key_findings=[
                             f"Post-Excision: {endo_res.surgical_suppression_timeline.get('months_post_op', 14)} months",
                             f"Suppression: {endo_res.surgical_suppression_timeline.get('medication', 'Active')}"
@@ -4905,7 +5208,7 @@ class PatientWindow(QMainWindow):
                 remission_score_pct=diab_res.metabolic_remission_score,
                 remission_phase=f"Glycemic Control: {diab_res.recovery_status}",
                 phase_description=diab_res.clinical_recommendation,
-                phase_color="#10b981",
+                phase_color="#6DD6A0",
                 trajectory_slope_pct_per_month=6.5,
                 projected_30d_score=min(100.0, diab_res.metabolic_remission_score + 5.0),
                 projected_60d_score=min(100.0, diab_res.metabolic_remission_score + 9.0),
@@ -4921,7 +5224,7 @@ class PatientWindow(QMainWindow):
                         name="Glycemic Variability & Time-In-Range",
                         risk_level="HIGH" if diab_res.time_in_range_pct < 60 else ("MODERATE" if diab_res.time_in_range_pct < 70 else "LOW"),
                         risk_score_pct=round(max(5.0, 100.0 - diab_res.time_in_range_pct), 1),
-                        accent_color="#10b981",
+                        accent_color="#6DD6A0",
                         key_findings=[
                             f"Time-In-Range (70-140): {diab_res.time_in_range_pct:.1f}% (ADA Target >= 70%)",
                             f"Glycemic CV: {diab_res.glycemic_cv_pct:.1f}% (Target <= 36%)"
@@ -4934,7 +5237,7 @@ class PatientWindow(QMainWindow):
                         name="Insulin Resistance & Beta-Cell Stress",
                         risk_level="HIGH" if diab_res.homa_ir >= 3.8 else "MODERATE",
                         risk_score_pct=min(100.0, diab_res.homa_ir * 18.0),
-                        accent_color="#f59e0b",
+                        accent_color="#F2C078",
                         key_findings=[
                             f"HOMA-IR: {diab_res.homa_ir:.2f} ({diab_res.homa_ir_flag})",
                             f"QUICKI Index: {diab_res.quicki:.3f}"
@@ -4947,7 +5250,7 @@ class PatientWindow(QMainWindow):
                         name="Microvascular & Glycation Load (eA1c)",
                         risk_level="HIGH" if diab_res.estimated_hba1c >= 7.0 else "MODERATE",
                         risk_score_pct=min(100.0, max(10.0, (diab_res.estimated_hba1c - 5.0) * 25.0)),
-                        accent_color="#ef4444",
+                        accent_color="#EF737F",
                         key_findings=[
                             f"Estimated HbA1c: {diab_res.estimated_hba1c:.2f}%",
                             f"Mean Glucose: {diab_res.mean_glucose_mg_dl:.1f} mg/dL"
@@ -4960,7 +5263,7 @@ class PatientWindow(QMainWindow):
                         name="Atherogenic Dyslipidemia (TG/HDL)",
                         risk_level="HIGH" if diab_res.tg_hdl_ratio >= 3.5 else "LOW",
                         risk_score_pct=min(100.0, diab_res.tg_hdl_ratio * 25.0),
-                        accent_color="#ec4899",
+                        accent_color="#9675DC",
                         key_findings=[
                             f"TG/HDL Ratio: {diab_res.tg_hdl_ratio:.2f}",
                             f"Cardiometabolic Risk: {diab_res.cardiometabolic_risk_tier}"
@@ -4973,7 +5276,7 @@ class PatientWindow(QMainWindow):
                         name="Hepatic Dawn Phenomenon & Strain",
                         risk_level="ELEVATED" if diab_res.dawn_phenomenon_detected else "LOW",
                         risk_score_pct=65.0 if diab_res.dawn_phenomenon_detected else 20.0,
-                        accent_color="#8b5cf6",
+                        accent_color="#9675DC",
                         key_findings=[
                             f"Dawn Phenomenon: {'Triggered' if diab_res.dawn_phenomenon_detected else 'Quiescent'}",
                             diab_res.dawn_phenomenon_alert[:50]
@@ -4997,7 +5300,7 @@ class PatientWindow(QMainWindow):
                 remission_score_pct=pots_res.autonomic_stability_score,
                 remission_phase=f"Autonomic Reserve: {pots_res.resilience_status}",
                 phase_description=pots_res.clinical_recommendation,
-                phase_color="#0284c7",
+                phase_color="#B8A1F5",
                 trajectory_slope_pct_per_month=5.8,
                 projected_30d_score=min(100.0, pots_res.autonomic_stability_score + 4.5),
                 projected_60d_score=min(100.0, pots_res.autonomic_stability_score + 8.5),
@@ -5013,7 +5316,7 @@ class PatientWindow(QMainWindow):
                         name="Orthostatic Tachycardia (ΔHR >= 30 bpm)",
                         risk_level="HIGH" if pots_res.pots_diagnostic_threshold_met else "LOW",
                         risk_score_pct=min(100.0, pots_res.orthostatic_delta_hr_bpm * 2.2),
-                        accent_color="#0284c7",
+                        accent_color="#B8A1F5",
                         key_findings=[
                             f"Standing ΔHR: +{pots_res.orthostatic_delta_hr_bpm:.0f} bpm (Threshold: >=30)",
                             f"Standing 10-Min HR: {pots_res.standing_hr_bpm:.0f} bpm (Supine: {pots_res.supine_hr_bpm:.0f})"
@@ -5026,7 +5329,7 @@ class PatientWindow(QMainWindow):
                         name="Vagal Baroreflex Tone & RMSSD",
                         risk_level="HIGH" if pots_res.vagal_rmssd_ms < 25 else "LOW",
                         risk_score_pct=round(max(10.0, 100.0 - pots_res.vagal_rmssd_ms * 1.5), 1),
-                        accent_color="#06b6d4",
+                        accent_color="#B8A1F5",
                         key_findings=[
                             f"Vagal RMSSD: {pots_res.vagal_rmssd_ms:.1f} ms",
                             f"Recovery Half-Life: {pots_res.autonomic_recovery_half_life_s:.0f} seconds"
@@ -5039,7 +5342,7 @@ class PatientWindow(QMainWindow):
                         name="Sympathetic Hyperarousal & Presyncope",
                         risk_level="ELEVATED" if pots_res.sympathetic_arousal_score > 60 else "LOW",
                         risk_score_pct=pots_res.sympathetic_arousal_score,
-                        accent_color="#f59e0b",
+                        accent_color="#F2C078",
                         key_findings=[
                             f"Arousal Score: {pots_res.sympathetic_arousal_score:.1f}%",
                             f"Hypotension: {'Absent (POTS Consistent)' if not pots_res.orthostatic_hypotension_detected else 'Present'}"
@@ -5052,7 +5355,7 @@ class PatientWindow(QMainWindow):
                         name="Intravascular Volume & Fluid Expansion",
                         risk_level="MODERATE" if pots_res.fluid_sodium_adherence_pct < 70 else "LOW",
                         risk_score_pct=round(max(10.0, 100.0 - pots_res.fluid_sodium_adherence_pct), 1),
-                        accent_color="#3b82f6",
+                        accent_color="#B8A1F5",
                         key_findings=[
                             f"Daily Hydration Target: 3000 mL water + 5000 mg Na+",
                             f"Adherence: {pots_res.fluid_sodium_adherence_pct:.0f}%"
@@ -5065,7 +5368,7 @@ class PatientWindow(QMainWindow):
                         name="Orthostatic Strain & Standing Tolerance",
                         risk_level="MODERATE",
                         risk_score_pct=round(max(10.0, 100.0 - pots_res.orthostatic_strain_budget * 2.0), 1),
-                        accent_color="#8b5cf6",
+                        accent_color="#9675DC",
                         key_findings=[
                             f"Safe Standing Budget: {pots_res.orthostatic_strain_budget:.0f} mins",
                             pots_res.counter_maneuver_coach[:50]
@@ -5089,7 +5392,7 @@ class PatientWindow(QMainWindow):
                 remission_score_pct=thy_res.thyroid_homeostasis_score,
                 remission_phase=f"Mitochondrial Battery: {thy_res.vitality_status}",
                 phase_description=thy_res.clinical_recommendation,
-                phase_color="#f59e0b",
+                phase_color="#F2C078",
                 trajectory_slope_pct_per_month=4.8,
                 projected_30d_score=min(100.0, thy_res.thyroid_homeostasis_score + 4.0),
                 projected_60d_score=min(100.0, thy_res.thyroid_homeostasis_score + 7.5),
@@ -5105,7 +5408,7 @@ class PatientWindow(QMainWindow):
                         name="HPT Axis & Serum TSH Dynamics",
                         risk_level="HIGH" if thy_res.tsh_uIU_ml > 6.0 else ("MODERATE" if thy_res.tsh_uIU_ml > 4.5 else "LOW"),
                         risk_score_pct=min(100.0, (thy_res.tsh_uIU_ml / 4.5) * 60.0),
-                        accent_color="#f59e0b",
+                        accent_color="#F2C078",
                         key_findings=[
                             f"Serum TSH: {thy_res.tsh_uIU_ml:.2f} uIU/mL (Target: 0.4 - 4.5)",
                             f"Risk Tier: {thy_res.hypothyroid_risk_tier}"
@@ -5118,7 +5421,7 @@ class PatientWindow(QMainWindow):
                         name="Peripheral Free T3:T4 Conversion",
                         risk_level="HIGH" if "Sluggish" in thy_res.conversion_efficiency_status else "LOW",
                         risk_score_pct=75.0 if "Sluggish" in thy_res.conversion_efficiency_status else 25.0,
-                        accent_color="#d97706",
+                        accent_color="#F2C078",
                         key_findings=[
                             f"FT3/FT4 Ratio: {thy_res.free_t3_t4_conversion_ratio:.3f} (Normal: 0.25 - 0.35)",
                             f"Conversion Status: {thy_res.conversion_efficiency_status}"
@@ -5131,7 +5434,7 @@ class PatientWindow(QMainWindow):
                         name="Basal Thermogenesis & Morning Nadir",
                         risk_level="HIGH" if thy_res.is_hypothyroid_nadir else "LOW",
                         risk_score_pct=75.0 if thy_res.is_hypothyroid_nadir else 20.0,
-                        accent_color="#38bdf8",
+                        accent_color="#B8A1F5",
                         key_findings=[
                             f"Barnes Morning BBT: {thy_res.morning_bbt_c:.2f}°C (Threshold < 36.4°C)",
                             f"Clinical Status: {thy_res.bbt_clinical_status}"
@@ -5144,7 +5447,7 @@ class PatientWindow(QMainWindow):
                         name="Resting Metabolic Rate (RMR) Suppression",
                         risk_level="MODERATE" if thy_res.metabolic_velocity_pct < 85 else "LOW",
                         risk_score_pct=round(max(10.0, 100.0 - thy_res.metabolic_velocity_pct), 1),
-                        accent_color="#ef4444",
+                        accent_color="#EF737F",
                         key_findings=[
                             f"Estimated RMR: {thy_res.estimated_rmr_kcal_day:.0f} kcal/day",
                             f"Metabolic Velocity: {thy_res.metabolic_velocity_pct:.1f}% of population baseline"
@@ -5157,7 +5460,7 @@ class PatientWindow(QMainWindow):
                         name="Neuromuscular Fatigue & Cold Intolerance",
                         risk_level="MODERATE" if (thy_res.cold_intolerance_vas + thy_res.fatigue_vas) >= 8 else "LOW",
                         risk_score_pct=min(100.0, (thy_res.cold_intolerance_vas + thy_res.fatigue_vas) * 5.0),
-                        accent_color="#8b5cf6",
+                        accent_color="#9675DC",
                         key_findings=[
                             f"Cold Intolerance: {thy_res.cold_intolerance_vas:.1f}/10",
                             f"Fatigue VAS: {thy_res.fatigue_vas:.1f}/10"
@@ -5200,41 +5503,49 @@ class PatientWindow(QMainWindow):
     def _apply_healing_results_to_ui(self, res: HealingTrajectoryResult, calc_ms: float = 0.0):
         self.last_healing_res = res
         if hasattr(self, "healing_donut"):
-            pct = res.remission_score_pct
-            self.healing_donut.set_percent(pct, f"{pct:.0f}%", "Remission Index")
-            self.healing_donut.set_colors(res.phase_color, "#38bdf8")
+            if res.remission_score_pct is not None:
+                pct = res.remission_score_pct
+                self.healing_donut.set_percent(pct, f"{pct:.0f}%", "Baseline Index")
+            else:
+                self.healing_donut.set_percent(0.0, "N/A", "Data Needed")
+            self.healing_donut.set_colors(res.phase_color, "#B8A1F5")
 
         if hasattr(self, "healing_phase_lbl"):
             self.healing_phase_lbl.setText(res.remission_phase)
             self.healing_phase_lbl.setStyleSheet(f"color:{res.phase_color};font-size:15px;font-weight:900;")
 
         if hasattr(self, "healing_phase_desc"):
-            timing_info = f"⏱️ Remission Trajectory Calculated in {calc_ms:.1f} ms • " if calc_ms > 0 else ""
+            timing_info = f"⏱️ Calculated in {calc_ms:.1f} ms • " if calc_ms > 0 else ""
             self.healing_phase_desc.setText(f"{timing_info}{res.phase_description}")
 
         if hasattr(self, "healing_slope_lbl"):
-            self.healing_slope_lbl.setText(f"Projected Improvement Velocity: +{res.trajectory_slope_pct_per_month:.1f}% / month")
+            if res.trajectory_slope_pct_per_month is not None:
+                sign = "+" if res.trajectory_slope_pct_per_month >= 0 else ""
+                self.healing_slope_lbl.setText(f"Measured Trend Slope: {sign}{res.trajectory_slope_pct_per_month:.1f} / 30d ({res.trend_status})")
+            else:
+                self.healing_slope_lbl.setText(f"Longitudinal Trend: {res.trend_status} (Needs >=2 dated check-ins)")
 
         if hasattr(self, "healing_burd_lbl"):
-            self.healing_burd_lbl.setText(f"{res.complication_burden_pct:.0f}%")
+            self.healing_burd_lbl.setText(f"{res.complication_burden_pct:.0f}%" if res.complication_burden_pct is not None else "Data Needed")
         if hasattr(self, "healing_burd_pbar"):
-            self.healing_burd_pbar.setValue(int(res.complication_burden_pct))
+            self.healing_burd_pbar.setValue(int(res.complication_burden_pct) if res.complication_burden_pct is not None else 0)
 
         if hasattr(self, "proj_lbl_30d"):
-            self.proj_lbl_30d.setText(f"{res.projected_30d_score:.0f}%")
+            self.proj_lbl_30d.setText(f"{res.projected_30d_score:.0f}%" if res.projected_30d_score is not None else "N/A")
         if hasattr(self, "proj_lbl_60d"):
-            self.proj_lbl_60d.setText(f"{res.projected_60d_score:.0f}%")
+            self.proj_lbl_60d.setText(f"{res.projected_60d_score:.0f}%" if res.projected_60d_score is not None else "N/A")
         if hasattr(self, "proj_lbl_90d"):
-            self.proj_lbl_90d.setText(f"{res.projected_90d_score:.0f}%")
+            self.proj_lbl_90d.setText(f"{res.projected_90d_score:.0f}%" if res.projected_90d_score is not None else "N/A")
 
         if hasattr(self, "comp_domain_widgets"):
             for dom, w_dict in zip(res.complication_domains, self.comp_domain_widgets):
-                w_dict["badge"].setText(f"{dom.risk_level} RISK")
+                badge_txt = "DATA NEEDED" if dom.risk_level == "CLINICAL_DATA_NEEDED" else f"{dom.risk_level} RISK"
+                w_dict["badge"].setText(badge_txt)
                 w_dict["badge"].setStyleSheet(f"background:{dom.accent_color}22;color:{dom.accent_color};border:1px solid {dom.accent_color}44;border-radius:6px;padding:2px 8px;font-size:9px;font-weight:800;")
-                w_dict["score"].setText(f"{dom.risk_score_pct:.0f}%")
+                w_dict["score"].setText(f"{dom.risk_score_pct:.0f}%" if dom.risk_score_pct is not None else "DATA NEEDED")
                 w_dict["score"].setStyleSheet(f"color:{dom.accent_color};font-size:12px;font-weight:800;")
-                w_dict["pbar"].setValue(int(dom.risk_score_pct))
-                w_dict["pbar"].setStyleSheet(f"QProgressBar{{background:#1e293b;border-radius:2px;}} QProgressBar::chunk{{background:{dom.accent_color};border-radius:2px;}}")
+                w_dict["pbar"].setValue(int(dom.risk_score_pct) if dom.risk_score_pct is not None else 0)
+                w_dict["pbar"].setStyleSheet(f"QProgressBar{{background:#282039;border-radius:2px;}} QProgressBar::chunk{{background:{dom.accent_color};border-radius:2px;}}")
                 w_dict["findings"].setText("• " + "\n• ".join(dom.key_findings[:2]))
                 w_dict["labs"].setText("Data needed: " + ", ".join(dom.clinical_data_needed[:2]))
 
@@ -5245,16 +5556,16 @@ class PatientWindow(QMainWindow):
                     item.widget().deleteLater()
             for iv_item in res.priority_interventions:
                 box = QFrame()
-                box.setStyleSheet("background:#101726;border:1px solid #1e293b;border-radius:8px;padding:8px;")
+                box.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:8px;padding:8px;")
                 bv = QVBoxLayout(box)
                 bv.setContentsMargins(6, 4, 6, 4)
                 bv.setSpacing(2)
                 t_lbl = QLabel(f"<b>{iv_item['domain']}:</b> {iv_item['action']}")
-                t_lbl.setStyleSheet("color:#38bdf8;font-size:11px;font-weight:700;")
+                t_lbl.setStyleSheet("color:#B8A1F5;font-size:11px;font-weight:700;")
                 bv.addWidget(t_lbl)
                 d_lbl = QLabel(iv_item["detail"])
                 d_lbl.setWordWrap(True)
-                d_lbl.setStyleSheet("color:#cbd5e1;font-size:10px;")
+                d_lbl.setStyleSheet("color:#F2EDF8;font-size:10px;")
                 bv.addWidget(d_lbl)
                 self.healing_interventions_layout.addWidget(box)
 
@@ -5290,10 +5601,10 @@ class PatientWindow(QMainWindow):
     def _show_patient_menu(self):
         menu = QMenu(self)
         menu.setStyleSheet("""
-            QMenu { background: #0f172a; color: #f8fafc; border: 1px solid #1e293b; border-radius: 8px; padding: 4px; }
+            QMenu { background: #1C182B; color: #F2EDF8; border: 1px solid #30283F; border-radius: 8px; padding: 4px; }
             QMenu::item { padding: 8px 20px; border-radius: 4px; font-weight: 600; font-size: 11px; }
-            QMenu::item:selected { background: #1e293b; color: #38bdf8; }
-            QMenu::separator { height: 1px; background: #1e293b; margin: 4px 8px; }
+            QMenu::item:selected { background: #282039; color: #B8A1F5; }
+            QMenu::separator { height: 1px; background: #282039; margin: 4px 8px; }
         """)
 
         act_edit_prof = menu.addAction("✏️   Edit Patient Profile & Details")
@@ -5350,10 +5661,95 @@ class PatientWindow(QMainWindow):
             self._refresh_report_text()
             QMessageBox.information(self, "Patient Switched", f"Active patient profile switched to: {self.patient_name}")
 
-    def _reconnect_wearable(self):
-        new_mode = choose_mode("Connect / Reconnect Wearable")
+    def _refresh_wearable_info_labels(self):
+        labels = getattr(self, "wd_info_labels", None)
+        if not labels:
+            return
+        is_conn = bool(self.is_hardware_connected or self.mode.mode == "demo")
+        target = (
+            getattr(self.mode, "ble_device", "ENDO-TWIN-BLE")
+            if self.mode.mode == "ble"
+            else (f"{self.mode.host}:{self.mode.tcp_port}" if self.mode.mode == "wifi" else (self.mode.port or "Auto-detect"))
+        )
+        labels.get("Mode") and labels["Mode"].setText(self.mode.mode.upper())
+        labels.get("Target / Port") and labels["Target / Port"].setText(str(target))
+        labels.get("Baud / Link") and labels["Baud / Link"].setText("BLE GATT" if self.mode.mode == "ble" else str(self.mode.baud))
+        labels.get("Protocol") and labels["Protocol"].setText(
+            "BLE GATT 29-byte NexusPacket (25 Hz)" if self.mode.mode == "ble" else "$CP3 (18 fields)"
+        )
+        labels.get("Packet Rate") and labels["Packet Rate"].setText(
+            "25 Hz" if (is_conn and self.mode.mode == "ble") else ("40 Hz" if is_conn else "0 Hz")
+        )
+
+    def _scan_ble_wearable(self):
+        worker = getattr(self, "_wd_ble_scan_worker", None)
+        if worker is not None and worker.isRunning():
+            return
+        if hasattr(self, "wd_ble_scan_btn"):
+            self.wd_ble_scan_btn.setEnabled(False)
+            self.wd_ble_scan_btn.setText("🔍  Scanning…")
+        if hasattr(self, "wd_ble_status"):
+            self.wd_ble_status.setText("Scanning nearby Bluetooth LE devices for ENDO-TWIN-BLE (4s)…")
+        self._wd_ble_scan_worker = BleScanWorker(timeout_s=4.0, parent=self)
+        self._wd_ble_scan_worker.devices_found.connect(self._on_wd_ble_devices)
+        self._wd_ble_scan_worker.scan_failed.connect(self._on_wd_ble_scan_failed)
+        self._wd_ble_scan_worker.start()
+
+    def _on_wd_ble_devices(self, devices: list):
+        if hasattr(self, "wd_ble_scan_btn"):
+            self.wd_ble_scan_btn.setEnabled(True)
+            self.wd_ble_scan_btn.setText("🔍  Scan BLE")
+        if hasattr(self, "wd_ble_combo"):
+            self.wd_ble_combo.clear()
+            if not devices:
+                self.wd_ble_combo.addItem("ENDO-TWIN-BLE")
+                if hasattr(self, "wd_ble_status"):
+                    self.wd_ble_status.setText("No BLE devices found. Power on ESP32-S3 (endo_twin_wearable_ble.ino) and turn PC Bluetooth ON.")
+                return
+            for d in devices:
+                self.wd_ble_combo.addItem(d["label"], d["address"])
+            endo = [d for d in devices if d.get("is_endo_twin")]
+            if endo:
+                self.wd_ble_combo.setCurrentIndex(0)
+                if hasattr(self, "wd_ble_status"):
+                    self.wd_ble_status.setText(f"Found ENDO-TWIN wearable: {endo[0]['label']} — click 'Connect ESP32 via BLE'.")
+            else:
+                self.wd_ble_combo.insertItem(0, "ENDO-TWIN-BLE")
+                self.wd_ble_combo.setCurrentIndex(0)
+                if hasattr(self, "wd_ble_status"):
+                    self.wd_ble_status.setText(f"Found {len(devices)} BLE device(s); ENDO-TWIN-BLE not advertising yet.")
+
+    def _on_wd_ble_scan_failed(self, err: str):
+        if hasattr(self, "wd_ble_scan_btn"):
+            self.wd_ble_scan_btn.setEnabled(True)
+            self.wd_ble_scan_btn.setText("🔍  Scan BLE")
+        if hasattr(self, "wd_ble_status"):
+            self.wd_ble_status.setText(err)
+
+    def _connect_ble_wearable(self):
+        raw_target = self.wd_ble_combo.currentText().strip() if hasattr(self, "wd_ble_combo") else "ENDO-TWIN-BLE"
+        target = BLEReader.parse_target(raw_target)
+        new_mode = ModeConfig(mode="ble", ble_device=target)
+        self.mode = new_mode
+        self._refresh_wearable_info_labels()
+        if hasattr(self, "wd_ble_status"):
+            self.wd_ble_status.setText(f"Connecting via Bluetooth LE to {target}…")
+        if hasattr(self, "wd_pkt_log") and self.wd_pkt_log:
+            self.wd_pkt_log.append(f"[{datetime.now().strftime('%H:%M:%S')}] 📡 Connecting ESP32-S3 BLE GATT ({target})…")
+        self.session.reconnect(new_mode)
+        self._set_connection_state(False)
+
+    def _reconnect_wearable(self, auto_scan_ble: bool = False):
+        new_mode = choose_mode(
+            "Connect / Reconnect Wearable",
+            force_dialog=True,
+            auto_scan_ble=auto_scan_ble,
+        )
         if new_mode is not None:
             self.mode = new_mode
+            self._refresh_wearable_info_labels()
+            if new_mode.mode == "ble" and hasattr(self, "wd_ble_combo"):
+                self.wd_ble_combo.setCurrentText(new_mode.ble_device or "ENDO-TWIN-BLE")
             self.session.reconnect(new_mode)
             self._set_connection_state(False)
 
@@ -5381,14 +5777,14 @@ class PatientWindow(QMainWindow):
                 self.cal_log.append(f"[{now_s}] ⚡ {status_note}")
             if hasattr(self, "cal_status_badge") and self.cal_status_badge:
                 self.cal_status_badge.setText("⏳  Calibrating (Stay Still 8 s)...")
-                self.cal_status_badge.setStyleSheet("background:#f59e0b22;color:#fbbf24;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;")
+                self.cal_status_badge.setStyleSheet("background:rgba(242, 192, 120, 34);color:#F2C078;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;")
             if hasattr(self, "cal_progress") and self.cal_progress:
                 self.cal_progress.setValue(0)
             if hasattr(self, "wd_pkt_log") and self.wd_pkt_log:
                 self.wd_pkt_log.append(f"[{now_s}] ⚡ {status_note}")
             if hasattr(self, "wd_status_badge") and self.wd_status_badge:
                 self.wd_status_badge.setText("⏳  Calibrating...")
-                self.wd_status_badge.setStyleSheet("background:#f59e0b22;color:#fbbf24;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;")
+                self.wd_status_badge.setStyleSheet("background:rgba(242, 192, 120, 34);color:#F2C078;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;")
             QMessageBox.information(
                 self,
                 "Sensor Calibration Started",
@@ -5487,9 +5883,9 @@ class PatientWindow(QMainWindow):
         if hasattr(self, "trend_range_btns"):
             for name, btn in self.trend_range_btns.items():
                 if name == range_name:
-                    btn.setStyleSheet("background:#4f46e5;color:white;border:none;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:700;")
+                    btn.setStyleSheet("background:#B8A1F5;color:#0D0B14;border:none;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:700;")
                 else:
-                    btn.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:600;")
+                    btn.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:600;")
 
     def _on_live_window_changed(self, index: int):
         """Update live streaming graph time window buffer."""
@@ -5533,11 +5929,11 @@ class PatientWindow(QMainWindow):
             for j, val in enumerate(r_data):
                 item = QTableWidgetItem(val)
                 if j == 3 and "+" in val and "Temperature" in r_data[0]:
-                    item.setForeground(QColor("#fbbf24"))
+                    item.setForeground(QColor("#F2C078"))
                 elif j == 3 and "+" in val:
-                    item.setForeground(QColor("#34d399"))
+                    item.setForeground(QColor("#6DD6A0"))
                 elif j == 5 and "🟢" in val:
-                    item.setForeground(QColor("#34d399"))
+                    item.setForeground(QColor("#6DD6A0"))
                 self.comp_tbl.setItem(i, j, item)
 
     def _add_timeline_event(self, icon: str, col: str, t_str: str, title: str, desc: str):
@@ -5551,17 +5947,17 @@ class PatientWindow(QMainWindow):
             erow.addWidget(e_ic)
 
             e_time = QLabel(t_str)
-            e_time.setStyleSheet("color:#64748b;font-size:10px;font-weight:600;")
+            e_time.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
             e_time.setFixedWidth(54)
             erow.addWidget(e_time)
 
             e_tit = QLabel(title)
-            e_tit.setStyleSheet("color:#e2e8f0;font-size:10px;font-weight:700;")
+            e_tit.setStyleSheet("color:#F2EDF8;font-size:10px;font-weight:700;")
             erow.addWidget(e_tit)
             erow.addStretch()
 
             e_desc = QLabel(desc)
-            e_desc.setStyleSheet("color:#94a3b8;font-size:10px;")
+            e_desc.setStyleSheet("color:#A49BB8;font-size:10px;")
             erow.addWidget(e_desc)
             self.timeline_events_layout.insertLayout(1, erow)
 
@@ -5583,27 +5979,27 @@ class PatientWindow(QMainWindow):
 
         if is_demo:
             events = [
-                ("🌙", "#38bdf8", "08:00 AM", "Sleep recorded [Demo]", "7h 20m"),
-                ("⌚", "#34d399", "10:15 AM", "Wearable simulated", "ESP32-S3 Virtual"),
-                ("🟣", "#c084fc", "12:32 PM", "Symptoms logged", "Mood swing, Acne"),
-                ("🏃", "#fbbf24", "02:10 PM", "Activity [Demo]", "3,452 steps"),
-                ("💊", "#fb7185", "06:00 PM", "Medicine reminder", "Inositol (2g)"),
+                ("🌙", "#B8A1F5", "08:00 AM", "Sleep recorded [Demo]", "7h 20m"),
+                ("⌚", "#6DD6A0", "10:15 AM", "Wearable simulated", "ESP32-S3 Virtual"),
+                ("🟣", "#9675DC", "12:32 PM", "Symptoms logged", "Mood swing, Acne"),
+                ("🏃", "#F2C078", "02:10 PM", "Activity [Demo]", "3,452 steps"),
+                ("💊", "#EF737F", "06:00 PM", "Medicine reminder", "Inositol (2g)"),
             ]
         elif self.is_hardware_connected:
             steps_val = int(self.latest_row.get("steps") if (self.latest_row and self.latest_row.get("steps") is not None) else 0)
             events = [
-                ("⌚", "#34d399", now_time, "Wearable Connected", "ESP32-S3 Streaming"),
-                ("🏃", "#fbbf24", now_time, "Live Activity", f"{steps_val:,} steps today"),
-                ("🩸", "#ec4899", now_time, "Cycle Active", f"Day {self.current_cycle_day} (LMP: {self.last_period_date.strftime('%d %b')})"),
-                ("💊", "#fb7185", "Today", "Daily Supplement", "Inositol & Vitamin D"),
+                ("⌚", "#6DD6A0", now_time, "Wearable Connected", "ESP32-S3 Streaming"),
+                ("🏃", "#F2C078", now_time, "Live Activity", f"{steps_val:,} steps today"),
+                ("🩸", "#9675DC", now_time, "Cycle Active", f"Day {self.current_cycle_day} (LMP: {self.last_period_date.strftime('%d %b')})"),
+                ("💊", "#EF737F", "Today", "Daily Supplement", "Inositol & Vitamin D"),
             ]
         else:
             events = [
-                ("⌚", "#64748b", "--:--", "Hardware Disconnected", "Awaiting ESP32-S3 Connection"),
-                ("⏱️", "#38bdf8", "Notice", "Measurement Guidance", "Wear ~15–30s on skin for vitals, 10 min for diagnostic"),
-                ("🩸", "#ec4899", now_time, "Menstrual Cycle", f"Cycle Day {self.current_cycle_day} (LMP: {self.last_period_date.strftime('%d %b %Y')})"),
-                ("📋", "#a855f7", "Baseline", "Profile Active", f"{self.patient_name} • Screening baseline ready"),
-                ("💊", "#fb7185", "Reminder", "Daily Routine", "Hydration (2.5L) & Inositol"),
+                ("⌚", "#A49BB8", "--:--", "Hardware Disconnected", "Awaiting ESP32-S3 Connection"),
+                ("⏱️", "#B8A1F5", "Notice", "Measurement Guidance", "Wear ~15–30s on skin for vitals, 10 min for diagnostic"),
+                ("🩸", "#9675DC", now_time, "Menstrual Cycle", f"Cycle Day {self.current_cycle_day} (LMP: {self.last_period_date.strftime('%d %b %Y')})"),
+                ("📋", "#9675DC", "Baseline", "Profile Active", f"{self.patient_name} • Screening baseline ready"),
+                ("💊", "#EF737F", "Reminder", "Daily Routine", "Hydration (2.5L) & Inositol"),
             ]
 
         for icon, col, t_str, title, desc in events:
@@ -5616,17 +6012,17 @@ class PatientWindow(QMainWindow):
             erow.addWidget(e_ic)
 
             e_time = QLabel(t_str)
-            e_time.setStyleSheet("color:#64748b;font-size:10px;font-weight:600;")
+            e_time.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
             e_time.setFixedWidth(54)
             erow.addWidget(e_time)
 
             e_tit = QLabel(title)
-            e_tit.setStyleSheet("color:#e2e8f0;font-size:10px;font-weight:700;")
+            e_tit.setStyleSheet("color:#F2EDF8;font-size:10px;font-weight:700;")
             erow.addWidget(e_tit)
             erow.addStretch()
 
             e_desc = QLabel(desc)
-            e_desc.setStyleSheet("color:#94a3b8;font-size:10px;")
+            e_desc.setStyleSheet("color:#A49BB8;font-size:10px;")
             erow.addWidget(e_desc)
             self.timeline_events_layout.addLayout(erow)
 
@@ -5646,10 +6042,10 @@ class PatientWindow(QMainWindow):
         is_demo = (self.mode.mode == "demo")
         if is_demo:
             insights = [
-                ("⬆", "#10b981", "Your HRV is 12% higher this week which indicates better recovery (Demo simulation)."),
-                ("🌡", "#ec4899", "Your skin temperature shows a slight rise, possible ovulation phase (Demo simulation)."),
-                ("😃", "#10b981", "Stress levels are stable. Keep it up! (Demo simulation)"),
-                ("🌙", "#a855f7", "Consider improving sleep duration for better hormonal balance."),
+                ("⬆", "#6DD6A0", "Your HRV is 12% higher this week which indicates better recovery (Demo simulation)."),
+                ("🌡", "#9675DC", "Your skin temperature shows a slight rise, possible ovulation phase (Demo simulation)."),
+                ("😃", "#6DD6A0", "Stress levels are stable. Keep it up! (Demo simulation)"),
+                ("🌙", "#9675DC", "Consider improving sleep duration for better hormonal balance."),
             ]
         elif self.is_hardware_connected:
             row = self.latest_row or {}
@@ -5659,27 +6055,27 @@ class PatientWindow(QMainWindow):
             insights = []
             if hr_val > 0:
                 if hr_val > 100:
-                    insights.append(("♥", "#ef4444", f"Elevated resting heart rate detected ({hr_val:.0f} bpm). Take slow deep breaths."))
+                    insights.append(("♥", "#EF737F", f"Elevated resting heart rate detected ({hr_val:.0f} bpm). Take slow deep breaths."))
                 else:
-                    insights.append(("♥", "#10b981", f"Resting heart rate stable at {hr_val:.0f} bpm."))
+                    insights.append(("♥", "#6DD6A0", f"Resting heart rate stable at {hr_val:.0f} bpm."))
             if hrv_val > 0:
-                insights.append(("⚡", "#38bdf8", f"Live HRV is {hrv_val:.1f} ms. Autonomic recovery active."))
+                insights.append(("⚡", "#B8A1F5", f"Live HRV is {hrv_val:.1f} ms. Autonomic recovery active."))
             if temp_val > 0:
-                insights.append(("🌡", "#fbbf24", f"Skin temperature stabilized at {temp_val:.1f}°C."))
+                insights.append(("🌡", "#F2C078", f"Skin temperature stabilized at {temp_val:.1f}°C."))
             if not insights:
                 insights = [
-                    ("⌚", "#34d399", "Live Wearable Signal Acquired"),
-                    ("⏱️", "#38bdf8", "Sensor signals settling (~15–30s on skin for full metrics)"),
+                    ("⌚", "#6DD6A0", "Live Wearable Signal Acquired"),
+                    ("⏱️", "#B8A1F5", "Sensor signals settling (~15–30s on skin for full metrics)"),
                 ]
             ovul_day = max(1, self.cycle_length - 14)
             if self.current_cycle_day <= self.period_duration:
-                insights.append(("🩸", "#ef4444", f"Cycle Day {self.current_cycle_day}: Menstrual flow phase — rest and hydrate."))
+                insights.append(("🩸", "#EF737F", f"Cycle Day {self.current_cycle_day}: Menstrual flow phase — rest and hydrate."))
             elif self.current_cycle_day == ovul_day:
-                insights.append(("✨", "#ec4899", f"Cycle Day {self.current_cycle_day}: Peak ovulation day estimated from cycle history."))
+                insights.append(("✨", "#9675DC", f"Cycle Day {self.current_cycle_day}: Peak ovulation day estimated from cycle history."))
             elif self.current_cycle_day > ovul_day:
-                insights.append(("🌙", "#a855f7", f"Cycle Day {self.current_cycle_day}: Luteal phase ({self.cycle_length - self.current_cycle_day + 1}d to next period)."))
+                insights.append(("🌙", "#9675DC", f"Cycle Day {self.current_cycle_day}: Luteal phase ({self.cycle_length - self.current_cycle_day + 1}d to next period)."))
             else:
-                insights.append(("🌱", "#38bdf8", f"Cycle Day {self.current_cycle_day}: Follicular phase."))
+                insights.append(("🌱", "#B8A1F5", f"Cycle Day {self.current_cycle_day}: Follicular phase."))
         else:
             ovul_day = max(1, self.cycle_length - 14)
             lmp_str = self.last_period_date.strftime("%d %b") if hasattr(self, "last_period_date") and self.last_period_date else "LMP"
@@ -5693,15 +6089,15 @@ class PatientWindow(QMainWindow):
                 c_text = f"Cycle Day {self.current_cycle_day}: Extended cycle (+{self.current_cycle_day - self.cycle_length}d past expected length)."
 
             insights = [
-                ("🔌", "#64748b", "Wearable Disconnected: Connect ESP32-S3 via USB or BLE to stream live vitals."),
-                ("⏱️", "#38bdf8", "Measurement Guidance: Wear on skin ~15–30s for vitals stabilization, 10 min for diagnostic."),
-                ("🩸", "#ec4899", c_text),
-                ("📋", "#a855f7", f"Hormonal screening baseline calculated from {self.patient_name}'s clinical profile."),
+                ("🔌", "#A49BB8", "Wearable Disconnected: Connect ESP32-S3 via USB or BLE to stream live vitals."),
+                ("⏱️", "#B8A1F5", "Measurement Guidance: Wear on skin ~15–30s for vitals stabilization, 10 min for diagnostic."),
+                ("🩸", "#9675DC", c_text),
+                ("📋", "#9675DC", f"Hormonal screening baseline calculated from {self.patient_name}'s clinical profile."),
             ]
 
         for ic, col, text in insights:
             box = QFrame()
-            box.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:8px;padding:6px;")
+            box.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:8px;padding:6px;")
             bh = QHBoxLayout(box)
             bh.setContentsMargins(6, 4, 6, 4)
             bh.setSpacing(8)
@@ -5712,7 +6108,7 @@ class PatientWindow(QMainWindow):
             bh.addWidget(i_lbl)
             t_lbl = QLabel(text)
             t_lbl.setWordWrap(True)
-            t_lbl.setStyleSheet("color:#cbd5e1;font-size:10px;font-weight:500;")
+            t_lbl.setStyleSheet("color:#F2EDF8;font-size:10px;font-weight:500;")
             bh.addWidget(t_lbl, 1)
             self.ai_insights_layout.addWidget(box)
 
@@ -5851,71 +6247,71 @@ class PatientWindow(QMainWindow):
                 item.widget().deleteLater()
 
         if 1 <= day <= self.period_duration:
-            self.phase_dynamics_sub.setText(f"Phase: <span style='color:#ef4444;font-weight:800;'>Menstrual Bleeding Phase (Day {day} of {self.cycle_length})</span>")
+            self.phase_dynamics_sub.setText(f"Phase: <span style='color:#EF737F;font-weight:800;'>Menstrual Bleeding Phase (Day {day} of {self.cycle_length})</span>")
             hormones = [
-                ("Estrogen (E2)", "Basal / Low (20-40 pg/mL)", "Uterine endometrium shedding phase", "#ec4899"),
-                ("Progesterone (P4)", "Basal (< 1 ng/mL)", "Corpus luteum regression complete", "#fbbf24"),
-                ("Follicle Stimulating (FSH)", "Early Rise (3-10 mIU/mL)", "Initial cohort recruitment for next folliculogenesis", "#a855f7"),
-                ("Luteinizing Hormone (LH)", "Basal Tone", "Low baseline pituitary tone", "#38bdf8"),
+                ("Estrogen (E2)", "Basal / Low (20-40 pg/mL)", "Uterine endometrium shedding phase", "#9675DC"),
+                ("Progesterone (P4)", "Basal (< 1 ng/mL)", "Corpus luteum regression complete", "#F2C078"),
+                ("Follicle Stimulating (FSH)", "Early Rise (3-10 mIU/mL)", "Initial cohort recruitment for next folliculogenesis", "#9675DC"),
+                ("Luteinizing Hormone (LH)", "Basal Tone", "Low baseline pituitary tone", "#B8A1F5"),
             ]
         elif day < ovul_day - 4:
             days_to_ov = ovul_day - day
-            self.phase_dynamics_sub.setText(f"Phase: <span style='color:#38bdf8;font-weight:800;'>Follicular Maturation Phase (Day {day} • Ovulation in {days_to_ov}d)</span>")
+            self.phase_dynamics_sub.setText(f"Phase: <span style='color:#B8A1F5;font-weight:800;'>Follicular Maturation Phase (Day {day} • Ovulation in {days_to_ov}d)</span>")
             hormones = [
-                ("Estrogen (E2)", "Rising Steadily (80-200 pg/mL)", "Granulosa cells expanding in dominant follicle", "#ec4899"),
-                ("Follicle Stimulating (FSH)", "Tonic / Guiding", "Selection of dominant Graafian follicle", "#a855f7"),
-                ("Progesterone (P4)", "Low Basal", "Thermal nadir maintained prior to surge", "#fbbf24"),
-                ("Luteinizing Hormone (LH)", "Preparing Surge", "Neuroendocrine priming via positive estrogen feedback", "#38bdf8"),
+                ("Estrogen (E2)", "Rising Steadily (80-200 pg/mL)", "Granulosa cells expanding in dominant follicle", "#9675DC"),
+                ("Follicle Stimulating (FSH)", "Tonic / Guiding", "Selection of dominant Graafian follicle", "#9675DC"),
+                ("Progesterone (P4)", "Low Basal", "Thermal nadir maintained prior to surge", "#F2C078"),
+                ("Luteinizing Hormone (LH)", "Preparing Surge", "Neuroendocrine priming via positive estrogen feedback", "#B8A1F5"),
             ]
         elif ovul_day - 4 <= day < ovul_day:
             days_to_ov = ovul_day - day
-            self.phase_dynamics_sub.setText(f"Phase: <span style='color:#ec4899;font-weight:800;'>High Fertile Window (Day {day} • Peak in {days_to_ov}d)</span>")
+            self.phase_dynamics_sub.setText(f"Phase: <span style='color:#9675DC;font-weight:800;'>High Fertile Window (Day {day} • Peak in {days_to_ov}d)</span>")
             hormones = [
-                ("Estrogen (E2)", "Peak Surge (250-400 pg/mL)", "Crosses hypothalamic threshold to trigger LH spike", "#ec4899"),
-                ("Luteinizing Hormone (LH)", "Pre-Ovulatory Rise", "Surge initiates 24-36 hours prior to rupture", "#38bdf8"),
-                ("Progesterone (P4)", "Early Micro-Elevation", "Initial luteinization of follicular granulosa", "#fbbf24"),
-                ("Follicle Stimulating (FSH)", "Mid-Cycle Elevation", "Assists proteolytic rupture of follicular wall", "#a855f7"),
+                ("Estrogen (E2)", "Peak Surge (250-400 pg/mL)", "Crosses hypothalamic threshold to trigger LH spike", "#9675DC"),
+                ("Luteinizing Hormone (LH)", "Pre-Ovulatory Rise", "Surge initiates 24-36 hours prior to rupture", "#B8A1F5"),
+                ("Progesterone (P4)", "Early Micro-Elevation", "Initial luteinization of follicular granulosa", "#F2C078"),
+                ("Follicle Stimulating (FSH)", "Mid-Cycle Elevation", "Assists proteolytic rupture of follicular wall", "#9675DC"),
             ]
         elif day == ovul_day:
-            self.phase_dynamics_sub.setText(f"Phase: <span style='color:#ec4899;font-weight:800;'>Ovulation Peak Day (Day {day} of {self.cycle_length})</span>")
+            self.phase_dynamics_sub.setText(f"Phase: <span style='color:#9675DC;font-weight:800;'>Ovulation Peak Day (Day {day} of {self.cycle_length})</span>")
             hormones = [
-                ("Luteinizing Hormone (LH)", "MAX PEAK SURGE", "Triggers oocyte extrusion into fallopian tube", "#38bdf8"),
-                ("Estrogen (E2)", "Post-Peak Transition", "Transient dip following follicle rupture", "#ec4899"),
-                ("Progesterone (P4)", "Thermal Onset Beginning", "Post-ovulation thermal rise begins within 24h", "#fbbf24"),
-                ("Follicle Stimulating (FSH)", "Ovulatory Peak", "Synergizes with LH surge", "#a855f7"),
+                ("Luteinizing Hormone (LH)", "MAX PEAK SURGE", "Triggers oocyte extrusion into fallopian tube", "#B8A1F5"),
+                ("Estrogen (E2)", "Post-Peak Transition", "Transient dip following follicle rupture", "#9675DC"),
+                ("Progesterone (P4)", "Thermal Onset Beginning", "Post-ovulation thermal rise begins within 24h", "#F2C078"),
+                ("Follicle Stimulating (FSH)", "Ovulatory Peak", "Synergizes with LH surge", "#9675DC"),
             ]
         elif day <= self.cycle_length:
             days_to_per = self.cycle_length - day + 1
-            self.phase_dynamics_sub.setText(f"Phase: <span style='color:#a855f7;font-weight:800;'>Luteal Phase (Day {day} • Period in {days_to_per}d)</span>")
+            self.phase_dynamics_sub.setText(f"Phase: <span style='color:#9675DC;font-weight:800;'>Luteal Phase (Day {day} • Period in {days_to_per}d)</span>")
             hormones = [
-                ("Progesterone (P4)", "Peak Plateau (10-25 ng/mL)", "Active Corpus Luteum maintaining thermal elevation", "#fbbf24"),
-                ("Estrogen (E2)", "Secondary Luteal Rise", "Secretory transformation of endometrial stroma", "#ec4899"),
-                ("LH & FSH", "Suppressed Basal", "High progesterone negative feedback to hypothalamus", "#38bdf8"),
-                ("Skin Temp / Biphasic Shift", "Elevated (+0.3 to +0.5°C)", "Progesterone thermogenic effect on hypothalamus", "#34d399"),
+                ("Progesterone (P4)", "Peak Plateau (10-25 ng/mL)", "Active Corpus Luteum maintaining thermal elevation", "#F2C078"),
+                ("Estrogen (E2)", "Secondary Luteal Rise", "Secretory transformation of endometrial stroma", "#9675DC"),
+                ("LH & FSH", "Suppressed Basal", "High progesterone negative feedback to hypothalamus", "#B8A1F5"),
+                ("Skin Temp / Biphasic Shift", "Elevated (+0.3 to +0.5°C)", "Progesterone thermogenic effect on hypothalamus", "#6DD6A0"),
             ]
         else:
             overdue = day - self.cycle_length
-            self.phase_dynamics_sub.setText(f"Phase: <span style='color:#fbbf24;font-weight:800;'>Extended / Variable Cycle (Day {day} • +{overdue}d Overdue)</span>")
+            self.phase_dynamics_sub.setText(f"Phase: <span style='color:#F2C078;font-weight:800;'>Extended / Variable Cycle (Day {day} • +{overdue}d Overdue)</span>")
             hormones = [
-                ("Progesterone (P4)", "Sub-threshold / Anovulatory", "Suggests delayed luteal transition or anovulation", "#fbbf24"),
-                ("Estrogen (E2)", "Unopposed Variable", "Prolonged follicular stimulation without rupture", "#ec4899"),
-                ("LH / FSH Ratio", "Elevated (2:1 to 3:1)", "Characteristic neuroendocrine pattern of PCOS", "#38bdf8"),
-                ("Longitudinal Signal", "Elevated Autonomic Tone", "Contextual Rotterdam risk screening alert active", "#ef4444"),
+                ("Progesterone (P4)", "Sub-threshold / Anovulatory", "Suggests delayed luteal transition or anovulation", "#F2C078"),
+                ("Estrogen (E2)", "Unopposed Variable", "Prolonged follicular stimulation without rupture", "#9675DC"),
+                ("LH / FSH Ratio", "Elevated (2:1 to 3:1)", "Characteristic neuroendocrine pattern of PCOS", "#B8A1F5"),
+                ("Longitudinal Signal", "Elevated Autonomic Tone", "Contextual Rotterdam risk screening alert active", "#EF737F"),
             ]
 
         for h_name, h_val, h_desc, h_col in hormones:
             h_box = QFrame()
-            h_box.setStyleSheet("background:#111927;border-radius:8px;padding:8px;")
+            h_box.setStyleSheet("background:#151220;border-radius:8px;padding:8px;")
             hh = QHBoxLayout(h_box)
             hh.setContentsMargins(8, 4, 8, 4)
             hn = QLabel(h_name)
-            hn.setStyleSheet("color:#f8fafc;font-size:11px;font-weight:700;")
+            hn.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;")
             hh.addWidget(hn, 2)
             hv = QLabel(h_val)
             hv.setStyleSheet(f"color:{h_col};font-size:11px;font-weight:800;")
             hh.addWidget(hv, 2)
             hd = QLabel(h_desc)
-            hd.setStyleSheet("color:#64748b;font-size:10px;")
+            hd.setStyleSheet("color:#A49BB8;font-size:10px;")
             hh.addWidget(hd, 3)
             self.hormone_boxes_layout.addWidget(h_box)
 
@@ -5993,7 +6389,7 @@ class PatientWindow(QMainWindow):
             for j, val in enumerate(row):
                 item = QTableWidgetItem(val)
                 if j == 4:
-                    item.setForeground(QColor("#34d399"))
+                    item.setForeground(QColor("#6DD6A0"))
                 self.pred_proj_tbl.setItem(i, j, item)
 
     def _edit_cycle_dialog(self):
@@ -6007,7 +6403,7 @@ class PatientWindow(QMainWindow):
         vbox.setContentsMargins(20, 20, 20, 20)
 
         title = QLabel("🩸  Menstrual Cycle Parameters & Tracking")
-        title.setStyleSheet("color:#f8fafc;font-size:16px;font-weight:800;")
+        title.setStyleSheet("color:#F2EDF8;font-size:16px;font-weight:800;")
         vbox.addWidget(title)
 
         f = QFormLayout()
@@ -6019,24 +6415,24 @@ class PatientWindow(QMainWindow):
         d_day = QSpinBox()
         d_day.setRange(1, 90)
         d_day.setValue(self.current_cycle_day)
-        d_day.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;font-weight:700;")
+        d_day.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;font-weight:700;")
         day_row.addWidget(d_day, 1)
 
         b_dec = QPushButton("-1d")
         b_dec.setCursor(Qt.CursorShape.PointingHandCursor)
-        b_dec.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:700;")
+        b_dec.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:700;")
         b_dec.clicked.connect(lambda: d_day.setValue(max(1, d_day.value() - 1)))
         day_row.addWidget(b_dec)
 
         b_inc = QPushButton("+1d")
         b_inc.setCursor(Qt.CursorShape.PointingHandCursor)
-        b_inc.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:700;")
+        b_inc.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:700;")
         b_inc.clicked.connect(lambda: d_day.setValue(min(90, d_day.value() + 1)))
         day_row.addWidget(b_inc)
 
         b_day1 = QPushButton("🩸 Period Started Today (Day 1)")
         b_day1.setCursor(Qt.CursorShape.PointingHandCursor)
-        b_day1.setStyleSheet("background:#db277733;color:#f472b6;border:1px solid #db2777;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:700;")
+        b_day1.setStyleSheet("background:rgba(150, 117, 220, 51);color:#9675DC;border:1px solid #B8A1F5;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:700;")
         b_day1.clicked.connect(lambda: d_day.setValue(1))
         day_row.addWidget(b_day1)
         f.addRow("Current Cycle Day:", day_row)
@@ -6044,13 +6440,13 @@ class PatientWindow(QMainWindow):
         d_len = QSpinBox()
         d_len.setRange(20, 60)
         d_len.setValue(self.cycle_length)
-        d_len.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;font-weight:700;")
+        d_len.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;font-weight:700;")
         f.addRow("Typical Cycle Length (Days):", d_len)
 
         d_dur = QSpinBox()
         d_dur.setRange(2, 12)
         d_dur.setValue(self.period_duration)
-        d_dur.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;font-weight:700;")
+        d_dur.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;font-weight:700;")
         f.addRow("Average Period Duration (Days):", d_dur)
 
         d_reg = QComboBox()
@@ -6059,20 +6455,20 @@ class PatientWindow(QMainWindow):
             d_reg.setCurrentIndex(1)
         elif self.cycle_irregular is False:
             d_reg.setCurrentIndex(0)
-        d_reg.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        d_reg.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f.addRow("Cycle Regularity:", d_reg)
 
         d_flow = QComboBox()
         d_flow.addItems(["No Bleeding / Clear", "Light Spotting", "Light Flow", "Moderate Flow", "Heavy Flow"])
         d_flow.setCurrentText(str(self.profile.get("flow_intensity") or "No Bleeding / Clear"))
-        d_flow.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        d_flow.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f.addRow("Today's Flow Intensity:", d_flow)
 
         d_date = QDateEdit()
         d_date.setCalendarPopup(True)
         lp = getattr(self, "last_period_date", None) or (date.today() - timedelta(days=max(0, self.current_cycle_day - 1)))
         d_date.setDate(QDate(lp.year, lp.month, lp.day))
-        d_date.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        d_date.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         def on_date_changed(qd):
             diff = (date.today() - date(qd.year(), qd.month(), qd.day())).days + 1
             if 1 <= diff <= 90:
@@ -6096,7 +6492,7 @@ class PatientWindow(QMainWindow):
         d_pain.setRange(0, 10)
         d_pain.setValue(int(self.profile.get("cramp_pain") or 0))
         d_pain_lbl = QLabel(f"{d_pain.value()}/10 (None)" if d_pain.value() == 0 else f"{d_pain.value()}/10")
-        d_pain_lbl.setStyleSheet("color:#cbd5e1;font-weight:700;")
+        d_pain_lbl.setStyleSheet("color:#F2EDF8;font-weight:700;")
         def on_pain(v):
             txt = "None" if v == 0 else "Mild" if v <= 3 else "Moderate" if v <= 6 else "Severe"
             d_pain_lbl.setText(f"{v}/10 ({txt})")
@@ -6108,15 +6504,15 @@ class PatientWindow(QMainWindow):
 
         d_notes = QLineEdit(str(self.profile.get("cycle_notes") or ""))
         d_notes.setPlaceholderText("Optional notes (e.g. ovulation twinge, cravings, fatigue)")
-        d_notes.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        d_notes.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f.addRow("Daily Notes:", d_notes)
 
         # Dynamic phase preview box
         preview_box = QFrame()
-        preview_box.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:8px;padding:8px;")
+        preview_box.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:8px;padding:8px;")
         pb_layout = QHBoxLayout(preview_box)
         pb_lbl = QLabel()
-        pb_lbl.setStyleSheet("color:#38bdf8;font-size:11px;font-weight:700;")
+        pb_lbl.setStyleSheet("color:#B8A1F5;font-size:11px;font-weight:700;")
         pb_layout.addWidget(pb_lbl)
         def update_preview():
             day_v = d_day.value()
@@ -6184,7 +6580,7 @@ class PatientWindow(QMainWindow):
                 pass
 
             now_time = datetime.now().strftime("%I:%M %p")
-            self._add_timeline_event("🩸", "#ec4899", now_time, "Cycle updated", f"Day {new_day} of {new_len} ({new_flow})")
+            self._add_timeline_event("🩸", "#9675DC", now_time, "Cycle updated", f"Day {new_day} of {new_len} ({new_flow})")
 
             QMessageBox.information(
                 self, "Cycle Updated",
@@ -6207,14 +6603,14 @@ class PatientWindow(QMainWindow):
         vbox.setContentsMargins(20, 20, 20, 20)
 
         header = QLabel("👤  Edit Patient Health Details & Vitals")
-        header.setStyleSheet("color:#f8fafc;font-size:16px;font-weight:800;")
+        header.setStyleSheet("color:#F2EDF8;font-size:16px;font-weight:800;")
         vbox.addWidget(header)
 
         tabs = QTabWidget()
         tabs.setStyleSheet("""
-            QTabWidget::pane { border: 1px solid #1e293b; background: #0d1424; border-radius: 8px; }
-            QTabBar::tab { background: #111927; color: #94a3b8; padding: 8px 14px; border-top-left-radius: 6px; border-top-right-radius: 6px; font-weight: 700; font-size: 11px; }
-            QTabBar::tab:selected { background: #1e293b; color: #38bdf8; border-bottom: 2px solid #38bdf8; }
+            QTabWidget::pane { border: 1px solid #30283F; background: #1C182B; border-radius: 8px; }
+            QTabBar::tab { background: #151220; color: #A49BB8; padding: 8px 14px; border-top-left-radius: 6px; border-top-right-radius: 6px; font-weight: 700; font-size: 11px; }
+            QTabBar::tab:selected { background: #282039; color: #B8A1F5; border-bottom: 2px solid #B8A1F5; }
         """)
 
         # Tab 1: Identity & Demographics
@@ -6224,22 +6620,22 @@ class PatientWindow(QMainWindow):
         f1.setContentsMargins(14, 14, 14, 14)
 
         in_name = QLineEdit(self.patient_name)
-        in_name.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_name.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f1.addRow("Full Name / Alias:", in_name)
 
-        pid_lbl = QLabel(f"<span style='color:#38bdf8;font-weight:700;'>{self.participant_id}</span> (Local Isolation)")
+        pid_lbl = QLabel(f"<span style='color:#B8A1F5;font-weight:700;'>{self.participant_id}</span> (Local Isolation)")
         f1.addRow("Patient Identifier:", pid_lbl)
 
         in_age = QSpinBox()
         in_age.setRange(12, 95)
         in_age.setValue(int(self.profile.get("age_years") or 22))
-        in_age.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_age.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f1.addRow("Age (Years):", in_age)
 
         in_sex = QComboBox()
         in_sex.addItems(["Female", "Other / Non-binary"])
         in_sex.setCurrentText(str(self.profile.get("sex") or "Female"))
-        in_sex.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_sex.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f1.addRow("Biological Sex:", in_sex)
 
         tabs.addTab(t1, "Identity")
@@ -6253,13 +6649,13 @@ class PatientWindow(QMainWindow):
         in_h = QDoubleSpinBox()
         in_h.setRange(100.0, 220.0)
         in_h.setValue(float(self.profile.get("height_cm") or 165.0))
-        in_h.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_h.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f2.addRow("Height (cm):", in_h)
 
         in_w = QDoubleSpinBox()
         in_w.setRange(30.0, 250.0)
         in_w.setValue(float(self.profile.get("weight_kg") or 64.0))
-        in_w.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_w.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f2.addRow("Weight (kg):", in_w)
 
         # Dynamic BMI Calculation label
@@ -6271,7 +6667,7 @@ class PatientWindow(QMainWindow):
             if h_m > 0:
                 b = w_k / (h_m * h_m)
                 cat = "Underweight" if b < 18.5 else "Normal weight" if b < 25.0 else "Overweight" if b < 30.0 else "Obese"
-                col = "#38bdf8" if b < 18.5 else "#34d399" if b < 25.0 else "#fbbf24" if b < 30.0 else "#ef4444"
+                col = "#B8A1F5" if b < 18.5 else "#6DD6A0" if b < 25.0 else "#F2C078" if b < 30.0 else "#EF737F"
                 bmi_lbl.setText(f"<span style='color:{col};'>{b:.1f} kg/m²  ({cat})</span>")
         in_h.valueChanged.connect(recalc_bmi)
         in_w.valueChanged.connect(recalc_bmi)
@@ -6282,9 +6678,9 @@ class PatientWindow(QMainWindow):
         in_waist = QDoubleSpinBox()
         in_waist.setRange(40.0, 160.0)
         in_waist.setValue(float(self.profile.get("waist_cm") or 76.0))
-        in_waist.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_waist.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         waist_hint = QLabel("📏 Enter in centimeters (cm). Guide: 26 in = 66 cm • 28 in = 71 cm • 30 in = 76 cm")
-        waist_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        waist_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         waist_box.addWidget(in_waist)
         waist_box.addWidget(waist_hint)
         f2.addRow("Waist Circumference (cm):", waist_box)
@@ -6294,17 +6690,17 @@ class PatientWindow(QMainWindow):
         in_sbp = QSpinBox()
         in_sbp.setRange(70, 220)
         in_sbp.setValue(int(self.profile.get("systolic_bp") or 118))
-        in_sbp.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_sbp.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         bp_row.addWidget(in_sbp)
         bp_row.addWidget(QLabel("/"))
         in_dbp = QSpinBox()
         in_dbp.setRange(40, 140)
         in_dbp.setValue(int(self.profile.get("diastolic_bp") or 76))
-        in_dbp.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_dbp.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         bp_row.addWidget(in_dbp)
         bp_row.addWidget(QLabel("mmHg"))
         bp_hint = QLabel("💓 Normal: 110–120 (Systolic) over 70–80 (Diastolic) mmHg")
-        bp_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        bp_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         bp_box.addLayout(bp_row)
         bp_box.addWidget(bp_hint)
         f2.addRow("Blood Pressure (Sys / Dia):", bp_box)
@@ -6313,9 +6709,9 @@ class PatientWindow(QMainWindow):
         in_glu = QDoubleSpinBox()
         in_glu.setRange(50.0, 350.0)
         in_glu.setValue(float(self.profile.get("glucose_mg_dl") or 92.0))
-        in_glu.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_glu.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         glu_hint = QLabel("🩸 Normal morning fasting sugar: 70 to 99 mg/dL")
-        glu_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        glu_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         glu_box.addWidget(in_glu)
         glu_box.addWidget(glu_hint)
         f2.addRow("Fasting Glucose (mg/dL):", glu_box)
@@ -6325,9 +6721,9 @@ class PatientWindow(QMainWindow):
         in_pcod.addItems(["Confirmed PCOS Diagnosis", "Suspected / Symptoms Present", "No Diagnosis / Healthy Screening"])
         has_p = self.profile.get("has_pcod")
         in_pcod.setCurrentIndex(0 if has_p is True else 2 if has_p is False else 1)
-        in_pcod.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_pcod.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         pcod_hint = QLabel("🏥 Select 'No Diagnosis / Healthy Screening' for healthy patients (prevents false risk alarms)")
-        pcod_hint.setStyleSheet("color:#34d399;font-size:11px;font-weight:600;")
+        pcod_hint.setStyleSheet("color:#6DD6A0;font-size:11px;font-weight:600;")
         pcod_box.addWidget(in_pcod)
         pcod_box.addWidget(pcod_hint)
         f2.addRow("Clinical PCOS Status:", pcod_box)
@@ -6341,7 +6737,7 @@ class PatientWindow(QMainWindow):
         v3.setSpacing(10)
 
         guide_banner = QFrame()
-        guide_banner.setStyleSheet("background:#ec489915;border:1px solid #ec489944;border-radius:8px;padding:8px;")
+        guide_banner.setStyleSheet("background:rgba(150, 117, 220, 21);border:1px solid rgba(184, 161, 245, 68);border-radius:8px;padding:8px;")
         gb_lay = QVBoxLayout(guide_banner)
         gb_lay.setContentsMargins(10, 8, 10, 8)
         gb_lbl = QLabel(
@@ -6349,7 +6745,7 @@ class PatientWindow(QMainWindow):
             "• <b>Cycle Length:</b> Days from <b>Day 1 of one period</b> to <b>Day 1 of the NEXT period</b> (usually 28 days, range 21–35d). <i>⚠️ Not your bleeding days!</i><br>"
             "• <b>Period Duration:</b> How many days your menstrual bleeding lasts (usually 4 to 6 days)."
         )
-        gb_lbl.setStyleSheet("color:#f472b6;font-size:11px;line-height:1.4;")
+        gb_lbl.setStyleSheet("color:#9675DC;font-size:11px;line-height:1.4;")
         gb_lay.addWidget(gb_lbl)
         v3.addWidget(guide_banner)
 
@@ -6361,9 +6757,9 @@ class PatientWindow(QMainWindow):
         in_cday = QSpinBox()
         in_cday.setRange(1, 90)
         in_cday.setValue(self.current_cycle_day)
-        in_cday.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_cday.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         cday_hint = QLabel("📅 Days elapsed since Day 1 of your latest period.")
-        cday_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        cday_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         cday_box.addWidget(in_cday)
         cday_box.addWidget(cday_hint)
         f3.addRow("Current Cycle Day:", cday_box)
@@ -6372,9 +6768,9 @@ class PatientWindow(QMainWindow):
         in_clen = QSpinBox()
         in_clen.setRange(20, 60)
         in_clen.setValue(self.cycle_length)
-        in_clen.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_clen.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         clen_hint = QLabel("🗓️ Gap from period start to next period start (Standard: 28 days). NOT bleeding days.")
-        clen_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        clen_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         clen_box.addWidget(in_clen)
         clen_box.addWidget(clen_hint)
         f3.addRow("Typical Cycle Length (Days):", clen_box)
@@ -6383,9 +6779,9 @@ class PatientWindow(QMainWindow):
         in_cdur = QSpinBox()
         in_cdur.setRange(2, 12)
         in_cdur.setValue(self.period_duration)
-        in_cdur.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_cdur.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         cdur_hint = QLabel("🩸 How many days your menstrual bleeding lasts (Usually 4 to 6 days).")
-        cdur_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        cdur_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         cdur_box.addWidget(in_cdur)
         cdur_box.addWidget(cdur_hint)
         f3.addRow("Average Period Duration (Days):", cdur_box)
@@ -6394,9 +6790,9 @@ class PatientWindow(QMainWindow):
         in_cirr = QComboBox()
         in_cirr.addItems(["Regular (21-35 days)", "Irregular / Variable", "Amenorrhea (>90 days)"])
         in_cirr.setCurrentIndex(1 if self.cycle_irregular is True else 0)
-        in_cirr.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_cirr.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         cirr_hint = QLabel("Select 'Regular' if your periods arrive predictably every month.")
-        cirr_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        cirr_hint.setStyleSheet("color:#A49BB8;font-size:11px;")
         cirr_box.addWidget(in_cirr)
         cirr_box.addWidget(cirr_hint)
         f3.addRow("Cycle Regularity:", cirr_box)
@@ -6413,21 +6809,21 @@ class PatientWindow(QMainWindow):
         in_steps.setRange(2000, 30000)
         in_steps.setSingleStep(500)
         in_steps.setValue(int(self.profile.get("step_goal") or 5000))
-        in_steps.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_steps.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f4.addRow("Daily Step Goal:", in_steps)
 
         in_sleep = QDoubleSpinBox()
         in_sleep.setRange(4.0, 12.0)
         in_sleep.setSingleStep(0.5)
         in_sleep.setValue(float(self.profile.get("sleep_goal") or 7.5))
-        in_sleep.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_sleep.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f4.addRow("Target Sleep (Hours):", in_sleep)
 
         in_water = QDoubleSpinBox()
         in_water.setRange(1.0, 6.0)
         in_water.setSingleStep(0.25)
         in_water.setValue(float(self.profile.get("water_goal") or 2.5))
-        in_water.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_water.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f4.addRow("Hydration Target (Liters):", in_water)
 
         in_goal = QComboBox()
@@ -6439,7 +6835,7 @@ class PatientWindow(QMainWindow):
             "Fertility Tracking & Conception"
         ])
         in_goal.setCurrentText(str(self.profile.get("primary_goal") or "Cycle Regularity & Ovulation"))
-        in_goal.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        in_goal.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f4.addRow("Primary Health Focus:", in_goal)
 
         tabs.addTab(t4, "Goals & Targets")
@@ -6499,7 +6895,7 @@ class PatientWindow(QMainWindow):
         vbox.setContentsMargins(20, 20, 20, 20)
 
         title = QLabel("📋  Log Daily Symptoms & Observations")
-        title.setStyleSheet("color:#f8fafc;font-size:15px;font-weight:800;")
+        title.setStyleSheet("color:#F2EDF8;font-size:15px;font-weight:800;")
         vbox.addWidget(title)
 
         f = QFormLayout()
@@ -6508,24 +6904,24 @@ class PatientWindow(QMainWindow):
         s_day = QSpinBox()
         s_day.setRange(1, 90)
         s_day.setValue(self.current_cycle_day)
-        s_day.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;font-weight:700;")
+        s_day.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;font-weight:700;")
         f.addRow("Cycle Day:", s_day)
 
         s_flow = QComboBox()
         s_flow.addItems(["No Bleeding / Clear", "Spotting", "Light Flow", "Moderate Flow", "Heavy Flow"])
-        s_flow.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        s_flow.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f.addRow("Menstrual Flow:", s_flow)
 
         s_mood = QComboBox()
         s_mood.addItems(["Balanced / Calm", "Energetic", "Irritable", "Anxious", "Fatigued", "Mood Swings", "Depressed"])
-        s_mood.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        s_mood.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f.addRow("Mood / Emotion:", s_mood)
 
         s_acne = QSlider(Qt.Orientation.Horizontal)
         s_acne.setRange(0, 10)
         s_acne.setValue(3)
         lbl_acne = QLabel("3/10")
-        lbl_acne.setStyleSheet("color:#cbd5e1;font-weight:700;")
+        lbl_acne.setStyleSheet("color:#F2EDF8;font-weight:700;")
         s_acne.valueChanged.connect(lambda v: lbl_acne.setText(f"{v}/10"))
         r_acne = QHBoxLayout(); r_acne.addWidget(s_acne, 1); r_acne.addWidget(lbl_acne)
         f.addRow("Acne Severity (0-10):", r_acne)
@@ -6534,19 +6930,19 @@ class PatientWindow(QMainWindow):
         s_pain.setRange(0, 10)
         s_pain.setValue(2)
         lbl_pain = QLabel("2/10")
-        lbl_pain.setStyleSheet("color:#cbd5e1;font-weight:700;")
+        lbl_pain.setStyleSheet("color:#F2EDF8;font-weight:700;")
         s_pain.valueChanged.connect(lambda v: lbl_pain.setText(f"{v}/10"))
         r_pain = QHBoxLayout(); r_pain.addWidget(s_pain, 1); r_pain.addWidget(lbl_pain)
         f.addRow("Pelvic Discomfort (0-10):", r_pain)
 
         s_fatigue = QComboBox()
         s_fatigue.addItems(["None (High Energy)", "Mild", "Moderate", "Severe Exhaustion"])
-        s_fatigue.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        s_fatigue.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f.addRow("Fatigue / Energy Level:", s_fatigue)
 
         s_notes = QLineEdit()
         s_notes.setPlaceholderText("Notes (e.g., headache, sleep quality, food cravings)")
-        s_notes.setStyleSheet("background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;")
+        s_notes.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:6px;")
         f.addRow("Observations:", s_notes)
 
         vbox.addLayout(f)
@@ -6576,7 +6972,7 @@ class PatientWindow(QMainWindow):
                     self.symptoms_table.setItem(0, j, QTableWidgetItem(v))
 
             self._add_timeline_event(
-                "🟣", "#c084fc", now_time, "Symptoms logged",
+                "🟣", "#9675DC", now_time, "Symptoms logged",
                 f"Day {s_day.value()} • {s_mood.currentText().split('/')[0].strip()} • Pain {s_pain.value()}/10"
             )
 
@@ -6688,7 +7084,7 @@ class PatientWindow(QMainWindow):
                 if "Ovarian Volume:" in self.us_stat_labels: self.us_stat_labels["Ovarian Volume:"].setText(ovarian_volume)
                 if "PCOS Pattern:" in self.us_stat_labels:
                     self.us_stat_labels["PCOS Pattern:"].setText(pcos_pattern)
-                    badge_col = "#ec4899" if "Present" in pcos_pattern else "#10b981"
+                    badge_col = "#9675DC" if "Present" in pcos_pattern else "#6DD6A0"
                     self.us_stat_labels["PCOS Pattern:"].setStyleSheet(f"background:{badge_col}22;color:{badge_col};border-radius:4px;padding:1px 6px;font-size:10px;font-weight:800;")
             self.profile["follicle_count"] = follicle_count
             self.profile["largest_follicle"] = largest_follicle
@@ -6735,7 +7131,7 @@ class PatientWindow(QMainWindow):
                 if "Ovarian Volume:" in self.us_stat_labels: self.us_stat_labels["Ovarian Volume:"].setText(ovarian_volume)
                 if "PCOS Pattern:" in self.us_stat_labels:
                     self.us_stat_labels["PCOS Pattern:"].setText(pcos_pattern)
-                    badge_col = "#ec4899" if "Present" in pcos_pattern else "#10b981"
+                    badge_col = "#9675DC" if "Present" in pcos_pattern else "#6DD6A0"
                     self.us_stat_labels["PCOS Pattern:"].setStyleSheet(f"background:{badge_col}22;color:{badge_col};border-radius:4px;padding:1px 6px;font-size:10px;font-weight:800;")
 
             if self.mode.mode != "demo":
@@ -6934,46 +7330,52 @@ class PatientWindow(QMainWindow):
                 self.wearable_pill.setText("🟠  DEMO SIMULATION   |   Synthetic Data (No Hardware)  ⚠️")
                 self.wearable_pill.setStyleSheet("""
                     QPushButton {
-                        background: #2b1800;
-                        color: #fbbf24;
-                        border: 1px solid #d97706;
+                        background: #151220;
+                        color: #F2C078;
+                        border: 1px solid #B8A1F5;
                         border-radius: 18px;
                         padding: 6px 14px;
                         font-size: 11px;
                         font-weight: 700;
                     }
                     QPushButton:hover {
-                        background: #451a03;
-                        color: #ffffff;
+                        background: #1C182B;
+                        color: #F2EDF8;
                     }
                 """)
             if hasattr(self, "live_conn_badge"):
                 self.live_conn_badge.setText("● Demo Simulation")
-                self.live_conn_badge.setStyleSheet("background:#f59e0b22;color:#fbbf24;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
+                self.live_conn_badge.setStyleSheet("background:rgba(242, 192, 120, 34);color:#F2C078;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
         elif connected:
             if hasattr(self, "wearable_pill"):
-                self.wearable_pill.setText("🟢  Wearable Connected   |   ESP32-S3 Live Telemetry  📶")
+                if self.mode.mode == "ble":
+                    conn_txt = f"🟢  ESP32-S3 Connected   |   BLE GATT ({self.mode.ble_device or 'ENDO-TWIN-BLE'})  📡"
+                elif self.mode.mode == "wifi":
+                    conn_txt = f"🟢  ESP32-S3 Connected   |   Wi-Fi TCP ({self.mode.host}:{self.mode.tcp_port})  📶"
+                else:
+                    conn_txt = "🟢  Wearable Connected   |   ESP32-S3 Live Telemetry  📶"
+                self.wearable_pill.setText(conn_txt)
                 self.wearable_pill.setStyleSheet("""
                     QPushButton {
-                        background: #0d2824;
-                        color: #34d399;
-                        border: 1px solid #059669;
+                        background: #151220;
+                        color: #6DD6A0;
+                        border: 1px solid #B8A1F5;
                         border-radius: 18px;
                         padding: 6px 14px;
                         font-size: 11px;
                         font-weight: 700;
                     }
                     QPushButton:hover {
-                        background: #047857;
-                        color: #ffffff;
+                        background: #6DD6A0;
+                        color: #F2EDF8;
                     }
                 """)
             if hasattr(self, "live_conn_badge"):
-                self.live_conn_badge.setText("● Live Connected")
-                self.live_conn_badge.setStyleSheet("background:#10b98122;color:#34d399;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
+                self.live_conn_badge.setText("● Live BLE Connected" if self.mode.mode == "ble" else "● Live Connected")
+                self.live_conn_badge.setStyleSheet("background:rgba(109, 214, 160, 34);color:#6DD6A0;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
             if hasattr(self, "lm_status"):
-                self.lm_status.setText("● Live Streaming")
-                self.lm_status.setStyleSheet("background:#10b98122;color:#34d399;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
+                self.lm_status.setText("● Live BLE Streaming" if self.mode.mode == "ble" else "● Live Streaming")
+                self.lm_status.setStyleSheet("background:rgba(109, 214, 160, 34);color:#6DD6A0;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
             if hasattr(self, "ring_consistency"):
                 self.ring_consistency.set_percent(100.0, "100%", "Data Consistency")
             if hasattr(self, "ring_activity"):
@@ -6988,28 +7390,32 @@ class PatientWindow(QMainWindow):
                 self.ring_symptoms.set_percent(s_pct, s_title, "Symptom Tracking")
         else:
             if hasattr(self, "wearable_pill"):
-                self.wearable_pill.setText("🔴  Wearable Disconnected   |   Searching for Hardware... (~15–30s on skin)  📶")
+                if self.mode.mode == "ble":
+                    disc_txt = f"🔵  ESP32-S3 BLE ({self.mode.ble_device or 'ENDO-TWIN-BLE'})   |   Scanning / Connecting…  📡"
+                else:
+                    disc_txt = "🔴  Wearable Disconnected   |   Click to Connect BLE / USB / Wi-Fi  📶"
+                self.wearable_pill.setText(disc_txt)
                 self.wearable_pill.setStyleSheet("""
                     QPushButton {
-                        background: #2a0e14;
-                        color: #f87171;
-                        border: 1px solid #dc2626;
+                        background: #151220;
+                        color: #EF737F;
+                        border: 1px solid #B8A1F5;
                         border-radius: 18px;
                         padding: 6px 14px;
                         font-size: 11px;
                         font-weight: 700;
                     }
                     QPushButton:hover {
-                        background: #4c0519;
-                        color: #ffffff;
+                        background: #1C182B;
+                        color: #F2EDF8;
                     }
                 """)
             if hasattr(self, "live_conn_badge"):
                 self.live_conn_badge.setText("● Disconnected (~15-30s stabilization)")
-                self.live_conn_badge.setStyleSheet("background:#ef444422;color:#f87171;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
+                self.live_conn_badge.setStyleSheet("background:rgba(239, 115, 127, 34);color:#EF737F;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
             if hasattr(self, "lm_status"):
                 self.lm_status.setText("● Disconnected (~15-30s stabilization)")
-                self.lm_status.setStyleSheet("background:#ef444422;color:#f87171;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
+                self.lm_status.setStyleSheet("background:rgba(239, 115, 127, 34);color:#EF737F;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
             if hasattr(self, "card_hr"):
                 self.card_hr.update_value("--", "Standby")
             if hasattr(self, "card_hrv"):
@@ -7192,10 +7598,19 @@ class PatientWindow(QMainWindow):
                 phenotype_desc = r_rot.get("clinical_summary", f"{r_rot.get('rotterdam_criteria_met_count', '0/3')} Rotterdam Criteria Met")
                 status_lbl = p_det.get("status_label", "Screening Complete")
 
+                def _safe_domain_val(dom_dict: Dict[str, Any], default: float = 0.0) -> float:
+                    v = dom_dict.get("probability_pct")
+                    if v is None:
+                        v = dom_dict.get("risk_score_pct")
+                    if v is not None:
+                        return float(v)
+                    sev = str(dom_dict.get("severity_tier", "")).upper()
+                    return {"HIGH": 85.0, "ELEVATED": 60.0, "MODERATE": 50.0, "LOW": 10.0}.get(sev, default)
+
                 domain_scores = {
-                    "menstrual_irregularity": float(domains.get("cycle_complication", {}).get("probability_pct") or domains.get("cycle_complication", {}).get("risk_score_pct", 10.0)),
-                    "autonomic_circadian": float(domains.get("autonomic_complication", {}).get("probability_pct") or domains.get("autonomic_complication", {}).get("risk_score_pct", 15.0)),
-                    "metabolic_homeostasis": float(domains.get("metabolic_complication", {}).get("probability_pct") or domains.get("metabolic_complication", {}).get("risk_score_pct", 12.0)),
+                    "menstrual_irregularity": _safe_domain_val(domains.get("cycle_complication", {}), 0.0),
+                    "autonomic_circadian": _safe_domain_val(domains.get("autonomic_complication", {}), 0.0),
+                    "metabolic_homeostasis": _safe_domain_val(domains.get("metabolic_complication", {}), 0.0),
                     "ovarian_morphology": float(prob),
                 }
 
@@ -7246,16 +7661,16 @@ class PatientWindow(QMainWindow):
         # Determine theme colors based on risk tier
         tier_upper = tier.upper()
         if tier_upper == "HIGH":
-            start_col, end_col, text_col = "#ef4444", "#dc2626", "#f87171"
+            start_col, end_col, text_col = "#EF737F", "#EF737F", "#EF737F"
             badge_text = "High Risk Context"
         elif tier_upper == "ELEVATED":
-            start_col, end_col, text_col = "#ec4899", "#f43f5e", "#fb7185"
+            start_col, end_col, text_col = "#9675DC", "#EF737F", "#EF737F"
             badge_text = "Elevated Risk"
         elif tier_upper == "MODERATE":
-            start_col, end_col, text_col = "#f59e0b", "#fbbf24", "#fbbf24"
+            start_col, end_col, text_col = "#F2C078", "#F2C078", "#F2C078"
             badge_text = "Moderate Contextual Signal"
         else:
-            start_col, end_col, text_col = "#10b981", "#06b6d4", "#34d399"
+            start_col, end_col, text_col = "#6DD6A0", "#B8A1F5", "#6DD6A0"
             badge_text = "Low Physiological Risk"
 
         # 1. Update Dashboard Donut & Labels
@@ -7338,10 +7753,10 @@ class PatientWindow(QMainWindow):
                     ev_str = str(ev) if ev else ("Normal physiological parameters" if not is_pres else "Observed")
                 if is_pres:
                     status_lbl.setText("⚠️ Present (Suspected)")
-                    status_lbl.setStyleSheet("color:#fbbf24;font-size:11px;font-weight:800;")
+                    status_lbl.setStyleSheet("color:#F2C078;font-size:11px;font-weight:800;")
                 else:
                     status_lbl.setText("✅ Absent / Normal")
-                    status_lbl.setStyleSheet("color:#34d399;font-size:11px;font-weight:800;")
+                    status_lbl.setStyleSheet("color:#6DD6A0;font-size:11px;font-weight:800;")
                 note_lbl.setText(ev_str)
 
         if hasattr(self, "card_multimodal"):
@@ -7370,7 +7785,7 @@ class PatientWindow(QMainWindow):
                 self.sleep_duration_lbl.setText("--")
             if hasattr(self, "sleep_score_lbl"):
                 self.sleep_score_lbl.setText(
-                    "Sleep Quality Score: <span style='color:#94a3b8;'>-- / 100 (Log sleep in Profile or wear device overnight)</span>"
+                    "Sleep Quality Score: <span style='color:#A49BB8;'>-- / 100 (Log sleep in Profile or wear device overnight)</span>"
                 )
             if hasattr(self, "sleep_stage_labels"):
                 for stage in ("Deep Sleep", "REM Sleep", "Light Sleep"):
@@ -7406,13 +7821,13 @@ class PatientWindow(QMainWindow):
 
             if dur < 6.0:
                 score_text = f"{sleep_score} / 100 (Suboptimal - Short Duration)"
-                score_col = "#fbbf24"
+                score_col = "#F2C078"
             elif dur <= 9.0:
                 score_text = f"{sleep_score} / 100 (Optimal Sleep)"
-                score_col = "#34d399"
+                score_col = "#6DD6A0"
             else:
                 score_text = f"{sleep_score} / 100 (Extended)"
-                score_col = "#38bdf8"
+                score_col = "#B8A1F5"
 
             if hasattr(self, "sleep_duration_lbl"):
                 self.sleep_duration_lbl.setText(dur_str)
@@ -7441,7 +7856,7 @@ class PatientWindow(QMainWindow):
                 self.stress_tonic_lbl.setText(f"{gsr:.2f} µS")
             if hasattr(self, "stress_status_lbl"):
                 st_stat = "Calm / Balanced Autonomic Tone" if gsr < 0.4 else ("Mild Sympathetic Arousal" if gsr < 0.8 else "Elevated Sympathetic Tone")
-                st_col = "#34d399" if gsr < 0.4 else ("#fbbf24" if gsr < 0.8 else "#ef4444")
+                st_col = "#6DD6A0" if gsr < 0.4 else ("#F2C078" if gsr < 0.8 else "#EF737F")
                 self.stress_status_lbl.setText(f"Autonomic Status: <span style='color:{st_col};font-weight:800;'>{st_stat}</span>")
             if hasattr(self, "stress_eda_lbl"):
                 self.stress_eda_lbl.setText(f"{gsr:.2f} µS (Active)")
@@ -7449,14 +7864,14 @@ class PatientWindow(QMainWindow):
             if hasattr(self, "stress_tonic_lbl"):
                 self.stress_tonic_lbl.setText("0.28 µS")
             if hasattr(self, "stress_status_lbl"):
-                self.stress_status_lbl.setText("Autonomic Status: <span style='color:#34d399;font-weight:800;'>Calm / Low Sympathetic Tone (Demo)</span>")
+                self.stress_status_lbl.setText("Autonomic Status: <span style='color:#6DD6A0;font-weight:800;'>Calm / Low Sympathetic Tone (Demo)</span>")
             if hasattr(self, "stress_eda_lbl"):
                 self.stress_eda_lbl.setText("0.28 µS (Low arousal)")
         else:
             if hasattr(self, "stress_tonic_lbl"):
                 self.stress_tonic_lbl.setText("-- µS")
             if hasattr(self, "stress_status_lbl"):
-                self.stress_status_lbl.setText("Autonomic Status: <span style='color:#94a3b8;'>-- (Awaiting Telemetry)</span>")
+                self.stress_status_lbl.setText("Autonomic Status: <span style='color:#A49BB8;'>-- (Awaiting Telemetry)</span>")
             if hasattr(self, "stress_eda_lbl"):
                 self.stress_eda_lbl.setText("-- µS (Standby)")
 
@@ -7603,26 +8018,42 @@ class PatientWindow(QMainWindow):
         if hasattr(self, "active_branch_view") and hasattr(self.active_branch_view, "update_live_telemetry"):
             self.active_branch_view.update_live_telemetry(row, connected=True)
 
-        # Update heartbeat waveform monitors with self-learnt baseline prior
-        hr_val = float(row.get("hr_bpm") or 72.0)
-        rmssd_val = float(row.get("rmssd_ms") or 48.0)
-        sq_val = float(row.get("signal_quality") or 0.95)
+        # Update heartbeat waveform monitors with real PPG waveform & honest HR/HRV (ZERO fake 72 bpm)
+        hr_val = float(row["hr_bpm"]) if row.get("hr_bpm") is not None else None
+        rmssd_val = float(row["rmssd_ms"]) if row.get("rmssd_ms") is not None else None
+        sq_val = float(row.get("ppg_quality") if row.get("ppg_quality") is not None else (row.get("signal_quality") or 0.0))
         base_hr = float((self.profile or {}).get("resting_hr_bpm") or 70.0)
-        if hasattr(self, "dash_heartbeat"):
-            self.dash_heartbeat.update_vitals(hr_bpm=hr_val, rmssd_ms=rmssd_val, signal_quality=sq_val, baseline_hr=base_hr)
-        if hasattr(self, "mon_heartbeat"):
-            self.mon_heartbeat.update_vitals(hr_bpm=hr_val, rmssd_ms=rmssd_val, signal_quality=sq_val, baseline_hr=base_hr)
+        wf_vals = None
+        if hasattr(self, "session") and self.session is not None and hasattr(self.session, "processor"):
+            try:
+                _, _wf_y = self.session.processor.ppg_waveform(last_s=6.0)
+                if _wf_y is not None and len(_wf_y) >= 10:
+                    wf_vals = _wf_y[-120:]
+            except Exception:
+                wf_vals = None
+        for hb in (getattr(self, "dash_heartbeat", None), getattr(self, "mon_heartbeat", None)):
+            if hb is None:
+                continue
+            hb.update_vitals(hr_bpm=hr_val, rmssd_ms=rmssd_val, signal_quality=sq_val, baseline_hr=base_hr)
+            if wf_vals is not None and hr_val is not None:
+                hb.samples_buffer.clear()
+                for _v in wf_vals:
+                    hb.append_pulse_sample(float(_v))
 
-        # Update vital cards
-        if "hr_bpm" in row and row["hr_bpm"] is not None:
-            hr = float(row["hr_bpm"])
-            self.card_hr.update_value(f"{hr:.0f} bpm", "Normal" if 60 <= hr <= 95 else "Elevated", hr)
-            self.ribbon_vals["hr"].setText(f"♥ {hr:.0f} bpm")
+        # Update vital cards (strictly honest: show '--' when finger lifted / pulse not locked)
+        if hr_val is not None:
+            self.card_hr.update_value(f"{hr_val:.0f} bpm", "Normal" if 60 <= hr_val <= 95 else "Elevated", hr_val)
+            self.ribbon_vals["hr"].setText(f"♥ {hr_val:.0f} bpm")
+        else:
+            self.card_hr.update_value("--", "Place Finger", None)
+            self.ribbon_vals["hr"].setText("♥ --")
 
-        if "rmssd_ms" in row and row["rmssd_ms"] is not None:
-            rmssd = float(row["rmssd_ms"])
-            self.card_hrv.update_value(f"{rmssd:.0f} ms", "Good" if rmssd >= 35 else "Low", rmssd)
-            self.ribbon_vals["hrv"].setText(f"∿ {rmssd:.0f} ms")
+        if rmssd_val is not None:
+            self.card_hrv.update_value(f"{rmssd_val:.0f} ms", "Good" if rmssd_val >= 35 else "Low", rmssd_val)
+            self.ribbon_vals["hrv"].setText(f"∿ {rmssd_val:.0f} ms")
+        else:
+            self.card_hrv.update_value("--", "Stabilizing", None)
+            self.ribbon_vals["hrv"].setText("∿ --")
 
         if "skin_temp_c" in row and row["skin_temp_c"] is not None:
             temp = float(row["skin_temp_c"])
@@ -7658,11 +8089,15 @@ class PatientWindow(QMainWindow):
             act_prog = min(100.0, max(0.0, steps / max(1, step_goal) * 100.0))
             self.ring_activity.set_percent(act_prog, f"{int(act_prog)}%")
 
-        # SpO2
-        spo2 = float(row.get("spo2_pct") or 98.0)
-        spo2_badge = "Optimal" if spo2 >= 97.0 else ("Normal" if spo2 >= 95.0 else "Borderline")
-        self.card_spo2.update_value(f"{spo2:.0f}%", spo2_badge, spo2)
-        self.ribbon_vals["spo2"].setText(f"💧 {spo2:.0f}%")
+        # SpO2 (honest: '--' when dual-wavelength MAX30102 signal is absent)
+        spo2 = float(row["spo2_pct"]) if row.get("spo2_pct") is not None else None
+        if spo2 is not None:
+            spo2_badge = "Optimal" if spo2 >= 97.0 else ("Normal" if spo2 >= 95.0 else "Borderline")
+            self.card_spo2.update_value(f"{spo2:.0f}%", spo2_badge, spo2)
+            self.ribbon_vals["spo2"].setText(f"💧 {spo2:.0f}%")
+        else:
+            self.card_spo2.update_value("--", "Awaiting PPG", None)
+            self.ribbon_vals["spo2"].setText("💧 --")
 
         # Update Environmental & Circadian Telemetry (BMP280 / BME280 & BH1750)
         lux_val = row.get("lux")
@@ -7676,16 +8111,16 @@ class PatientWindow(QMainWindow):
             if hasattr(self, "env_lux_sub"):
                 if lux_num < 10.0:
                     self.env_lux_sub.setText("🌙 Melatonin Protected (<10 Lux)")
-                    self.env_lux_sub.setStyleSheet("color:#34d399;font-size:9px;font-weight:700;")
+                    self.env_lux_sub.setStyleSheet("color:#6DD6A0;font-size:9px;font-weight:700;")
                 elif lux_num < 50.0:
                     self.env_lux_sub.setText("💡 Pre-Bedtime Dim (<50 Lux)")
-                    self.env_lux_sub.setStyleSheet("color:#38bdf8;font-size:9px;")
+                    self.env_lux_sub.setStyleSheet("color:#B8A1F5;font-size:9px;")
                 elif lux_num < 200.0:
                     self.env_lux_sub.setText("🛋 Indoor Ambient Light")
-                    self.env_lux_sub.setStyleSheet("color:#fbbf24;font-size:9px;")
+                    self.env_lux_sub.setStyleSheet("color:#F2C078;font-size:9px;")
                 else:
                     self.env_lux_sub.setText("☀️ Active Daylight (>200 Lux)")
-                    self.env_lux_sub.setStyleSheet("color:#f87171;font-size:9px;font-weight:700;")
+                    self.env_lux_sub.setStyleSheet("color:#EF737F;font-size:9px;font-weight:700;")
 
         if hasattr(self, "env_temp_lbl") and room_t is not None:
             rt_num = float(room_t)
@@ -7717,7 +8152,7 @@ class PatientWindow(QMainWindow):
         if hasattr(self, "env_comfort_badge") and (lux_val is not None or room_t is not None or press_val is not None):
             sensor_tag = "BME280" if hum_val is not None else ("BMP280" if (room_t is not None or press_val is not None) else "BH1750")
             self.env_comfort_badge.setText(f"Homeostasis: Active ({sensor_tag})")
-            self.env_comfort_badge.setStyleSheet("background:#10b98122;color:#34d399;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
+            self.env_comfort_badge.setStyleSheet("background:rgba(109, 214, 160, 34);color:#6DD6A0;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;")
 
         # Update Dedicated Sensor Calibration Tab (live readiness + all 6 channels including BMP280)
         if hasattr(self, "cal_progress") and self.cal_progress:
@@ -7727,22 +8162,23 @@ class PatientWindow(QMainWindow):
             if hasattr(self, "cal_status_badge") and self.cal_status_badge:
                 if cal_stat == "READY":
                     self.cal_status_badge.setText("🟢  Calibrated & Ready")
-                    self.cal_status_badge.setStyleSheet("background:#10b98122;color:#34d399;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;")
+                    self.cal_status_badge.setStyleSheet("background:rgba(109, 214, 160, 34);color:#6DD6A0;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;")
                 elif cal_stat == "PARTIAL":
                     self.cal_status_badge.setText(f"🟡  Partial Calibration ({int(round(cal_frac * 100))}%)")
-                    self.cal_status_badge.setStyleSheet("background:#f59e0b22;color:#fbbf24;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;")
+                    self.cal_status_badge.setStyleSheet("background:rgba(242, 192, 120, 34);color:#F2C078;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;")
                 else:
                     self.cal_status_badge.setText(f"⏳  Warming Up ({int(round(cal_frac * 100))}%)")
-                    self.cal_status_badge.setStyleSheet("background:#0284c722;color:#38bdf8;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;")
+                    self.cal_status_badge.setStyleSheet("background:rgba(184, 161, 245, 34);color:#B8A1F5;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;")
 
         if hasattr(self, "cal_sensor_tbl") and self.cal_sensor_tbl:
             ppg_q_pct = int(round(float(row.get("ppg_quality") or 0.0) * 100))
             hr_v = row.get("hr_bpm")
+            spo2_txt = f"{spo2:.0f}%" if spo2 is not None else "--"
             cal_rows = [
                 (
                     f"{float(hr_v):.1f} bpm" if hr_v is not None else "-- bpm",
-                    f"Quality: {ppg_q_pct}% | SpO2: {spo2:.0f}%",
-                    "🟢 Locked" if hr_v is not None and ppg_q_pct >= 50 else "⏳ Place Finger",
+                    f"Quality: {ppg_q_pct}% | SpO2: {spo2_txt}",
+                    "🟢 Locked" if hr_v is not None and ppg_q_pct >= 40 else "⏳ Place Finger",
                 ),
                 (
                     f"{float(room_t):.1f} °C" if room_t is not None else "-- °C",
@@ -7779,18 +8215,22 @@ class PatientWindow(QMainWindow):
 
         # Snapshot readings card update
         if hasattr(self, "snapshot_readings_labels"):
-            if "Heart Rate" in self.snapshot_readings_labels and "hr_bpm" in row and row["hr_bpm"]:
-                self.snapshot_readings_labels["Heart Rate"].setText(f"{float(row['hr_bpm']):.0f} bpm")
-            if "HRV RMSSD" in self.snapshot_readings_labels and "rmssd_ms" in row and row["rmssd_ms"]:
-                self.snapshot_readings_labels["HRV RMSSD"].setText(f"{float(row['rmssd_ms']):.0f} ms")
-            if "Skin Temp" in self.snapshot_readings_labels and "skin_temp_c" in row and row["skin_temp_c"]:
+            if "Heart Rate" in self.snapshot_readings_labels:
+                self.snapshot_readings_labels["Heart Rate"].setText(
+                    f"{float(row['hr_bpm']):.0f} bpm" if row.get("hr_bpm") is not None else "--"
+                )
+            if "HRV RMSSD" in self.snapshot_readings_labels:
+                self.snapshot_readings_labels["HRV RMSSD"].setText(
+                    f"{float(row['rmssd_ms']):.0f} ms" if row.get("rmssd_ms") is not None else "--"
+                )
+            if "Skin Temp" in self.snapshot_readings_labels and row.get("skin_temp_c") is not None:
                 self.snapshot_readings_labels["Skin Temp"].setText(f"{float(row['skin_temp_c']):.1f} °C")
-            if "GSR" in self.snapshot_readings_labels and "gsr_tonic" in row and row["gsr_tonic"]:
+            if "GSR" in self.snapshot_readings_labels and row.get("gsr_tonic") is not None:
                 self.snapshot_readings_labels["GSR"].setText(f"{float(row['gsr_tonic']):.2f} µS")
             if "Activity" in self.snapshot_readings_labels:
                 self.snapshot_readings_labels["Activity"].setText(f"{steps:,} steps")
             if "SpO2" in self.snapshot_readings_labels:
-                self.snapshot_readings_labels["SpO2"].setText(f"{spo2:.0f} %")
+                self.snapshot_readings_labels["SpO2"].setText(f"{spo2:.0f} %" if spo2 is not None else "--")
 
         # Dynamic PCOD, Remission Healing and Sleep updates
         if len(self.feature_history) % 4 == 1:
@@ -7803,18 +8243,22 @@ class PatientWindow(QMainWindow):
             self.mon_graph.append_sample(row)
 
         if hasattr(self, "mon_ribbon_vals"):
-            if "hr" in self.mon_ribbon_vals and "hr_bpm" in row and row["hr_bpm"] is not None:
-                self.mon_ribbon_vals["hr"].setText(f"♥ {float(row['hr_bpm']):.0f} bpm")
-            if "hrv" in self.mon_ribbon_vals and "rmssd_ms" in row and row["rmssd_ms"] is not None:
-                self.mon_ribbon_vals["hrv"].setText(f"∿ {float(row['rmssd_ms']):.0f} ms")
-            if "temp" in self.mon_ribbon_vals and "skin_temp_c" in row and row["skin_temp_c"] is not None:
+            if "hr" in self.mon_ribbon_vals:
+                self.mon_ribbon_vals["hr"].setText(
+                    f"♥ {float(row['hr_bpm']):.0f} bpm" if row.get("hr_bpm") is not None else "♥ --"
+                )
+            if "hrv" in self.mon_ribbon_vals:
+                self.mon_ribbon_vals["hrv"].setText(
+                    f"∿ {float(row['rmssd_ms']):.0f} ms" if row.get("rmssd_ms") is not None else "∿ --"
+                )
+            if "temp" in self.mon_ribbon_vals and row.get("skin_temp_c") is not None:
                 self.mon_ribbon_vals["temp"].setText(f"🌡 {float(row['skin_temp_c']):.1f} °C")
-            if "gsr" in self.mon_ribbon_vals and "gsr_tonic" in row and row["gsr_tonic"] is not None:
+            if "gsr" in self.mon_ribbon_vals and row.get("gsr_tonic") is not None:
                 self.mon_ribbon_vals["gsr"].setText(f"⚡ {float(row['gsr_tonic']):.2f} µS")
             if "act" in self.mon_ribbon_vals:
                 self.mon_ribbon_vals["act"].setText(f"👟 {steps:,}")
             if "spo2" in self.mon_ribbon_vals:
-                self.mon_ribbon_vals["spo2"].setText(f"💧 {spo2:.0f}%")
+                self.mon_ribbon_vals["spo2"].setText(f"💧 {spo2:.0f}%" if spo2 is not None else "💧 --")
 
         # Update Wearable Device sensor table & packet log (safe for BMP280 where humidity_pct is None)
         if hasattr(self, "wd_sensor_tbl") and self.wd_sensor_tbl:
@@ -7876,13 +8320,24 @@ class PatientWindow(QMainWindow):
         st = str(state).lower()
         if st.startswith("connected:") or st == "connected":
             self._set_connection_state(True)
+            self._refresh_wearable_info_labels()
+            if hasattr(self, "wd_ble_status") and "ble" in st:
+                self.wd_ble_status.setText(f"🟢 Connected via BLE GATT: {state.split(':', 1)[-1]}")
         elif st.startswith("disconnected") or st in ("stopped", "disconnected", "reconnecting") or st.startswith("connecting"):
             self._set_connection_state(False)
+            self._refresh_wearable_info_labels()
+            if hasattr(self, "wd_ble_status") and self.mode.mode == "ble":
+                self.wd_ble_status.setText(f"BLE status: {state}")
         elif st == "demo-running":
             self._set_connection_state(False)
+            self._refresh_wearable_info_labels()
 
     def _on_error(self, err: str):
         logger.warning(f"Session error: {err}")
+        if hasattr(self, "wd_ble_status") and self.mode.mode == "ble":
+            self.wd_ble_status.setText(f"⚠ {err}")
+        if hasattr(self, "wd_pkt_log") and self.wd_pkt_log:
+            self.wd_pkt_log.append(f"[{datetime.now().strftime('%H:%M:%S')}] ⚠ {err}")
 
     def _on_sensor_summary(self, summary: Dict[str, Any]):
         pass

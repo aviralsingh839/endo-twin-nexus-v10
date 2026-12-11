@@ -41,7 +41,7 @@ from src.utils.lab_report_ocr import LabReportOCRParser, ParsedLabReport
 # =====================================================================
 
 class MultimodalAICard(QFrame):
-    """Interactive card showcasing Multimodal Cross-Attention Fusion."""
+    """Interactive card showcasing Weighted Clinical + Telemetry Risk Fusion Engine."""
 
     def __init__(self, engine: Optional[MultimodalAIEngine] = None, parent: Optional[QWidget] = None):
         super().__init__(parent)
@@ -49,8 +49,8 @@ class MultimodalAICard(QFrame):
         self.setObjectName("card")
         self.setStyleSheet("""
             QFrame#card {
-                background: #0d1424;
-                border: 1px solid #1e3a6d;
+                background: #1C182B;
+                border: 1px solid #B8A1F5;
                 border-radius: 14px;
                 padding: 16px;
             }
@@ -64,17 +64,17 @@ class MultimodalAICard(QFrame):
         # Header
         top = QHBoxLayout()
         icon_lbl = QLabel("⚡")
-        icon_lbl.setStyleSheet("font-size:22px;background:#38bdf822;border-radius:16px;padding:4px;")
+        icon_lbl.setStyleSheet("font-size:22px;background:rgba(184, 161, 245, 34);border-radius:16px;padding:4px;")
         icon_lbl.setFixedSize(36, 36)
         icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         top.addWidget(icon_lbl)
 
         head_v = QVBoxLayout()
-        t = QLabel("AI Health Assessment & Biomarker Fusion")
-        t.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:800;")
+        t = QLabel("Weighted Clinical + Telemetry Risk Fusion Engine")
+        t.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:800;")
         head_v.addWidget(t)
-        sub = QLabel("Combines your continuous wearable vitals, symptom logs, and lab results for a holistic health score.")
-        sub.setStyleSheet("color:#94a3b8;font-size:10px;")
+        sub = QLabel("Combines static clinical risk priors with continuous wearable telemetry statistics via transparent weighting.")
+        sub.setStyleSheet("color:#A49BB8;font-size:10px;")
         head_v.addWidget(sub)
         top.addLayout(head_v)
         top.addStretch()
@@ -83,15 +83,15 @@ class MultimodalAICard(QFrame):
         self.btn_run.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_run.setStyleSheet("""
             QPushButton {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0284c7, stop:1 #6366f1);
-                color: #ffffff;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #B8A1F5, stop:1 #B8A1F5);
+                color: #F2EDF8;
                 border: none;
                 border-radius: 8px;
                 padding: 8px 16px;
                 font-size: 11px;
                 font-weight: 700;
             }
-            QPushButton:hover { background: #0369a1; }
+            QPushButton:hover { background: #B8A1F5; }
         """)
         top.addWidget(self.btn_run)
         v.addLayout(top)
@@ -101,50 +101,50 @@ class MultimodalAICard(QFrame):
         overview.setSpacing(10)
 
         # Metric 1: Fused Probability
-        self.m1_box = self._create_metric_box("Overall Risk Level", "--", "#ec4899")
+        self.m1_box = self._create_metric_box("Overall Risk Level", "--", "#9675DC")
         overview.addWidget(self.m1_box, 1)
 
         # Metric 2: Phenotype
-        self.m2_box = self._create_metric_box("Cycle & Hormone Profile", "--", "#38bdf8")
+        self.m2_box = self._create_metric_box("Cycle & Hormone Profile", "--", "#B8A1F5")
         overview.addWidget(self.m2_box, 2)
 
         # Metric 3: Confidence
-        self.m3_box = self._create_metric_box("AI Analysis Confidence", "--", "#34d399")
+        self.m3_box = self._create_metric_box("AI Analysis Confidence", "--", "#6DD6A0")
         overview.addWidget(self.m3_box, 1)
 
         # Metric 4: Synergy
-        self.m4_box = self._create_metric_box("Multi-Sensor Agreement", "--", "#fbbf24")
+        self.m4_box = self._create_metric_box("Multi-Sensor Agreement", "--", "#F2C078")
         overview.addWidget(self.m4_box, 1)
         v.addLayout(overview)
 
         # Modality Cross-Attention Weights
         att_frame = QFrame()
-        att_frame.setStyleSheet("background:#111927;border-radius:10px;padding:10px;")
+        att_frame.setStyleSheet("background:#151220;border-radius:10px;padding:10px;")
         att_v = QVBoxLayout(att_frame)
         att_v.setSpacing(6)
 
         att_title = QLabel("📊  Key Health Indicators Powering Your Assessment")
-        att_title.setStyleSheet("color:#cbd5e1;font-size:11px;font-weight:700;")
+        att_title.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;")
         att_v.addWidget(att_title)
 
-        self.bar_clinical = self._add_attention_bar(att_v, "Personal History & Cycle Logs", "#a855f7")
-        self.bar_telemetry = self._add_attention_bar(att_v, "Live Wearable Sensor Readings (Heart Rate, Temp, Stress)", "#38bdf8")
-        self.bar_biomarkers = self._add_attention_bar(att_v, "Hormonal & Metabolic Blood Tests", "#34d399")
+        self.bar_clinical = self._add_attention_bar(att_v, "Personal History & Cycle Logs", "#9675DC")
+        self.bar_telemetry = self._add_attention_bar(att_v, "Live Wearable Sensor Readings (Heart Rate, Temp, Stress)", "#B8A1F5")
+        self.bar_biomarkers = self._add_attention_bar(att_v, "Hormonal & Metabolic Blood Tests", "#6DD6A0")
         v.addWidget(att_frame)
 
         # Clinical Explainability Narrative
         self.narrative_lbl = QLabel("Click 'Run Comprehensive Health Assessment' to evaluate your multi-signal health score.")
         self.narrative_lbl.setWordWrap(True)
-        self.narrative_lbl.setStyleSheet("color:#94a3b8;font-size:10px;background:#090d16;border-radius:8px;padding:10px;border-left:3px solid #0284c7;")
+        self.narrative_lbl.setStyleSheet("color:#A49BB8;font-size:10px;background:#0D0B14;border-radius:8px;padding:10px;border-left:3px solid #B8A1F5;")
         v.addWidget(self.narrative_lbl)
 
     def _create_metric_box(self, label: str, val: str, col: str) -> QFrame:
         box = QFrame()
-        box.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:10px;padding:10px;")
+        box.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:10px;padding:10px;")
         bv = QVBoxLayout(box)
         bv.setSpacing(3)
         lbl = QLabel(label)
-        lbl.setStyleSheet("color:#64748b;font-size:10px;font-weight:600;")
+        lbl.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
         bv.addWidget(lbl)
         vlbl = QLabel(val)
         vlbl.setObjectName("val")
@@ -155,7 +155,7 @@ class MultimodalAICard(QFrame):
     def _add_attention_bar(self, layout: QVBoxLayout, name: str, col: str) -> Tuple[QProgressBar, QLabel]:
         row = QHBoxLayout()
         lbl = QLabel(name)
-        lbl.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:600;")
+        lbl.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
         row.addWidget(lbl)
         row.addStretch()
         pct_lbl = QLabel("0%")
@@ -168,7 +168,7 @@ class MultimodalAICard(QFrame):
         pbar.setValue(0)
         pbar.setTextVisible(False)
         pbar.setFixedHeight(6)
-        pbar.setStyleSheet(f"QProgressBar{{background:#1e293b;border-radius:3px;}} QProgressBar::chunk{{background:{col};border-radius:3px;}}")
+        pbar.setStyleSheet(f"QProgressBar{{background:#282039;border-radius:3px;}} QProgressBar::chunk{{background:{col};border-radius:3px;}}")
         layout.addWidget(pbar)
         return pbar, pct_lbl
 
@@ -176,7 +176,7 @@ class MultimodalAICard(QFrame):
         # Update metric boxes
         v1 = self.m1_box.findChild(QLabel, "val")
         if v1:
-            tier_col = "#ef4444" if res.risk_tier in ("high", "critical") else ("#fbbf24" if res.risk_tier == "moderate" else "#34d399")
+            tier_col = "#EF737F" if res.risk_tier in ("high", "critical") else ("#F2C078" if res.risk_tier == "moderate" else "#6DD6A0")
             v1.setText(f"{res.probability_pct:.0f}% ({res.risk_tier.title()})")
             v1.setStyleSheet(f"color:{tier_col};font-size:14px;font-weight:800;")
 
@@ -223,8 +223,8 @@ class SyntheticCohortCard(QFrame):
         self.setObjectName("card")
         self.setStyleSheet("""
             QFrame#card {
-                background: #0d1424;
-                border: 1px solid #1e293b;
+                background: #1C182B;
+                border: 1px solid #30283F;
                 border-radius: 14px;
                 padding: 16px;
             }
@@ -237,17 +237,17 @@ class SyntheticCohortCard(QFrame):
 
         top = QHBoxLayout()
         icon_lbl = QLabel("👥")
-        icon_lbl.setStyleSheet("font-size:22px;background:#a855f722;border-radius:16px;padding:4px;")
+        icon_lbl.setStyleSheet("font-size:22px;background:rgba(150, 117, 220, 34);border-radius:16px;padding:4px;")
         icon_lbl.setFixedSize(36, 36)
         icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         top.addWidget(icon_lbl)
 
         head_v = QVBoxLayout()
         t = QLabel("Compare with Similar Profiles & Peer Benchmarks")
-        t.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:800;")
+        t.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:800;")
         head_v.addWidget(t)
         sub = QLabel("See how your body vitals, cycle patterns, and lab metrics compare to verified anonymous peer health groups.")
-        sub.setStyleSheet("color:#94a3b8;font-size:10px;")
+        sub.setStyleSheet("color:#A49BB8;font-size:10px;")
         head_v.addWidget(sub)
         top.addLayout(head_v)
         top.addStretch()
@@ -261,27 +261,27 @@ class SyntheticCohortCard(QFrame):
             "Lean PCOS Subtype",
             "Healthy Ovulatory Controls",
         ])
-        self.combo_pheno.setStyleSheet("background:#111927;color:#f8fafc;border:1px solid #1e3a6d;border-radius:6px;padding:5px 10px;font-size:11px;")
+        self.combo_pheno.setStyleSheet("background:#151220;color:#F2EDF8;border:1px solid #B8A1F5;border-radius:6px;padding:5px 10px;font-size:11px;")
         top.addWidget(self.combo_pheno)
 
         self.btn_gen = QPushButton("👥  Compare with Peer Group")
         self.btn_gen.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_gen.setStyleSheet("background:#7c3aed;color:white;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
+        self.btn_gen.setStyleSheet("background:#9675DC;color:#0D0B14;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
         top.addWidget(self.btn_gen)
         v.addLayout(top)
 
         # Statistical Validation Badge Strip
         val_strip = QHBoxLayout()
         self.lbl_samples = QLabel("Peer Group Size: Awaiting comparison...")
-        self.lbl_samples.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:600;")
+        self.lbl_samples.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
         val_strip.addWidget(self.lbl_samples)
 
         self.lbl_privacy = QLabel("🔒 Privacy Guaranteed (100% De-Identified & Secure)")
-        self.lbl_privacy.setStyleSheet("color:#34d399;font-size:10px;font-weight:700;")
+        self.lbl_privacy.setStyleSheet("color:#6DD6A0;font-size:10px;font-weight:700;")
         val_strip.addWidget(self.lbl_privacy)
 
         self.lbl_corr = QLabel("Clinical Match Accuracy: --%")
-        self.lbl_corr.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:700;")
+        self.lbl_corr.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:700;")
         val_strip.addWidget(self.lbl_corr)
         val_strip.addStretch()
         v.addLayout(val_strip)
@@ -290,7 +290,7 @@ class SyntheticCohortCard(QFrame):
         self.table = QTableWidget(6, 4)
         self.table.setHorizontalHeaderLabels(["Health Marker (BMI & Vitals)", "Peer Average & Expected Range", "Your Current Reading", "Where You Stand (Percentile)"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.table.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;font-size:11px;")
+        self.table.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;font-size:11px;")
         self.table.setMaximumHeight(200)
         v.addWidget(self.table)
 
@@ -348,8 +348,8 @@ class LongitudinalSurvivalCard(QFrame):
         self.setObjectName("card")
         self.setStyleSheet("""
             QFrame#card {
-                background: #0d1424;
-                border: 1px solid #1e3a6d;
+                background: #1C182B;
+                border: 1px solid #B8A1F5;
                 border-radius: 14px;
                 padding: 16px;
             }
@@ -362,34 +362,34 @@ class LongitudinalSurvivalCard(QFrame):
 
         top = QHBoxLayout()
         icon_lbl = QLabel("📈")
-        icon_lbl.setStyleSheet("font-size:22px;background:#38bdf822;border-radius:16px;padding:4px;")
+        icon_lbl.setStyleSheet("font-size:22px;background:rgba(184, 161, 245, 34);border-radius:16px;padding:4px;")
         icon_lbl.setFixedSize(36, 36)
         icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         top.addWidget(icon_lbl)
 
         head_v = QVBoxLayout()
         t = QLabel("Next Period & Cycle Health Forecaster")
-        t.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:800;")
+        t.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:800;")
         head_v.addWidget(t)
         sub = QLabel("Estimates when your next period will arrive and tracks your 6-month wellness progress with healthy habits.")
-        sub.setStyleSheet("color:#94a3b8;font-size:10px;")
+        sub.setStyleSheet("color:#A49BB8;font-size:10px;")
         head_v.addWidget(sub)
         top.addLayout(head_v)
         top.addStretch()
 
         self.btn_forecast = QPushButton("🔮  Calculate My Cycle Forecast")
         self.btn_forecast.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_forecast.setStyleSheet("background:#0284c7;color:white;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
+        self.btn_forecast.setStyleSheet("background:#B8A1F5;color:#0D0B14;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
         top.addWidget(self.btn_forecast)
         v.addLayout(top)
 
         # Milestone Numbers Row
         m_row = QHBoxLayout()
         m_row.setSpacing(10)
-        self.b_day = self._create_tile("Estimated Next Period", "--", "#ec4899")
-        self.b_window = self._create_tile("Expected Arrival Window", "--", "#38bdf8")
-        self.b_rem = self._create_tile("Days Until Next Period", "--", "#fbbf24")
-        self.b_healing = self._create_tile("Monthly Wellness Progress", "--", "#34d399")
+        self.b_day = self._create_tile("Estimated Next Period", "--", "#9675DC")
+        self.b_window = self._create_tile("Expected Arrival Window", "--", "#B8A1F5")
+        self.b_rem = self._create_tile("Days Until Next Period", "--", "#F2C078")
+        self.b_healing = self._create_tile("Monthly Wellness Progress", "--", "#6DD6A0")
         m_row.addWidget(self.b_day, 1)
         m_row.addWidget(self.b_window, 1)
         m_row.addWidget(self.b_rem, 1)
@@ -398,28 +398,28 @@ class LongitudinalSurvivalCard(QFrame):
 
         # 6-Month Trajectory Horizon Table
         t_title = QLabel("📅  6-Month Projection: Without Changes vs. With Recommended Habits")
-        t_title.setStyleSheet("color:#cbd5e1;font-size:11px;font-weight:700;")
+        t_title.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;")
         v.addWidget(t_title)
 
         self.traj_table = QTableWidget(3, 4)
         self.traj_table.setHorizontalHeaderLabels(["Health Focus Area", "Current Baseline", "In 6 Months (Without Changes)", "In 6 Months (With Recommended Plan)"])
         self.traj_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.traj_table.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;font-size:11px;")
+        self.traj_table.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;font-size:11px;")
         self.traj_table.setMaximumHeight(130)
         v.addWidget(self.traj_table)
 
         self.note_lbl = QLabel("Longitudinal forecast evaluates your personal cycle rhythms and daily recovery habits.")
         self.note_lbl.setWordWrap(True)
-        self.note_lbl.setStyleSheet("color:#94a3b8;font-size:10px;background:#090d16;border-radius:8px;padding:8px;")
+        self.note_lbl.setStyleSheet("color:#A49BB8;font-size:10px;background:#0D0B14;border-radius:8px;padding:8px;")
         v.addWidget(self.note_lbl)
 
     def _create_tile(self, title: str, val: str, col: str) -> QFrame:
         fr = QFrame()
-        fr.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:10px;padding:10px;")
+        fr.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:10px;padding:10px;")
         fv = QVBoxLayout(fr)
         fv.setSpacing(3)
         lbl = QLabel(title)
-        lbl.setStyleSheet("color:#64748b;font-size:10px;font-weight:600;")
+        lbl.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
         fv.addWidget(lbl)
         vlbl = QLabel(val)
         vlbl.setObjectName("val")
@@ -479,8 +479,8 @@ class HormonalNeuralODECard(QFrame):
         self.setObjectName("card")
         self.setStyleSheet("""
             QFrame#card {
-                background: #0d1424;
-                border: 1px solid #1e3a6d;
+                background: #1C182B;
+                border: 1px solid #B8A1F5;
                 border-radius: 14px;
                 padding: 16px;
             }
@@ -493,17 +493,17 @@ class HormonalNeuralODECard(QFrame):
 
         top = QHBoxLayout()
         icon_lbl = QLabel("🧪")
-        icon_lbl.setStyleSheet("font-size:22px;background:#ec489922;border-radius:16px;padding:4px;")
+        icon_lbl.setStyleSheet("font-size:22px;background:rgba(150, 117, 220, 34);border-radius:16px;padding:4px;")
         icon_lbl.setFixedSize(36, 36)
         icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         top.addWidget(icon_lbl)
 
         head_v = QVBoxLayout()
-        t = QLabel("Hormone Cycle Simulator & What-If Explorer")
-        t.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:800;")
+        t = QLabel("Mechanistic HPO-Axis ODE Simulator (RK4)")
+        t.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:800;")
         head_v.addWidget(t)
-        sub = QLabel("Simulates your 30-day natural hormone rhythms and models how nutrition, rest, and treatments support ovulation.")
-        sub.setStyleSheet("color:#94a3b8;font-size:10px;")
+        sub = QLabel("Deterministic 4th-order Runge-Kutta (RK4) HPO-axis ODE simulator modeling 30-day hormone & follicular kinetics.")
+        sub.setStyleSheet("color:#A49BB8;font-size:10px;")
         head_v.addWidget(sub)
         top.addLayout(head_v)
         top.addStretch()
@@ -516,22 +516,22 @@ class HormonalNeuralODECard(QFrame):
             "Ovulation Induction Protocol (Doctor Monitored)",
             "Consistent Sleep, Nutrition & Stress Relief",
         ])
-        self.combo_int.setStyleSheet("background:#111927;color:#f8fafc;border:1px solid #1e3a6d;border-radius:6px;padding:5px 10px;font-size:11px;")
+        self.combo_int.setStyleSheet("background:#151220;color:#F2EDF8;border:1px solid #B8A1F5;border-radius:6px;padding:5px 10px;font-size:11px;")
         top.addWidget(self.combo_int)
 
         self.btn_sim = QPushButton("✨  Simulate 30-Day Hormone Cycle")
         self.btn_sim.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_sim.setStyleSheet("background:#db2777;color:white;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
+        self.btn_sim.setStyleSheet("background:#9675DC;color:#0D0B14;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
         top.addWidget(self.btn_sim)
         v.addLayout(top)
 
         # Simulation Overview Row
         stats = QHBoxLayout()
         stats.setSpacing(10)
-        self.b_ovul = self._create_tile("Ovulation Status", "--", "#34d399")
-        self.b_follicle = self._create_tile("Dominant Follicle Size", "--", "#ec4899")
-        self.b_ratio = self._create_tile("Hormone Ratio (LH to FSH)", "--", "#fbbf24")
-        self.b_theca = self._create_tile("Ovarian Balance Index", "--", "#38bdf8")
+        self.b_ovul = self._create_tile("Ovulation Status", "--", "#6DD6A0")
+        self.b_follicle = self._create_tile("Dominant Follicle Size", "--", "#9675DC")
+        self.b_ratio = self._create_tile("Hormone Ratio (LH to FSH)", "--", "#F2C078")
+        self.b_theca = self._create_tile("Ovarian Balance Index", "--", "#B8A1F5")
         stats.addWidget(self.b_ovul, 1)
         stats.addWidget(self.b_follicle, 1)
         stats.addWidget(self.b_ratio, 1)
@@ -540,28 +540,28 @@ class HormonalNeuralODECard(QFrame):
 
         # Simulation Milestones Table
         m_title = QLabel("📊  Estimated 30-Day Hormone Milestones Across Your Cycle")
-        m_title.setStyleSheet("color:#cbd5e1;font-size:11px;font-weight:700;")
+        m_title.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;")
         v.addWidget(m_title)
 
         self.table = QTableWidget(5, 7)
         self.table.setHorizontalHeaderLabels(["Cycle Day", "Brain Signal (Pulses/Day)", "LH (Ovulation Trigger)", "FSH (Egg Growth)", "Estrogen Level", "Progesterone Level", "Egg Follicle Size"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.table.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;font-size:11px;")
+        self.table.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;font-size:11px;")
         self.table.setMaximumHeight(160)
         v.addWidget(self.table)
 
         self.explain_lbl = QLabel("This simulation models how brain and ovarian signals coordinate follicle growth across your cycle phases.")
         self.explain_lbl.setWordWrap(True)
-        self.explain_lbl.setStyleSheet("color:#94a3b8;font-size:10px;background:#090d16;border-radius:8px;padding:8px;")
+        self.explain_lbl.setStyleSheet("color:#A49BB8;font-size:10px;background:#0D0B14;border-radius:8px;padding:8px;")
         v.addWidget(self.explain_lbl)
 
     def _create_tile(self, title: str, val: str, col: str) -> QFrame:
         fr = QFrame()
-        fr.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:10px;padding:10px;")
+        fr.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:10px;padding:10px;")
         fv = QVBoxLayout(fr)
         fv.setSpacing(3)
         lbl = QLabel(title)
-        lbl.setStyleSheet("color:#64748b;font-size:10px;font-weight:600;")
+        lbl.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
         fv.addWidget(lbl)
         vlbl = QLabel(val)
         vlbl.setObjectName("val")
@@ -574,10 +574,10 @@ class HormonalNeuralODECard(QFrame):
         if v1:
             if res.ovulation_occurred:
                 v1.setText(f"✅ Ovulation Expected (Day {res.ovulation_day:.0f})")
-                v1.setStyleSheet("color:#34d399;font-size:13px;font-weight:800;")
+                v1.setStyleSheet("color:#6DD6A0;font-size:13px;font-weight:800;")
             else:
                 v1.setText("⚠️ Ovulation May Be Delayed (Needs Support)")
-                v1.setStyleSheet("color:#fbbf24;font-size:13px;font-weight:800;")
+                v1.setStyleSheet("color:#F2C078;font-size:13px;font-weight:800;")
 
         v2 = self.b_follicle.findChild(QLabel, "val")
         if v2:
@@ -620,8 +620,8 @@ class BayesianCalibrationCard(QFrame):
         self.setObjectName("card")
         self.setStyleSheet("""
             QFrame#card {
-                background: #0d1424;
-                border: 1px solid #1e3a6d;
+                background: #1C182B;
+                border: 1px solid #B8A1F5;
                 border-radius: 14px;
                 padding: 16px;
             }
@@ -634,17 +634,17 @@ class BayesianCalibrationCard(QFrame):
 
         top = QHBoxLayout()
         icon_lbl = QLabel("🎯")
-        icon_lbl.setStyleSheet("font-size:22px;background:#34d39922;border-radius:16px;padding:4px;")
+        icon_lbl.setStyleSheet("font-size:22px;background:rgba(109, 214, 160, 34);border-radius:16px;padding:4px;")
         icon_lbl.setFixedSize(36, 36)
         icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         top.addWidget(icon_lbl)
 
         head_v = QVBoxLayout()
         t = QLabel("Personal Baseline & Adaptive Learning")
-        t.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:800;")
+        t.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:800;")
         head_v.addWidget(t)
         sub = QLabel("Learns your body's unique normal ranges for heart rate, temperature, and stress as you wear the sensor.")
-        sub.setStyleSheet("color:#94a3b8;font-size:10px;")
+        sub.setStyleSheet("color:#A49BB8;font-size:10px;")
         head_v.addWidget(sub)
         top.addLayout(head_v)
         top.addStretch()
@@ -656,12 +656,12 @@ class BayesianCalibrationCard(QFrame):
             "Perimenopausal Transition (Vasomotor Thermal Shifts)",
             "Night Owl / Shift Worker (Circadian Nadir Phase Shift)",
         ])
-        self.combo_prior.setStyleSheet("background:#111927;color:#f8fafc;border:1px solid #1e3a6d;border-radius:6px;padding:5px 10px;font-size:11px;")
+        self.combo_prior.setStyleSheet("background:#151220;color:#F2EDF8;border:1px solid #B8A1F5;border-radius:6px;padding:5px 10px;font-size:11px;")
         top.addWidget(self.combo_prior)
 
         self.btn_ingest = QPushButton("🔄  Update with Today's Readings")
         self.btn_ingest.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_ingest.setStyleSheet("background:#059669;color:white;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
+        self.btn_ingest.setStyleSheet("background:#6DD6A0;color:#0D0B14;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
         top.addWidget(self.btn_ingest)
         v.addLayout(top)
 
@@ -669,7 +669,7 @@ class BayesianCalibrationCard(QFrame):
         self.table = QTableWidget(4, 5)
         self.table.setHorizontalHeaderLabels(["Body Metric", "Standard Population Average", "Your Personal Baseline", "Your Typical Range (95%)", "Learning Status"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.table.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;font-size:11px;")
+        self.table.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;font-size:11px;")
         self.table.setMaximumHeight(150)
         v.addWidget(self.table)
         self.refresh_table()
@@ -708,8 +708,8 @@ class CounterfactualRecourseCard(QFrame):
         self.setObjectName("card")
         self.setStyleSheet("""
             QFrame#card {
-                background: #0d1424;
-                border: 1px solid #1e3a6d;
+                background: #1C182B;
+                border: 1px solid #B8A1F5;
                 border-radius: 14px;
                 padding: 16px;
             }
@@ -722,33 +722,33 @@ class CounterfactualRecourseCard(QFrame):
 
         top = QHBoxLayout()
         icon_lbl = QLabel("💡")
-        icon_lbl.setStyleSheet("font-size:22px;background:#fbbf2422;border-radius:16px;padding:4px;")
+        icon_lbl.setStyleSheet("font-size:22px;background:rgba(242, 192, 120, 34);border-radius:16px;padding:4px;")
         icon_lbl.setFixedSize(36, 36)
         icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         top.addWidget(icon_lbl)
 
         head_v = QVBoxLayout()
         t = QLabel("Personalized Habit Plan & What-If Targets")
-        t.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:800;")
+        t.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:800;")
         head_v.addWidget(t)
         sub = QLabel("Discovers the smallest, most impactful daily habit adjustments to help you feel your best and achieve remission.")
-        sub.setStyleSheet("color:#94a3b8;font-size:10px;")
+        sub.setStyleSheet("color:#A49BB8;font-size:10px;")
         head_v.addWidget(sub)
         top.addLayout(head_v)
         top.addStretch()
 
         self.btn_recourse = QPushButton("🌱  Find My Best Action Plan")
         self.btn_recourse.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_recourse.setStyleSheet("background:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #f59e0b, stop:1 #10b981);color:white;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
+        self.btn_recourse.setStyleSheet("background:qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #F2C078, stop:1 #6DD6A0);color:#0D0B14;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
         top.addWidget(self.btn_recourse)
         v.addLayout(top)
 
         # Overview Stats
         stats = QHBoxLayout()
         stats.setSpacing(10)
-        self.b_cur = self._create_tile("Starting Risk Level", "--", "#ef4444")
-        self.b_post = self._create_tile("Projected Level with Plan", "--", "#34d399")
-        self.b_red = self._create_tile("Expected Improvement", "--", "#38bdf8")
+        self.b_cur = self._create_tile("Starting Risk Level", "--", "#EF737F")
+        self.b_post = self._create_tile("Projected Level with Plan", "--", "#6DD6A0")
+        self.b_red = self._create_tile("Expected Improvement", "--", "#B8A1F5")
         stats.addWidget(self.b_cur, 1)
         stats.addWidget(self.b_post, 1)
         stats.addWidget(self.b_red, 1)
@@ -756,28 +756,28 @@ class CounterfactualRecourseCard(QFrame):
 
         # Dual Pathway Recourse Table
         p_title = QLabel("📋  Step-by-Step Pathway: Quick Wins (2–4 Weeks) & Long-Term Health (2–3 Months)")
-        p_title.setStyleSheet("color:#cbd5e1;font-size:11px;font-weight:700;")
+        p_title.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;")
         v.addWidget(p_title)
 
         self.table = QTableWidget(6, 6)
         self.table.setHorizontalHeaderLabels(["Habit or Health Metric", "Current Level", "Healthy Target", "Recommended Change", "Timeline & Effort", "Why This Helps You"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.table.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;font-size:11px;")
+        self.table.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;font-size:11px;")
         self.table.setMaximumHeight(180)
         v.addWidget(self.table)
 
         self.summary_lbl = QLabel("Click 'Find My Best Action Plan' to calculate personalized daily targets and lifestyle habits.")
         self.summary_lbl.setWordWrap(True)
-        self.summary_lbl.setStyleSheet("color:#94a3b8;font-size:10px;background:#090d16;border-radius:8px;padding:8px;")
+        self.summary_lbl.setStyleSheet("color:#A49BB8;font-size:10px;background:#0D0B14;border-radius:8px;padding:8px;")
         v.addWidget(self.summary_lbl)
 
     def _create_tile(self, title: str, val: str, col: str) -> QFrame:
         fr = QFrame()
-        fr.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:10px;padding:10px;")
+        fr.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:10px;padding:10px;")
         fv = QVBoxLayout(fr)
         fv.setSpacing(3)
         lbl = QLabel(title)
-        lbl.setStyleSheet("color:#64748b;font-size:10px;font-weight:600;")
+        lbl.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
         fv.addWidget(lbl)
         vlbl = QLabel(val)
         vlbl.setObjectName("val")
@@ -828,8 +828,8 @@ class LabReportOCRCard(QFrame):
         self.setObjectName("card")
         self.setStyleSheet("""
             QFrame#card {
-                background: #0d1424;
-                border: 1px solid #1e3a6d;
+                background: #1C182B;
+                border: 1px solid #B8A1F5;
                 border-radius: 14px;
                 padding: 16px;
             }
@@ -842,34 +842,34 @@ class LabReportOCRCard(QFrame):
 
         top = QHBoxLayout()
         icon_lbl = QLabel("🔬")
-        icon_lbl.setStyleSheet("font-size:22px;background:#38bdf822;border-radius:16px;padding:4px;")
+        icon_lbl.setStyleSheet("font-size:22px;background:rgba(184, 161, 245, 34);border-radius:16px;padding:4px;")
         icon_lbl.setFixedSize(36, 36)
         icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         top.addWidget(icon_lbl)
 
         head_v = QVBoxLayout()
         t = QLabel("Smart Lab Report & Blood Test Scanner")
-        t.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:800;")
+        t.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:800;")
         head_v.addWidget(t)
         sub = QLabel("Paste or load your lab report to automatically organize your health markers and calculate key ratios.")
-        sub.setStyleSheet("color:#94a3b8;font-size:10px;")
+        sub.setStyleSheet("color:#A49BB8;font-size:10px;")
         head_v.addWidget(sub)
         top.addLayout(head_v)
         top.addStretch()
 
         b_sample = QPushButton("📋  Load Sample Report")
-        b_sample.setStyleSheet("background:#1e293b;color:#38bdf8;border:1px solid #0284c788;border-radius:6px;padding:6px 12px;font-size:10px;font-weight:700;")
+        b_sample.setStyleSheet("background:#282039;color:#B8A1F5;border:1px solid rgba(184, 161, 245, 136);border-radius:6px;padding:6px 12px;font-size:10px;font-weight:700;")
         b_sample.clicked.connect(self._load_sample_report)
         top.addWidget(b_sample)
 
         b_file = QPushButton("📂  Load File...")
-        b_file.setStyleSheet("background:#1e293b;color:#94a3b8;border:1px solid #334155;border-radius:6px;padding:6px 12px;font-size:10px;font-weight:700;")
+        b_file.setStyleSheet("background:#282039;color:#A49BB8;border:1px solid #30283F;border-radius:6px;padding:6px 12px;font-size:10px;font-weight:700;")
         b_file.clicked.connect(self._load_from_file)
         top.addWidget(b_file)
 
         self.btn_parse = QPushButton("⚡  Scan & Organize My Lab Results")
         self.btn_parse.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_parse.setStyleSheet("background:#0284c7;color:white;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
+        self.btn_parse.setStyleSheet("background:#B8A1F5;color:#0D0B14;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:700;")
         self.btn_parse.clicked.connect(self._run_parse)
         top.addWidget(self.btn_parse)
         v.addLayout(top)
@@ -878,16 +878,16 @@ class LabReportOCRCard(QFrame):
         self.txt_input = QTextEdit()
         self.txt_input.setPlaceholderText("Paste blood test text, pathology report, or lab results here...")
         self.txt_input.setMaximumHeight(90)
-        self.txt_input.setStyleSheet("background:#090d16;border:1px solid #1e293b;color:#e2e8f0;font-family:monospace;font-size:10px;padding:8px;border-radius:6px;")
+        self.txt_input.setStyleSheet("background:#0D0B14;border:1px solid #30283F;color:#F2EDF8;font-family:monospace;font-size:10px;padding:8px;border-radius:6px;")
         v.addWidget(self.txt_input)
 
         # Derived Clinical Indices Row
         idx_row = QHBoxLayout()
         idx_row.setSpacing(10)
-        self.b_homa = self._create_tile("Insulin Resistance (HOMA-IR)", "--", "#ef4444")
-        self.b_quicki = self._create_tile("Insulin Sensitivity (QUICKI)", "--", "#34d399")
-        self.b_lh_fsh = self._create_tile("Hormone Balance (LH:FSH)", "--", "#fbbf24")
-        self.b_tg_hdl = self._create_tile("Lipid Balance (TG:HDL)", "--", "#38bdf8")
+        self.b_homa = self._create_tile("Insulin Resistance (HOMA-IR)", "--", "#EF737F")
+        self.b_quicki = self._create_tile("Insulin Sensitivity (QUICKI)", "--", "#6DD6A0")
+        self.b_lh_fsh = self._create_tile("Hormone Balance (LH:FSH)", "--", "#F2C078")
+        self.b_tg_hdl = self._create_tile("Lipid Balance (TG:HDL)", "--", "#B8A1F5")
         idx_row.addWidget(self.b_homa, 1)
         idx_row.addWidget(self.b_quicki, 1)
         idx_row.addWidget(self.b_lh_fsh, 1)
@@ -898,32 +898,32 @@ class LabReportOCRCard(QFrame):
         self.table = QTableWidget(0, 4)
         self.table.setHorizontalHeaderLabels(["Biomarker / Test Name", "Your Result", "Reference Range", "Health Status"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.table.setStyleSheet("background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;gridline-color:#1e293b;font-size:11px;")
+        self.table.setStyleSheet("background:#1C182B;border:1px solid #30283F;color:#F2EDF8;gridline-color:#30283F;font-size:11px;")
         self.table.setMaximumHeight(150)
         v.addWidget(self.table)
 
         # Footer Action Row
         foot = QHBoxLayout()
         self.completeness_lbl = QLabel("Completeness: 0% • Waiting for lab input")
-        self.completeness_lbl.setStyleSheet("color:#64748b;font-size:10px;font-weight:600;")
+        self.completeness_lbl.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
         foot.addWidget(self.completeness_lbl)
         foot.addStretch()
 
         self.btn_save = QPushButton("💾  Save Results to My Health Record")
         self.btn_save.setEnabled(False)
         self.btn_save.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_save.setStyleSheet("background:#059669;color:white;border:none;border-radius:8px;padding:6px 14px;font-size:11px;font-weight:700;")
+        self.btn_save.setStyleSheet("background:#6DD6A0;color:#0D0B14;border:none;border-radius:8px;padding:6px 14px;font-size:11px;font-weight:700;")
         self.btn_save.clicked.connect(self._save_to_profile)
         foot.addWidget(self.btn_save)
         v.addLayout(foot)
 
     def _create_tile(self, title: str, val: str, col: str) -> QFrame:
         fr = QFrame()
-        fr.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:10px;padding:10px;")
+        fr.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:10px;padding:10px;")
         fv = QVBoxLayout(fr)
         fv.setSpacing(3)
         lbl = QLabel(title)
-        lbl.setStyleSheet("color:#64748b;font-size:10px;font-weight:600;")
+        lbl.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
         fv.addWidget(lbl)
         vlbl = QLabel(val)
         vlbl.setObjectName("val")
@@ -1010,7 +1010,7 @@ HDL Cholesterol                 38.0      mg/dL     > 50
             self.table.setItem(row, 3, item_f)
 
         self.completeness_lbl.setText(f"Completeness: {res.completeness_score_pct:.0f}% • Extracted {len(raw)} Biomarkers (⏱️ Parsed in {parse_ms:.1f} ms)")
-        self.completeness_lbl.setStyleSheet("color:#34d399;font-size:10px;font-weight:700;")
+        self.completeness_lbl.setStyleSheet("color:#6DD6A0;font-size:10px;font-weight:700;")
         self.btn_save.setEnabled(True)
 
     def _save_to_profile(self):

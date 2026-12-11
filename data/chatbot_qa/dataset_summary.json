@@ -1,0 +1,51 @@
+{
+  "total_rows": 10000,
+  "unique_questions": 10000,
+  "source_provenance": "synthetic_qa_for_chatbot_training",
+  "files": {
+    "jsonl": "data/chatbot_qa/endo_twin_qa_10k.jsonl",
+    "csv": "data/chatbot_qa/endo_twin_qa_10k.csv"
+  },
+  "by_category": {
+    "privacy_platform": 1419,
+    "general_wellness_safety": 972,
+    "wearable_hardware": 545,
+    "pcos": 3046,
+    "digital_twin_ai": 1895,
+    "diabetes_metabolic": 542,
+    "endometriosis": 571,
+    "autonomic_pots": 488,
+    "thyroid": 522
+  },
+  "by_question_type": {
+    "how_model_works": 1614,
+    "lifestyle_next_steps": 550,
+    "hardware_wearable": 545,
+    "what_is": 853,
+    "edge_out_of_scope": 422,
+    "symptom_check": 3613,
+    "comparison": 835,
+    "privacy_safety": 431,
+    "myth_busting": 703,
+    "conversational_casual": 434
+  },
+  "by_intent": {
+    "website_interactive_features": 554,
+    "lifestyle_stress_and_doctor_prep": 550,
+    "wearable_hardware_and_sensors": 545,
+    "pcos_basics_and_rotterdam": 853,
+    "safety_boundaries_and_refusals": 422,
+    "model_accuracy_and_honest_eval": 712,
+    "irregular_cycles_symptoms": 801,
+    "hyperandrogenism_skin_hair": 689,
+    "comparisons_and_differences": 835,
+    "diabetes_insulin_resistance": 542,
+    "xai_and_uncertainty_gate": 348,
+    "privacy_security_and_fhir": 431,
+    "endometriosis_pain_and_flares": 571,
+    "autonomic_pots_dizziness": 488,
+    "lean_pcos_and_weight_myths": 703,
+    "thyroid_fatigue_and_bbt": 522,
+    "greetings_and_platform_apps": 434
+  }
+}

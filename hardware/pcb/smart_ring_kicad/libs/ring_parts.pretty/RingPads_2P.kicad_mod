@@ -1,0 +1,10 @@
+(footprint "RingPads_2P"
+  (version 20240108)
+  (generator "endo_twin_ring")
+  (layer "F.Cu")
+  (attr smd exclude_from_pos_files exclude_from_bom)
+  (fp_text reference "J?" (at 0 -1.6) (layer "F.SilkS") (effects (font (size 0.55 0.55) (thickness 0.12))))
+  (fp_text value "RingPads_2P" (at 0 1.6) (layer "F.Fab") (effects (font (size 0.55 0.55) (thickness 0.12))))
+  (pad "1" smd roundrect (at 0 -0.75) (size 1.15 0.85) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))
+  (pad "2" smd roundrect (at 0 0.75) (size 1.15 0.85) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))
+)

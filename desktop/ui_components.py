@@ -37,9 +37,9 @@ class RingProgressWidget(QWidget):
         percent: float = 0.0,
         title: str = "",
         subtitle: str = "",
-        start_color: str = "#0D9488",
-        end_color: str = "#4F46E5",
-        track_color: str = "#E2E8F0",
+        start_color: str = "#B8A1F5",
+        end_color: str = "#B8A1F5",
+        track_color: str = "#F2EDF8",
         ring_width: int = 14,
         diameter: int = 140,
         parent: Optional[QWidget] = None,
@@ -102,7 +102,7 @@ class RingProgressWidget(QWidget):
             p.drawArc(rect, 90 * 16, span_angle)
 
         # Central text (value & title)
-        p.setPen(QColor("#0F172A"))
+        p.setPen(QColor("#1C182B"))
         font_main = QFont("Inter", int(side * 0.22), QFont.Weight.Bold)
         p.setFont(font_main)
         main_text = self.title if self.title else f"{int(self.percent)}%"
@@ -110,7 +110,7 @@ class RingProgressWidget(QWidget):
                    Qt.AlignmentFlag.AlignCenter, main_text)
 
         if self.subtitle:
-            p.setPen(QColor("#64748B"))
+            p.setPen(QColor("#A49BB8"))
             font_sub = QFont("Inter", max(8, int(side * 0.09)), QFont.Weight.DemiBold)
             p.setFont(font_sub)
             p.drawText(QRectF(cx - side / 2.0, cy + side * 0.08, side, side * 0.3),
@@ -123,7 +123,7 @@ class WaveSparkline(QWidget):
     def __init__(
         self,
         values: Optional[List[float]] = None,
-        color: str = "#ec4899",
+        color: str = "#9675DC",
         fill_color: Optional[str] = None,
         mode: str = "wave",  # "wave" or "bar"
         parent: Optional[QWidget] = None,
@@ -247,7 +247,7 @@ class MetricCardWidget(QFrame):
         unit: str,
         status_text: str,
         status_kind: str = "normal",  # "normal", "good", "calm", "light"
-        accent_color: str = "#0D9488",
+        accent_color: str = "#B8A1F5",
         sparkline_mode: str = "wave",
         initial_history: Optional[List[float]] = None,
         parent: Optional[QWidget] = None,
@@ -271,12 +271,12 @@ class MetricCardWidget(QFrame):
         clean_title = strip_emojis(title)
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 12, 14, 12)
-        layout.setSpacing(6)
+        layout.setContentsMargins(11, 10, 11, 10)
+        layout.setSpacing(5)
 
         # Top row: SVG Icon + Title + (i) Popover Button
         top_row = QHBoxLayout()
-        top_row.setSpacing(8)
+        top_row.setSpacing(6)
 
         inferred_svg = svg_icon_name
         if not inferred_svg:
@@ -290,19 +290,21 @@ class MetricCardWidget(QFrame):
 
         self.icon_circle = QLabel()
         self.icon_circle.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.icon_circle.setFixedSize(32, 32)
-        pm = load_svg_pixmap(inferred_svg, color="#0F766E", size=18)
+        self.icon_circle.setFixedSize(24, 24)
+        pm = load_svg_pixmap(inferred_svg, color=accent_color, size=14)
         if not pm.isNull():
             self.icon_circle.setPixmap(pm)
         else:
             self.icon_circle.setText(strip_emojis(icon) or "•")
         self.icon_circle.setStyleSheet(
-            "background:#F0FDFA; border:1px solid #CCFBF1; border-radius:16px;"
+            "background:#151220; border:1px solid rgba(184, 161, 245, 24%); border-radius:6px; color:#B8A1F5;"
         )
         top_row.addWidget(self.icon_circle)
 
         self.title_lbl = QLabel(clean_title)
-        self.title_lbl.setStyleSheet("color:#475569;font-size:12px;font-weight:700;background:transparent;")
+        self.title_lbl.setStyleSheet(
+            "color:#F2EDF8;font-size:10px;font-weight:800;letter-spacing:0.3px;background:transparent;border:none;"
+        )
         top_row.addWidget(self.title_lbl)
         top_row.addStretch()
 
@@ -312,43 +314,49 @@ class MetricCardWidget(QFrame):
             what_it_changes=info_what_it_changes or f"Updates your personal baseline and longitudinal trend confidence.",
             how_calculated="Compared against your personal baseline and age-matched healthy range.",
         )
+        self.info_btn.setStyleSheet(
+            "QPushButton{background:#151220;color:#A49BB8;border:1px solid rgba(148, 163, 184, 24%);border-radius:10px;font-weight:800;font-size:10px;}"
+            "QPushButton:hover{color:#B8A1F5;border-color:#B8A1F5;}"
+        )
         top_row.addWidget(self.info_btn)
         layout.addLayout(top_row)
 
         # Value + Sparkline row
         mid_row = QHBoxLayout()
-        mid_row.setSpacing(8)
+        mid_row.setSpacing(6)
 
         vbox = QVBoxLayout()
         vbox.setSpacing(4)
         self.val_lbl = QLabel(value)
-        self.val_lbl.setStyleSheet("color:#0F172A;font-size:21px;font-weight:800;background:transparent;")
+        self.val_lbl.setStyleSheet(
+            f"color:{accent_color};font-size:19px;font-weight:800;background:transparent;border:none;"
+        )
         vbox.addWidget(self.val_lbl)
 
-        # Clean clinical light-mode status pills
+        # Bio-Telemetry dark-mode translucent status pills
         palette = {
-            "normal":       ("#D1FAE5", "#047857", "#6EE7B7"),
-            "good":         ("#CCFBF1", "#0F766E", "#5EEAD4"),
-            "calm":         ("#EEF2FF", "#4338CA", "#A5B4FC"),
-            "light":        ("#D1FAE5", "#047857", "#6EE7B7"),
-            "elevated":     ("#FEF3C7", "#92400E", "#FCD34D"),
-            "warning":      ("#FEE2E2", "#B91C1C", "#FCA5A5"),
-            "waiting":      ("#F1F5F9", "#475569", "#CBD5E1"),
-            "disconnected": ("#FEE2E2", "#B91C1C", "#FCA5A5"),
+            "normal":       ("rgba(16, 185, 129, 14%)", "#6DD6A0", "rgba(16, 185, 129, 45%)"),
+            "good":         ("rgba(184, 161, 245, 14%)",  "#B8A1F5", "rgba(184, 161, 245, 42%)"),
+            "calm":         ("rgba(99, 102, 241, 16%)", "#B8A1F5", "rgba(99, 102, 241, 45%)"),
+            "light":        ("rgba(16, 185, 129, 14%)", "#6DD6A0", "rgba(16, 185, 129, 45%)"),
+            "elevated":     ("rgba(242, 192, 120, 14%)", "#F2C078", "rgba(242, 192, 120, 45%)"),
+            "warning":      ("rgba(239, 115, 127, 15%)",  "#EF737F", "rgba(239, 115, 127, 48%)"),
+            "waiting":      ("rgba(148, 163, 184, 12%)", "#A49BB8", "rgba(148, 163, 184, 28%)"),
+            "disconnected": ("rgba(239, 115, 127, 15%)",  "#EF737F", "rgba(239, 115, 127, 48%)"),
         }
-        bg, fg, border_b = palette.get(status_kind.lower(), ("#F0FDFA", "#0F766E", "#5EEAD4"))
+        bg, fg, border_b = palette.get(status_kind.lower(), ("rgba(184, 161, 245, 14%)", "#B8A1F5", "rgba(184, 161, 245, 40%)"))
         self.badge_lbl = QLabel(status_text)
         self.badge_lbl.setStyleSheet(
-            f"background:{bg};color:{fg};border:1px solid {border_b};border-radius:10px;padding:2px 9px;font-size:10px;font-weight:700;"
+            f"background:{bg};color:{fg};border:1px solid {border_b};border-radius:5px;padding:1px 6px;font-size:9px;font-weight:800;letter-spacing:0.4px;"
         )
-        self.badge_lbl.setFixedHeight(20)
+        self.badge_lbl.setFixedHeight(19)
         vbox.addWidget(self.badge_lbl)
         mid_row.addLayout(vbox)
         mid_row.addStretch()
 
         sample_hist = list(initial_history) if initial_history is not None else []
         self.spark = WaveSparkline(sample_hist, color=accent_color, mode=sparkline_mode)
-        self.spark.setFixedSize(85, 40)
+        self.spark.setFixedSize(62, 34)
         mid_row.addWidget(self.spark)
         layout.addLayout(mid_row)
 
@@ -361,12 +369,13 @@ class MetricCardWidget(QFrame):
 
         self.setStyleSheet("""
             QFrame#vitalCard {
-                background: #FFFFFF;
-                border: 1px solid #E2E8F0;
-                border-radius: 12px;
+                background: #151220;
+                border: 1px solid rgba(184, 161, 245, 18%);
+                border-radius: 10px;
             }
             QFrame#vitalCard:hover {
-                border-color: #0D9488;
+                background: #1C182B;
+                border-color: rgba(184, 161, 245, 55%);
             }
         """)
 
@@ -395,12 +404,12 @@ class LiveSensorGraph(QWidget):
             "SpO2": False,
         }
         self.colors = {
-            "Heart Rate": "#ff4d79",
-            "HRV": "#38bdf8",
-            "Skin Temp": "#fbbf24",
-            "GSR": "#c084fc",
-            "Activity": "#34d399",
-            "SpO2": "#60a5fa",
+            "Heart Rate": "#B8A1F5",
+            "HRV": "#6DD6A0",
+            "Skin Temp": "#D8C9FF",
+            "GSR": "#B8A1F5",
+            "Activity": "#6DD6A0",
+            "SpO2": "#F2C078",
         }
         self.units = {
             "Heart Rate": "bpm",
@@ -529,7 +538,7 @@ class LiveSensorGraph(QWidget):
         p.drawRoundedRect(QRectF(pad_l - 4, pad_t - 4, plot_w + 8, plot_h + 8), 8.0, 8.0)
 
         # Subtle horizontal grid lines and Y ticks
-        p.setPen(QPen(QColor("#162338"), 1, Qt.PenStyle.DashLine))
+        p.setPen(QPen(QColor("#1C182B"), 1, Qt.PenStyle.DashLine))
         y_ticks = [40, 80, 120, 160]
         for val in y_ticks:
             norm = (val - 40) / 120.0
@@ -537,18 +546,18 @@ class LiveSensorGraph(QWidget):
             p.drawLine(pad_l, int(y), pad_l + plot_w, int(y))
             # Tick badge
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QBrush(QColor("#0d1526")))
+            p.setBrush(QBrush(QColor("#151220")))
             p.drawRoundedRect(QRectF(pad_l - 36, y - 7, 28, 14), 4.0, 4.0)
-            p.setPen(QColor("#64748b"))
+            p.setPen(QColor("#A49BB8"))
             p.setFont(QFont("Inter", 8, QFont.Weight.Bold))
             p.drawText(QRectF(pad_l - 36, y - 7, 28, 14), Qt.AlignmentFlag.AlignCenter, str(val))
-            p.setPen(QPen(QColor("#162338"), 1, Qt.PenStyle.DashLine))
+            p.setPen(QPen(QColor("#1C182B"), 1, Qt.PenStyle.DashLine))
 
         # Check if any active channel has samples
         total_pts = sum(len(self.streams.get(ch, [])) for ch, on in self.active_channels.items() if on)
         if total_pts < 2:
             p.setFont(QFont("Inter", 10, QFont.Weight.DemiBold))
-            p.setPen(QColor("#94a3b8"))
+            p.setPen(QColor("#A49BB8"))
             p.drawText(
                 QRectF(pad_l, pad_t, plot_w, plot_h),
                 Qt.AlignmentFlag.AlignCenter,
@@ -563,13 +572,13 @@ class LiveSensorGraph(QWidget):
         time_labels = ["-50s", "-40s", "-30s", "-20s", "-10s", "Live ●"]
         for i, lbl in enumerate(time_labels):
             x = pad_l + (i / (len(time_labels) - 1)) * plot_w
-            p.setPen(QPen(QColor("#131d30"), 1, Qt.PenStyle.DotLine))
+            p.setPen(QPen(QColor("#1C182B"), 1, Qt.PenStyle.DotLine))
             p.drawLine(int(x), pad_t, int(x), pad_t + plot_h)
             if i == len(time_labels) - 1:
-                p.setPen(QColor("#34d399"))
+                p.setPen(QColor("#6DD6A0"))
                 p.setFont(QFont("Inter", 8, QFont.Weight.Bold))
             else:
-                p.setPen(QColor("#64748b"))
+                p.setPen(QColor("#A49BB8"))
                 p.setFont(QFont("Inter", 8, QFont.Weight.Medium))
             p.drawText(QRectF(x - 26, h - pad_b + 7, 52, 18), Qt.AlignmentFlag.AlignCenter, lbl)
 
@@ -584,7 +593,7 @@ class LiveSensorGraph(QWidget):
             if len(data) < 2:
                 continue
 
-            color = self.colors.get(ch_name, "#ffffff")
+            color = self.colors.get(ch_name, "#F2EDF8")
             n = len(data)
             v_min, v_max = self.scales.get(ch_name, (0.0, 100.0))
 
@@ -629,7 +638,7 @@ class LiveSensorGraph(QWidget):
             core = QColor(color)
             p.setBrush(QBrush(core))
             p.drawEllipse(last_pt, 3.0, 3.0)
-            p.setBrush(QBrush(QColor("#ffffff")))
+            p.setBrush(QBrush(QColor("#F2EDF8")))
             p.drawEllipse(last_pt, 1.2, 1.2)
 
         # Clear clip rect before drawing hover tooltip & crosshairs
@@ -638,7 +647,7 @@ class LiveSensorGraph(QWidget):
         # Draw interactive inspection crosshair and floating HUD card ("intexing")
         if self.hover_x is not None and self.hover_idx is not None:
             # Vertical guideline
-            p.setPen(QPen(QColor("#38bdf8"), 1.2, Qt.PenStyle.DashLine))
+            p.setPen(QPen(QColor("#B8A1F5"), 1.2, Qt.PenStyle.DashLine))
             p.drawLine(QPointF(self.hover_x, pad_t), QPointF(self.hover_x, pad_t + plot_h))
 
             # Collect active channel data at hover index
@@ -658,10 +667,10 @@ class LiveSensorGraph(QWidget):
                 v_min, v_max = self.scales.get(ch_name, (0.0, 100.0))
                 norm = max(0.0, min(1.0, (val - v_min) / (v_max - v_min)))
                 dot_y = pad_t + plot_h - norm * plot_h
-                color = self.colors.get(ch_name, "#ffffff")
+                color = self.colors.get(ch_name, "#F2EDF8")
 
                 # Glowing intersection dot
-                p.setPen(QPen(QColor("#ffffff"), 1.5))
+                p.setPen(QPen(QColor("#F2EDF8"), 1.5))
                 p.setBrush(QBrush(QColor(color)))
                 p.drawEllipse(QPointF(self.hover_x, dot_y), 4.5, 4.5)
 
@@ -684,7 +693,7 @@ class LiveSensorGraph(QWidget):
 
                 # Tooltip Header
                 p.setFont(QFont("Inter", 8, QFont.Weight.Bold))
-                p.setPen(QColor("#38bdf8"))
+                p.setPen(QColor("#B8A1F5"))
                 p.drawText(QRectF(card_x + 10, card_y + 6, card_w - 20, 14), Qt.AlignmentFlag.AlignLeft, f"⏱  Offset: {time_str}")
 
                 # Tooltip Entries
@@ -695,7 +704,7 @@ class LiveSensorGraph(QWidget):
                     p.setBrush(QBrush(QColor(ccol)))
                     p.drawEllipse(QPointF(card_x + 14, ey + 7), 3.2, 3.2)
 
-                    p.setPen(QColor("#e2e8f0"))
+                    p.setPen(QColor("#F2EDF8"))
                     p.drawText(QRectF(card_x + 24, ey, card_w - 32, 16), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, f"{cname}: {val:.1f} {unit}")
 
 
@@ -779,42 +788,42 @@ class UltrasoundViewer(QWidget):
                     sw = rx * 2.0 * scale_x
                     sh = ry * 2.0 * scale_y
                     # Glowing dashed purple/pink boundary
-                    pen = QPen(QColor("#ec4899" if i == 0 else "#818cf8"), 1.6, Qt.PenStyle.DashLine)
+                    pen = QPen(QColor("#9675DC" if i == 0 else "#B8A1F5"), 1.6, Qt.PenStyle.DashLine)
                     p.setPen(pen)
                     p.drawEllipse(QRectF(sx - sw / 2, sy - sh / 2, sw, sh))
 
                     # Caliper crosshair on largest follicle
                     if i == 0:
-                        p.setPen(QPen(QColor("#f43f5e"), 1.2))
+                        p.setPen(QPen(QColor("#EF737F"), 1.2))
                         p.drawLine(int(sx - sw / 2), int(sy), int(sx + sw / 2), int(sy))
                         p.drawLine(int(sx), int(sy - sh / 2), int(sx), int(sy + sh / 2))
                         p.setFont(QFont("Inter", 8, QFont.Weight.Bold))
-                        p.setPen(QColor("#fb7185"))
+                        p.setPen(QColor("#EF737F"))
                         p.drawText(int(sx + sw / 2 + 3), int(sy - 2), label)
 
                 # Bottom HUD Bar showing real processing time
                 p.fillRect(QRectF(0, h - 22, w, 22), QColor(10, 15, 26, 210))
                 p.setFont(QFont("Inter", 8, QFont.Weight.Bold))
-                p.setPen(QColor("#38bdf8"))
+                p.setPen(QColor("#B8A1F5"))
                 p.drawText(QRectF(8, h - 20, w - 16, 18), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
                            f"⚡ CV Latency: {self.processing_time_ms:.1f} ms  •  {len(self.follicles)} Follicles Segmented")
         else:
             # Clean honest placeholder when no image uploaded
-            p.fillRect(r, QColor("#070e1b"))
-            p.setPen(QPen(QColor("#1e293b"), 1.0, Qt.PenStyle.DashLine))
+            p.fillRect(r, QColor("#0D0B14"))
+            p.setPen(QPen(QColor("#282039"), 1.0, Qt.PenStyle.DashLine))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRoundedRect(QRectF(4, 4, w - 8, h - 8), 8, 8)
 
             p.setFont(QFont("Inter", 16))
-            p.setPen(QColor("#64748b"))
+            p.setPen(QColor("#A49BB8"))
             p.drawText(QRectF(0, h * 0.18, w, 28), Qt.AlignmentFlag.AlignCenter, "📷")
 
             p.setFont(QFont("Inter", 10, QFont.Weight.Bold))
-            p.setPen(QColor("#94a3b8"))
+            p.setPen(QColor("#A49BB8"))
             p.drawText(QRectF(0, h * 0.44, w, 20), Qt.AlignmentFlag.AlignCenter, "No Scan Uploaded")
 
             p.setFont(QFont("Inter", 8))
-            p.setPen(QColor("#64748b"))
+            p.setPen(QColor("#A49BB8"))
             p.drawText(QRectF(0, h * 0.65, w, 20), Qt.AlignmentFlag.AlignCenter, "Upload clinical scan for real-time AI CV analysis")
 
 
@@ -856,7 +865,7 @@ class CycleTrackerWidget(QFrame):
         # Header: Title + Edit button
         head = QHBoxLayout()
         t = QLabel("Cycle Tracker")
-        t.setStyleSheet("color:#f8fafc;font-size:14px;font-weight:700;")
+        t.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:700;")
         head.addWidget(t)
         head.addStretch()
 
@@ -864,8 +873,8 @@ class CycleTrackerWidget(QFrame):
         b_edit.setCursor(Qt.CursorShape.PointingHandCursor)
         b_edit.setToolTip("Open full menstrual cycle and symptoms configuration")
         b_edit.setStyleSheet(
-            "QPushButton { background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:3px 10px;font-size:10px;font-weight:700; }"
-            "QPushButton:hover { background:#334155;color:#ffffff;border-color:#ec4899; }"
+            "QPushButton { background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:6px;padding:3px 10px;font-size:10px;font-weight:700; }"
+            "QPushButton:hover { background:#30283F;color:#F2EDF8;border-color:#B8A1F5; }"
         )
         b_edit.clicked.connect(self.edit_requested.emit)
         head.addWidget(b_edit)
@@ -881,9 +890,9 @@ class CycleTrackerWidget(QFrame):
         self.btn_prev.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_prev.setToolTip("Previous cycle day (-1 day)")
         self.btn_prev.setStyleSheet(
-            "QPushButton { background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:14px;font-size:13px;font-weight:900; }"
-            "QPushButton:hover { background:#334155;color:#f8fafc;border-color:#ec4899; }"
-            "QPushButton:pressed { background:#ec4899;color:#ffffff; }"
+            "QPushButton { background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:14px;font-size:13px;font-weight:900; }"
+            "QPushButton:hover { background:#30283F;color:#F2EDF8;border-color:#B8A1F5; }"
+            "QPushButton:pressed { background:#9675DC;color:#0D0B14; }"
         )
         self.btn_prev.clicked.connect(lambda: self.step_day(-1))
         pill_row.addWidget(self.btn_prev)
@@ -892,9 +901,9 @@ class CycleTrackerWidget(QFrame):
         self.day_lbl.setCursor(Qt.CursorShape.PointingHandCursor)
         self.day_lbl.setToolTip("Click to edit cycle parameters or use ❬ / ❭ arrows")
         self.day_lbl.setStyleSheet(
-            "QPushButton { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #ec4899,stop:1 #a855f7);"
+            "QPushButton { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #9675DC,stop:1 #9675DC);"
             "color:white;border-radius:14px;padding:6px 18px;font-size:12px;font-weight:800;border:none; }"
-            "QPushButton:hover { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #f43f5e,stop:1 #c084fc); }"
+            "QPushButton:hover { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #EF737F,stop:1 #9675DC); }"
         )
         self.day_lbl.clicked.connect(self.edit_requested.emit)
         pill_row.addWidget(self.day_lbl)
@@ -904,9 +913,9 @@ class CycleTrackerWidget(QFrame):
         self.btn_next.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_next.setToolTip("Next cycle day (+1 day)")
         self.btn_next.setStyleSheet(
-            "QPushButton { background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:14px;font-size:13px;font-weight:900; }"
-            "QPushButton:hover { background:#334155;color:#f8fafc;border-color:#ec4899; }"
-            "QPushButton:pressed { background:#ec4899;color:#ffffff; }"
+            "QPushButton { background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:14px;font-size:13px;font-weight:900; }"
+            "QPushButton:hover { background:#30283F;color:#F2EDF8;border-color:#B8A1F5; }"
+            "QPushButton:pressed { background:#9675DC;color:#0D0B14; }"
         )
         self.btn_next.clicked.connect(lambda: self.step_day(1))
         pill_row.addWidget(self.btn_next)
@@ -917,7 +926,7 @@ class CycleTrackerWidget(QFrame):
         self.ovul_lbl = QLabel()
         self.ovul_lbl.setTextFormat(Qt.TextFormat.RichText)
         self.ovul_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.ovul_lbl.setStyleSheet("color:#94a3b8;font-size:11px;font-weight:600;")
+        self.ovul_lbl.setStyleSheet("color:#A49BB8;font-size:11px;font-weight:600;")
         v.addWidget(self.ovul_lbl)
 
         # Interactive Weekly Calendar Strip
@@ -930,7 +939,7 @@ class CycleTrackerWidget(QFrame):
         # Phase pills legend
         leg = QHBoxLayout()
         leg.setSpacing(6)
-        for text, color in [("Period", "#ef4444"), ("Fertile", "#38bdf8"), ("Ovulation", "#ec4899"), ("Luteal", "#a855f7")]:
+        for text, color in [("Period", "#EF737F"), ("Fertile", "#B8A1F5"), ("Ovulation", "#9675DC"), ("Luteal", "#9675DC")]:
             lbl = QLabel(f"● {text}")
             lbl.setStyleSheet(f"color:{color};font-size:9px;font-weight:700;")
             leg.addWidget(lbl)
@@ -939,8 +948,8 @@ class CycleTrackerWidget(QFrame):
 
         self.setStyleSheet("""
             QFrame#card {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #251230, stop:0.45 #16152b, stop:1 #0b0e1e);
-                border: 1px solid #ec489988;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1C182B, stop:0.45 #1C182B, stop:1 #151220);
+                border: 1px solid rgba(184, 161, 245, 136);
                 border-radius: 14px;
             }
         """)
@@ -956,31 +965,31 @@ class CycleTrackerWidget(QFrame):
         if 1 <= self.current_day <= self.period_duration:
             days_left = self.period_duration - self.current_day + 1
             self.ovul_lbl.setText(
-                f"Menstrual Phase<br/><span style='color:#ef4444;font-size:12px;font-weight:800;'>Day {self.current_day} of period flow ({days_left}d left)</span>"
+                f"Menstrual Phase<br/><span style='color:#EF737F;font-size:12px;font-weight:800;'>Day {self.current_day} of period flow ({days_left}d left)</span>"
             )
         elif self.current_day < ovul_day - 4:
             days_to_ovul = ovul_day - self.current_day
             self.ovul_lbl.setText(
-                f"Follicular Maturation<br/><span style='color:#38bdf8;font-size:12px;font-weight:800;'>Ovulation in {days_to_ovul} day{'s' if days_to_ovul != 1 else ''}</span>"
+                f"Follicular Maturation<br/><span style='color:#B8A1F5;font-size:12px;font-weight:800;'>Ovulation in {days_to_ovul} day{'s' if days_to_ovul != 1 else ''}</span>"
             )
         elif ovul_day - 4 <= self.current_day < ovul_day:
             days_to_ovul = ovul_day - self.current_day
             self.ovul_lbl.setText(
-                f"✦ High Fertile Window<br/><span style='color:#ec4899;font-size:12px;font-weight:800;'>Peak in {days_to_ovul} day{'s' if days_to_ovul != 1 else ''}</span>"
+                f"✦ High Fertile Window<br/><span style='color:#9675DC;font-size:12px;font-weight:800;'>Peak in {days_to_ovul} day{'s' if days_to_ovul != 1 else ''}</span>"
             )
         elif self.current_day == ovul_day:
             self.ovul_lbl.setText(
-                "✨ Ovulation Day<br/><span style='color:#ec4899;font-size:12px;font-weight:800;'>Peak Ovulation Window Today</span>"
+                "✨ Ovulation Day<br/><span style='color:#9675DC;font-size:12px;font-weight:800;'>Peak Ovulation Window Today</span>"
             )
         elif self.current_day <= self.cycle_length:
             days_to_period = self.cycle_length - self.current_day + 1
             self.ovul_lbl.setText(
-                f"🌙 Luteal Phase<br/><span style='color:#a855f7;font-size:12px;font-weight:800;'>Next period due in {days_to_period} day{'s' if days_to_period != 1 else ''}</span>"
+                f"🌙 Luteal Phase<br/><span style='color:#9675DC;font-size:12px;font-weight:800;'>Next period due in {days_to_period} day{'s' if days_to_period != 1 else ''}</span>"
             )
         else:
             overdue = self.current_day - self.cycle_length
             self.ovul_lbl.setText(
-                f"⚠️ Extended Cycle<br/><span style='color:#fbbf24;font-size:12px;font-weight:800;'>+{overdue} day{'s' if overdue != 1 else ''} past expected length</span>"
+                f"⚠️ Extended Cycle<br/><span style='color:#F2C078;font-size:12px;font-weight:800;'>+{overdue} day{'s' if overdue != 1 else ''} past expected length</span>"
             )
 
         # Rebuild interactive calendar strip
@@ -1010,7 +1019,7 @@ class CycleTrackerWidget(QFrame):
 
             d_name = QLabel(day_names[idx])
             d_name.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            d_name.setStyleSheet("color:#64748b;font-size:9px;font-weight:700;")
+            d_name.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:700;")
             col.addWidget(d_name)
 
             # Cycle Day for that day's date:
@@ -1027,24 +1036,24 @@ class CycleTrackerWidget(QFrame):
 
             # Phase border and text colors for that day's cycle day
             if 1 <= c_day_for_date <= self.period_duration:
-                border_col = "#ef4444"
-                txt_col = "#fca5a5"
+                border_col = "#EF737F"
+                txt_col = "#EF737F"
                 phase_name = "Period Flow"
             elif ovul_day - 4 <= c_day_for_date < ovul_day:
-                border_col = "#38bdf8"
-                txt_col = "#7dd3fc"
+                border_col = "#B8A1F5"
+                txt_col = "#B8A1F5"
                 phase_name = "Fertile Window"
             elif c_day_for_date == ovul_day:
-                border_col = "#ec4899"
-                txt_col = "#f472b6"
+                border_col = "#9675DC"
+                txt_col = "#9675DC"
                 phase_name = "Ovulation Day"
             elif c_day_for_date <= self.cycle_length:
-                border_col = "#a855f7"
-                txt_col = "#c084fc"
+                border_col = "#9675DC"
+                txt_col = "#9675DC"
                 phase_name = "Luteal Phase"
             else:
-                border_col = "#fbbf24"
-                txt_col = "#fde68a"
+                border_col = "#F2C078"
+                txt_col = "#F2C078"
                 phase_name = "Extended Cycle"
 
             d_btn.setToolTip(
@@ -1056,13 +1065,13 @@ class CycleTrackerWidget(QFrame):
 
             if is_today:
                 d_btn.setStyleSheet(
-                    "QPushButton { background:#ec4899;color:white;border-radius:13px;font-size:10px;font-weight:900;border:2px solid #f472b6; }"
-                    "QPushButton:hover { background:#f43f5e; }"
+                    "QPushButton { background:#9675DC;color:#0D0B14;border-radius:13px;font-size:10px;font-weight:900;border:2px solid #B8A1F5; }"
+                    "QPushButton:hover { background:#EF737F; }"
                 )
             else:
                 d_btn.setStyleSheet(
-                    f"QPushButton {{ background:#111827;color:{txt_col};border:1px solid {border_col}88;border-radius:13px;font-size:10px;font-weight:700; }}"
-                    f"QPushButton:hover {{ background:{border_col}33;border-color:{border_col};color:#ffffff; }}"
+                    f"QPushButton {{ background:#1C182B;color:{txt_col};border:1px solid {border_col}88;border-radius:13px;font-size:10px;font-weight:700; }}"
+                    f"QPushButton:hover {{ background:{border_col}33;border-color:{border_col};color:#F2EDF8; }}"
                 )
 
             d_btn.clicked.connect(lambda _, target=c_day_for_date: self.set_current_day(target))
@@ -1135,21 +1144,22 @@ class QuickActionButton(QPushButton):
         tt = QLabel(title)
         tt.setAlignment(Qt.AlignmentFlag.AlignCenter)
         tt.setWordWrap(True)
-        tt.setStyleSheet("color:#f8fafc;font-size:10px;font-weight:700;background:transparent;")
+        tt.setStyleSheet("color:#F2EDF8;font-size:10px;font-weight:700;background:transparent;")
         layout.addWidget(tt)
 
         self.setStyleSheet(f"""
             QPushButton {{
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {start_color}55, stop:0.5 {start_color}33, stop:1 {end_color}66);
-                border: 1px solid {start_color}88;
-                border-radius: 12px;
+                background: #1C182B;
+                border: 1px solid rgba(184, 161, 245, 26%);
+                border-radius: 8px;
             }}
             QPushButton:hover {{
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {start_color}88, stop:1 {end_color}aa);
+                background: #1C182B;
                 border-color: {start_color};
             }}
             QPushButton:pressed {{
-                background: {start_color}cc;
+                background: #282039;
+                border-color: #B8A1F5;
             }}
         """)
 
@@ -1168,7 +1178,7 @@ class HeartbeatWaveformWidget(QFrame):
     def __init__(
         self,
         title: str = "Heartbeat & Arterial PPG Pulse Waveform",
-        accent_color: str = "#ec4899",
+        accent_color: str = "#B8A1F5",
         parent: Optional[QWidget] = None,
     ):
         super().__init__(parent)
@@ -1185,12 +1195,12 @@ class HeartbeatWaveformWidget(QFrame):
         self.samples_buffer = deque(maxlen=240)
         self.use_streaming_buffer = False
 
-        self.setStyleSheet(f"""
-            HeartbeatWaveformWidget {{
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #0c1527, stop:0.5 #09101d, stop:1 #060b14);
-                border: 1px solid #1e2c47;
-                border-radius: 14px;
-            }}
+        self.setStyleSheet("""
+            HeartbeatWaveformWidget {
+                background: #151220;
+                border: 1px solid rgba(184, 161, 245, 22%);
+                border-radius: 10px;
+            }
         """)
 
         layout = QVBoxLayout(self)
@@ -1206,7 +1216,7 @@ class HeartbeatWaveformWidget(QFrame):
         self.heart_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.heart_label.setFixedSize(34, 34)
         self.heart_label.setStyleSheet(
-            "background:#111927;color:#475569;border:1px solid #1e293b;"
+            "background:#151220;color:#A49BB8;border:1px solid #30283F;"
             "border-radius:17px;font-size:16px;font-weight:900;"
         )
         head_layout.addWidget(self.heart_label)
@@ -1214,11 +1224,11 @@ class HeartbeatWaveformWidget(QFrame):
         title_col = QVBoxLayout()
         title_col.setSpacing(1)
         self.title_lbl = QLabel(title)
-        self.title_lbl.setStyleSheet("color:#f8fafc;font-size:13px;font-weight:800;")
+        self.title_lbl.setStyleSheet("color:#F2EDF8;font-size:13px;font-weight:800;")
         title_col.addWidget(self.title_lbl)
 
         self.sub_lbl = QLabel("Sinus Rhythm • Dicrotic Notch Resolved • 20 Hz Telemetry")
-        self.sub_lbl.setStyleSheet("color:#64748b;font-size:10px;font-weight:600;")
+        self.sub_lbl.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:600;")
         title_col.addWidget(self.sub_lbl)
         head_layout.addLayout(title_col)
 
@@ -1232,12 +1242,12 @@ class HeartbeatWaveformWidget(QFrame):
         bpm_unit_col = QVBoxLayout()
         bpm_unit_col.setSpacing(0)
         bpm_unit = QLabel("BPM")
-        bpm_unit.setStyleSheet("color:#94a3b8;font-size:9px;font-weight:800;")
+        bpm_unit.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;")
         bpm_unit_col.addWidget(bpm_unit)
 
         self.rhythm_badge = QLabel("DISCONNECTED")
         self.rhythm_badge.setStyleSheet(
-            "background:#1e293b;color:#64748b;border:1px solid #334155;border-radius:5px;"
+            "background:#282039;color:#A49BB8;border:1px solid #30283F;border-radius:5px;"
             "padding:1px 6px;font-size:8px;font-weight:800;"
         )
         bpm_unit_col.addWidget(self.rhythm_badge)
@@ -1255,26 +1265,26 @@ class HeartbeatWaveformWidget(QFrame):
         foot_layout.setSpacing(14)
 
         self.ibi_lbl = QLabel("IBI: --")
-        self.ibi_lbl.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:700;")
+        self.ibi_lbl.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:700;")
         foot_layout.addWidget(self.ibi_lbl)
 
         self.hrv_lbl = QLabel("HRV: --")
-        self.hrv_lbl.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:700;")
+        self.hrv_lbl.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:700;")
         foot_layout.addWidget(self.hrv_lbl)
 
         self.pi_lbl = QLabel("Perfusion Index: --")
-        self.pi_lbl.setStyleSheet("color:#fbbf24;font-size:10px;font-weight:700;")
+        self.pi_lbl.setStyleSheet("color:#F2C078;font-size:10px;font-weight:700;")
         foot_layout.addWidget(self.pi_lbl)
 
         self.sqi_lbl = QLabel("Signal Quality: 0% (Disconnected)")
-        self.sqi_lbl.setStyleSheet("color:#64748b;font-size:10px;font-weight:700;")
+        self.sqi_lbl.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:700;")
         foot_layout.addWidget(self.sqi_lbl)
 
         foot_layout.addStretch()
 
         self.prior_badge = QLabel("Personal Baseline: Waiting for sensor...")
         self.prior_badge.setStyleSheet(
-            "background:#3b82f61a;color:#60a5fa;border:1px solid #3b82f644;border-radius:6px;"
+            "background:rgba(184, 161, 245, 26);color:#B8A1F5;border:1px solid rgba(184, 161, 245, 68);border-radius:6px;"
             "padding:2px 8px;font-size:9px;font-weight:700;"
         )
         foot_layout.addWidget(self.prior_badge)
@@ -1292,7 +1302,7 @@ class HeartbeatWaveformWidget(QFrame):
             self.bpm_val_lbl.setText("--")
             self.rhythm_badge.setText("DISCONNECTED")
             self.rhythm_badge.setStyleSheet(
-                "background:#1e293b;color:#64748b;border:1px solid #334155;border-radius:5px;"
+                "background:#282039;color:#A49BB8;border:1px solid #30283F;border-radius:5px;"
                 "padding:1px 6px;font-size:8px;font-weight:800;"
             )
             self.ibi_lbl.setText("IBI: --")
@@ -1301,7 +1311,7 @@ class HeartbeatWaveformWidget(QFrame):
             self.sqi_lbl.setText("Signal Quality: 0% (Disconnected)")
             self.prior_badge.setText("Personal Baseline: Waiting for sensor...")
             self.heart_label.setStyleSheet(
-                "background:#111927;color:#475569;border:1px solid #1e293b;"
+                "background:#151220;color:#A49BB8;border:1px solid #30283F;"
                 "border-radius:17px;font-size:16px;font-weight:900;"
             )
         else:
@@ -1327,28 +1337,35 @@ class HeartbeatWaveformWidget(QFrame):
             # Update rhythm badge
             if self.hr_bpm < 55:
                 self.rhythm_badge.setText("BRADYCARDIA")
-                self.rhythm_badge.setStyleSheet("background:#fbbf2422;color:#fbbf24;border:1px solid #fbbf2444;border-radius:5px;padding:1px 6px;font-size:8px;font-weight:800;")
+                self.rhythm_badge.setStyleSheet("background:rgba(242, 192, 120, 34);color:#F2C078;border:1px solid rgba(184, 161, 245, 68);border-radius:5px;padding:1px 6px;font-size:8px;font-weight:800;")
             elif self.hr_bpm > 100:
                 self.rhythm_badge.setText("TACHYCARDIA")
-                self.rhythm_badge.setStyleSheet("background:#ef444422;color:#ef4444;border:1px solid #ef444444;border-radius:5px;padding:1px 6px;font-size:8px;font-weight:800;")
+                self.rhythm_badge.setStyleSheet("background:rgba(239, 115, 127, 34);color:#EF737F;border:1px solid rgba(184, 161, 245, 68);border-radius:5px;padding:1px 6px;font-size:8px;font-weight:800;")
             else:
                 self.rhythm_badge.setText("NORMAL")
-                self.rhythm_badge.setStyleSheet("background:#10b98122;color:#34d399;border:1px solid #10b98144;border-radius:5px;padding:1px 6px;font-size:8px;font-weight:800;")
+                self.rhythm_badge.setStyleSheet("background:rgba(109, 214, 160, 34);color:#6DD6A0;border:1px solid rgba(184, 161, 245, 68);border-radius:5px;padding:1px 6px;font-size:8px;font-weight:800;")
+        else:
+            self.bpm_val_lbl.setText("--")
+            self.ibi_lbl.setText("IBI: -- ms")
+            self.rhythm_badge.setText("PLACE FINGER")
+            self.rhythm_badge.setStyleSheet("background:rgba(242, 192, 120, 26);color:#F2C078;border:1px solid rgba(242, 192, 120, 68);border-radius:5px;padding:1px 6px;font-size:8px;font-weight:800;")
 
         if rmssd_ms is not None and rmssd_ms > 0:
             self.rmssd_ms = float(rmssd_ms)
             self.hrv_lbl.setText(f"HRV: {self.rmssd_ms:.1f} ms")
+        else:
+            self.hrv_lbl.setText("HRV: -- ms")
 
         if signal_quality is not None:
             self.signal_quality = float(signal_quality)
             q_pct = int(round(max(0.0, min(1.0, self.signal_quality)) * 100))
             self.sqi_lbl.setText(f"Signal Quality: {q_pct}%")
             if q_pct >= 85:
-                self.sqi_lbl.setStyleSheet("color:#34d399;font-size:10px;font-weight:700;")
+                self.sqi_lbl.setStyleSheet("color:#6DD6A0;font-size:10px;font-weight:700;")
             elif q_pct >= 60:
-                self.sqi_lbl.setStyleSheet("color:#fbbf24;font-size:10px;font-weight:700;")
+                self.sqi_lbl.setStyleSheet("color:#F2C078;font-size:10px;font-weight:700;")
             else:
-                self.sqi_lbl.setStyleSheet("color:#f87171;font-size:10px;font-weight:700;")
+                self.sqi_lbl.setStyleSheet("color:#EF737F;font-size:10px;font-weight:700;")
 
         if baseline_hr is not None and baseline_hr > 0:
             self.baseline_hr = float(baseline_hr)
@@ -1384,7 +1401,7 @@ class HeartbeatWaveformWidget(QFrame):
             glow_alpha = int(40 + 180 * systole_intensity)
             font_size = int(16 + 4 * systole_intensity)
             self.heart_label.setStyleSheet(
-                f"background:{self.accent_color}{glow_alpha:02x};color:#ffffff;border:1.5px solid {self.accent_color};"
+                f"background:{self.accent_color}{glow_alpha:02x};color:#F2EDF8;border:1.5px solid {self.accent_color};"
                 f"border-radius:17px;font-size:{font_size}px;font-weight:900;"
             )
         else:
@@ -1412,10 +1429,10 @@ class _HeartbeatCanvas(QWidget):
             return
 
         # 1. Canvas Background & Medical Grid
-        p.fillRect(0, 0, w, h, QColor("#080f1c"))
+        p.fillRect(0, 0, w, h, QColor("#0D0B14"))
 
         # Grid lines (50ms / 200ms medical ECG/PPG scale)
-        pen_grid = QPen(QColor("#132238"), 1, Qt.PenStyle.DashLine)
+        pen_grid = QPen(QColor("#1C182B"), 1, Qt.PenStyle.DashLine)
         p.setPen(pen_grid)
         grid_step_x = max(20, w // 16)
         for x in range(0, w, grid_step_x):
@@ -1426,17 +1443,17 @@ class _HeartbeatCanvas(QWidget):
             p.drawLine(0, y, w, y)
 
         # Cardiac isoelectric baseline
-        pen_base = QPen(QColor("#1e3352"), 1, Qt.PenStyle.SolidLine)
+        pen_base = QPen(QColor("#30283F"), 1, Qt.PenStyle.SolidLine)
         p.setPen(pen_base)
         base_y = int(h * 0.82)
         p.drawLine(0, base_y, w, base_y)
 
         # Check if connected
         if not self.owner.is_connected:
-            p.setPen(QPen(QColor("#334155"), 1.8, Qt.PenStyle.DashLine))
+            p.setPen(QPen(QColor("#30283F"), 1.8, Qt.PenStyle.DashLine))
             p.drawLine(0, base_y, w, base_y)
             p.setFont(QFont("Inter", 10, QFont.Weight.DemiBold))
-            p.setPen(QColor("#94a3b8"))
+            p.setPen(QColor("#A49BB8"))
             p.drawText(
                 QRectF(0, 0, w, h),
                 Qt.AlignmentFlag.AlignCenter,
@@ -1540,7 +1557,7 @@ class _HeartbeatCanvas(QWidget):
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor(self.owner.accent_color))
         p.drawEllipse(head_pt, 3.5, 3.5)
-        p.setBrush(QColor("#ffffff"))
+        p.setBrush(QColor("#F2EDF8"))
         p.drawEllipse(head_pt, 1.8, 1.8)
 
 

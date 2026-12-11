@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="/static/fonts_icons.css" rel="stylesheet"/><link href="/static/fonts_text.css" rel="stylesheet"/>
+<link href="/static/fonts_icons.css" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="/static/tailwind.js"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-secondary-fixed-variant":"#151220","surface":"#0D0B14","on-error-container":"#EF737F","surface-container-low":"#1C182B","on-error":"#0D0B14","error":"#EF737F","primary":"#D8C9FF","inverse-on-surface":"#151220","inverse-surface":"#F2EDF8","background":"#0D0B14","on-primary":"#0D0B14","on-secondary-fixed":"#0D0B14","surface-variant":"#30283F","on-surface":"#F2EDF8","on-background":"#F2EDF8","on-tertiary-container":"#151220","on-surface-variant":"#A49BB8","primary-fixed":"#D8C9FF","secondary-container":"#6DD6A0","outline-variant":"#30283F","on-primary-fixed-variant":"#151220","secondary-fixed":"#6DD6A0","surface-tint":"#B8A1F5","outline":"#A49BB8","on-primary-fixed":"#0D0B14","surface-container-highest":"#30283F","secondary":"#6DD6A0","primary-container":"#B8A1F5","surface-bright":"#282039","tertiary-fixed-dim":"#9675DC","surface-container":"#1C182B","surface-container-high":"#282039","on-tertiary-fixed":"#0D0B14","tertiary-container":"#9675DC","inverse-primary":"#9675DC","tertiary":"#D8C9FF","on-tertiary-fixed-variant":"#151220","on-primary-container":"#0D0B14","secondary-fixed-dim":"#6DD6A0","primary-fixed-dim":"#B8A1F5","error-container":"#482532","on-tertiary":"#0D0B14","on-secondary":"#0D0B14","surface-dim":"#0D0B14","on-secondary-container":"#0D0B14","tertiary-fixed":"#D8C9FF","surface-container-lowest":"#151220"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"1.5rem","space-lg":"1rem","space-md":"0.75rem","margin-desktop":"1.5rem","margin":"1rem","space-sm":"0.5rem","space-xs":"0.25rem","gutter-desktop":"1rem","gutter":"0.75rem"},"fontFamily":{"body-lg":["Inter"],"headline-sm":["Space Grotesk"],"label-status":["Space Grotesk"],"body-sm":["Inter"],"headline-lg":["Space Grotesk"],"telemetry-numeral-lg":["Space Grotesk"],"telemetry-numeral-md":["Space Grotesk"],"headline-xl-mobile":["Space Grotesk"],"headline-xl":["Space Grotesk"],"label-mono":["Space Grotesk"]},"fontSize":{"body-lg":["15px",{"lineHeight":"22px","letterSpacing":"0em","fontWeight":"400"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"600"}],"label-status":["10px",{"lineHeight":"12px","letterSpacing":"0.08em","fontWeight":"700"}],"body-sm":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"telemetry-numeral-lg":["36px",{"lineHeight":"40px","letterSpacing":"-0.03em","fontWeight":"700"}],"telemetry-numeral-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-xl-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-mono":["11px",{"lineHeight":"14px","letterSpacing":"0.06em","fontWeight":"500"}]}}}}</script><link rel="manifest" href="/static/manifest.json"/>
+<meta name="theme-color" content="#0D0B14"/>
+</head><body class="bg-background font-body-sm text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 left-0 right-0 h-16 z-50 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-outline-variant px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-md"><img alt="Endo-Twin Nexus Logo" class="h-8 w-auto object-contain cursor-pointer" onclick="switchTab('dashboard')" src="/static/assets/logo.svg"/><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-primary cursor-pointer" onclick="switchTab('dashboard')">ENDO-TWIN NEXUS</span><span class="px-space-xs py-0.5 rounded bg-surface-container text-primary-fixed text-label-status font-label-status uppercase">V10.0 RESEARCH PROTOTYPE</span></div></div><div class="h-6 w-px bg-surface-container-high hidden xl:block"></div><div class="relative hidden xl:flex items-center"><label class="sr-only" for="disease-branch">Active Disease Branch</label><select class="bg-surface-container-low text-primary text-body-sm font-body-sm rounded-lg px-space-md py-space-xs pr-space-xl appearance-none cursor-pointer focus:outline-none border border-outline-variant/40 hover:border-primary/50 transition-colors" id="disease-branch" onchange="changeDiseaseBranch(this.value)"><option value="pcos">PCOS &amp; Reproductive-Endocrine Twin</option><option value="endo">Endometriosis Lesion &amp; Flare</option><option value="t2d">Type 2 Diabetes &amp; Glycemic</option><option value="pots">POTS Autonomic Active Stand</option><option value="thyroid">Thyroid Diurnal RMR</option></select><span class="material-symbols-outlined absolute right-space-xs pointer-events-none text-on-surface-variant text-base">arrow_drop_down</span></div></div><div class="flex items-center gap-space-lg"><div class="hidden lg:flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-low border border-outline-variant cursor-pointer hover:border-secondary/40 transition-colors" id="conn-status-pill" onclick="switchTab('wearable-device')"><span class="relative flex h-2 w-2" id="conn-indicator-dot"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span></span><span class="font-label-mono text-label-mono text-secondary tracking-wide" id="conn-text">ESP32-S3 Connected (COM4 · 115200 baud · CRC 99.8%)</span></div><div class="h-6 w-px bg-surface-container-high hidden md:block"></div><div class="hidden 2xl:flex items-center px-space-sm py-0.5 rounded bg-error-container/20 text-error text-label-status font-label-status uppercase border border-error/30">NON-DEVICE EXEMPTION · SENSOR RECL 1</div><div class="flex items-center gap-space-md pl-space-xs cursor-pointer" onclick="switchTab('settings')"><div class="text-right hidden sm:block"><div class="font-headline-sm text-body-sm text-on-surface leading-tight">Priya Sharma, 26F</div><div class="font-label-mono text-label-mono text-on-surface-variant">ID: #NX-8821</div></div><img alt="Profile" class="w-8 h-8 rounded-full object-cover border border-primary/40 ring-1 ring-primary/20" src="/static/assets/avatar.svg"/></div></div></header><aside class="fixed left-0 top-16 bottom-10 w-64 bg-surface-container-lowest z-40 flex flex-col justify-between overflow-y-auto border-r border-outline-variant"><div class="p-space-md"><div class="px-space-md py-space-xs mb-space-sm font-label-status text-label-status uppercase tracking-widest text-on-surface-variant flex items-center justify-between"><span>CLINICAL WORKSTATION</span><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span></div><nav class="flex flex-col gap-1" id="nav-tabs"><button class="nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg transition-all w-full text-left bg-primary-container text-on-primary-container font-headline-sm shadow-[0_0_12px_rgba(184,161,245,0.25)] border-l-2 border-primary" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="material-symbols-outlined text-lg">dashboard</span><span class="truncate">Dashboard</span></button><button class="nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-sm text-body-sm w-full text-left" data-tab="digital-twin" onclick="switchTab('digital-twin')"><span class="material-symbols-outlined text-lg">account_tree</span><span class="truncate">My Digital Twin</span></button><button class="nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-sm text-body-sm w-full text-left" data-tab="live-monitoring" onclick="switchTab('live-monitoring')"><span class="material-symbols-outlined text-lg">vital_signs</span><span class="truncate">Live Monitoring</span></button><button class="nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-sm text-body-sm w-full text-left" data-tab="wearable-device" onclick="switchTab('wearable-device')"><span class="material-symbols-outlined text-lg">watch</span><span class="truncate">Wearable Device</span></button><button class="nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-sm text-body-sm w-full text-left" data-tab="data-logger" onclick="switchTab('data-logger')"><span class="material-symbols-outlined text-lg">database</span><span class="truncate">Data Logger</span></button><button class="nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-sm text-body-sm w-full text-left" data-tab="cycle-symptoms" onclick="switchTab('cycle-symptoms')"><span class="material-symbols-outlined text-lg">calendar_month</span><span class="truncate">Cycle &amp; Symptoms</span></button><button class="nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-sm text-body-sm w-full text-left" data-tab="ai-health-risk" onclick="switchTab('ai-health-risk')"><span class="material-symbols-outlined text-lg">neurology</span><span class="truncate">AI Health Risk</span></button><button class="nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-sm text-body-sm w-full text-left" data-tab="pcod-complications" onclick="switchTab('pcod-complications')"><span class="material-symbols-outlined text-lg">healing</span><span class="truncate">PCOD Complications</span></button><button class="nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-sm text-body-sm w-full text-left" data-tab="doctor-insights" onclick="switchTab('doctor-insights')"><span class="material-symbols-outlined text-lg">clinical_notes</span><span class="truncate">Doctor Insights</span></button><button class="nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-sm text-body-sm w-full text-left" data-tab="my-reports" onclick="switchTab('my-reports')"><span class="material-symbols-outlined text-lg">description</span><span class="truncate">My Reports (HL7 FHIR)</span></button><button class="nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-sm text-body-sm w-full text-left" data-tab="settings" onclick="switchTab('settings')"><span class="material-symbols-outlined text-lg">settings</span><span class="truncate">Settings</span></button></nav></div><div class="p-space-md m-space-sm rounded-lg bg-surface-container-low border border-surface-container"><div class="flex items-center justify-between text-label-status font-label-status text-on-surface-variant uppercase mb-1"><span>TELEMETRY SYNC</span><span class="text-secondary" id="sidebar-sync-badge">ONLINE</span></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"><div class="bg-secondary h-full w-[94%] transition-all duration-500" id="sidebar-sync-bar"></div></div><div class="mt-2 flex items-center justify-between text-[10px] text-on-surface-variant font-label-mono"><span>CRC OK: 99.8%</span><span>250 S/s</span></div></div></aside><div class="pl-64"><main class="relative pt-16 pb-14 w-full px-space-lg bg-surface min-h-[calc(100vh-2.5rem)]"><div class="flex flex-col w-full">
+<!-- EMERGENCY / WATCHDOG FLATLINE WARNING BANNER (Hidden by default, triggered interactively) -->
+<div class="hidden mb-space-md p-space-md rounded-xl bg-error-container/30 border border-error text-error animate-pulse flex items-center justify-between" id="watchdog-alert-banner">
+<div class="flex items-center gap-space-md">
+<span class="material-symbols-outlined text-2xl text-error">warning</span>
+<div>
+<div class="font-headline-sm text-body-sm font-bold uppercase tracking-wider">HARDWARE WATCHDOG TRIP: 1.5s ZERO AMPLITUDE DETECTED</div>
+<div class="font-label-mono text-label-mono text-on-surface-variant">Isoelectric lead failure on GPIO4 (PPG). Zero-fabrication fail-safe active. Fallback to synthetic in-silico projection model.</div>
+</div>
+</div>
+<button class="px-space-md py-1 bg-error text-on-error font-label-status text-label-status rounded uppercase font-bold hover:opacity-90" onclick="toggleWatchdog(document.getElementById('watchdog-btn'))">DISMISS / RESTORE</button>
+</div>
+<!-- ========================================================================= -->
+<!-- TAB 1: MASTER DASHBOARD (ACTIVE BY DEFAULT) -->
+<!-- ========================================================================= -->
+<section class="tab-panel flex flex-col w-full" id="tab-dashboard">
+<!-- CLINICAL TELEMETRY STREAM HEADER OVERLAY -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mb-space-lg bg-surface-container-lowest p-space-md rounded-xl shadow-xl border border-outline-variant/60">
+<div class="flex flex-wrap items-center gap-space-md">
+<div class="flex items-center gap-space-xs px-space-sm py-1 bg-surface-container-high rounded text-secondary font-label-status text-label-status uppercase tracking-wider" id="stream-status-badge">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse" id="stream-ping-dot"></span>
+        STREAM: $CP3 VALIDATED
+      </div>
+<div class="flex items-center gap-space-xs font-label-mono text-label-mono text-on-surface-variant">
+<span>FRAME-ID: <span class="text-primary font-bold">#NX-8821</span></span>
+<span class="text-outline-variant">/</span>
+<span>CRC-32: <span class="text-secondary font-bold" id="header-crc-text">0x8F94D2</span></span>
+<span class="text-outline-variant">/</span>
+<span class="text-primary-fixed" id="watchdog-header-status">1.5s WATCHDOG NOMINAL</span>
+</div>
+<div class="hidden xl:flex items-center gap-space-xs px-space-xs py-0.5 rounded bg-surface-container text-on-surface-variant font-label-mono text-label-mono cursor-pointer hover:text-primary" onclick="switchTab('wearable-device')">
+<span class="material-symbols-outlined text-sm text-primary">memory</span>
+        ESP32-S3 GPIO: [4,5,6,8,9]
+      </div>
+</div>
+<!-- Clinician Attestation Pill -->
+<div class="flex items-center gap-space-sm px-space-md py-1.5 rounded-lg bg-surface-container-low shadow-sm border border-surface-container cursor-pointer hover:border-primary/40 transition-colors" onclick="switchTab('doctor-insights')">
+<span class="material-symbols-outlined text-primary text-base">verified_user</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+<span class="text-on-surface font-semibold">Dr. A. Verma (Endocrinology):</span> Baseline established; continue luteal phase monitoring.
+      </p>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">chevron_right</span>
+</div>
+</div>
+<!-- SECTION 1: TOP 5-COLUMN BIOSENSOR VITALS STRIP -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-space-md mb-space-xl">
+<!-- Card 1: Analog PPG / Heart Rate -->
+<div class="bg-surface-container p-space-md rounded-xl flex flex-col justify-between shadow-md relative overflow-hidden group border border-outline-variant/50 hover:border-primary/40 transition-all cursor-pointer" onclick="switchTab('live-monitoring')">
+<div class="flex items-start justify-between mb-space-sm">
+<div class="flex flex-col">
+<span class="font-label-status text-label-status uppercase tracking-wider text-on-surface-variant">PPG PHOTO-VASCULAR</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">HEART RATE</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-secondary-container/20 text-secondary text-label-status font-label-status uppercase" id="hr-status-badge">NORM</span>
+</div>
+<div class="flex items-baseline gap-space-xs my-space-xs">
+<span class="font-telemetry-numeral-lg text-telemetry-numeral-lg text-primary tracking-tight leading-none" id="vitals-hr">74</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase">BPM</span>
+</div>
+<!-- Micro-sparkline SVG -->
+<div class="w-full h-8 mb-space-xs">
+<svg class="w-full h-full text-primary-container" fill="none" preserveaspectratio="none" viewbox="0 0 100 24">
+<path d="M0,12 L15,12 L20,13 L25,4 L28,20 L32,10 L35,12 L45,12 L50,13 L55,3 L58,21 L62,9 L65,12 L75,12 L80,13 L85,4 L88,20 L92,10 L95,12 L100,12" id="hr-sparkline" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</div>
+<div class="flex items-center justify-between font-label-mono text-label-mono text-on-surface-variant pt-space-xs bg-surface-container-low/40 px-space-xs rounded">
+<span>SDNN: <strong class="text-on-surface">58ms</strong></span>
+<span>RMSSD: <strong class="text-on-surface">42ms</strong></span>
+</div>
+</div>
+<!-- Card 2: GSR / Electrodermal Conductance -->
+<div class="bg-surface-container p-space-md rounded-xl flex flex-col justify-between shadow-md relative overflow-hidden border border-outline-variant/50 hover:border-secondary/40 transition-all cursor-pointer" onclick="switchTab('live-monitoring')">
+<div class="flex items-start justify-between mb-space-sm">
+<div class="flex flex-col">
+<span class="font-label-status text-label-status uppercase tracking-wider text-on-surface-variant">EDA / AUTONOMIC</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">GSR CONDUCTANCE</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-primary-fixed text-label-status font-label-status uppercase">CALIBRATED</span>
+</div>
+<div class="flex items-baseline gap-space-xs my-space-xs">
+<span class="font-telemetry-numeral-lg text-telemetry-numeral-lg text-secondary tracking-tight leading-none" id="vitals-gsr">4.8</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase">µS</span>
+</div>
+<div class="w-full h-8 mb-space-xs">
+<svg class="w-full h-full text-secondary" fill="none" preserveaspectratio="none" viewbox="0 0 100 24">
+<path d="M0,16 Q18,17 30,14 T60,8 T80,11 T100,13" id="gsr-sparkline" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path>
+</svg>
+</div>
+<div class="flex items-center justify-between font-label-mono text-label-mono text-on-surface-variant pt-space-xs bg-surface-container-low/40 px-space-xs rounded">
+<span>TONIC: <strong class="text-on-surface">4.1 µS</strong></span>
+<span>PHASIC: <strong class="text-secondary">0.7 µS</strong></span>
+</div>
+</div>
+<!-- Card 3: DS18B20 Skin Temp -->
+<div class="bg-surface-container p-space-md rounded-xl flex flex-col justify-between shadow-md relative overflow-hidden border border-outline-variant/50 hover:border-primary/40 transition-all cursor-pointer" onclick="switchTab('cycle-symptoms')">
+<div class="flex items-start justify-between mb-space-sm">
+<div class="flex flex-col">
+<span class="font-label-status text-label-status uppercase tracking-wider text-on-surface-variant">DS18B20 PROBE</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">CORE SKIN TEMP</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-tertiary-container/30 text-tertiary-container text-label-status font-label-status uppercase">LUTEAL SHIFT</span>
+</div>
+<div class="flex items-baseline gap-space-xs my-space-xs">
+<span class="font-telemetry-numeral-lg text-telemetry-numeral-lg text-primary tracking-tight leading-none">36.42</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase">°C</span>
+</div>
+<div class="w-full h-8 mb-space-xs">
+<svg class="w-full h-full text-primary" fill="none" preserveaspectratio="none" viewbox="0 0 100 24">
+<path d="M0,18 L30,17 L60,12 L85,8 L100,7" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path>
+</svg>
+</div>
+<div class="flex items-center justify-between font-label-mono text-label-mono text-on-surface-variant pt-space-xs bg-surface-container-low/40 px-space-xs rounded">
+<span class="text-secondary">+0.31°C vs Follicular</span>
+<span class="text-on-surface font-semibold">OVUL-CONFIRM</span>
+</div>
+</div>
+<!-- Card 4: MPU6050 6-DoF Posture/Activity -->
+<div class="bg-surface-container p-space-md rounded-xl flex flex-col justify-between shadow-md relative overflow-hidden border border-outline-variant/50 hover:border-secondary/40 transition-all cursor-pointer" onclick="switchTab('live-monitoring')">
+<div class="flex items-start justify-between mb-space-sm">
+<div class="flex flex-col">
+<span class="font-label-status text-label-status uppercase tracking-wider text-on-surface-variant">MPU6050 6-DOF</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">POSTURE / MOTION</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-secondary-container/20 text-secondary text-label-status font-label-status uppercase">RESTING</span>
+</div>
+<div class="flex items-baseline gap-space-xs my-space-xs">
+<span class="font-telemetry-numeral-md text-telemetry-numeral-md text-on-surface font-bold tracking-tight truncate">Semi-Recumbent</span>
+</div>
+<div class="w-full h-8 mb-space-xs flex items-center justify-between gap-space-xs font-label-mono text-label-mono text-on-surface-variant">
+<div class="flex-1 bg-surface-container p-1 rounded text-center">
+<span class="block text-primary">12°</span>
+<span class="text-[9px] uppercase">TILT</span>
+</div>
+<div class="flex-1 bg-surface-container p-1 rounded text-center">
+<span class="block text-secondary">0.04g</span>
+<span class="text-[9px] uppercase">ACTV</span>
+</div>
+</div>
+<div class="flex items-center justify-between font-label-mono text-label-mono text-on-surface-variant pt-space-xs bg-surface-container-low/40 px-space-xs rounded">
+<span class="text-secondary flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>0 ARTIFACTS</span>
+<span>Z-STABLE</span>
+</div>
+</div>
+<!-- Card 5: Circadian & Environmental -->
+<div class="bg-surface-container p-space-md rounded-xl flex flex-col justify-between shadow-md relative overflow-hidden border border-outline-variant/50 hover:border-primary/40 transition-all cursor-pointer" onclick="switchTab('digital-twin')">
+<div class="flex items-start justify-between mb-space-sm">
+<div class="flex flex-col">
+<span class="font-label-status text-label-status uppercase tracking-wider text-on-surface-variant">BH1750 · BME280</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">CHRONO-ENV</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-on-surface-variant text-label-status font-label-status uppercase">SYNCED</span>
+</div>
+<div class="flex items-baseline gap-space-xs my-space-xs">
+<span class="font-telemetry-numeral-lg text-telemetry-numeral-lg text-on-surface tracking-tight leading-none">412</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase">LUX</span>
+</div>
+<div class="w-full h-8 mb-space-xs flex items-center justify-between gap-space-xs font-label-mono text-label-mono">
+<div class="flex-1 bg-surface-container p-1 rounded text-center">
+<span class="block text-primary font-bold">23.8°C</span>
+<span class="text-[9px] text-on-surface-variant uppercase">AMB TEMP</span>
+</div>
+<div class="flex-1 bg-surface-container p-1 rounded text-center">
+<span class="block text-primary-fixed font-bold">48%</span>
+<span class="text-[9px] text-on-surface-variant uppercase">REL HUM</span>
+</div>
+</div>
+<div class="flex items-center justify-between font-label-mono text-label-mono text-on-surface-variant pt-space-xs bg-surface-container-low/40 px-space-xs rounded">
+<span>PHOTOPERIOD</span>
+<span class="text-secondary font-semibold">DIURNAL ALIGN</span>
+</div>
+</div>
+</div>
+<!-- SECTION 2: HIGH-FIDELITY MULTI-CHANNEL OSCILLOSCOPE & SIGNAL STREAM CANVAS -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg mb-space-xl shadow-2xl relative overflow-hidden border border-outline-variant/60">
+<!-- Oscilloscope Header & Diagnostic Lead Bar -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-md bg-surface-container-low p-space-md rounded-lg">
+<div class="flex flex-wrap items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-error"></span>
+</span>
+<span class="font-headline-sm text-body-sm text-primary tracking-wide">ZERO-FABRICATION HARDWARE STREAM</span>
+</div>
+<div class="h-4 w-px bg-surface-container-high hidden md:block"></div>
+<span class="font-label-mono text-label-mono text-on-surface-variant" id="osc-acq-info">ACQUISITION: ESP32-S3 REAL-TIME UART / 250 S/s</span>
+</div>
+<!-- Controls Panel -->
+<div class="flex flex-wrap items-center gap-space-xs">
+<!-- Timebase -->
+<div class="flex items-center bg-surface-container rounded p-0.5 text-label-status font-label-status">
+<button class="px-space-xs py-1 rounded hover:text-primary transition-colors text-on-surface-variant" onclick="setTimebase('1s', this)">1S</button>
+<button class="px-space-xs py-1 rounded bg-primary-container text-on-primary-container font-bold" onclick="setTimebase('5s', this)">5S</button>
+<button class="px-space-xs py-1 rounded hover:text-primary transition-colors text-on-surface-variant" onclick="setTimebase('10s', this)">10S</button>
+<button class="px-space-xs py-1 rounded hover:text-primary transition-colors text-on-surface-variant" onclick="setTimebase('30s', this)">30S</button>
+</div>
+<!-- Filters Toggle -->
+<button class="flex items-center gap-1 px-space-sm py-1 bg-surface-container hover:bg-surface-container-high text-secondary rounded text-label-status font-label-status uppercase transition-all" data-active="on" id="filter-btn" onclick="toggleFilter(this)">
+<span class="material-symbols-outlined text-xs">tune</span>
+          BANDPASS 0.5-5Hz · 50Hz NOTCH [ON]
+        </button>
+<!-- Gain Selector -->
+<div class="flex items-center bg-surface-container rounded p-0.5 text-label-status font-label-status">
+<button class="px-space-xs py-1 rounded hover:text-primary transition-colors text-on-surface-variant" onclick="setGain('1x', this)">1X</button>
+<button class="px-space-xs py-1 rounded bg-surface-container-high text-primary font-bold" onclick="setGain('2x', this)">2X</button>
+<button class="px-space-xs py-1 rounded hover:text-primary transition-colors text-on-surface-variant" onclick="setGain('5x', this)">5X</button>
+</div>
+<!-- Freeze / Action -->
+<button class="px-space-sm py-1 bg-surface-container-high hover:bg-surface-bright text-on-surface rounded text-label-status font-label-status uppercase transition-all flex items-center gap-1" id="freeze-btn" onclick="toggleFreeze(this)">
+<span class="material-symbols-outlined text-xs">pause</span>
+          FREEZE
+        </button>
+<button class="px-space-sm py-1 bg-primary text-on-primary font-bold rounded text-label-status font-label-status uppercase hover:opacity-90 transition-all flex items-center gap-1 shadow-[0_0_12px_rgba(184,161,245,0.4)]" onclick="exportPacketLog()">
+<span class="material-symbols-outlined text-xs">download</span>
+          CP3 LOG
+        </button>
+</div>
+</div>
+<!-- Active Oscilloscope Screen Area -->
+<div class="relative w-full h-80 bg-surface-container-lowest rounded-lg p-space-md flex flex-col justify-between overflow-hidden shadow-inner border border-surface-container">
+<!-- Clinical Fine-Pitch Grid Background (SVG) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none opacity-25" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="20" id="grid" patternunits="userSpaceOnUse" width="20">
+<path d="M 20 0 L 0 0 0 20" fill="none" stroke="#A49BB8" stroke-width="0.5"></path>
+</pattern>
+<pattern height="100" id="grid-major" patternunits="userSpaceOnUse" width="100">
+<rect fill="none" height="100" width="100"></rect>
+<path d="M 100 0 L 0 0 0 100" fill="none" opacity="0.4" stroke="#B8A1F5" stroke-width="0.8"></path>
+</pattern>
+</defs>
+<rect fill="url(#grid)" height="100%" width="100%"></rect>
+<rect fill="url(#grid-major)" height="100%" width="100%"></rect>
+</svg>
+<!-- Channel Lead Overlays -->
+<div class="relative z-10 flex flex-col gap-1 pointer-events-none">
+<div class="flex items-center gap-space-sm text-label-status font-label-status">
+<span class="px-1.5 py-0.5 rounded bg-primary-container/20 text-primary-container flex items-center gap-1">
+<span class="w-2 h-0.5 bg-primary-container"></span> CH1: ANALOG PPG (INFRARED 940nm)
+          </span>
+<span class="text-on-surface-variant font-label-mono text-label-mono" id="osc-ch1-info">SYSTOLIC PEAK: +842mV | DICROTIC NOTCH RECOGNIZED</span>
+</div>
+<div class="flex items-center gap-space-sm text-label-status font-label-status">
+<span class="px-1.5 py-0.5 rounded bg-secondary/20 text-secondary flex items-center gap-1">
+<span class="w-2 h-0.5 bg-secondary"></span> CH2: GSR PHASIC DERIVATIVE (0.1 - 2.5Hz)
+          </span>
+<span class="text-on-surface-variant font-label-mono text-label-mono">SCR FREQ: 0.12 Hz | STABLE SYMPATHETIC TONE</span>
+</div>
+<div class="flex items-center gap-space-sm text-label-status font-label-status">
+<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed-dim/20 text-tertiary-fixed-dim flex items-center gap-1">
+<span class="w-2 h-0.5 bg-tertiary-fixed-dim"></span> CH3: IMU 3-AXIS VECTOR ACCELERATION JITTER
+          </span>
+<span class="text-on-surface-variant font-label-mono text-label-mono">TRI-AXIAL RMS: 0.041g | NO VOLUNTARY MOTION ARTIFACT</span>
+</div>
+</div>
+<!-- Live Oscilloscope Dynamic Sweeping Vectors -->
+<div class="relative z-10 w-full h-52 flex flex-col justify-center">
+<svg class="w-full h-full" fill="none" id="osc-svg-canvas" preserveaspectratio="none" viewbox="0 0 1000 200">
+<!-- CH1: PPG Waveform with Systolic Peak Annotations -->
+<g id="ch1-wave-group" style="filter: drop-shadow(0 0 6px rgba(184,161,245, 0.7));">
+<path d="M0,60 Q20,60 30,58 L42,12 L48,72 L55,48 L65,60 L140,60 Q160,60 170,58 L182,12 L188,72 L195,48 L205,60 L280,60 Q300,60 310,58 L322,12 L328,72 L335,48 L345,60 L420,60 Q440,60 450,58 L462,12 L468,72 L475,48 L485,60 L560,60 Q580,60 590,58 L602,12 L608,72 L615,48 L625,60 L700,60 Q720,60 730,58 L742,12 L748,72 L755,48 L765,60 L840,60 Q860,60 870,58 L882,12 L888,72 L895,48 L905,60 L980,60 L1000,60" id="ch1-ppg-path" stroke="#B8A1F5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<!-- Peak Annotation Badges on Systolic Waves -->
+<g id="systolic-peaks">
+<circle cx="42" cy="12" fill="#F2EDF8" r="3"></circle>
+<circle cx="182" cy="12" fill="#F2EDF8" r="3"></circle>
+<circle cx="322" cy="12" fill="#F2EDF8" r="3"></circle>
+<circle cx="462" cy="12" fill="#F2EDF8" r="3"></circle>
+<circle cx="602" cy="12" fill="#F2EDF8" r="3"></circle>
+<circle cx="742" cy="12" fill="#F2EDF8" r="3"></circle>
+<circle cx="882" cy="12" fill="#F2EDF8" r="3"></circle>
+</g>
+</g>
+<!-- CH2: GSR Phasic Oscillations -->
+<g id="ch2-wave-group" style="filter: drop-shadow(0 0 5px rgba(109,214,160, 0.6));">
+<path d="M0,120 C50,118 100,125 150,122 C200,115 250,130 300,126 C350,120 400,105 450,108 C500,128 550,122 600,119 C650,114 700,125 750,120 C800,112 850,124 900,121 C950,118 1000,122" id="ch2-gsr-path" stroke="#6DD6A0" stroke-linecap="round" stroke-width="1.8"></path>
+</g>
+<!-- CH3: IMU 3-Axis Micro-Jitter Vector -->
+<g id="ch3-wave-group" opacity="0.75">
+<path d="M0,170 L50,171 L100,169 L150,170 L200,172 L250,169 L300,171 L350,170 L400,168 L450,172 L500,170 L550,169 L600,171 L650,170 L700,169 L750,171 L800,170 L850,169 L900,171 L950,170 L1000,170" id="ch3-imu-path" stroke="#9675DC" stroke-linecap="round" stroke-width="1.2"></path>
+</g>
+<!-- Live Scanning Playhead Beacon -->
+<line id="playhead-line" opacity="0.8" stroke="#B8A1F5" stroke-dasharray="2 3" stroke-width="1" x1="910" x2="910" y1="0" y2="200"></line>
+<circle class="animate-ping" cx="910" cy="60" fill="#B8A1F5" id="playhead-dot" r="4"></circle>
+</svg>
+</div>
+<!-- Bottom Oscilloscope Scale & Telemetry Calibration Footer -->
+<div class="relative z-10 flex items-center justify-between font-label-mono text-label-mono text-on-surface-variant bg-surface-container-low/90 px-space-md py-1 rounded">
+<div class="flex items-center gap-space-md">
+<span>TIMEBASE: <strong class="text-on-surface" id="footer-tb">200 ms/div</strong></span>
+<span>Y-SCALE: <strong class="text-on-surface" id="footer-gain">500 mV/div</strong></span>
+<span>SR: 250Hz ADC</span>
+</div>
+<div class="flex items-center gap-space-md text-secondary">
+<span class="flex items-center gap-1" id="buffer-stat-pill">
+<span class="material-symbols-outlined text-xs">graphic_eq</span>
+            BUFFER RUNNING (0 OVERRUNS)
+          </span>
+<span class="text-primary font-bold" id="epoch-counter">EPOCH #4819.2</span>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 3 & 4: SPLIT GRID - TWIN CALIBRATION (WELFORD ENGINE) & MULTI-SYSTEM REMISSION -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg mb-space-xl">
+<!-- LEFT SPLIT (5 COLUMNS): TWIN CALIBRATION & WELFORD CONTINUOUS ADAPTATION -->
+<div class="xl:col-span-5 bg-surface-container-lowest rounded-xl p-space-lg shadow-xl flex flex-col justify-between border border-outline-variant/60">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-space-sm cursor-pointer" onclick="switchTab('digital-twin')">
+<span class="material-symbols-outlined text-primary-container text-2xl">neurology</span>
+<div>
+<span class="font-label-status text-label-status uppercase tracking-wider text-on-surface-variant">IN-SILICO TWIN BASELINE</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface hover:text-primary transition-colors">Welford Online Engine</h3>
+</div>
+</div>
+<button class="px-space-xs py-0.5 rounded bg-surface-container-high text-primary text-label-status font-label-status uppercase hover:bg-primary hover:text-on-primary transition-all" onclick="switchTab('digital-twin')">GATED 60S SYNC</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-lg leading-relaxed">
+          The Welford Continuous Adaptation Layer generates running recursive personal standard deviations without floating-point catastrophic cancellation. Calibrated against <span class="text-on-surface font-semibold">N=8,420 streaming samples</span>.
+        </p>
+<!-- Personal Z-Score Gauges Matrix -->
+<div class="space-y-space-md">
+<!-- Item 1: HRV SDNN -->
+<div class="bg-surface-container-low p-space-md rounded-lg border border-surface-container">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant">PPG HRV SDNN ADAPTATION</span>
+<span class="font-label-mono text-label-mono text-primary font-bold">Z = +0.24 σ</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden mb-2">
+<div class="bg-primary h-full rounded-full" style="width: 58%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-mono text-label-mono text-on-surface-variant text-[11px]">
+<span>FOL: 52ms</span>
+<span class="text-secondary font-semibold">Optimal Autonomic Balance</span>
+<span>LUT: 61ms</span>
+</div>
+</div>
+<!-- Item 2: Skin Temp Shift -->
+<div class="bg-surface-container-low p-space-md rounded-lg border border-surface-container">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant">OVULATORY BASAL SHIFT</span>
+<span class="font-label-mono text-label-mono text-secondary font-bold">Z = +1.18 σ</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden mb-2">
+<div class="bg-secondary h-full rounded-full" style="width: 78%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-mono text-label-mono text-on-surface-variant text-[11px]">
+<span>T_base: 36.11°C</span>
+<span class="text-secondary font-semibold">Biphasic Curve Confirmed</span>
+<span>T_peak: 36.60°C</span>
+</div>
+</div>
+<!-- Item 3: Sympathetic Tone -->
+<div class="bg-surface-container-low p-space-md rounded-lg border border-surface-container">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant">SYMPATHETIC TONE (GSR TONIC)</span>
+<span class="font-label-mono text-label-mono text-primary-fixed font-bold">Z = -0.15 σ</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden mb-2">
+<div class="bg-primary-fixed h-full rounded-full" style="width: 46%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-mono text-label-mono text-on-surface-variant text-[11px]">
+<span>Rest Low</span>
+<span class="text-primary font-semibold">Low Allostatic Stress State</span>
+<span>Symp Alert</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-lg pt-space-md bg-surface-container-low/50 p-space-md rounded-lg flex items-center justify-between border border-surface-container">
+<div class="flex items-center gap-space-xs font-label-mono text-label-mono text-on-surface-variant">
+<span class="material-symbols-outlined text-sm text-secondary">model_training</span>
+<span>RECURSIVE VARIANCE: <strong class="text-on-surface">s² = 0.041</strong></span>
+</div>
+<span class="text-secondary text-label-status font-label-status uppercase tracking-wider">CONVERGED</span>
+</div>
+</div>
+<!-- RIGHT SPLIT (7 COLUMNS): MULTI-SYSTEM REMISSION & RISK RADAR -->
+<div class="xl:col-span-7 bg-surface-container-lowest rounded-xl p-space-lg shadow-xl flex flex-col justify-between border border-outline-variant/60">
+<div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
+<div class="flex items-center gap-space-sm cursor-pointer" onclick="switchTab('pcod-complications')">
+<span class="material-symbols-outlined text-secondary text-2xl">health_and_safety</span>
+<div>
+<span class="font-label-status text-label-status uppercase tracking-wider text-on-surface-variant">CLINICAL REMISSION ARCHITECTURE</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface hover:text-secondary transition-colors">Multi-System Recovery Vector</h3>
+</div>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-on-surface-variant text-label-status font-label-status uppercase">PCOS ROTTERDAM V4</span>
+</div>
+<!-- Remission Gauge & Core Metrics Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-lg items-center mb-space-lg">
+<!-- Circular Score Display (5 cols) -->
+<div class="md:col-span-5 flex flex-col items-center justify-center p-space-md bg-surface-container-low rounded-xl border border-surface-container">
+<div class="relative w-36 h-36 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<circle cx="50" cy="50" fill="transparent" r="42" stroke="#1C182B" stroke-width="8"></circle>
+<circle cx="50" cy="50" fill="transparent" id="remission-circle" r="42" stroke="#B8A1F5" stroke-dasharray="264" stroke-dashoffset="57" stroke-linecap="round" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-telemetry-numeral-lg text-telemetry-numeral-lg text-primary tracking-tight leading-none" id="remission-score-text">78.4</span>
+<span class="font-label-status text-label-status text-on-surface-variant uppercase mt-1">REMISSION %</span>
+</div>
+</div>
+<span class="font-headline-sm text-body-sm text-secondary font-semibold mt-space-sm">High Healing Trajectory</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">+4.2% vs Previous Cycle</span>
+</div>
+<!-- 6-Point Complication Risk Mini-Indicators Matrix (7 cols) -->
+<div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+<!-- Mini-Indicator 1: Glycemic / HOMA-IR -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col justify-between border border-surface-container hover:border-secondary/50 transition-colors cursor-pointer" onclick="switchTab('pcod-complications')">
+<div class="flex items-center justify-between">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant">GLYCEMIC / HOMA-IR</span>
+<span class="px-1 rounded bg-secondary-container/20 text-secondary text-[9px] font-bold">NORMAL</span>
+</div>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-sm text-headline-sm text-on-surface">1.8</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">ADA 2024</span>
+</div>
+<span class="font-label-mono text-[10px] text-secondary">Euglycemic Regulation</span>
+</div>
+<!-- Mini-Indicator 2: Cardiovascular Strain -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col justify-between border border-surface-container hover:border-secondary/50 transition-colors cursor-pointer" onclick="switchTab('pcod-complications')">
+<div class="flex items-center justify-between">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant">CARDIO STRAIN</span>
+<span class="px-1 rounded bg-secondary-container/20 text-secondary text-[9px] font-bold">LOW</span>
+</div>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-sm text-headline-sm text-on-surface">116/74</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">mmHg</span>
+</div>
+<span class="font-label-mono text-[10px] text-secondary">ACC/AHA Class 1 Compliant</span>
+</div>
+<!-- Mini-Indicator 3: Adiposity / MASLD Risk -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col justify-between border border-surface-container hover:border-primary/50 transition-colors cursor-pointer" onclick="switchTab('pcod-complications')">
+<div class="flex items-center justify-between">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant">MASLD RISK</span>
+<span class="px-1 rounded bg-surface-container text-primary text-[9px] font-bold">MILD</span>
+</div>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-sm text-headline-sm text-primary">FIB-4: 0.82</span>
+</div>
+<span class="font-label-mono text-[10px] text-on-surface-variant">Hepato-Metabolic Quiescent</span>
+</div>
+<!-- Mini-Indicator 4: Endometrial Regularity -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col justify-between border border-surface-container hover:border-primary/50 transition-colors cursor-pointer" onclick="switchTab('cycle-symptoms')">
+<div class="flex items-center justify-between">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant">CYCLE REGULARITY</span>
+<span class="px-1 rounded bg-primary-container/20 text-primary-container text-[9px] font-bold">PHASE 3</span>
+</div>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-sm text-headline-sm text-on-surface">Day 21 / 32</span>
+</div>
+<span class="font-label-mono text-[10px] text-primary">Luteal Progesterone Surge</span>
+</div>
+<!-- Mini-Indicator 5: Sleep Apnea Hypoxia -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col justify-between border border-surface-container hover:border-secondary/50 transition-colors cursor-pointer" onclick="switchTab('pcod-complications')">
+<div class="flex items-center justify-between">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant">HYPOXIA INDEX</span>
+<span class="px-1 rounded bg-secondary-container/20 text-secondary text-[9px] font-bold">0.8 AHI</span>
+</div>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-sm text-headline-sm text-on-surface">98.2%</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">SpO2 eq</span>
+</div>
+<span class="font-label-mono text-[10px] text-secondary">Zero Nocturnal Desaturation</span>
+</div>
+<!-- Mini-Indicator 6: Autonomic Orthostatic Index -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col justify-between border border-surface-container hover:border-secondary/50 transition-colors cursor-pointer" onclick="switchTab('pcod-complications')">
+<div class="flex items-center justify-between">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant">ORTHOSTATIC INDEX</span>
+<span class="px-1 rounded bg-secondary-container/20 text-secondary text-[9px] font-bold">STABLE</span>
+</div>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-sm text-headline-sm text-on-surface">+12 bpm</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">Stand Delta</span>
+</div>
+<span class="font-label-mono text-[10px] text-secondary">POTS Risk Excluded (&lt;30)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Remission Progress Trajectory Footer -->
+<div class="bg-surface-container-low/50 p-space-md rounded-lg flex flex-wrap items-center justify-between gap-space-sm font-label-mono text-label-mono border border-surface-container">
+<span class="text-on-surface-variant">PATHWAY: Rotterdam Phenotype B Regression</span>
+<span class="text-secondary font-bold cursor-pointer hover:underline" onclick="switchTab('doctor-insights')">NEXT ULTRASOUND &amp; FHIR TELEMETRY REVIEW: 12 DAYS →</span>
+</div>
+</div>
+</div>
+<!-- SECTION 5: CLINICAL AI AUDIT & CV ULTRASOUND FOLLICLE PIPELINE -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg mb-space-xl">
+<!-- ML Audit Panel (7 cols) -->
+<div class="xl:col-span-7 bg-surface-container-lowest rounded-xl p-space-lg shadow-xl border border-outline-variant/60 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-space-sm cursor-pointer" onclick="switchTab('ai-health-risk')">
+<span class="material-symbols-outlined text-primary text-2xl">verified</span>
+<div>
+<span class="font-label-status text-label-status uppercase tracking-wider text-on-surface-variant">REPEATED STRATIFIED 5x5 CROSS-VALIDATION</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface hover:text-primary transition-colors">Tier-Based Multi-Modal ML Audit Gates</h3>
+</div>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-primary-fixed text-label-status font-label-status uppercase">LEAK-FREE PREPROCESSED</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Strict patient-isolated folds ensure zero data contamination between wearable time-series, biochemical labs, and pelvic imaging.</p>
+<div class="space-y-space-sm">
+<!-- Tier A -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between border border-surface-container">
+<div class="flex items-center gap-space-md">
+<span class="px-2 py-1 rounded bg-primary-container/20 text-primary-container font-label-status font-bold text-xs">TIER A</span>
+<div>
+<div class="font-headline-sm text-body-sm text-on-surface font-semibold">Wearable Sensor Stream Only (PPG + EDA + Temp)</div>
+<div class="font-label-mono text-label-mono text-on-surface-variant">Continuous non-invasive screening</div>
+</div>
+</div>
+<div class="text-right font-label-mono">
+<div class="text-primary font-bold text-sm">ROC-AUC 0.8842</div>
+<div class="text-[11px] text-on-surface-variant">95% CI [0.8706, 0.8982]</div>
+</div>
+</div>
+<!-- Tier B -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between border border-surface-container">
+<div class="flex items-center gap-space-md">
+<span class="px-2 py-1 rounded bg-secondary/20 text-secondary font-label-status font-bold text-xs">TIER B</span>
+<div>
+<div class="font-headline-sm text-body-sm text-on-surface font-semibold">Biochemical Labs Gated (LH/FSH + Fasting Insulin)</div>
+<div class="font-label-mono text-label-mono text-on-surface-variant">Rotterdam guideline correlation</div>
+</div>
+</div>
+<div class="text-right font-label-mono">
+<div class="text-secondary font-bold text-sm">ROC-AUC 0.8844</div>
+<div class="text-[11px] text-on-surface-variant">Sensitivity 86.1% · Spec 89.2%</div>
+</div>
+</div>
+<!-- Tier C -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between border border-surface-container">
+<div class="flex items-center gap-space-md">
+<span class="px-2 py-1 rounded bg-tertiary-fixed-dim/20 text-tertiary font-label-status font-bold text-xs">TIER C</span>
+<div>
+<div class="font-headline-sm text-body-sm text-on-surface font-semibold">Transvaginal Ultrasound Vision AI (YOLO-v8 Antral)</div>
+<div class="font-label-mono text-label-mono text-on-surface-variant">Gold-standard diagnostic confirmation</div>
+</div>
+</div>
+<div class="text-right font-label-mono">
+<div class="text-primary-fixed font-bold text-sm">ROC-AUC 0.9569</div>
+<div class="text-[11px] text-on-surface-variant">mAP@50: 94.7% (Follicle Count: 14)</div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-label-mono text-xs text-on-surface-variant">
+<span>SHAP Explainer Global Importance: Luteal Temp Delta &gt; GSR Tonic Peak &gt; HRV RMSSD</span>
+<button class="text-primary hover:underline font-bold" onclick="switchTab('ai-health-risk')">View Waterfall →</button>
+</div>
+</div>
+<!-- Computer Vision Ultrasound Follicle Preview (5 cols) -->
+<div class="xl:col-span-5 bg-surface-container-lowest rounded-xl p-space-lg shadow-xl border border-outline-variant/60 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-2xl">radar</span>
+<div>
+<span class="font-label-status text-label-status uppercase tracking-wider text-on-surface-variant">EDGE ULTRASOUND CV PIPELINE</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Antral Follicle Detector</h3>
+</div>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-secondary-container/20 text-secondary text-label-status font-label-status uppercase">CONF: 97.4%</span>
+</div>
+<!-- Simulated Ultrasound B-Mode Canvas Frame -->
+<div class="relative w-full h-44 bg-surface-container-lowest rounded-lg border border-outline-variant/50 overflow-hidden flex items-center justify-center">
+<!-- Ultrasonic speckle and acoustic cone simulation -->
+<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-surface-container-high/80 via-surface-container-lowest to-black opacity-80"></div>
+<svg class="absolute inset-0 w-full h-full opacity-30" viewbox="0 0 400 200">
+<circle cx="140" cy="90" fill="none" r="18" stroke="#B8A1F5" stroke-dasharray="3 2" stroke-width="1.5"></circle>
+<circle cx="180" cy="75" fill="none" r="14" stroke="#B8A1F5" stroke-width="1.5"></circle>
+<circle cx="215" cy="85" fill="none" r="16" stroke="#B8A1F5" stroke-width="1.5"></circle>
+<circle cx="260" cy="110" fill="none" r="12" stroke="#B8A1F5" stroke-width="1.5"></circle>
+<circle cx="160" cy="120" fill="none" r="15" stroke="#B8A1F5" stroke-width="1.5"></circle>
+<circle cx="210" cy="130" fill="none" r="20" stroke="#B8A1F5" stroke-dasharray="2 2" stroke-width="1.5"></circle>
+<text fill="#B8A1F5" font-family="Space Grotesk" font-size="10" x="142" y="70">#F1 6.2mm</text>
+<text fill="#6DD6A0" font-family="Space Grotesk" font-size="10" x="215" y="65">#F2 7.8mm</text>
+</svg>
+<div class="relative z-10 flex flex-col items-center text-center p-space-sm bg-surface-container-lowest/80 rounded-lg backdrop-blur-sm border border-surface-container">
+<span class="font-telemetry-numeral-md text-primary font-bold">14 Follicles Identified</span>
+<span class="text-[11px] text-on-surface-variant font-label-mono">Right Ovary Volume: 9.8 cm³ (&lt;10.0 threshold)</span>
+<span class="text-[10px] text-secondary font-label-mono mt-0.5">Rotterdam Threshold Regression Met</span>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-label-mono text-xs text-on-surface-variant">
+<span>Model: Ultrasound-YOLOv8-Medical · FP16 Quantized</span>
+<button class="text-secondary hover:underline font-bold" onclick="switchTab('my-reports')">View DICOM / FHIR →</button>
+</div>
+</div>
+</div>
+<!-- SECTION 6: CLINICAL QUICK COMMANDS & WORKSTATION ACTIONS -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg border border-outline-variant/60">
+<div>
+<span class="font-label-status text-label-status uppercase tracking-wider text-on-surface-variant">WORKSTATION COMMAND PIPELINE</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Validated Clinical Operator Actions</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Execute biometric gating, cryptographically sign patient datasets, or trigger fail-safe watchdog routines.</p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Action 1: 60s Baseline Calibration -->
+<button class="px-space-md py-space-sm bg-surface-container hover:bg-surface-container-high text-primary font-headline-sm text-body-sm rounded-lg transition-all flex items-center gap-space-xs shadow-sm border border-outline-variant/30" onclick="triggerCalibration(this)">
+<span class="material-symbols-outlined text-lg">timer</span>
+        Start 60s Calibration
+      </button>
+<!-- Action 2: Daily Symptoms Log -->
+<button class="px-space-md py-space-sm bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-body-sm rounded-lg transition-all flex items-center gap-space-xs shadow-sm border border-outline-variant/30" onclick="switchTab('cycle-symptoms')">
+<span class="material-symbols-outlined text-lg">edit_calendar</span>
+        Log Daily Symptoms
+      </button>
+<!-- Action 3: Download SHA-256 Sealed Dossier -->
+<button class="px-space-md py-space-sm bg-primary-container text-on-primary-container font-headline-sm text-body-sm rounded-lg transition-all flex items-center gap-space-xs shadow-[0_0_16px_rgba(184,161,245,0.3)] hover:opacity-95 font-bold" onclick="downloadDossier()">
+<span class="material-symbols-outlined text-lg">verified</span>
+        Download SHA-256 Dossier
+      </button>
+<!-- Action 4: Watchdog Flatline Toggle (Clinical Emergency Halt / Sandbox) -->
+<button class="px-space-md py-space-sm bg-surface-container hover:bg-error-container hover:text-error text-on-surface-variant font-headline-sm text-body-sm rounded-lg transition-all flex items-center gap-space-xs border border-outline-variant/30" id="watchdog-btn" onclick="toggleWatchdog(this)">
+<span class="material-symbols-outlined text-lg">alarm_on</span>
+        Simulated Flatline Watchdog
+      </button>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- TAB 2: MY DIGITAL TWIN -->
+<!-- ========================================================================= -->
+<section class="tab-panel hidden flex-col w-full space-y-space-lg" id="tab-digital-twin">
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/60">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-2xl">account_tree</span>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">In-Silico Digital Endocrine Twin</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Continuous mathematical model of Priya Sharma's hypothalamic-pituitary-ovarian axis.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-1 rounded bg-secondary-container/20 text-secondary font-label-status uppercase">Rotterdam Phenotype B · Regressing</span>
+<button class="px-space-sm py-1 rounded bg-primary-container text-on-primary-container font-label-status uppercase font-bold" onclick="showToast('Re-running ODE endocrine solver on 12-day window...', 'autorenew')">Re-Compute Solver</button>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg">
+<!-- Twin Card 1: Hormone State Model -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-status uppercase text-on-surface-variant">ENDOCRINE KINETICS</span>
+<span class="text-xs text-primary font-label-mono">ODE 4th Order Runge-Kutta</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-space-md">Hormonal Axis Dynamics</h4>
+<div class="space-y-space-sm font-label-mono text-xs">
+<div class="p-2 rounded bg-surface-container-low flex justify-between items-center">
+<span>LH / FSH Ratio</span>
+<span class="text-secondary font-bold">1.42 (Pre: 2.81)</span>
+</div>
+<div class="p-2 rounded bg-surface-container-low flex justify-between items-center">
+<span>Free Androgen Index (FAI)</span>
+<span class="text-secondary font-bold">3.9% (Normal &lt; 5.0)</span>
+</div>
+<div class="p-2 rounded bg-surface-container-low flex justify-between items-center">
+<span>Fasting Insulin (HOMA-IR)</span>
+<span class="text-secondary font-bold">1.8 (Optimal &lt; 2.0)</span>
+</div>
+<div class="p-2 rounded bg-surface-container-low flex justify-between items-center">
+<span>Luteal Progesterone Surge</span>
+<span class="text-primary font-bold">12.4 ng/mL (Ovulatory)</span>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-2 text-[11px] text-on-surface-variant border-t border-surface-container flex justify-between">
+<span>Variance Index: ±0.038</span>
+<span class="text-secondary font-bold">Dynamic Stability OK</span>
+</div>
+</div>
+<!-- Twin Card 2: Learned Physiological Distribution -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-status uppercase text-on-surface-variant">WELFORD STATISTICAL MODEL</span>
+<span class="text-xs text-secondary font-label-mono">N=8,420 Samples</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-space-md">Learned Baselines (μ ± σ)</h4>
+<div class="space-y-space-sm text-xs font-label-mono">
+<div class="bg-surface-container-low p-2 rounded">
+<div class="flex justify-between text-on-surface mb-1">
+<span>Resting Heart Rate</span>
+<span class="text-primary font-bold">71.8 ± 4.2 bpm</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[65%]"></div>
+</div>
+</div>
+<div class="bg-surface-container-low p-2 rounded">
+<div class="flex justify-between text-on-surface mb-1">
+<span>Basal Skin Temperature</span>
+<span class="text-primary font-bold">36.21 ± 0.18 °C</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[78%]"></div>
+</div>
+</div>
+<div class="bg-surface-container-low p-2 rounded">
+<div class="flex justify-between text-on-surface mb-1">
+<span>Electrodermal Conductance (EDA)</span>
+<span class="text-secondary font-bold">4.62 ± 0.81 µS</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-secondary h-full w-[54%]"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-2 text-[11px] text-on-surface-variant border-t border-surface-container flex justify-between">
+<span>Recursive Divergence: 0.00%</span>
+<span class="text-secondary font-bold">Online Converged</span>
+</div>
+</div>
+<!-- Twin Card 3: Diurnal Circadian Phase Radar -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-status uppercase text-on-surface-variant">CHRONO-BIOLOGY</span>
+<span class="text-xs text-primary-fixed font-label-mono">Actigraphy + Lux</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-space-md">Circadian Phase Alignment</h4>
+<div class="relative w-full h-32 flex items-center justify-center bg-surface-container-low rounded-lg mb-space-sm">
+<svg class="w-full h-full" viewbox="0 0 200 100">
+<!-- Simulated sine wave circadian curve -->
+<path d="M10,50 Q55,10 100,50 T190,50" fill="none" stroke="#30283F" stroke-dasharray="2 2" stroke-width="2"></path>
+<path d="M10,52 Q55,14 100,48 T190,52" fill="none" stroke="#B8A1F5" stroke-width="2.5"></path>
+<circle cx="100" cy="48" fill="#6DD6A0" r="4"></circle>
+<text fill="#6DD6A0" font-family="Space Grotesk" font-size="9" x="105" y="44">Current (14:30)</text>
+</svg>
+</div>
+<div class="flex justify-between text-xs font-label-mono text-on-surface-variant">
+<span>Melatonin Onset: 22:15</span>
+<span class="text-secondary">Cortisol Peak: 07:45</span>
+</div>
+</div>
+<div class="mt-space-md pt-2 text-[11px] text-on-surface-variant border-t border-surface-container flex justify-between">
+<span>Circadian Phase Shift: -12 min</span>
+<span class="text-secondary font-bold">Synchronized</span>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- TAB 3: LIVE MONITORING -->
+<!-- ========================================================================= -->
+<section class="tab-panel hidden flex-col w-full space-y-space-lg" id="tab-live-monitoring">
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/60">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-2xl">vital_signs</span>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Full-Lead Real-Time Telemetry Monitor</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Continuous high-speed biosensor telemetry stream directly from ESP32-S3 hardware via UART.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-1 rounded bg-surface-container font-label-mono text-xs text-primary">PORT: COM4 · 250 SAMPLES/SEC</span>
+<button class="px-space-sm py-1 rounded bg-error-container/30 text-error font-label-status uppercase font-bold hover:bg-error hover:text-on-error transition-all" onclick="toggleWatchdog(document.getElementById('watchdog-btn'))">Simulate Flatline Trip</button>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 shadow-2xl">
+<div class="flex justify-between items-center mb-space-md bg-surface-container-low p-space-md rounded-lg">
+<div class="flex items-center gap-space-md">
+<span class="w-3 h-3 rounded-full bg-secondary animate-ping"></span>
+<span class="font-headline-sm text-sm text-on-surface">DIRECT WAVEFORM OSCILLOSCOPE (PPG, GSR, IMU)</span>
+</div>
+<div class="flex items-center gap-space-xs text-label-status">
+<button class="px-space-sm py-1 rounded bg-primary-container text-on-primary-container font-bold" onclick="showToast('Scope timebase locked to 250 S/s', 'speed')">LIVE 250Hz</button>
+<button class="px-space-sm py-1 rounded bg-surface-container text-on-surface hover:text-primary" onclick="showToast('Baseline drift high-pass subtraction applied', 'tune')">FILTER DC</button>
+</div>
+</div>
+<!-- Expanded High-Resolution Waveform View -->
+<div class="w-full h-96 bg-surface-container-lowest rounded-lg border border-surface-container p-4 relative overflow-hidden flex flex-col justify-between">
+<div class="absolute inset-0 bg-[linear-gradient(to_right,#3b494c15_1px,transparent_1px),linear-gradient(to_bottom,#3b494c15_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none"></div>
+<div class="relative z-10 flex justify-between font-label-mono text-xs text-on-surface-variant">
+<span class="text-primary font-bold">CH1: PPG Photoplethysmography [IR 940nm] — 74 BPM</span>
+<span class="text-secondary font-bold">CH2: Galvanic Skin Response (EDA) — 4.8 µS</span>
+<span class="text-tertiary font-bold">CH3: 3-Axis Accelerometer (0.04g)</span>
+</div>
+<div class="relative z-10 w-full h-72">
+<svg class="w-full h-full" fill="none" preserveaspectratio="none" viewbox="0 0 1000 240">
+<!-- Live sweeping waveform traces -->
+<path d="M0,70 L50,70 L60,20 L68,110 L76,60 L85,70 L180,70 L190,20 L198,110 L206,60 L215,70 L310,70 L320,20 L328,110 L336,60 L345,70 L440,70 L450,20 L458,110 L466,60 L475,70 L570,70 L580,20 L588,110 L596,60 L605,70 L700,70 L710,20 L718,110 L726,60 L735,70 L830,70 L840,20 L848,110 L856,60 L865,70 L960,70 L1000,70" stroke="#B8A1F5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" style="filter: drop-shadow(0 0 8px #B8A1F5);"></path>
+<path d="M0,140 C100,135 200,150 300,142 C400,130 500,155 600,140 C700,132 800,148 900,141 L1000,140" stroke="#6DD6A0" stroke-width="2"></path>
+<path d="M0,200 L100,202 L200,198 L300,201 L400,199 L500,202 L600,200 L700,198 L800,201 L900,199 L1000,200" stroke="#9675DC" stroke-width="1.2"></path>
+<line stroke="#B8A1F5" stroke-dasharray="3 3" stroke-width="1.5" x1="880" x2="880" y1="0" y2="240"></line>
+</svg>
+</div>
+<div class="relative z-10 flex justify-between font-label-mono text-xs text-on-surface-variant bg-surface-container-low/80 p-2 rounded">
+<span>SAMPLE RATE: 250.0 Hz</span>
+<span>BANDWIDTH: 0.05Hz - 40Hz</span>
+<span>ADC SNR: 48.2 dB</span>
+<span class="text-secondary font-bold">STATUS: STREAM SYNCHRONOUS</span>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- TAB 4: WEARABLE DEVICE -->
+<!-- ========================================================================= -->
+<section class="tab-panel hidden flex-col w-full space-y-space-lg" id="tab-wearable-device">
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/60">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-2xl">watch</span>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">ESP32-S3 Hardware Controller &amp; Pinout</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Zero-fabrication hardware interconnect configuration, UART serial bus, and BLE GATT profile.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-status uppercase flex items-center gap-1 border border-outline-variant/30" onclick="showToast('Probing active COM serial ports...', 'usb')">
+<span class="material-symbols-outlined text-sm">refresh</span> Re-Scan COM Ports
+      </button>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg">
+<!-- Hardware Status -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 space-y-space-md">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Connection Profile</h3>
+<div class="space-y-space-sm font-label-mono text-xs">
+<div class="p-2.5 rounded bg-surface-container-low flex justify-between items-center">
+<span class="text-on-surface-variant">Microcontroller</span>
+<span class="text-on-surface font-bold">ESP32-S3 WROOM-1 (N16R8)</span>
+</div>
+<div class="p-2.5 rounded bg-surface-container-low flex justify-between items-center">
+<span class="text-on-surface-variant">Active Port</span>
+<span class="text-primary font-bold">COM4 (Silicon Labs CP210x)</span>
+</div>
+<div class="p-2.5 rounded bg-surface-container-low flex justify-between items-center">
+<span class="text-on-surface-variant">Baud Rate</span>
+<span class="text-on-surface font-bold">115200 8-N-1</span>
+</div>
+<div class="p-2.5 rounded bg-surface-container-low flex justify-between items-center">
+<span class="text-on-surface-variant">BLE GATT UUID</span>
+<span class="text-secondary font-bold">4e455855-532d-454e...</span>
+</div>
+<div class="p-2.5 rounded bg-surface-container-low flex justify-between items-center">
+<span class="text-on-surface-variant">Watchdog Timer</span>
+<span class="text-secondary font-bold">1500 ms (Hardware interrupt)</span>
+</div>
+</div>
+<button class="w-full py-2 rounded-lg bg-primary-container text-on-primary-container font-headline-sm text-sm font-bold shadow-md hover:opacity-90" onclick="showToast('Flashing firmware over-the-air check: V10.0 up-to-date', 'verified')">Firmware Health: 100%</button>
+</div>
+<!-- GPIO Pinout Table (2 cols) -->
+<div class="lg:col-span-2 bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-md">Pinout Specification Map</h3>
+<div class="overflow-x-auto">
+<table class="w-full text-left font-label-mono text-xs">
+<thead>
+<tr class="border-b border-surface-container text-on-surface-variant uppercase">
+<th class="py-2">Pin / Channel</th>
+<th class="py-2">Sensor Subsystem</th>
+<th class="py-2">Interface Type</th>
+<th class="py-2">Sampling Rate</th>
+<th class="py-2">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<tr>
+<td class="py-2.5 text-primary font-bold">GPIO 4 (ADC1_CH3)</td>
+<td>Analog PPG Photoplethysmography</td>
+<td>Analog 12-Bit ADC</td>
+<td>250 Hz</td>
+<td><span class="px-2 py-0.5 rounded bg-secondary-container/20 text-secondary font-bold">ACTIVE</span></td>
+</tr>
+<tr>
+<td class="py-2.5 text-secondary font-bold">GPIO 5 (ADC1_CH4)</td>
+<td>Galvanic Skin Conductance (GSR)</td>
+<td>Voltage Divider / Amp</td>
+<td>50 Hz</td>
+<td><span class="px-2 py-0.5 rounded bg-secondary-container/20 text-secondary font-bold">ACTIVE</span></td>
+</tr>
+<tr>
+<td class="py-2.5 text-primary font-bold">GPIO 6 (1-Wire)</td>
+<td>DS18B20 Waterproof Temp Probe</td>
+<td>Dallas 1-Wire Digital</td>
+<td>1 Hz</td>
+<td><span class="px-2 py-0.5 rounded bg-secondary-container/20 text-secondary font-bold">ACTIVE</span></td>
+</tr>
+<tr>
+<td class="py-2.5 text-primary-fixed font-bold">GPIO 8 (SDA) / 9 (SCL)</td>
+<td>MPU6050 6-DoF + BH1750 + BME280</td>
+<td>I2C Bus (400kHz Fast)</td>
+<td>100 Hz</td>
+<td><span class="px-2 py-0.5 rounded bg-secondary-container/20 text-secondary font-bold">ACTIVE</span></td>
+</tr>
+<tr>
+<td class="py-2.5 text-on-surface-variant">GPIO 2 (LED_BUILTIN)</td>
+<td>Heartbeat Telemetry Indicator</td>
+<td>Digital Output Sync</td>
+<td>1 Hz Toggle</td>
+<td><span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">NOMINAL</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- TAB 5: DATA LOGGER -->
+<!-- ========================================================================= -->
+<section class="tab-panel hidden flex-col w-full space-y-space-lg" id="tab-data-logger">
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/60">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-2xl">database</span>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Zero-Loss Telemetry Data Logger</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Continuous local time-series capture, Ring-Buffer overflow monitor, and Parquet/CSV dataset exporter.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-1.5 rounded-lg bg-secondary text-on-secondary font-label-status uppercase font-bold flex items-center gap-1 shadow-md hover:opacity-90" onclick="showToast('Live telemetry session recording active (Session #NX-202410-09)', 'fiber_manual_record')">
+<span class="material-symbols-outlined text-sm">fiber_manual_record</span> REC IN PROGRESS
+      </button>
+<button class="px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-status uppercase font-bold flex items-center gap-1" onclick="showToast('Exporting 14-day telemetry batch as Apache Parquet...', 'download')">
+<span class="material-symbols-outlined text-sm">download</span> Export Parquet
+      </button>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-space-md font-label-mono">
+<div class="bg-surface-container p-space-md rounded-xl border border-surface-container">
+<span class="text-xs text-on-surface-variant uppercase">SAMPLES LOGGED</span>
+<div class="text-2xl text-primary font-bold mt-1">1,842,900</div>
+<span class="text-[11px] text-secondary">Zero dropped packets</span>
+</div>
+<div class="bg-surface-container p-space-md rounded-xl border border-surface-container">
+<span class="text-xs text-on-surface-variant uppercase">RING BUFFER UTILIZATION</span>
+<div class="text-2xl text-secondary font-bold mt-1">14.2%</div>
+<span class="text-[11px] text-secondary">0 Overruns / 16MB Heap</span>
+</div>
+<div class="bg-surface-container p-space-md rounded-xl border border-surface-container">
+<span class="text-xs text-on-surface-variant uppercase">CHECKSUM INTEGRITY</span>
+<div class="text-2xl text-primary font-bold mt-1">99.88%</div>
+<span class="text-[11px] text-on-surface-variant">CRC-32 Hardware Gated</span>
+</div>
+<div class="bg-surface-container p-space-md rounded-xl border border-surface-container">
+<span class="text-xs text-on-surface-variant uppercase">STORAGE FOOTPRINT</span>
+<div class="text-2xl text-on-surface font-bold mt-1">42.8 MB</div>
+<span class="text-[11px] text-primary">Local SQLite WAL Encrypted</span>
+</div>
+</div>
+<!-- Live Packet Inspector -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60">
+<div class="flex justify-between items-center mb-space-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Live Ingestion Packet Inspector ($CP3 Stream)</h3>
+<span class="text-xs font-label-mono text-secondary">REFRESH: 250ms</span>
+</div>
+<div class="bg-surface-container-lowest border border-surface-container rounded-lg p-space-md font-label-mono text-xs text-on-surface-variant space-y-1 h-48 overflow-y-auto">
+<div>[14:32:01.042] &gt;&gt; $CP3,8821,74,4.82,36.42,12.1,0.04,412,23.8,48,0x8F94D2*OK</div>
+<div>[14:32:01.292] &gt;&gt; $CP3,8821,74,4.81,36.42,12.0,0.04,412,23.8,48,0x8F94D4*OK</div>
+<div>[14:32:01.542] &gt;&gt; $CP3,8821,75,4.83,36.42,12.1,0.05,413,23.8,48,0x8F94E1*OK</div>
+<div>[14:32:01.792] &gt;&gt; $CP3,8821,74,4.80,36.43,12.0,0.04,412,23.8,48,0x8F94EA*OK</div>
+<div class="text-primary">[14:32:02.042] &gt;&gt; $CP3,8821,74,4.82,36.42,12.1,0.04,412,23.8,48,0x8F94F3*OK [WELFORD ACCUMULATED]</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- TAB 6: CYCLE & SYMPTOMS -->
+<!-- ========================================================================= -->
+<section class="tab-panel hidden flex-col w-full space-y-space-lg" id="tab-cycle-symptoms">
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/60">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-2xl">calendar_month</span>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Cycle &amp; Symptom Chronometry</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Luteal progesterone shift confirmation, biphasic basal temperature, and validated symptom tracker.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-1 rounded bg-primary-container/20 text-primary-container font-label-status uppercase font-bold">Cycle Day 21 / 32 · Mid-Luteal</span>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Menstrual Wheel & Basal Temp Graph (7 cols) -->
+<div class="lg:col-span-7 bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 space-y-space-md">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Basal Body Temperature Shift (+0.31°C Confirmed)</h3>
+<div class="h-56 bg-surface-container-low rounded-lg p-space-md flex flex-col justify-between border border-surface-container">
+<div class="flex justify-between text-xs font-label-mono text-on-surface-variant">
+<span>FOLLICULAR PHASE (Day 1-14): Avg 36.11°C</span>
+<span class="text-secondary font-bold">LUTEAL PHASE (Day 15-32): Avg 36.42°C</span>
+</div>
+<svg class="w-full h-36" viewbox="0 0 500 120">
+<!-- Biphasic temperature step curve -->
+<line stroke="#A49BB8" stroke-width="1.5" x1="0" x2="220" y1="90" y2="90"></line>
+<line stroke="#B8A1F5" stroke-width="2.5" x1="220" x2="260" y1="90" y2="35"></line>
+<line stroke="#6DD6A0" stroke-width="2.5" x1="260" x2="500" y1="35" y2="35"></line>
+<circle cx="340" cy="35" fill="#B8A1F5" r="5"></circle>
+<text fill="#B8A1F5" font-family="Space Grotesk" font-size="11" x="350" y="30">Today: Day 21 (36.42°C)</text>
+<line stroke="#9675DC" stroke-dasharray="2 2" stroke-width="1" x1="240" x2="240" y1="0" y2="120"></line>
+<text fill="#9675DC" font-family="Space Grotesk" font-size="9" x="245" y="110">Ovulation Day 15</text>
+</svg>
+<div class="flex justify-between text-[11px] font-label-mono text-on-surface-variant">
+<span>Day 1</span>
+<span>Day 14 (Nadir)</span>
+<span>Day 21 (Peak Progesterone)</span>
+<span>Day 32</span>
+</div>
+</div>
+</div>
+<!-- Daily Symptom Logger Interactive Form (5 cols) -->
+<div class="lg:col-span-5 bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 space-y-space-md">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Rotterdam Clinical Symptom Score</h3>
+<div class="space-y-space-sm text-xs font-label-mono">
+<div>
+<div class="flex justify-between mb-1">
+<span>Pelvic Discomfort / Cramping</span>
+<span class="text-primary font-bold" id="slider-val-pelvic">Mild (2/10)</span>
+</div>
+<input class="w-full accent-primary" max="10" min="0" oninput="document.getElementById('slider-val-pelvic').innerText = this.value + '/10'" type="range" value="2"/>
+</div>
+<div>
+<div class="flex justify-between mb-1">
+<span>Fatigue / Cognitive Fog</span>
+<span class="text-secondary font-bold" id="slider-val-fatigue">Low (1/10)</span>
+</div>
+<input class="w-full accent-secondary" max="10" min="0" oninput="document.getElementById('slider-val-fatigue').innerText = this.value + '/10'" type="range" value="1"/>
+</div>
+<div>
+<div class="flex justify-between mb-1">
+<span>Hirsutism / Ferriman-Gallwey Score</span>
+<span class="text-on-surface font-bold">Score: 4 (Minimal)</span>
+</div>
+<input class="w-full accent-primary" max="10" min="0" type="range" value="4"/>
+</div>
+<div>
+<div class="flex justify-between mb-1">
+<span>Skin / Acne Severity</span>
+<span class="text-secondary font-bold">Clear (0/10)</span>
+</div>
+<input class="w-full accent-secondary" max="10" min="0" type="range" value="0"/>
+</div>
+</div>
+<button class="w-full py-2.5 rounded-lg bg-primary-container text-on-primary-container font-headline-sm text-sm font-bold shadow-md hover:opacity-95" onclick="showToast('Symptom entry committed to patient ledger and signed with SHA-256', 'verified')">Commit Symptom Entry</button>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- TAB 7: AI HEALTH RISK -->
+<!-- ========================================================================= -->
+<section class="tab-panel hidden flex-col w-full space-y-space-lg" id="tab-ai-health-risk">
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/60">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-2xl">neurology</span>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Clinical Guideline AI Risk Evaluator</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Explainable AI (XAI) feature waterfall powered by consensus international endocrine criteria.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-1 rounded bg-secondary-container/20 text-secondary font-label-status uppercase">SHAP Waterfall Calibrated</span>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
+<!-- Clinical Rules Matrix -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 space-y-space-md">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Consensus Clinical Guideline Verification</h3>
+<div class="space-y-space-sm font-label-mono text-xs">
+<div class="p-space-sm rounded-lg bg-surface-container-low border border-surface-container">
+<div class="flex justify-between items-center font-bold text-on-surface mb-1">
+<span>ROTTERDAM 2023 CONSENSUS</span>
+<span class="text-secondary">CRITERIA 1 of 3 (LOW RISK)</span>
+</div>
+<p class="text-on-surface-variant">Ovulatory cycle confirmed by continuous basal shift; biochemical androgens normalized (FAI &lt; 5%).</p>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low border border-surface-container">
+<div class="flex justify-between items-center font-bold text-on-surface mb-1">
+<span>ADA 2024 GLYCEMIC CRITERIA</span>
+<span class="text-secondary">EUGLYCEMIC (HOMA-IR 1.8)</span>
+</div>
+<p class="text-on-surface-variant">Fasting glucose and insulin variance indicate insulin-sensitizing compliance.</p>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low border border-surface-container">
+<div class="flex justify-between items-center font-bold text-on-surface mb-1">
+<span>ACC / AHA 2017 BLOOD PRESSURE</span>
+<span class="text-secondary">NORMAL (&lt;120/80 mmHg)</span>
+</div>
+<p class="text-on-surface-variant">Vascular photoplethysmography pulse transit time confirms baseline systolic &lt; 120 mmHg.</p>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low border border-surface-container">
+<div class="flex justify-between items-center font-bold text-on-surface mb-1">
+<span>NCEP-ATP III METABOLIC SYNDROME</span>
+<span class="text-secondary">0 OF 5 RISK FACTORS MET</span>
+</div>
+<p class="text-on-surface-variant">Lipid biomarkers, blood pressure, and waist-to-height index remain in quiescent zone.</p>
+</div>
+</div>
+</div>
+<!-- Explainable AI (SHAP Waterfall) -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 space-y-space-md">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">SHAP Value Feature Waterfall (Remission Probability)</h3>
+<div class="space-y-3 font-label-mono text-xs pt-2">
+<div>
+<div class="flex justify-between text-on-surface mb-1">
+<span>+0.31°C Sustained Luteal Basal Shift</span>
+<span class="text-secondary font-bold">+28.4% SHAP</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full w-[85%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-on-surface mb-1">
+<span>HOMA-IR Reduction to 1.8</span>
+<span class="text-secondary font-bold">+22.1% SHAP</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full w-[70%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-on-surface mb-1">
+<span>GSR Tonic Conductance Quiescence</span>
+<span class="text-primary font-bold">+14.6% SHAP</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[50%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-on-surface mb-1">
+<span>Nocturnal HRV RMSSD Stability</span>
+<span class="text-primary-fixed font-bold">+11.2% SHAP</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary-fixed h-full w-[40%]"></div>
+</div>
+</div>
+</div>
+<div class="mt-space-lg p-space-sm rounded bg-surface-container-low text-xs text-on-surface-variant font-label-mono">
+        Aggregated AI Model Output: <strong class="text-primary">78.4% Clinical Remission Trajectory</strong> (Model confidence 96.2%).
+      </div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- TAB 8: PCOD COMPLICATIONS & HEALING -->
+<!-- ========================================================================= -->
+<section class="tab-panel hidden flex-col w-full space-y-space-lg" id="tab-pcod-complications">
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/60">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-2xl">healing</span>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">PCOD Complications &amp; Multi-System Healing</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Longitudinal tracking across the 6 major systemic sequelae with 30/60/90-day predictive recovery curves.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-1 rounded bg-secondary-container/20 text-secondary font-label-status uppercase">Healing Velocity: +4.2%/Cycle</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+<!-- Domain 1 -->
+<div class="bg-surface-container p-space-md rounded-xl border border-surface-container flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-headline-sm text-on-surface">1. Glycemic &amp; Insulin</span>
+<span class="px-2 py-0.5 rounded bg-secondary/20 text-secondary font-label-status text-[10px] font-bold">REMITTING</span>
+</div>
+<div class="text-2xl font-telemetry-numeral-md text-primary font-bold">HOMA-IR: 1.8</div>
+<p class="text-xs text-on-surface-variant mt-1">Pre-treatment: 3.4. Target &lt; 2.0 met for 4 consecutive cycles.</p>
+</div>
+<div class="mt-4 pt-2 border-t border-surface-container text-[11px] font-label-mono text-secondary flex justify-between">
+<span>30-Day Forecast: 1.7</span>
+<span>Stable</span>
+</div>
+</div>
+<!-- Domain 2 -->
+<div class="bg-surface-container p-space-md rounded-xl border border-surface-container flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-headline-sm text-on-surface">2. Cardiovascular Strain</span>
+<span class="px-2 py-0.5 rounded bg-secondary/20 text-secondary font-label-status text-[10px] font-bold">LOW STRAIN</span>
+</div>
+<div class="text-2xl font-telemetry-numeral-md text-secondary font-bold">116 / 74 mmHg</div>
+<p class="text-xs text-on-surface-variant mt-1">Pulse wave transit time and arterial stiffness index remain normal.</p>
+</div>
+<div class="mt-4 pt-2 border-t border-surface-container text-[11px] font-label-mono text-secondary flex justify-between">
+<span>AHA Class 1 Compliant</span>
+<span>Low Risk</span>
+</div>
+</div>
+<!-- Domain 3 -->
+<div class="bg-surface-container p-space-md rounded-xl border border-surface-container flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-headline-sm text-on-surface">3. Hepatic MASLD Risk</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-primary font-label-status text-[10px] font-bold">MILD / QUIESCENT</span>
+</div>
+<div class="text-2xl font-telemetry-numeral-md text-primary font-bold">FIB-4: 0.82</div>
+<p class="text-xs text-on-surface-variant mt-1">Hepatic steatosis index reduced by 18% following chrononutrition.</p>
+</div>
+<div class="mt-4 pt-2 border-t border-surface-container text-[11px] font-label-mono text-primary flex justify-between">
+<span>FIB-4 &lt; 1.3 Threshold</span>
+<span>Negative</span>
+</div>
+</div>
+<!-- Domain 4 -->
+<div class="bg-surface-container p-space-md rounded-xl border border-surface-container flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-headline-sm text-on-surface">4. Endometrial Health</span>
+<span class="px-2 py-0.5 rounded bg-secondary/20 text-secondary font-label-status text-[10px] font-bold">CYCLIC SHEDDING</span>
+</div>
+<div class="text-2xl font-telemetry-numeral-md text-secondary font-bold">Stripe: 7.2 mm</div>
+<p class="text-xs text-on-surface-variant mt-1">Normal tri-laminar luteal architecture with zero hyperplasia risk.</p>
+</div>
+<div class="mt-4 pt-2 border-t border-surface-container text-[11px] font-label-mono text-secondary flex justify-between">
+<span>Progesterone Active</span>
+<span>Protected</span>
+</div>
+</div>
+<!-- Domain 5 -->
+<div class="bg-surface-container p-space-md rounded-xl border border-surface-container flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-headline-sm text-on-surface">5. Sleep Apnea / Hypoxia</span>
+<span class="px-2 py-0.5 rounded bg-secondary/20 text-secondary font-label-status text-[10px] font-bold">OPTIMAL</span>
+</div>
+<div class="text-2xl font-telemetry-numeral-md text-secondary font-bold">AHI: 0.8 / hr</div>
+<p class="text-xs text-on-surface-variant mt-1">Mean nocturnal oxygen saturation 98.2% across 7 monitored nights.</p>
+</div>
+<div class="mt-4 pt-2 border-t border-surface-container text-[11px] font-label-mono text-secondary flex justify-between">
+<span>No Desaturations</span>
+<span>Cleared</span>
+</div>
+</div>
+<!-- Domain 6 -->
+<div class="bg-surface-container p-space-md rounded-xl border border-surface-container flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-headline-sm text-on-surface">6. Autonomic / POTS</span>
+<span class="px-2 py-0.5 rounded bg-secondary/20 text-secondary font-label-status text-[10px] font-bold">STABLE</span>
+</div>
+<div class="text-2xl font-telemetry-numeral-md text-secondary font-bold">ΔHR: +12 bpm</div>
+<p class="text-xs text-on-surface-variant mt-1">Active stand test delta &lt; 30 bpm. Orthostatic intolerance excluded.</p>
+</div>
+<div class="mt-4 pt-2 border-t border-surface-container text-[11px] font-label-mono text-secondary flex justify-between">
+<span>Baroreflex Sensitivity OK</span>
+<span>Normal</span>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- TAB 9: DOCTOR INSIGHTS -->
+<!-- ========================================================================= -->
+<section class="tab-panel hidden flex-col w-full space-y-space-lg" id="tab-doctor-insights">
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/60">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-2xl">clinical_notes</span>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Clinician Oversight &amp; Attestation</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Attested clinical notes, longitudinal physician alerts, and direct telemedicine dispatch.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-status uppercase font-bold flex items-center gap-1 shadow-md hover:opacity-90" onclick="showToast('Requesting asynchronous telemedicine consultation...', 'support_agent')">
+<span class="material-symbols-outlined text-sm">support_agent</span> Message Clinician
+      </button>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 space-y-space-md">
+<div class="flex items-start gap-space-md p-space-md rounded-lg bg-surface-container-low border border-surface-container">
+<span class="material-symbols-outlined text-primary text-3xl">account_circle</span>
+<div class="space-y-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-headline-sm text-on-surface">Dr. Ananya Verma, MD (Endocrinology &amp; Metabolism)</span>
+<span class="px-2 py-0.5 rounded bg-secondary-container/20 text-secondary font-label-status text-[10px] font-bold">ATTESTED OCT 24</span>
+</div>
+<p class="font-body-sm text-sm text-on-surface-variant leading-relaxed">
+          "Priya's continuous biometrics over the last 60 days demonstrate marked regression of phenotype B symptoms. The biphasic DS18B20 core temperature shift (+0.31°C) at Day 15 confirms ovulatory competence, aligned with the reduction in sympathetic tonic EDA. Recommendation: Maintain inositol + magnesium bisglycinate protocol, continue current chrono-nutrition window, and repeat transvaginal pelvic ultrasound in 12 days to verify follicle count regression below 12."
+        </p>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-2">
+<div class="p-space-md rounded-lg bg-surface-container-low border border-surface-container">
+<span class="font-label-status uppercase text-secondary font-bold">PRESCRIBED PROTOCOL</span>
+<ul class="mt-2 space-y-1 text-xs font-label-mono text-on-surface">
+<li>• Myo-Inositol &amp; D-Chiro-Inositol (40:1 ratio) 2000mg BID</li>
+<li>• Magnesium Bisglycinate 300mg at 21:30 (Circadian sync)</li>
+<li>• Morning Photoperiod Exposure: &gt;500 Lux within 30 min of wake</li>
+</ul>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-low border border-surface-container">
+<span class="font-label-status uppercase text-primary font-bold">NEXT CLINICAL MILESTONES</span>
+<ul class="mt-2 space-y-1 text-xs font-label-mono text-on-surface">
+<li>• Transvaginal Ultrasound Review: In 12 Days (Nov 6)</li>
+<li>• Repeat Serum Fasting Insulin &amp; FAI Panel: In 28 Days</li>
+<li>• Complete Cycle #4 Dossier Export &amp; Clinician Sign-off</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- TAB 10: MY REPORTS (HL7 FHIR) -->
+<!-- ========================================================================= -->
+<section class="tab-panel hidden flex-col w-full space-y-space-lg" id="tab-my-reports">
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/60">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-2xl">description</span>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Cryptographic HL7 FHIR R4 Clinical Reports</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Interoperable JSON Bundle sealed with patient SHA-256 private key for clinical electronic health records.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-status uppercase font-bold flex items-center gap-1 shadow-md hover:opacity-90" onclick="downloadDossier()">
+<span class="material-symbols-outlined text-sm">download</span> Download PDF Dossier
+      </button>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-secondary font-label-status uppercase font-bold flex items-center gap-1 border border-outline-variant/30" onclick="showToast('Copying FHIR JSON to clipboard...', 'content_copy')">
+<span class="material-symbols-outlined text-sm">content_copy</span> Copy JSON
+      </button>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 space-y-space-md">
+<div class="flex items-center justify-between p-space-sm rounded bg-surface-container-low border border-surface-container">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-xl">verified</span>
+<span class="font-label-mono text-xs text-on-surface font-bold">DIGITAL SIGNATURE: SHA-256 SEAL VALIDATED</span>
+</div>
+<span class="font-label-mono text-xs text-primary">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</span>
+</div>
+<!-- JSON Preview Box -->
+<div class="bg-surface-container-lowest border border-surface-container rounded-lg p-space-md font-label-mono text-xs text-on-surface-variant h-80 overflow-y-auto">
+<pre><code>{
+  "resourceType": "Bundle",
+  "id": "endo-twin-nx8821-202410",
+  "type": "document",
+  "timestamp": "2024-10-24T14:30:00Z",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "NX-8821",
+        "name": [{ "family": "Sharma", "given": ["Priya"] }],
+        "gender": "female",
+        "birthDate": "1998-04-12"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": { "coding": [{ "system": "http://loinc.org", "code": "8867-4", "display": "Heart rate" }] },
+        "valueQuantity": { "value": 74, "unit": "bpm" }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": { "coding": [{ "system": "http://loinc.org", "code": "8310-5", "display": "Body temperature" }] },
+        "valueQuantity": { "value": 36.42, "unit": "Cel" }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": { "coding": [{ "system": "http://loinc.org", "code": "14647-2", "display": "HOMA-IR" }] },
+        "valueQuantity": { "value": 1.8, "unit": "{ratio}" }
+      }
+    }
+  ]
+}</code></pre>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- TAB 11: SETTINGS -->
+<!-- ========================================================================= -->
+<section class="tab-panel hidden flex-col w-full space-y-space-lg" id="tab-settings">
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/60">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-2xl">settings</span>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Workstation System Settings</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Patient privacy boundaries, local telemetry encryption, units, and notification triggers.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-status uppercase font-bold" onclick="showToast('Workstation preferences saved', 'save')">Save Preferences</button>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
+<!-- Privacy & Data Isolation -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 space-y-space-md">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Privacy &amp; Data Air-Gap</h3>
+<div class="space-y-space-sm text-xs font-label-mono">
+<label class="flex items-center justify-between p-space-sm rounded bg-surface-container-low cursor-pointer">
+<div>
+<div class="font-bold text-on-surface">Local-Only SQLite Encrypted Storage</div>
+<div class="text-on-surface-variant text-[11px]">Zero cloud telemetry leakage; data stored on machine</div>
+</div>
+<input checked="" class="accent-primary w-4 h-4" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-space-sm rounded bg-surface-container-low cursor-pointer">
+<div>
+<div class="font-bold text-on-surface">Hardware Watchdog Fail-Safe (1.5s)</div>
+<div class="text-on-surface-variant text-[11px]">Isoelectric trip detection for loose sensor probes</div>
+</div>
+<input checked="" class="accent-primary w-4 h-4" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-space-sm rounded bg-surface-container-low cursor-pointer">
+<div>
+<div class="font-bold text-on-surface">Differential Privacy Noise Injection</div>
+<div class="text-on-surface-variant text-[11px]">ε = 0.5 laplace noise on external dossier export</div>
+</div>
+<input class="accent-primary w-4 h-4" type="checkbox"/>
+</label>
+</div>
+</div>
+<!-- Units & Calibration -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/60 space-y-space-md">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Units &amp; System Calibration</h3>
+<div class="space-y-space-sm text-xs font-label-mono">
+<div class="flex items-center justify-between p-space-sm rounded bg-surface-container-low">
+<span class="text-on-surface">Temperature Scale</span>
+<select class="bg-surface-container text-primary rounded px-2 py-1 border border-outline-variant/40">
+<option selected="">Celsius (°C)</option>
+<option>Fahrenheit (°F)</option>
+</select>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded bg-surface-container-low">
+<span class="text-on-surface">Glucose Reporting Unit</span>
+<select class="bg-surface-container text-primary rounded px-2 py-1 border border-outline-variant/40">
+<option selected="">mg/dL</option>
+<option>mmol/L</option>
+</select>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded bg-surface-container-low">
+<span class="text-on-surface">Active Sensor COM Port</span>
+<select class="bg-surface-container text-secondary rounded px-2 py-1 border border-outline-variant/40">
+<option selected="">COM4 (ESP32-S3)</option>
+<option>COM3</option>
+<option>BLE GATT Stream</option>
+</select>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- TOAST / NOTIFICATION NOTIFIER (HIDDEN DEFAULT) -->
+<div class="fixed bottom-12 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-surface-container-high text-on-surface px-space-md py-space-sm rounded-lg shadow-2xl flex items-center gap-space-sm border border-outline-variant/40" id="status-toast">
+<span class="material-symbols-outlined text-secondary text-base" id="toast-icon">check_circle</span>
+<span class="font-body-sm text-body-sm font-semibold" id="toast-msg">Command executed successfully</span>
+</div>
+</div>
+<script>
+  // Tab Switching Engine
+  function switchTab(tabId) {
+    // 1. Hide all tab panels
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      panel.classList.add('hidden');
+      panel.classList.remove('flex');
+    });
+
+    // 2. Show the targeted tab panel
+    const targetPanel = document.getElementById('tab-' + tabId);
+    if (targetPanel) {
+      targetPanel.classList.remove('hidden');
+      targetPanel.classList.add('flex');
+    }
+
+    // 3. Update sidebar nav button active classes
+    document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+      if (btn.dataset.tab === tabId) {
+        btn.className = 'nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg transition-all w-full text-left bg-primary-container text-on-primary-container font-headline-sm shadow-[0_0_12px_rgba(184,161,245,0.25)] border-l-2 border-primary';
+      } else {
+        btn.className = 'nav-tab-btn flex items-center gap-space-md px-space-md py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-sm text-body-sm w-full text-left';
+      }
+    });
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast(`Navigated to ${tabId.replace('-', ' ').toUpperCase()}`, 'tab');
+  }
+
+  function changeDiseaseBranch(branchKey) {
+    const titles = {
+      pcos: 'PCOS & Reproductive-Endocrine Twin',
+      endo: 'Endometriosis Lesion & Flare Predictor',
+      t2d: 'Type 2 Diabetes & Cardiometabolic Glycemic',
+      pots: 'POTS Autonomic Active Stand Analysis',
+      thyroid: 'Thyroid Diurnal Basal Metabolism'
+    };
+    showToast(`Active Branch switched to: ${titles[branchKey] || branchKey}`, 'swap_horiz');
+  }
+
+  function showToast(message, icon = 'check_circle', isError = false) {
+    const toast = document.getElementById('status-toast');
+    const msg = document.getElementById('toast-msg');
+    const icn = document.getElementById('toast-icon');
+    
+    msg.textContent = message;
+    icn.textContent = icon;
+    icn.className = `material-symbols-outlined text-base ${isError ? 'text-error' : 'text-secondary'}`;
+    
+    toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+    toast.classList.add('translate-y-0', 'opacity-100');
+    
+    setTimeout(() => {
+      toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      toast.classList.remove('translate-y-0', 'opacity-100');
+    }, 3200);
+  }
+
+  function setTimebase(tb, btn) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll('button').forEach(b => {
+      b.className = 'px-space-xs py-1 rounded hover:text-primary transition-colors text-on-surface-variant';
+    });
+    btn.className = 'px-space-xs py-1 rounded bg-primary-container text-on-primary-container font-bold';
+    document.getElementById('footer-tb').textContent = `${tb}/div`;
+    showToast(`Timebase set to ${tb}`, 'speed');
+  }
+
+  function setGain(gain, btn) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll('button').forEach(b => {
+      b.className = 'px-space-xs py-1 rounded hover:text-primary transition-colors text-on-surface-variant';
+    });
+    btn.className = 'px-space-xs py-1 rounded bg-surface-container-high text-primary font-bold';
+    document.getElementById('footer-gain').textContent = gain === '1x' ? '1000 mV/div' : (gain === '2x' ? '500 mV/div' : '200 mV/div');
+    showToast(`Analog Waveform Gain adjusted to ${gain}`, 'tune');
+  }
+
+  function toggleFilter(btn) {
+    if (btn.dataset.active === 'off') {
+      btn.dataset.active = 'on';
+      btn.innerHTML = '<span class="material-symbols-outlined text-xs">tune</span> BANDPASS 0.5-5Hz · 50Hz NOTCH [ON]';
+      btn.classList.add('text-secondary');
+      btn.classList.remove('text-on-surface-variant');
+      showToast('Filters Active: Adaptive Bandpass 0.5-5Hz + 50Hz Mains Notch', 'filter_alt');
+    } else {
+      btn.dataset.active = 'off';
+      btn.innerHTML = '<span class="material-symbols-outlined text-xs">tune</span> RAW SIGNAL [FILTER OFF]';
+      btn.classList.remove('text-secondary');
+      btn.classList.add('text-on-surface-variant');
+      showToast('Filters Bypassed: Showing raw unfiltered ADC samples', 'warning', true);
+    }
+  }
+
+  let isFrozen = false;
+  function toggleFreeze(btn) {
+    isFrozen = !isFrozen;
+    if (isFrozen) {
+      btn.innerHTML = '<span class="material-symbols-outlined text-xs">play_arrow</span> RESUME';
+      btn.classList.add('bg-primary', 'text-on-primary');
+      btn.classList.remove('bg-surface-container-high', 'text-on-surface');
+      showToast('Oscilloscope sweep paused at frame #891240', 'pause_circle');
+    } else {
+      btn.innerHTML = '<span class="material-symbols-outlined text-xs">pause</span> FREEZE';
+      btn.classList.remove('bg-primary', 'text-on-primary');
+      btn.classList.add('bg-surface-container-high', 'text-on-surface');
+      showToast('Telemetry stream live resumed (COM4, 115200 baud)', 'play_arrow');
+    }
+  }
+
+  function exportPacketLog() {
+    showToast('Exporting 2,500 samples of $CP3 payload to CSV/JSON format...', 'download');
+  }
+
+  function triggerCalibration(btn) {
+    btn.classList.add('animate-pulse');
+    showToast('Started 60-second Gated Personal Baseline Calibration...', 'timer');
+    setTimeout(() => {
+      btn.classList.remove('animate-pulse');
+    }, 2500);
+  }
+
+  function downloadDossier() {
+    showToast('Sealing cryptographically signed dossier: SHA-256 e3b0c44298f...', 'lock');
+  }
+
+  let flatlineActive = false;
+  const originalPPGPath = "M0,60 Q20,60 30,58 L42,12 L48,72 L55,48 L65,60 L140,60 Q160,60 170,58 L182,12 L188,72 L195,48 L205,60 L280,60 Q300,60 310,58 L322,12 L328,72 L335,48 L345,60 L420,60 Q440,60 450,58 L462,12 L468,72 L475,48 L485,60 L560,60 Q580,60 590,58 L602,12 L608,72 L615,48 L625,60 L700,60 Q720,60 730,58 L742,12 L748,72 L755,48 L765,60 L840,60 Q860,60 870,58 L882,12 L888,72 L895,48 L905,60 L980,60 L1000,60";
+  const flatlinePath = "M0,60 L1000,60";
+
+  function toggleWatchdog(btn) {
+    flatlineActive = !flatlineActive;
+    const banner = document.getElementById('watchdog-alert-banner');
+    const ppgPath = document.getElementById('ch1-ppg-path');
+    const peaks = document.getElementById('systolic-peaks');
+    const hrVal = document.getElementById('vitals-hr');
+    const hrSpark = document.getElementById('hr-sparkline');
+    const hrBadge = document.getElementById('hr-status-badge');
+    const watchdogStatus = document.getElementById('watchdog-header-status');
+    const connDot = document.getElementById('conn-indicator-dot');
+    const connText = document.getElementById('conn-text');
+
+    if (flatlineActive) {
+      if (btn) {
+        btn.classList.add('bg-error', 'text-on-error');
+        btn.classList.remove('bg-surface-container', 'text-on-surface-variant');
+      }
+      banner.classList.remove('hidden');
+      ppgPath.setAttribute('d', flatlinePath);
+      peaks.style.display = 'none';
+      hrVal.textContent = '--';
+      hrVal.classList.add('text-error');
+      hrBadge.textContent = 'ISOELECTRIC';
+      hrBadge.className = 'px-space-xs py-0.5 rounded bg-error-container/30 text-error text-label-status font-label-status uppercase';
+      watchdogStatus.textContent = '1.5s TRIP TRIGGERED';
+      watchdogStatus.className = 'text-error font-bold';
+      connDot.innerHTML = '<span class="relative inline-flex rounded-full h-2 w-2 bg-error"></span>';
+      connText.textContent = 'ESP32-S3 DISCONNECTED / FAIL-SAFE';
+      connText.className = 'font-label-mono text-label-mono text-error tracking-wide';
+      showToast('WATCHDOG SIMULATION: Zero sensor amplitude trip triggered!', 'warning', true);
+    } else {
+      if (btn) {
+        btn.classList.remove('bg-error', 'text-on-error');
+        btn.classList.add('bg-surface-container', 'text-on-surface-variant');
+      }
+      banner.classList.add('hidden');
+      ppgPath.setAttribute('d', originalPPGPath);
+      peaks.style.display = 'block';
+      hrVal.textContent = '74';
+      hrVal.classList.remove('text-error');
+      hrBadge.textContent = 'NORM';
+      hrBadge.className = 'px-space-xs py-0.5 rounded bg-secondary-container/20 text-secondary text-label-status font-label-status uppercase';
+      watchdogStatus.textContent = '1.5s WATCHDOG NOMINAL';
+      watchdogStatus.className = 'text-primary-fixed';
+      connDot.innerHTML = '<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>';
+      connText.textContent = 'ESP32-S3 Connected (COM4 · 115200 baud · CRC 99.8%)';
+      connText.className = 'font-label-mono text-label-mono text-secondary tracking-wide';
+      showToast('Watchdog Reset: Heartbeat restored across all leads.', 'check_circle');
+    }
+  }
+
+  // Live Epoch Counter Increment
+  let epoch = 4819.2;
+  setInterval(() => {
+    if (!isFrozen && !flatlineActive) {
+      epoch += 0.1;
+      const el = document.getElementById('epoch-counter');
+      if (el) el.textContent = `EPOCH #${epoch.toFixed(1)}`;
+    }
+  }, 1000);
+</script></main></div><footer class="fixed bottom-0 left-0 right-0 h-10 bg-surface-container-lowest z-50 px-space-lg flex items-center justify-between border-t border-outline-variant"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-error text-base">emergency</span><p class="font-label-mono text-label-mono text-on-surface-variant tracking-wide">Research Prototype / Risk-Screening — Not a Medical Device. Intended for non-invasive longitudinal screening under clinician supervision.</p></div><div class="hidden md:flex items-center gap-space-md font-label-mono text-label-mono text-on-surface-variant"><span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>LATENCY: 14ms</span><span>SYNC TICK: #891240</span></div></footer><script src="/static/nexus_bridge.js"></script>
+</body></html>

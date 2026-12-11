@@ -272,6 +272,32 @@ class PersonalTwinOnboarding(QDialog):
         f4.addRow("Actual Recorded Sleep (h):", self.actual_sleep)
         tabs.addTab(t4, "⚙️ Sensor & Goals")
 
+        # Tab 5: ☁️ Cloud Login & Mobile Sync (links PC self-learned profile to Android + remote Doctor PC)
+        t5 = QWidget()
+        f5 = QFormLayout(t5)
+        f5.setSpacing(10)
+        f5.setContentsMargins(14, 14, 14, 14)
+        self.cloud_url = QLineEdit("https://endo-twin-nexus-v10.onrender.com")
+        self.cloud_username = QLineEdit()
+        self.cloud_username.setPlaceholderText("e.g. ananya01 (used to log in on Android & PC)")
+        self.cloud_password = QLineEdit()
+        self.cloud_password.setEchoMode(QLineEdit.EchoMode.Password)
+        self.cloud_password.setPlaceholderText("Min 6 characters (never stored in plain text)")
+        self.cloud_doctor = QLineEdit()
+        self.cloud_doctor.setPlaceholderText("Optional: doctor's username (e.g. dr_sharma)")
+        cloud_hint = QLabel(
+            "☁️ Enter a Username & Password here to sync this self-learned profile to the cloud server.\n"
+            "You can immediately log in on the Android app and Patient Workstation using the same credentials."
+        )
+        cloud_hint.setWordWrap(True)
+        cloud_hint.setStyleSheet("color:#94a3b8;font-size:11px;")
+        f5.addRow("Cloud Server URL:", self.cloud_url)
+        f5.addRow("Login Username:", self.cloud_username)
+        f5.addRow("Login Password:", self.cloud_password)
+        f5.addRow("Link Doctor Username:", self.cloud_doctor)
+        f5.addRow(cloud_hint)
+        tabs.addTab(t5, "☁️ Cloud Login & Sync")
+
         outer.addWidget(tabs, 1)
 
         self.summary = QLabel()
@@ -328,6 +354,12 @@ class PersonalTwinOnboarding(QDialog):
             self.fitness_tier.setCurrentText(str(p["activity_fitness_tier"]))
         self.known_conditions.setText(str(p.get("known_conditions") or ""))
         self.medications.setText(str(p.get("medications") or ""))
+        if p.get("cloud_server_url"):
+            self.cloud_url.setText(str(p["cloud_server_url"]))
+        if p.get("cloud_username"):
+            self.cloud_username.setText(str(p["cloud_username"]))
+        if p.get("cloud_doctor_username"):
+            self.cloud_doctor.setText(str(p["cloud_doctor_username"]))
         cyc = p.get("cycle_irregular")
         self.cycle.setCurrentText("Irregular" if cyc is True else "Regular" if cyc is False else "Unknown")
         self.summary.setText(profile_summary(p) if p else "New participant — enter the profile below.")
@@ -386,13 +418,35 @@ class PersonalTwinOnboarding(QDialog):
             "hba1c_pct": float(self.hba1c.value()) or None,
             "known_conditions": self.known_conditions.text().strip() or None,
             "medications": self.medications.text().strip() or None,
+            "cloud_server_url": self.cloud_url.text().strip() or "https://endo-twin-nexus-v10.onrender.com",
+            "cloud_username": self.cloud_username.text().strip().lower() or None,
+            "cloud_doctor_username": self.cloud_doctor.text().strip().lower() or None,
             "provenance": "USER-ENTERED",
             "updated_at": time.time(),
         }
+
+        cloud_status_note = ""
+        c_user = self.cloud_username.text().strip()
+        c_pass = self.cloud_password.text()
+        if c_user and c_pass:
+            try:
+                from cloud_sync_server.pc_cloud_portal import register_or_sync_from_profile
+                cloud_res = register_or_sync_from_profile(
+                    profile,
+                    username=c_user,
+                    password=c_pass,
+                    doctor_username=self.cloud_doctor.text().strip() or None,
+                    server_url=self.cloud_url.text().strip() or "https://endo-twin-nexus-v10.onrender.com",
+                )
+                profile["cloud_patient_id"] = cloud_res["cloud_patient_id"]
+                cloud_status_note = f" • ☁️ Cloud synced (@{cloud_res['username']})"
+            except Exception as exc:
+                cloud_status_note = f" • Cloud sync skipped offline ({exc})"
+
         save_profile(profile, set_active=True)
         append_event({"kind": "profile_saved", "participant_id": pid})
         self.participant_id = pid
-        self.summary.setText("Saved locally • " + profile_summary(profile))
+        self.summary.setText("Saved locally • " + profile_summary(profile) + cloud_status_note)
         self.accept()
 
 

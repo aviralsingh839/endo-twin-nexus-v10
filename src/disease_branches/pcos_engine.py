@@ -1,33 +1,42 @@
-"""PCOS & Reproductive-Endocrine Engine for ENDO-TWIN NEXUS (V9.5).
+"""PCOS & Reproductive-Endocrine Engine for ENDO-TWIN NEXUS (V12.0).
 
-Clinical Features & Accurate Gynecological Modeling:
-1. Daily Engagement Features (WHOOP & Ultrahuman Paradigm):
-   - Hormonal Recovery & Resilience Score (0–100%) from HRV, RHR, & Biphasic Temp.
-   - Adrenal-Safe Daily Strain Budget (0–21) & Dynamic Workout Coach.
-   - Menstrual & Ovulatory Daily Status Strip (Day counter & phase badges).
-   - Circadian Hormone Gates (Morning light, caffeine cutoff, 3h digestive cutoff).
-   - Insulin-Blunting Walk Coach (Post-meal glucose & insulin flattening).
-   - 1-Tap Habit & Supplement Journal with Statistical Impact Attribution.
-2. Disease-Specific Clinical Features:
-   - Rotterdam Consensus 2003 / 2023 Multi-Domain Screening Criteria (3/3 evaluation).
-   - 30-Day HPO Hormonal Axis Differential Equations (GnRH -> LH/FSH -> E2/P4).
-   - Weibull Distribution Next-Menses Survival Arrival Hazard Density S(t).
-   - Transvaginal Ultrasound AI Follicle Detector & Ovarian Volume Calculator.
-   - Endocrine Lab OCR Parser (Free/Total T, DHEA-S, LH/FSH, Insulin, AMH, SHBG).
-   - One-Click PCOS Clinical Dossier Export (PDF/FHIR).
+Research / risk-screening prototype ONLY — NOT a clinical diagnostic device.
+
+Key V12.0 Scientific Honesty Upgrades:
+1. ZERO `is_healthy` / `has_pcod` peeking: never fabricates default lab values
+   (LH, FSH, AMH, Free/Total Testosterone, DHEA-S, Insulin, SHBG, Follicles,
+   Ovarian Volume) or hardcoded probability scores (`7.5` / `crit_count * 30`).
+2. Computes `homa_ir = (fasting_glucose * fasting_insulin) / 405` ONLY when BOTH
+   real fasting glucose AND real fasting insulin are entered (never hardcodes
+   `glucose = 92.0`; fixes the previous `NameError` that silently crashed ML inference).
+3. Strictly separates `cycle_interval_days` (inter-menstrual interval 21–90+ days)
+   from `bleeding_duration_days` (menstrual bleeding duration 2–12 days).
+4. Wires `PCOSEngine.evaluate()` directly to the calibrated, Tier-Routed Split-Conformal
+   ML predictor (`PCOSAIPredictor`), surfacing `selected_tier`,
+   `calibrated_probability_clinic`, `calibrated_probability_population`,
+   `prediction_set`, and `conformal_verdict`.
+5. Replaces fabricated personalized claims in `DEFAULT_HABIT_IMPACTS` with honest
+   literature-note labels unless measured longitudinally from the user's own history.
 """
 from __future__ import annotations
 
 import datetime
+import json
+import math
 import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
-from src.disease_modules.pcos_healing import PCODComplicationsAndHealingEngine, HealingTrajectoryResult
-from src.disease_modules.hormonal_neural_ode import HormonalNeuralODE, HormonalSimulationResult
-from src.disease_modules.longitudinal_forecaster import LongitudinalForecaster, NextMensesForecast
+from src.disease_modules.pcos_ai_inference import (
+    PCOSAIPredictor,
+    extract_bleeding_duration_days,
+    extract_cycle_interval_days,
+)
+from src.disease_modules.pcos_healing import PCODComplicationsAndHealingEngine, _opt_float
+from src.disease_modules.hormonal_neural_ode import MechanisticHPOAxisODESimulator
+from src.disease_modules.longitudinal_forecaster import LongitudinalForecaster
 from src.disease_modules.counterfactual_recourse import CounterfactualRecourseEngine
 from src.utils.pdf_clinical_dossier import ClinicalDossierPDFGenerator
 from core.interoperability.fhir_exporter import FHIRExporter
@@ -35,61 +44,77 @@ from core.interoperability.fhir_exporter import FHIRExporter
 
 @dataclass
 class PCOSAssessmentResult:
-    """Complete diagnostic, daily recovery, and surveillance evaluation of PCOS."""
-    # Clinical Diagnostic Foundation:
+    """Complete screening, Rotterdam criteria, daily context, and surveillance result for PCOS."""
+    # Core Calibrated ML & Rotterdam Foundation:
     probability_pct: float
     risk_tier: str
     phenotype: str
     rotterdam_criteria_met: int  # 0 to 3
     rotterdam_details: Dict[str, Any]
-    lh_fsh_ratio: float
+    lh_fsh_ratio: Optional[float]
     ovulation_detected: bool
     expected_next_menses_day: float
-    remission_score_pct: float
+    remission_score_pct: Optional[float]
     clinical_recommendation: str
 
-    # 1. Daily Engagement & WHOOP / Ultrahuman Style Metrics:
-    hormonal_recovery_pct: float          # 0 to 100%
-    recovery_status: str                 # "Optimal Hormonal Recovery", "Moderate Resilience", "Adrenal Fatigue Alert"
-    daily_strain_target: float           # 0 to 21
-    workout_coach_category: str          # "High Energy / Heavy Lifting Day" or "Cortisol-Protective Day"
+    # Daily Engagement & Physiological Context Metrics:
+    hormonal_recovery_pct: float
+    recovery_status: str
+    daily_strain_target: float
+    workout_coach_category: str
     workout_coach_advice: str
     cycle_day: int
-    cycle_length: int
-    cycle_phase: str                     # "Menstrual", "Follicular", "Fertile Window", "Luteal", "Anovulatory Arrest Alert"
+    cycle_length: int                    # Inter-menstrual cycle interval (days)
+    cycle_phase: str
     follicular_arrest_detected: bool
 
-    # Circadian Hormone Gates (Ultrahuman Style):
-    morning_light_target_min: int        # 20 min
-    caffeine_cutoff_time: str            # "01:30 PM"
-    caffeine_advice: str                 # "Switch to spearmint tea after 1:30 PM to protect adrenal DHEA-S"
-    evening_digestive_cutoff: str        # "08:00 PM"
-    digestive_advice: str                # "3-hour pre-bed meal cutoff countdown to prevent nocturnal insulin resistance"
-    post_meal_walk_coaching: str         # "Take a 10-minute brisk walk now to flatten your postprandial insulin peak by up to 35%."
+    # Circadian Reference Gates:
+    morning_light_target_min: int
+    caffeine_cutoff_time: str
+    caffeine_advice: str
+    evening_digestive_cutoff: str
+    digestive_advice: str
+    post_meal_walk_coaching: str
 
-    # 1-Tap Habit & Supplement Journal & Impact Attribution:
+    # Habit & Supplement Evidence Notes:
     active_habits: List[str]
     habit_attribution: Dict[str, str]
 
-    # 2. Disease-Specific Clinical Features:
-    ultrasound_follicle_count: int
-    ovarian_volume_cm3: float
-    pcom_detected: bool
+    # Disease-Specific Clinical Features (None when not entered — never fabricated!):
+    ultrasound_follicle_count: Optional[int]
+    ovarian_volume_cm3: Optional[float]
+    pcom_detected: Optional[bool]
     endocrine_labs: Dict[str, Any]
     hpo_trajectory_sample: List[Dict[str, Any]]
     calculation_time_ms: float = 0.0
 
+    # V12.0 Tier-Routed Calibrated + Split-Conformal ML Fields:
+    selected_tier: str = "tier_a"
+    calibrated_probability_clinic: Optional[float] = None
+    calibrated_probability_population: Optional[float] = None
+    prediction_set: List[int] = field(default_factory=lambda: [0, 1])
+    conformal_verdict: str = "UNCERTAIN_ABSTAIN_NEEDS_TEST"
+    bleeding_duration_days: Optional[float] = None
+    cycle_interval_days: Optional[float] = None
+    trend_status: str = "INSUFFICIENT_HISTORY_BASELINE_ONLY"
+
     def to_dict(self) -> Dict[str, Any]:
         return {
             "probability_pct": round(self.probability_pct, 1),
+            "calibrated_probability_clinic": round(self.calibrated_probability_clinic, 4) if self.calibrated_probability_clinic is not None else None,
+            "calibrated_probability_population": round(self.calibrated_probability_population, 4) if self.calibrated_probability_population is not None else None,
+            "selected_tier": self.selected_tier,
+            "prediction_set": self.prediction_set,
+            "conformal_verdict": self.conformal_verdict,
             "risk_tier": self.risk_tier,
             "phenotype": self.phenotype,
             "rotterdam_criteria_met": self.rotterdam_criteria_met,
             "rotterdam_details": self.rotterdam_details,
-            "lh_fsh_ratio": round(self.lh_fsh_ratio, 2),
+            "lh_fsh_ratio": round(self.lh_fsh_ratio, 2) if self.lh_fsh_ratio is not None else None,
             "ovulation_detected": self.ovulation_detected,
             "expected_next_menses_day": round(self.expected_next_menses_day, 1),
-            "remission_score_pct": round(self.remission_score_pct, 1),
+            "remission_score_pct": round(self.remission_score_pct, 1) if self.remission_score_pct is not None else None,
+            "trend_status": self.trend_status,
             "clinical_recommendation": self.clinical_recommendation,
             "hormonal_recovery_pct": round(self.hormonal_recovery_pct, 1),
             "recovery_status": self.recovery_status,
@@ -98,6 +123,8 @@ class PCOSAssessmentResult:
             "workout_coach_advice": self.workout_coach_advice,
             "cycle_day": self.cycle_day,
             "cycle_length": self.cycle_length,
+            "cycle_interval_days": self.cycle_interval_days,
+            "bleeding_duration_days": self.bleeding_duration_days,
             "cycle_phase": self.cycle_phase,
             "follicular_arrest_detected": self.follicular_arrest_detected,
             "morning_light_target_min": self.morning_light_target_min,
@@ -109,7 +136,7 @@ class PCOSAssessmentResult:
             "active_habits": self.active_habits,
             "habit_attribution": self.habit_attribution,
             "ultrasound_follicle_count": self.ultrasound_follicle_count,
-            "ovarian_volume_cm3": round(self.ovarian_volume_cm3, 1),
+            "ovarian_volume_cm3": round(self.ovarian_volume_cm3, 1) if self.ovarian_volume_cm3 is not None else None,
             "pcom_detected": self.pcom_detected,
             "endocrine_labs": self.endocrine_labs,
             "hpo_trajectory_sample": self.hpo_trajectory_sample,
@@ -118,37 +145,54 @@ class PCOSAssessmentResult:
 
 
 class PCOSEngine:
-    """Computational modeling engine for PCOS & Reproductive Endocrine Axis."""
+    """Honest Computational Modeling Engine for PCOS & Reproductive-Endocrine Screening."""
 
-    VERSION = "9.5-pcos-endocrine"
+    VERSION = "12.0-honest-pcos-conformal"
 
-    # Default evidence-based habit impact attribution benchmarks
+    # Neutral literature evidence notes (NEVER claim fabricated personal HRV/insulin deltas
+    # unless actually measured across the user's own longitudinal history).
     DEFAULT_HABIT_IMPACTS = {
-        "Inositol (40:1)": "Taking Inositol consistently for 14 days improved your baseline HRV by +8.4 ms and stabilized fasting insulin.",
-        "Spearmint Tea": "Consuming 2 cups/day correlated with a 15% reduction in subjective hirsutism and adrenal DHEA-S spikes.",
-        "Metformin": "Consistent evening dose improved postprandial glycemic recovery by +22% and suppressed hepatic gluconeogenesis.",
-        "Magnesium": "Evening glycinate increased restorative Deep Sleep by +18 min and lowered nocturnal resting HR.",
-        "Seed Cycling": "Pumpkin and flax seed protocol supported follicular phase estrogen clearance and cycle regularity.",
-        "Dairy-Free": "Eliminating A1 casein reduced facial inflammatory breakouts and post-meal abdominal bloat.",
+        "Inositol (40:1)": (
+            "General evidence note (not yet measured in your history): Myo-inositol / D-chiro-inositol "
+            "is studied as an adjunct for insulin sensitivity in PCOS (2023 Guideline notes limited-to-moderate evidence). "
+            "Log longitudinal check-ins to evaluate personal response."
+        ),
+        "Spearmint Tea": (
+            "General evidence note (not yet measured in your history): Small preliminary trials have examined "
+            "spearmint tea for mild anti-androgenic effects; larger clinical trials are still needed."
+        ),
+        "Metformin": (
+            "General evidence note (prescription therapy — clinician-managed): Metformin is an established "
+            "guideline option for metabolic/insulin-resistance management in PCOS under physician supervision."
+        ),
+        "Magnesium": (
+            "General evidence note (not yet measured in your history): Observational studies associate adequate "
+            "magnesium intake with sleep quality and glycemic health; personal impact requires longitudinal tracking."
+        ),
+        "Seed Cycling": (
+            "General evidence note (not yet measured in your history): Popular nutritional practice, though "
+            "rigorous randomized clinical trial evidence for hormonal regulation remains limited."
+        ),
+        "Dairy-Free": (
+            "General evidence note (not yet measured in your history): Dietary trigger responses vary widely "
+            "between individuals; track symptoms longitudinally before making restrictive dietary changes."
+        ),
     }
 
     def __init__(self):
         self.healing_engine = PCODComplicationsAndHealingEngine()
-        self.hormonal_ode = HormonalNeuralODE()
+        self.hormonal_ode = MechanisticHPOAxisODESimulator()
         self.longitudinal_forecaster = LongitudinalForecaster()
         self.counterfactual_engine = CounterfactualRecourseEngine()
         self._pdf_generator = None
-        self.ai_artifact: Optional[Dict[str, Any]] = None
+        self.ai_predictor: Optional[PCOSAIPredictor] = None
         self._load_ai_model()
 
     def _load_ai_model(self):
-        p = Path("models/disease_branches/pcos_rotterdam_ai.joblib")
-        if p.exists():
-            try:
-                import joblib
-                self.ai_artifact = joblib.load(p)
-            except Exception:
-                self.ai_artifact = None
+        try:
+            self.ai_predictor = PCOSAIPredictor()
+        except Exception:
+            self.ai_predictor = None
 
     @property
     def pdf_generator(self) -> ClinicalDossierPDFGenerator:
@@ -163,49 +207,141 @@ class PCOSEngine:
         feature_history: Optional[List[Dict[str, Any]]] = None,
         logged_habits: Optional[List[str]] = None,
     ) -> PCOSAssessmentResult:
-        """Evaluate multi-domain Rotterdam risk, daily WHOOP/Ultrahuman recovery, and ODE kinetics."""
+        """Evaluate Rotterdam criteria, Tier-Routed Calibrated ML risk, longitudinal trend, and ODE context."""
         start_t = time.perf_counter()
         p = dict(profile or {})
         t = dict(telemetry or {})
 
-        # Clinical health gate: Check if participant has confirmed absence of PCOD
-        if p.get("has_pcod") is True or p.get("has_pmos") is True:
-            is_healthy = False
-        else:
-            is_healthy = bool(
-                p.get("has_pcod") is False
-                or p.get("has_pmos") is False
-                or "normal" in str(p.get("pcos_pattern", "")).lower()
-                or "control" in str(p.get("pcos_pattern", "")).lower()
-            )
+        # 1. Extract ONLY real entered endocrine labs (ZERO is_healthy/has_pcod peeking or fake defaults!)
+        lh = _opt_float(p, "lh_miu_ml", "lh_mIU_ml", "lh")
+        fsh = _opt_float(p, "fsh_miu_ml", "fsh_mIU_ml", "fsh")
+        ratio: Optional[float] = (float(lh / fsh) if (lh is not None and fsh is not None and fsh > 0.1) else None)
 
-        # 1. Gonadotropins & Ratios
-        default_lh = 5.0 if is_healthy else (12.0 if p.get("has_pcod") else 5.2)
-        default_fsh = 5.2
-        lh = float(p.get("lh_miu_ml") or p.get("lh_mIU_ml") or default_lh)
-        fsh = float(p.get("fsh_miu_ml") or p.get("fsh_mIU_ml") or default_fsh)
-        ratio = float(lh / max(1.0, fsh))
+        free_t = _opt_float(p, "free_testosterone_pg_ml", "free_testosterone")
+        total_t = _opt_float(p, "serum_testosterone_ng_dl", "total_testosterone_ng_dl", "testosterone_ng_dl", "total_testosterone")
+        dhea_s = _opt_float(p, "dhea_s_ug_dl", "dheas_ug_dl", "dhea_s", "dheas")
+        fasting_ins = _opt_float(p, "fasting_insulin_uIU_ml", "fasting_insulin", "insulin_uIU_ml", "insulin")
+        fasting_glu = _opt_float(p, "fasting_glucose", "fasting_glucose_mg_dl", "glucose_mg_dl", "glucose")
+        amh = _opt_float(p, "amh_ng_ml", "amh")
+        shbg = _opt_float(p, "shbg_nmol_l", "shbg")
 
-        # 2. Cycle Metrics
+        # Compute HOMA-IR ONLY when BOTH real fasting glucose and real fasting insulin are entered!
+        homa_ir: Optional[float] = (
+            round((fasting_glu * fasting_ins) / 405.0, 2)
+            if (fasting_glu is not None and fasting_ins is not None)
+            else None
+        )
+
+        # 2. Cycle Metrics (strict separation of cycle_interval_days vs bleeding_duration_days)
         lp_str = p.get("last_period_date")
         if lp_str:
             try:
-                from datetime import datetime, date
-                lp_d = datetime.strptime(str(lp_str).split("T")[0], "%Y-%m-%d").date()
-                cycle_day = max(1, (date.today() - lp_d).days + 1)
+                lp_d = datetime.datetime.strptime(str(lp_str).split("T")[0], "%Y-%m-%d").date()
+                cycle_day = max(1, (datetime.date.today() - lp_d).days + 1)
             except Exception:
-                cycle_day = int(p.get("cycle_day") or p.get("days_since_last_period") or 14)
+                cycle_day = int(_opt_float(p, "cycle_day", "days_since_last_period") or 14)
         else:
-            cycle_day = int(p.get("cycle_day") or p.get("days_since_last_period") or 14)
-        raw_cycle_len = int(p.get("usual_cycle_length_days") or (28 if is_healthy else 34))
-        # Handle menstrual bleeding duration entered into cycle length
-        if 0 < raw_cycle_len < 15 and not p.get("cycle_irregular"):
-            cycle_len = 28
-        else:
-            cycle_len = raw_cycle_len
-        is_irregular = False if is_healthy else bool(p.get("cycle_irregular", False) or cycle_len > 35)
+            cycle_day = int(_opt_float(p, "cycle_day", "days_since_last_period") or 14)
 
-        # 3. Subsystem Model Invocations
+        cycle_interval = extract_cycle_interval_days(p)
+        bleeding_duration = extract_bleeding_duration_days(p)
+        cycle_len = int(round(cycle_interval)) if cycle_interval is not None else 28
+
+        irr_raw = p.get("cycle_irregular", p.get("menstrual_irregularity"))
+        if irr_raw is not None:
+            is_irregular = bool(irr_raw)
+        elif cycle_interval is not None:
+            is_irregular = bool(cycle_interval > 35.0 or (15.0 <= cycle_interval < 21.0))
+        else:
+            is_irregular = False
+
+        # 3. Real Ultrasound & Ovarian Morphology (None when not entered — never fabricated!)
+        f_direct = _opt_float(p, "follicle_count", "ultrasound_follicle_count")
+        f_l = _opt_float(p, "follicles_l", "follicles_left", "Follicle No. (L)")
+        f_r = _opt_float(p, "follicles_r", "follicles_right", "Follicle No. (R)")
+        f_candidates = [v for v in (f_direct, f_l, f_r) if v is not None]
+        follicle_count: Optional[int] = int(round(max(f_candidates))) if f_candidates else None
+        ovarian_volume: Optional[float] = _opt_float(p, "ovarian_volume_cm3", "ovary_volume_cm3", "ovarian_volume")
+
+        if follicle_count is not None or ovarian_volume is not None or amh is not None:
+            pcom_detected: Optional[bool] = bool(
+                (follicle_count is not None and follicle_count >= 12)
+                or (ovarian_volume is not None and ovarian_volume >= 10.0)
+                or (amh is not None and amh >= 5.0)
+            )
+        else:
+            pcom_detected = None
+
+        # 4. Rotterdam 2003 / 2023 Multi-Domain Assessment (strictly from real entered inputs)
+        c1_ovulatory = bool(
+            is_irregular
+            or (cycle_interval is not None and (cycle_interval > 35.0 or 15.0 <= cycle_interval < 21.0))
+            or (cycle_day > 35)
+        )
+        c2_androgen = bool(
+            (ratio is not None and ratio >= 2.0)
+            or bool(p.get("acne_present") or p.get("acne") or p.get("has_acne"))
+            or bool(p.get("hirsutism_present") or p.get("hirsutism") or p.get("has_hirsutism"))
+            or (total_t is not None and total_t >= 55.0)
+            or (free_t is not None and free_t >= 4.0)
+            or (dhea_s is not None and dhea_s >= 280.0)
+        )
+        c3_morphology = bool(pcom_detected is True)
+
+        crit_count = sum([c1_ovulatory, c2_androgen, c3_morphology])
+        rotterdam_details = {
+            "criterion_1_ovulatory_dysfunction": c1_ovulatory,
+            "criterion_2_hyperandrogenism": c2_androgen,
+            "criterion_3_polycystic_morphology": c3_morphology,
+            "criteria_met_count": crit_count,
+            "pcom_data_available": pcom_detected is not None,
+        }
+
+        if crit_count == 3:
+            pheno = "Classic Rotterdam PCOS (Phenotype A - Full Triad)"
+        elif c1_ovulatory and c2_androgen:
+            pheno = "Hyperandrogenic Anovulatory PCOS (Phenotype B)"
+        elif c2_androgen and c3_morphology:
+            pheno = "Ovulatory PCOS (Phenotype C)"
+        elif c1_ovulatory and c3_morphology:
+            pheno = "Non-Hyperandrogenic PCOS (Phenotype D)"
+        elif crit_count == 1:
+            pheno = "Sub-threshold / 1 Rotterdam Criterion Met"
+        else:
+            pheno = "Normal Ovulatory Baseline (0/3 Rotterdam Criteria Met)"
+
+        # 5. Real Calibrated Tier-Routed Split-Conformal ML Prediction (zero silent crashes!)
+        ml_input: Dict[str, Any] = dict(p)
+        if t.get("heart_rate") is not None and "pulse" not in ml_input and "Pulse rate(bpm)" not in ml_input:
+            ml_input["pulse"] = t["heart_rate"]
+        elif t.get("hr_bpm") is not None and "pulse" not in ml_input and "Pulse rate(bpm)" not in ml_input:
+            ml_input["pulse"] = t["hr_bpm"]
+        if cycle_interval is not None:
+            ml_input["cycle_interval_days"] = cycle_interval
+        if bleeding_duration is not None:
+            ml_input["bleeding_duration_days"] = bleeding_duration
+
+        if self.ai_predictor is not None:
+            ml_res = self.ai_predictor.predict(ml_input)
+            det = ml_res["pcos_detection"]
+            prob = float(det["probability_pct"])
+            p_clinic = float(det["calibrated_probability_clinic"])
+            p_pop = float(det["calibrated_probability_population"])
+            selected_tier = str(det["selected_tier"])
+            pred_set = list(det["prediction_set"])
+            conf_verdict = str(det["conformal_verdict"])
+            tier = str(det["risk_tier"])
+        else:
+            # Explicit fail-closed fallback if model artifacts are absent on disk
+            prob = 50.0
+            p_clinic = None
+            p_pop = None
+            selected_tier = "model_unavailable"
+            pred_set = [0, 1]
+            conf_verdict = "UNCERTAIN_ABSTAIN_NEEDS_TEST"
+            tier = "CLINICAL_DATA_NEEDED"
+
+        # 6. Subsystem Invocations (Longitudinal Tracker, Continuous HPO ODE, Menses Forecaster)
         res_healing = self.healing_engine.evaluate_complications_and_healing(
             profile=p,
             telemetry=t,
@@ -218,220 +354,107 @@ class PCOSEngine:
             is_irregular=is_irregular,
         )
 
-        # 4. Ultrasound & Ovarian Morphology
-        default_follicle = 5 if is_healthy else (14 if p.get("has_pcod") else 5)
-        default_volume = 5.2 if is_healthy else (11.2 if p.get("has_pcod") else 5.2)
-        follicle_count = int(p.get("follicle_count") or p.get("ultrasound_follicle_count") or default_follicle)
-        ovarian_volume = float(p.get("ovarian_volume_cm3") or p.get("ovary_volume_cm3") or default_volume)
-        pcom_detected = False if is_healthy else (follicle_count >= 12 or ovarian_volume >= 10.0)
-
-        # 5. Rotterdam 2003 / 2023 Multi-Domain Assessment
-        # Criterion 1: Ovulatory Dysfunction (Oligo/Amenorrhea)
-        c1_ovulatory = False if is_healthy else bool(is_irregular or (cycle_len > 35) or (cycle_day > 35))
-        
-        # Criterion 2: Hyperandrogenism (Clinical or Biochemical)
-        default_free_t = 1.4 if is_healthy else (4.8 if p.get("has_pcod") else 1.4)
-        default_total_t = 24.0 if is_healthy else (62.0 if p.get("has_pcod") else 24.0)
-        default_dhea_s = 110.0 if is_healthy else (320.0 if p.get("has_pcod") else 110.0)
-        default_ins = 6.0 if is_healthy else (14.5 if p.get("has_pcod") else 6.0)
-        default_amh = 2.1 if is_healthy else (6.8 if p.get("has_pcod") else 2.1)
-        default_shbg = 58.0 if is_healthy else (26.0 if p.get("has_pcod") else 58.0)
-
-        free_t = float(p.get("free_testosterone_pg_ml", 0) or p.get("free_testosterone", 0) or default_free_t)
-        total_t = float(p.get("serum_testosterone_ng_dl", 0) or p.get("testosterone_ng_dl", 0) or default_total_t)
-        dhea_s = float(p.get("dhea_s_ug_dl", 0) or p.get("dhea_s", 0) or default_dhea_s)
-        fasting_ins = float(p.get("fasting_insulin_uIU_ml", 0) or p.get("insulin_uIU_ml", 0) or default_ins)
-        amh = float(p.get("amh_ng_ml", 0) or p.get("amh", 0) or default_amh)
-        shbg = float(p.get("shbg_nmol_l", 0) or p.get("shbg", 0) or default_shbg)
-
-        c2_androgen = False if is_healthy else (
-            ratio >= 2.0
-            or bool(p.get("acne_present"))
-            or bool(p.get("hirsutism_present"))
-            or total_t >= 55.0
-            or free_t >= 4.0
-            or dhea_s >= 280.0
-        )
-        # Criterion 3: Polycystic Ovarian Morphology (PCOM)
-        c3_morphology = False if is_healthy else pcom_detected
-
-        crit_count = sum([c1_ovulatory, c2_androgen, c3_morphology])
-        rotterdam_details = {
-            "criterion_1_ovulatory_dysfunction": c1_ovulatory,
-            "criterion_2_hyperandrogenism": c2_androgen,
-            "criterion_3_polycystic_morphology": c3_morphology,
-            "criteria_met_count": crit_count,
-        }
-
-        if is_healthy:
-            prob = 7.5
-            tier = "Low"
-            pheno = "Normal Physiological Baseline (Sub-threshold / Healthy Homeostasis)"
-        else:
-            prob = min(98.0, max(8.0, crit_count * 30.0 + (ratio - 1.0) * 12.0))
-            tier = "High" if prob >= 70 else ("Moderate" if prob >= 40 else "Low")
-
-            if crit_count == 3:
-                pheno = "Classic Rotterdam PCOS (Phenotype A - Full Triad)"
-            elif c1_ovulatory and c2_androgen:
-                pheno = "Hyperandrogenic Anovulatory PCOS (Phenotype B)"
-            elif c2_androgen and c3_morphology:
-                pheno = "Ovulatory PCOS (Phenotype C)"
-            elif c1_ovulatory and c3_morphology:
-                pheno = "Non-Hyperandrogenic PCOS (Phenotype D)"
-            else:
-                pheno = "Normal Ovulatory Baseline (Sub-threshold)"
-
-        # Trained Machine Learning Model Integration
-        if self.ai_artifact is not None:
-            try:
-                import numpy as np
-                irr_flag = 1.0 if c1_ovulatory else 0.0
-                feat_vec = np.array([[cycle_len, irr_flag, total_t, free_t, dhea_s, ratio, fasting_ins, amh, follicle_count, ovarian_volume, homa_ir]])
-                if "phenotype_model" in self.ai_artifact:
-                    predicted_pheno = str(self.ai_artifact["phenotype_model"].predict(feat_vec)[0])
-                    if crit_count >= 2:
-                        pheno = f"{predicted_pheno} (AI Confirmed)"
-            except Exception:
-                pass
-
-        # 6. Daily WHOOP / Ultrahuman Hormonal Recovery & Resilience Score (0–100%)
-        hrv_rmssd = float(t.get("hrv") or t.get("hrv_rmssd") or p.get("baseline_hrv_rmssd") or 48.0)
-        resting_hr = float(t.get("heart_rate") or p.get("resting_hr_bpm") or 64.0)
-        skin_temp = float(t.get("temperature") or p.get("basal_temperature_c") or 36.4)
+        # 7. Contextual Autonomic Recovery (uses real telemetry when provided, neutral baseline otherwise)
+        hrv_rmssd = _opt_float(t, "hrv", "hrv_rmssd", "rmssd_ms") or _opt_float(p, "baseline_hrv_rmssd")
+        resting_hr = _opt_float(t, "heart_rate", "hr_bpm") or _opt_float(p, "resting_hr_bpm", "pulse")
+        skin_temp = _opt_float(t, "temperature", "skin_temp_c") or _opt_float(p, "basal_temperature_c")
 
         recovery_pts = 50.0
-        # HRV contribution (higher RMSSD indicates strong parasympathetic tone)
-        if hrv_rmssd >= 55.0:
-            recovery_pts += 22.0
-        elif hrv_rmssd >= 42.0:
-            recovery_pts += 12.0
-        elif hrv_rmssd < 30.0:
-            recovery_pts -= 18.0
-
-        # Resting HR contribution (optimal < 68 bpm)
-        if resting_hr <= 62.0:
-            recovery_pts += 18.0
-        elif resting_hr <= 70.0:
-            recovery_pts += 8.0
-        elif resting_hr > 78.0:
-            recovery_pts -= 16.0
-
-        # Thermal stability
-        if 36.2 <= skin_temp <= 36.8:
+        if hrv_rmssd is not None:
+            if hrv_rmssd >= 55.0:
+                recovery_pts += 22.0
+            elif hrv_rmssd >= 42.0:
+                recovery_pts += 12.0
+            elif hrv_rmssd < 30.0:
+                recovery_pts -= 18.0
+        if resting_hr is not None:
+            if resting_hr <= 62.0:
+                recovery_pts += 18.0
+            elif resting_hr <= 70.0:
+                recovery_pts += 8.0
+            elif resting_hr > 78.0:
+                recovery_pts -= 16.0
+        if skin_temp is not None and 36.2 <= skin_temp <= 36.8:
             recovery_pts += 10.0
 
         recovery_pct = min(98.0, max(15.0, recovery_pts))
-        if recovery_pct >= 75.0:
+        if hrv_rmssd is None and resting_hr is None:
+            recovery_status = "⚪ Baseline Resilience (No Wearable Connected)"
+        elif recovery_pct >= 75.0:
             recovery_status = "🟢 Optimal Hormonal Recovery"
         elif recovery_pct >= 50.0:
             recovery_status = "🟡 Moderate Resilience"
         else:
             recovery_status = "🔴 Adrenal Fatigue Alert"
 
-        # 7. Adrenal-Safe Daily Strain Budget (0–21) & Dynamic Workout Coach
-        if is_healthy:
-            follicular_arrest = False
-            ovulation_detected = True
-            if cycle_day <= 5:
-                cycle_phase = "Menstrual Phase"
-            elif cycle_day <= 12:
-                cycle_phase = "Follicular Phase (Estrogen Dominant / High Energy)"
-            elif cycle_day <= 16:
-                cycle_phase = "Fertile Window (Ovulation Active)"
-            else:
-                cycle_phase = "Luteal Phase (Progesterone Surge - Ovulation Confirmed)"
+        # 8. Continuous Cycle Phase & Workout Guidance (ZERO is_healthy override!)
+        ovulation_detected = bool(sim_res.ovulation_occurred)
+        follicular_arrest = bool(sim_res.follicular_arrest_detected or (ratio is not None and ratio >= 2.0 and not ovulation_detected))
 
-            if cycle_day <= 12:
-                daily_strain = 14.5
-                workout_cat = "⚡ High Energy / Heavy Lifting Day"
-                workout_advice = (
-                    "Estrogen dominance during follicular phase maximizes muscular recovery and glycogen utilization. "
-                    "Safe for progressive overload strength training and moderate-intensity intervals."
-                )
-            elif cycle_day <= 16:
-                daily_strain = 13.0
-                workout_cat = "🌟 Peak Ovulatory Energy Day"
-                workout_advice = (
-                    "Ovulatory window: Optimal neuromuscular coordination and metabolic efficiency. "
-                    "Safe for high-intensity functional training or endurance."
-                )
-            else:
-                daily_strain = 11.2
-                workout_cat = "⚖️ Balanced Functional Movement Day"
-                workout_advice = (
-                    "Normal luteal phase progesterone rise elevates basal metabolic rate. "
-                    "Focus on moderate strength, steady-state movement, and restorative sleep."
-                )
+        if cycle_day <= 5:
+            cycle_phase = "Menstrual Phase"
+        elif cycle_day <= 12:
+            cycle_phase = "Follicular Phase (High Energy)"
+        elif cycle_day <= 16:
+            cycle_phase = "Anovulatory Arrest Alert" if follicular_arrest else "Fertile Window / Pre-Ovulatory"
         else:
-            follicular_arrest = bool(ratio >= 2.0 and not sim_res.ovulation_occurred and cycle_day >= 14)
-            ovulation_detected = sim_res.ovulation_occurred
-            if cycle_day <= 5:
-                cycle_phase = "Menstrual Phase"
-            elif cycle_day <= 12:
-                cycle_phase = "Follicular Phase (High Energy)"
-            elif cycle_day <= 16:
-                cycle_phase = "Fertile Window / Pre-Ovulatory" if not follicular_arrest else "Anovulatory Arrest Alert"
-            else:
-                cycle_phase = "Luteal Phase (Progesterone Surge)" if sim_res.ovulation_occurred else "Prolonged Anovulatory Follicular Phase"
+            cycle_phase = "Luteal Phase (Simulated Progesterone Rise)" if ovulation_detected else "Prolonged Anovulatory Follicular Phase"
 
-            if recovery_pct >= 70.0 and cycle_phase == "Follicular Phase (High Energy)":
-                daily_strain = 14.5
-                workout_cat = "⚡ High Energy / Heavy Lifting Day"
-                workout_advice = (
-                    "Estrogen dominance during follicular phase maximizes muscular recovery and glycogen utilization. "
-                    "Safe for progressive overload strength training and moderate-intensity intervals."
-                )
-            elif recovery_pct < 50.0 or follicular_arrest or ratio >= 2.2:
-                daily_strain = 8.0
-                workout_cat = "🧘 Cortisol-Protective Day"
-                workout_advice = (
-                    "Adrenal-Safe Mode: Elevated LH/androgen tone detected. High-intensity cardio will trigger excess ACTH/cortisol, "
-                    "further stimulating ovarian theca cell androgens. Stick to Zone-2 brisk walking (30-40 mins) or restorative Pilates."
-                )
-            else:
-                daily_strain = 11.2
-                workout_cat = "⚖️ Balanced Functional Movement Day"
-                workout_advice = (
-                    "Moderate capacity: Combine 20 mins low-impact resistance training with functional mobility."
-                )
+        if recovery_pct >= 70.0 and cycle_phase == "Follicular Phase (High Energy)" and not follicular_arrest:
+            daily_strain = 14.5
+            workout_cat = "⚡ High Energy / Heavy Lifting Day"
+            workout_advice = "Follicular window with strong recovery: suitable for strength training and moderate intervals."
+        elif recovery_pct < 50.0 or follicular_arrest or (ratio is not None and ratio >= 2.2):
+            daily_strain = 8.0
+            workout_cat = "🧘 Cortisol-Protective Day"
+            workout_advice = "Elevated androgen/LH or fatigue context: prioritize Zone-2 brisk walking (30–40 min), yoga, or restorative strength."
+        else:
+            daily_strain = 11.2
+            workout_cat = "⚖️ Balanced Functional Movement Day"
+            workout_advice = "Moderate capacity: combine low-impact resistance training with mobility work."
 
-        # 8. Habit & Biohacking Attribution
-        active_habits = logged_habits if logged_habits is not None else [
+        # 9. Honest Habit Evidence Notes (never fake personalized HRV/insulin claims!)
+        active_habits = list(logged_habits) if logged_habits is not None else [
             "Inositol (40:1)", "Spearmint Tea", "Magnesium", "Seed Cycling"
         ]
-        habit_attr = {}
-        for habit in active_habits:
-            if habit in self.DEFAULT_HABIT_IMPACTS:
-                habit_attr[habit] = self.DEFAULT_HABIT_IMPACTS[habit]
+        habit_attr = {
+            h: self.DEFAULT_HABIT_IMPACTS[h]
+            for h in active_habits
+            if h in self.DEFAULT_HABIT_IMPACTS
+        }
 
-        # 9. Endocrine Labs Summary
+        # 10. Real Endocrine Labs Summary (None for any unentered lab — ZERO fabricated numbers!)
         endocrine_labs = {
             "free_testosterone_pg_ml": free_t,
             "total_testosterone_ng_dl": total_t,
             "dhea_s_ug_dl": dhea_s,
-            "lh_fsh_ratio": round(ratio, 2),
+            "lh_miu_ml": lh,
+            "fsh_miu_ml": fsh,
+            "lh_fsh_ratio": round(ratio, 2) if ratio is not None else None,
+            "fasting_glucose_mg_dl": fasting_glu,
             "fasting_insulin_uIU_ml": fasting_ins,
             "amh_ng_ml": amh,
             "shbg_nmol_l": shbg,
-            "homa_ir": round((fasting_ins * 92.0) / 405.0, 2),  # fasting glucose ~92
+            "homa_ir": homa_ir,  # Strictly None unless BOTH real fasting glucose & real fasting insulin entered
         }
 
-        # 10. HPO Trajectory Sample Table
+        # 11. Educational HPO-Axis Trajectory Sample (sourced directly from continuous RK4 ODE)
+        lh_ratio_str = f"{ratio:.2f}:1" if ratio is not None else f"{sim_res.mean_lh_fsh_ratio:.2f}:1 (ODE sim)"
         hpo_traj = [
-            {"day": "Day 3 (Early Follicular)", "lh_fsh": "FSH Dominant (1.1:1)", "e2_p4": "E2 Basal (45 pg/mL)", "state": "Follicle Recruitment"},
-            {"day": "Day 9 (Mid Follicular)", "lh_fsh": "Balanced (1.3:1)", "e2_p4": "E2 Rising (130 pg/mL)", "state": "Dominant Selection"},
-            {"day": "Day 13 (Pre-Ovulatory)", "lh_fsh": f"LH Surge ({ratio:.1f}:1)", "e2_p4": "E2 Peak (280 pg/mL)", "state": "Pre-Ovulatory Maturation"},
-            {"day": "Day 14 (Ovulation Gate)", "lh_fsh": "Post-Surge Drop", "e2_p4": "E2 Shift, P4 Rising", "state": "Ovulatory Peak" if (is_healthy or sim_res.ovulation_occurred) else "Follicular Arrest Detected"},
-            {"day": "Day 21 (Mid Luteal)", "lh_fsh": "Basal Gonadotropins", "e2_p4": "P4 Peak (12.4 ng/mL)", "state": "Secretory Phase (Ovulation Confirmed)" if (is_healthy or sim_res.ovulation_occurred) else "Anovulatory Progesterone Deficit"},
-            {"day": f"Day {nm_res.predicted_arrival_day:.0f} (Menses)", "lh_fsh": "Trough", "e2_p4": "Luteolysis Nadir", "state": f"Expected Menses Day {nm_res.predicted_arrival_day:.0f}"},
+            {"day": "Day 3 (Early Follicular)", "lh_fsh": f"{sim_res.lh_concentration[min(3, len(sim_res.lh_concentration)-1)]:.1f}/{sim_res.fsh_concentration[min(3, len(sim_res.fsh_concentration)-1)]:.1f}", "e2_p4": f"E2 {sim_res.estradiol_concentration[min(3, len(sim_res.estradiol_concentration)-1)]:.0f} pg/mL", "state": "Follicle Recruitment (Educational ODE)"},
+            {"day": "Day 9 (Mid Follicular)", "lh_fsh": f"{sim_res.lh_concentration[min(9, len(sim_res.lh_concentration)-1)]:.1f}/{sim_res.fsh_concentration[min(9, len(sim_res.fsh_concentration)-1)]:.1f}", "e2_p4": f"E2 {sim_res.estradiol_concentration[min(9, len(sim_res.estradiol_concentration)-1)]:.0f} pg/mL", "state": "Dominant Selection (Educational ODE)"},
+            {"day": "Day 13 (Pre-Ovulatory)", "lh_fsh": f"Ratio {lh_ratio_str}", "e2_p4": f"E2 {sim_res.estradiol_concentration[min(13, len(sim_res.estradiol_concentration)-1)]:.0f} pg/mL", "state": "Pre-Ovulatory Maturation"},
+            {"day": "Day 14 (Ovulation Gate)", "lh_fsh": "Peak Transition", "e2_p4": f"P4 {sim_res.progesterone_concentration[min(14, len(sim_res.progesterone_concentration)-1)]:.1f} ng/mL", "state": "Simulated Ovulation" if ovulation_detected else "Simulated Follicular Arrest"},
+            {"day": "Day 21 (Mid Luteal)", "lh_fsh": "Luteal Basal", "e2_p4": f"P4 {sim_res.progesterone_concentration[min(21, len(sim_res.progesterone_concentration)-1)]:.1f} ng/mL", "state": "Simulated Luteal Surge" if ovulation_detected else "Simulated Anovulatory Deficit"},
+            {"day": f"Day {nm_res.predicted_arrival_day:.0f} (Menses)", "lh_fsh": "Trough", "e2_p4": "Luteolysis Nadir", "state": f"Estimated Menses Day {nm_res.predicted_arrival_day:.0f}"},
         ]
 
+        pop_str = f", Population-adjusted (10% prev): {p_pop*100:.1f}%" if p_pop is not None else ""
         recommendation = (
-            f"Rotterdam consensus: {crit_count}/3 criteria met ({pheno}). "
-            f"Recovery: {recovery_pct:.0f}% ({recovery_status}). "
-            f"Workout target: {workout_cat}. "
-            f"Predicted next menses: Cycle Day {nm_res.predicted_arrival_day:.0f}."
+            f"Research Screening ({selected_tier.upper()}): {prob:.1f}% clinic risk{pop_str} | "
+            f"Conformal Verdict: {conf_verdict} (Set {pred_set}). "
+            f"Rotterdam: {crit_count}/3 ({pheno}). "
+            f"Longitudinal Trend: {res_healing.trend_status}."
         )
 
         return PCOSAssessmentResult(
@@ -456,10 +479,10 @@ class PCOSEngine:
             follicular_arrest_detected=follicular_arrest,
             morning_light_target_min=20,
             caffeine_cutoff_time="01:30 PM",
-            caffeine_advice="Switch to spearmint tea after 1:30 PM to protect adrenal DHEA-S",
+            caffeine_advice="General sleep-hygiene note: avoid caffeine within 8–10 hours of bedtime.",
             evening_digestive_cutoff="08:00 PM",
-            digestive_advice="3-hour pre-bed meal cutoff countdown to prevent nocturnal insulin resistance",
-            post_meal_walk_coaching="Take a 10-minute brisk walk now to flatten your postprandial insulin peak by up to 35%.",
+            digestive_advice="General circadian note: finishing meals ~3 hours before sleep supports sleep quality.",
+            post_meal_walk_coaching="General metabolic note: a 10–15 minute post-meal walk supports healthy postprandial glucose handling.",
             active_habits=active_habits,
             habit_attribution=habit_attr,
             ultrasound_follicle_count=follicle_count,
@@ -468,6 +491,14 @@ class PCOSEngine:
             endocrine_labs=endocrine_labs,
             hpo_trajectory_sample=hpo_traj,
             calculation_time_ms=(time.perf_counter() - start_t) * 1000.0,
+            selected_tier=selected_tier,
+            calibrated_probability_clinic=p_clinic,
+            calibrated_probability_population=p_pop,
+            prediction_set=pred_set,
+            conformal_verdict=conf_verdict,
+            bleeding_duration_days=bleeding_duration,
+            cycle_interval_days=cycle_interval,
+            trend_status=res_healing.trend_status,
         )
 
     def parse_endocrine_lab_report(self, text: str) -> Dict[str, Any]:
@@ -475,85 +506,50 @@ class PCOSEngine:
         t_low = text.lower()
         extracted: Dict[str, Any] = {}
 
-        # Free Testosterone
-        m_ft = re.search(r"(?:free\s*testosterone|free\s*t)[\s:]+(\d{1,2}(?:\.\d+)?)", t_low)
-        if m_ft:
-            extracted["free_testosterone_pg_ml"] = float(m_ft.group(1))
-
-        # Total Testosterone
-        m_tt = re.search(r"(?:total\s*testosterone|serum\s*testosterone|total\s*t)[\s:]+(\d{1,3}(?:\.\d+)?)", t_low)
-        if m_tt:
-            extracted["serum_testosterone_ng_dl"] = float(m_tt.group(1))
-
-        # DHEA-S
-        m_dhea = re.search(r"(?:dhea[- ]?s|dheas)[\s:]+(\d{1,4}(?:\.\d+)?)", t_low)
-        if m_dhea:
-            extracted["dhea_s_ug_dl"] = float(m_dhea.group(1))
-
-        # LH
-        m_lh = re.search(r"(?:lh|luteinizing\s*hormone)[\s:]+(\d{1,2}(?:\.\d+)?)", t_low)
-        if m_lh:
-            extracted["lh_miu_ml"] = float(m_lh.group(1))
-
-        # FSH
-        m_fsh = re.search(r"(?:fsh|follicle\s*stimulating\s*hormone)[\s:]+(\d{1,2}(?:\.\d+)?)", t_low)
-        if m_fsh:
-            extracted["fsh_miu_ml"] = float(m_fsh.group(1))
-
-        # Fasting Insulin
-        m_ins = re.search(r"(?:fasting\s*insulin|insulin)[\s:]+(\d{1,3}(?:\.\d+)?)", t_low)
-        if m_ins:
-            extracted["fasting_insulin_uIU_ml"] = float(m_ins.group(1))
-
-        # AMH
-        m_amh = re.search(r"(?:amh|anti[- ]?m[uü]llerian)[\s:]+(\d{1,2}(?:\.\d+)?)", t_low)
-        if m_amh:
-            extracted["amh_ng_ml"] = float(m_amh.group(1))
-
-        # SHBG
-        m_shbg = re.search(r"(?:shbg|sex\s*hormone\s*binding\s*globulin)[\s:]+(\d{1,3}(?:\.\d+)?)", t_low)
-        if m_shbg:
-            extracted["shbg_nmol_l"] = float(m_shbg.group(1))
-
-        # Follicles
-        m_foll = re.search(r"(?:follicle\s*count|antral\s*follicles?|follicles?)[\s:]+(\d{1,2})", t_low)
-        if m_foll:
-            extracted["follicle_count"] = int(m_foll.group(1))
-
-        # Ovarian volume
-        m_vol = re.search(r"(?:ovarian\s*volume|ovary\s*volume)[\s:]+(\d{1,2}(?:\.\d+)?)", t_low)
-        if m_vol:
-            extracted["ovarian_volume_cm3"] = float(m_vol.group(1))
-
+        patterns = [
+            ("free_testosterone_pg_ml", r"(?:free\s*testosterone|free\s*t)[\s:]+(\d{1,2}(?:\.\d+)?)", float),
+            ("serum_testosterone_ng_dl", r"(?:total\s*testosterone|serum\s*testosterone|total\s*t)[\s:]+(\d{1,3}(?:\.\d+)?)", float),
+            ("dhea_s_ug_dl", r"(?:dhea[- ]?s|dheas)[\s:]+(\d{1,4}(?:\.\d+)?)", float),
+            ("lh_miu_ml", r"(?:lh|luteinizing\s*hormone)[\s:]+(\d{1,2}(?:\.\d+)?)", float),
+            ("fsh_miu_ml", r"(?:fsh|follicle\s*stimulating\s*hormone)[\s:]+(\d{1,2}(?:\.\d+)?)", float),
+            ("fasting_insulin_uIU_ml", r"(?:fasting\s*insulin|insulin)[\s:]+(\d{1,3}(?:\.\d+)?)", float),
+            ("fasting_glucose", r"(?:fasting\s*(?:blood\s*)?(?:glucose|sugar)|fbs)[\s:]+(\d{2,3}(?:\.\d+)?)", float),
+            ("amh_ng_ml", r"(?:amh|anti[- ]?m[uü]llerian)[\s:]+(\d{1,2}(?:\.\d+)?)", float),
+            ("shbg_nmol_l", r"(?:shbg|sex\s*hormone\s*binding\s*globulin)[\s:]+(\d{1,3}(?:\.\d+)?)", float),
+            ("follicle_count", r"(?:follicle\s*count|antral\s*follicles?|follicles?)[\s:]+(\d{1,2})", int),
+            ("ovarian_volume_cm3", r"(?:ovarian\s*volume|ovary\s*volume)[\s:]+(\d{1,2}(?:\.\d+)?)", float),
+        ]
+        for key, pat, cast_fn in patterns:
+            m = re.search(pat, t_low)
+            if m:
+                extracted[key] = cast_fn(m.group(1))
         return extracted
 
     def export_clinical_dossier(
         self,
         profile: Dict[str, Any],
         output_dir: Optional[Path] = None,
-        physician_name: str = "Dr. S. Vance, MD (Reproductive Endocrinology)",
+        physician_name: str = "Clinician Review Required (Research Prototype)",
     ) -> Dict[str, Path]:
-        """Generate official PDF dossier and FHIR R4 JSON bundle for gynecologist/endocrinologist."""
+        """Generate PDF screening dossier and FHIR R4 JSON bundle for clinician review."""
         target_dir = Path(output_dir) if output_dir else Path("data/reports/pcos")
         target_dir.mkdir(parents=True, exist_ok=True)
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         patient_id = profile.get("participant_id") or profile.get("patient_id") or "PT-PCOS-001"
 
-        # 1. Evaluate
         res = self.evaluate(profile=profile)
 
-        # 2. PDF Dossier
         pdf_path = target_dir / f"PCOS_Clinical_Dossier_{patient_id}_{timestamp}.pdf"
         ai_payload = {
             "pcos_detection": {
                 "probability": res.probability_pct / 100.0,
+                "calibrated_probability_population": res.calibrated_probability_population,
+                "selected_tier": res.selected_tier,
+                "conformal_verdict": res.conformal_verdict,
+                "prediction_set": res.prediction_set,
                 "risk_level": res.risk_tier,
                 "phenotype": res.phenotype,
                 "rotterdam_criteria_met": res.rotterdam_criteria_met,
-            },
-            "complication_detection": {
-                "insulin_resistance_risk": "High" if res.rotterdam_details.get("criterion_2_hyperandrogenism") else "Low",
-                "remission_score": res.remission_score_pct,
             },
             "rotterdam_guideline_evaluation": res.rotterdam_details,
             "wearable_telemetry": {
@@ -575,48 +571,39 @@ class PCOSEngine:
                 ai_result=ai_payload,
                 output_path=pdf_path,
                 physician_name=physician_name,
-                clinic_name="Nexus Endocrine & Reproductive Twin Institute",
+                clinic_name="ENDO-TWIN NEXUS Research Screening Prototype",
             )
         except Exception:
-            # Fallback simple summary text file if Qt PDF writer headless is restricted
             pdf_path = target_dir / f"PCOS_Clinical_Dossier_{patient_id}_{timestamp}.txt"
-            pdf_path.write_text(f"PCOS Clinical Dossier\nPatient: {patient_id}\n{res.clinical_recommendation}\nLabs: {res.endocrine_labs}")
+            pdf_path.write_text(f"PCOS Screening Dossier\nPatient: {patient_id}\n{res.clinical_recommendation}\nLabs: {res.endocrine_labs}")
 
-        # 3. FHIR R4 JSON Bundle
         fhir_path = target_dir / f"PCOS_FHIR_Bundle_{patient_id}_{timestamp}.json"
+        entries = [
+            {"resource": FHIRExporter.export_patient(profile)},
+            {
+                "resource": {
+                    "resourceType": "Observation",
+                    "status": "preliminary",
+                    "code": {"text": "Rotterdam PCOS Consensus Criteria Met"},
+                    "valueInteger": res.rotterdam_criteria_met,
+                }
+            },
+        ]
+        if res.lh_fsh_ratio is not None:
+            entries.append({
+                "resource": {
+                    "resourceType": "Observation",
+                    "status": "preliminary",
+                    "code": {"text": "LH:FSH Ratio"},
+                    "valueQuantity": {"value": round(res.lh_fsh_ratio, 2), "unit": "ratio"},
+                }
+            })
         fhir_bundle = {
             "resourceType": "Bundle",
             "type": "document",
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "entry": [
-                {"resource": FHIRExporter.export_patient(profile)},
-                {
-                    "resource": {
-                        "resourceType": "Observation",
-                        "status": "final",
-                        "code": {"text": "Rotterdam PCOS Consensus Criteria Met"},
-                        "valueInteger": res.rotterdam_criteria_met,
-                    }
-                },
-                {
-                    "resource": {
-                        "resourceType": "Observation",
-                        "status": "final",
-                        "code": {"text": "LH:FSH Ratio"},
-                        "valueQuantity": {"value": res.lh_fsh_ratio, "unit": "ratio"},
-                    }
-                },
-                {
-                    "resource": {
-                        "resourceType": "Observation",
-                        "status": "final",
-                        "code": {"text": "Hormonal Recovery Score"},
-                        "valueQuantity": {"value": res.hormonal_recovery_pct, "unit": "%"},
-                    }
-                },
-            ],
+            "entry": entries,
         }
-        import json
         fhir_path.write_text(json.dumps(fhir_bundle, indent=2), encoding="utf-8")
 
         return {"pdf": pdf_path, "fhir": fhir_path}

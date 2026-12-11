@@ -1,0 +1,188 @@
+{
+  "protocol": {
+    "name": "CDC NHANES 2017\u20132018 Reproductive-Age Female Metabolic Complication Screener (5x5 CV)",
+    "zero_synthetic_rows": true,
+    "zero_lab_leakage_in_features": true,
+    "n_splits": 5,
+    "n_repeats": 5,
+    "timestamp": "2026-12-02 21:46:03 UTC",
+    "status": "LOADED_REAL_NHANES_2017_2018",
+    "cohort_filter": "Females (RIAGENDR == 2), ages 18\u201345",
+    "total_females_18_45": 1232,
+    "n_with_homa_ir": 541,
+    "n_with_hba1c": 1162,
+    "file_sha256_prefixes": {
+      "nhanes_2017_glu.xpt": "5b38897d0d7bfbc6",
+      "nhanes_2017_ins.xpt": "a5a65ba96778f9a1",
+      "nhanes_2017_ghb.xpt": "35f07094573a0061",
+      "nhanes_2017_bmx.xpt": "8d675e42d8826ac9",
+      "nhanes_2017_bpx.xpt": "f98f1d9a4c18173e",
+      "nhanes_2017_demo.xpt": "c0b46e0345ea1940"
+    }
+  },
+  "models": {
+    "insulin_resistance_homa_ir_ge_2_5": {
+      "label": "Lab-Verified Insulin Resistance (HOMA-IR >= 2.5)",
+      "n_patients": 541,
+      "n_positive": 246,
+      "prevalence": 0.4547,
+      "features": [
+        "age_yrs",
+        "bmi",
+        "waist_cm",
+        "whr",
+        "sbp_mmhg",
+        "dbp_mmhg",
+        "pulse_bpm",
+        "bmi_x_whr",
+        "pulse_pressure"
+      ],
+      "metrics": {
+        "roc_auc": {
+          "mean": 0.8002,
+          "ci_lower": 0.76,
+          "ci_upper": 0.8309
+        },
+        "pr_auc": {
+          "mean": 0.7549,
+          "ci_lower": 0.6906,
+          "ci_upper": 0.8092
+        },
+        "balanced_accuracy": {
+          "mean": 0.717,
+          "ci_lower": 0.6763,
+          "ci_upper": 0.7506
+        },
+        "sensitivity_at_90_specificity": {
+          "mean": 0.378,
+          "ci_lower": 0.3103,
+          "ci_upper": 0.5179
+        },
+        "specificity_at_90_sensitivity": {
+          "mean": 0.5525,
+          "ci_lower": 0.4068,
+          "ci_upper": 0.6218
+        },
+        "brier_score": {
+          "mean": 0.1813,
+          "ci_lower": 0.1673,
+          "ci_upper": 0.1978
+        },
+        "expected_calibration_error": {
+          "mean": 0.0392,
+          "ci_lower": 0.0315,
+          "ci_upper": 0.0828
+        },
+        "ppv_at_10pct_prevalence": {
+          "mean": 0.2203,
+          "ci_lower": 0.1905,
+          "ci_upper": 0.2562
+        },
+        "npv_at_10pct_prevalence": {
+          "mean": 0.9579,
+          "ci_lower": 0.9484,
+          "ci_upper": 0.9653
+        },
+        "ppv_at_20pct_prevalence": {
+          "mean": 0.3886,
+          "ci_lower": 0.3462,
+          "ci_upper": 0.4366
+        },
+        "npv_at_20pct_prevalence": {
+          "mean": 0.9099,
+          "ci_lower": 0.891,
+          "ci_upper": 0.9252
+        }
+      },
+      "gate_evaluation": {
+        "auc_ge_0_75": true,
+        "sens_at_90_spec_ge_0_60": false,
+        "ece_le_0_10": true,
+        "auc_ci_lower_gt_0_70": true
+      },
+      "verdict": "NOT VALIDATED"
+    },
+    "prediabetes_hba1c_ge_5_7": {
+      "label": "Lab-Verified Prediabetes / Dysglycemia (HbA1c >= 5.7%)",
+      "n_patients": 1162,
+      "n_positive": 208,
+      "prevalence": 0.179,
+      "features": [
+        "age_yrs",
+        "bmi",
+        "waist_cm",
+        "whr",
+        "sbp_mmhg",
+        "dbp_mmhg",
+        "pulse_bpm",
+        "bmi_x_whr",
+        "pulse_pressure"
+      ],
+      "metrics": {
+        "roc_auc": {
+          "mean": 0.7664,
+          "ci_lower": 0.7273,
+          "ci_upper": 0.7985
+        },
+        "pr_auc": {
+          "mean": 0.3997,
+          "ci_lower": 0.3405,
+          "ci_upper": 0.4666
+        },
+        "balanced_accuracy": {
+          "mean": 0.5573,
+          "ci_lower": 0.534,
+          "ci_upper": 0.579
+        },
+        "sensitivity_at_90_specificity": {
+          "mean": 0.3654,
+          "ci_lower": 0.2771,
+          "ci_upper": 0.4485
+        },
+        "specificity_at_90_sensitivity": {
+          "mean": 0.4696,
+          "ci_lower": 0.3689,
+          "ci_upper": 0.5308
+        },
+        "brier_score": {
+          "mean": 0.1271,
+          "ci_lower": 0.1144,
+          "ci_upper": 0.1398
+        },
+        "expected_calibration_error": {
+          "mean": 0.0208,
+          "ci_lower": 0.0148,
+          "ci_upper": 0.0441
+        },
+        "ppv_at_10pct_prevalence": {
+          "mean": 0.4289,
+          "ci_lower": 0.3018,
+          "ci_upper": 0.5695
+        },
+        "npv_at_10pct_prevalence": {
+          "mean": 0.9107,
+          "ci_lower": 0.9063,
+          "ci_upper": 0.9147
+        },
+        "ppv_at_20pct_prevalence": {
+          "mean": 0.6282,
+          "ci_lower": 0.493,
+          "ci_upper": 0.7486
+        },
+        "npv_at_20pct_prevalence": {
+          "mean": 0.8192,
+          "ci_lower": 0.8112,
+          "ci_upper": 0.8266
+        }
+      },
+      "gate_evaluation": {
+        "auc_ge_0_75": true,
+        "sens_at_90_spec_ge_0_60": false,
+        "ece_le_0_10": true,
+        "auc_ci_lower_gt_0_70": true
+      },
+      "verdict": "NOT VALIDATED"
+    }
+  },
+  "disclaimer": "Non-invasive screening estimate trained on CDC NHANES general female cohort (ages 18\u201345); confirmatory fasting labs / HbA1c required for diagnosis."
+}

@@ -107,8 +107,8 @@ class SelfLearningWindow(QWidget):
         hero.setObjectName("hero")
         hero.setStyleSheet("""
             QFrame#hero {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #1a163a, stop:1 #0c152c);
-                border: 1px solid #2e265c;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #1C182B, stop:1 #151220);
+                border: 1px solid #30283F;
                 border-radius: 14px;
                 padding: 16px;
             }
@@ -116,19 +116,19 @@ class SelfLearningWindow(QWidget):
         hv = QHBoxLayout(hero)
         txt = QVBoxLayout()
         title = QLabel("Self-Learning Personal Twin — Adaptive Baseline Calibration")
-        title.setStyleSheet("color:#f8fafc;font-size:20px;font-weight:900;")
+        title.setStyleSheet("color:#F2EDF8;font-size:20px;font-weight:900;")
         txt.addWidget(title)
         sub = QLabel(
             "Captures individual resting physiological baselines, adapts patient-specific parameters, "
             "and prevents population cross-contamination across Doctor, Patient, and Unified Workstations."
         )
-        sub.setStyleSheet("color:#94a3b8;font-size:11px;")
+        sub.setStyleSheet("color:#A49BB8;font-size:11px;")
         txt.addWidget(sub)
         hv.addLayout(txt)
         hv.addStretch()
 
         badge = QLabel("🧠  SELF-LEARNING V9.0")
-        badge.setStyleSheet("background:#4f46e533;color:#818cf8;border:1px solid #4f46e588;border-radius:12px;padding:6px 14px;font-weight:800;font-size:11px;")
+        badge.setStyleSheet("background:rgba(184, 161, 245, 51);color:#B8A1F5;border:1px solid rgba(184, 161, 245, 136);border-radius:12px;padding:6px 14px;font-weight:800;font-size:11px;")
         hv.addWidget(badge)
         root.addWidget(hero)
 
@@ -138,7 +138,7 @@ class SelfLearningWindow(QWidget):
 
         # Left Column: Patient List
         left = QFrame()
-        left.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:12px;")
+        left.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:12px;")
         left.setFixedWidth(280)
         lv = QVBoxLayout(left)
         lv.setContentsMargins(8, 8, 8, 8)
@@ -146,11 +146,11 @@ class SelfLearningWindow(QWidget):
 
         lh = QHBoxLayout()
         lt = QLabel("PATIENT REGISTRY")
-        lt.setStyleSheet("color:#64748b;font-size:10px;font-weight:800;letter-spacing:1px;")
+        lt.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:800;letter-spacing:1px;")
         lh.addWidget(lt)
         lh.addStretch()
         b_add = QPushButton("＋ Add")
-        b_add.setStyleSheet("background:#4f46e5;color:white;border-radius:6px;padding:3px 9px;font-size:10px;font-weight:700;")
+        b_add.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:6px;padding:3px 9px;font-size:10px;font-weight:700;")
         b_add.clicked.connect(self._add_patient)
         lh.addWidget(b_add)
         lv.addLayout(lh)
@@ -158,19 +158,19 @@ class SelfLearningWindow(QWidget):
         self.people = QListWidget()
         self.people.setStyleSheet("""
             QListWidget {
-                background: #090e1a;
-                border: 1px solid #1e293b;
+                background: #0D0B14;
+                border: 1px solid #30283F;
                 border-radius: 8px;
-                color: #e2e8f0;
+                color: #F2EDF8;
                 font-size: 11px;
             }
             QListWidget::item {
                 padding: 10px 8px;
-                border-bottom: 1px solid #141c2e;
+                border-bottom: 1px solid #30283F;
             }
             QListWidget::item:selected {
-                background: #1e293b;
-                color: #38bdf8;
+                background: #282039;
+                color: #B8A1F5;
                 font-weight: 700;
             }
         """)
@@ -179,7 +179,7 @@ class SelfLearningWindow(QWidget):
         lv.addWidget(self.people, 1)
 
         b_edit = QPushButton("Edit Profile Details")
-        b_edit.setStyleSheet("background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:8px;font-weight:700;")
+        b_edit.setStyleSheet("background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:8px;padding:8px;font-weight:700;")
         b_edit.clicked.connect(self._edit_patient)
         lv.addWidget(b_edit)
 
@@ -193,33 +193,33 @@ class SelfLearningWindow(QWidget):
 
         # Top Selected Patient Card
         self.prof_box = QFrame()
-        self.prof_box.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:14px;")
+        self.prof_box.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:14px;")
         ph = QHBoxLayout(self.prof_box)
         p_info = QVBoxLayout()
         self.patient_title = QLabel("Select a patient to begin")
-        self.patient_title.setStyleSheet("color:#f8fafc;font-size:18px;font-weight:800;")
+        self.patient_title.setStyleSheet("color:#F2EDF8;font-size:18px;font-weight:800;")
         p_info.addWidget(self.patient_title)
 
         self.patient_details = QLabel("Patient-specific calibration ensures model isolation.")
-        self.patient_details.setStyleSheet("color:#94a3b8;font-size:11px;")
+        self.patient_details.setStyleSheet("color:#A49BB8;font-size:11px;")
         p_info.addWidget(self.patient_details)
         ph.addLayout(p_info)
         ph.addStretch()
 
         # Capture Control Buttons
         self.start_btn = QPushButton("▶  Start Live Capture")
-        self.start_btn.setStyleSheet("background:#059669;color:white;border-radius:8px;padding:9px 16px;font-weight:800;font-size:11px;")
+        self.start_btn.setStyleSheet("background:#6DD6A0;color:#0D0B14;border-radius:8px;padding:9px 16px;font-weight:800;font-size:11px;")
         self.start_btn.clicked.connect(self._start_capture)
         ph.addWidget(self.start_btn)
 
         self.stop_btn = QPushButton("⏹  Stop")
         self.stop_btn.setEnabled(False)
-        self.stop_btn.setStyleSheet("background:#be123c;color:white;border-radius:8px;padding:9px 16px;font-weight:800;font-size:11px;")
+        self.stop_btn.setStyleSheet("background:#EF737F;color:#0D0B14;border-radius:8px;padding:9px 16px;font-weight:800;font-size:11px;")
         self.stop_btn.clicked.connect(self._stop_capture)
         ph.addWidget(self.stop_btn)
 
         b_cal = QPushButton("⚡ Calibrate PPG")
-        b_cal.setStyleSheet("background:#4f46e5;color:white;border-radius:8px;padding:9px 14px;font-weight:700;font-size:11px;")
+        b_cal.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:8px;padding:9px 14px;font-weight:700;font-size:11px;")
         b_cal.clicked.connect(self._calibrate_ppg)
         ph.addWidget(b_cal)
 
@@ -227,24 +227,24 @@ class SelfLearningWindow(QWidget):
 
         # Live Readings Grid
         readings_box = QFrame()
-        readings_box.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:12px;")
+        readings_box.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:12px;")
         r_v = QVBoxLayout(readings_box)
         r_v.setContentsMargins(6, 6, 6, 6)
         r_head = QLabel("LIVE TELEMETRY (STREAMING AT 20 Hz)")
-        r_head.setStyleSheet("color:#64748b;font-size:9px;font-weight:800;letter-spacing:1px;")
+        r_head.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;letter-spacing:1px;")
         r_v.addWidget(r_head)
 
         # Real-time Arterial PPG & Heartbeat Waveform Monitor
-        self.heartbeat_waveform = HeartbeatWaveformWidget("Personal Twin Pulse Contour & Dynamic Heartbeat", accent_color="#ec4899")
+        self.heartbeat_waveform = HeartbeatWaveformWidget("Personal Twin Pulse Contour & Dynamic Heartbeat", accent_color="#9675DC")
         self.heartbeat_waveform.setMinimumHeight(150)
         r_v.addWidget(self.heartbeat_waveform)
 
         r_grid = QHBoxLayout()
         r_grid.setSpacing(10)
-        self.m_hr = MetricCardWidget("♥", "Heart Rate", "72 bpm", "bpm", "Normal", "normal", "#ec4899", "wave")
-        self.m_hrv = MetricCardWidget("∿", "HRV (RMSSD)", "48 ms", "ms", "Good", "good", "#38bdf8", "wave")
-        self.m_temp = MetricCardWidget("🌡", "Skin Temp", "34.2 °C", "°C", "Normal", "normal", "#fbbf24", "wave")
-        self.m_gsr = MetricCardWidget("⚡", "GSR Tone", "0.28 µS", "µS", "Calm", "calm", "#c084fc", "wave")
+        self.m_hr = MetricCardWidget("♥", "Heart Rate", "72 bpm", "bpm", "Normal", "normal", "#9675DC", "wave")
+        self.m_hrv = MetricCardWidget("∿", "HRV (RMSSD)", "48 ms", "ms", "Good", "good", "#B8A1F5", "wave")
+        self.m_temp = MetricCardWidget("🌡", "Skin Temp", "34.2 °C", "°C", "Normal", "normal", "#F2C078", "wave")
+        self.m_gsr = MetricCardWidget("⚡", "GSR Tone", "0.28 µS", "µS", "Calm", "calm", "#9675DC", "wave")
         r_grid.addWidget(self.m_hr)
         r_grid.addWidget(self.m_hrv)
         r_grid.addWidget(self.m_temp)
@@ -258,16 +258,16 @@ class SelfLearningWindow(QWidget):
 
         # Baseline Gauge Card
         base_card = QFrame()
-        base_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:14px;")
+        base_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:14px;")
         bv = QVBoxLayout(base_card)
         b_head = QLabel("PERSONAL BASELINE STATUS")
-        b_head.setStyleSheet("color:#64748b;font-size:9px;font-weight:800;letter-spacing:1px;")
+        b_head.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;letter-spacing:1px;")
         bv.addWidget(b_head)
 
         b_donut_box = QHBoxLayout()
         self.base_donut = RingProgressWidget(
             percent=100.0, title="ESTABLISHED", subtitle="60/60 Samples",
-            start_color="#10b981", end_color="#059669", ring_width=12, diameter=130
+            start_color="#6DD6A0", end_color="#6DD6A0", ring_width=12, diameter=130
         )
         b_donut_box.addStretch()
         b_donut_box.addWidget(self.base_donut)
@@ -277,16 +277,16 @@ class SelfLearningWindow(QWidget):
         self.base_info = QLabel("Baseline captured with high confidence (Q=0.88). Ready for comparative longitudinal analysis.")
         self.base_info.setWordWrap(True)
         self.base_info.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.base_info.setStyleSheet("color:#cbd5e1;font-size:11px;")
+        self.base_info.setStyleSheet("color:#F2EDF8;font-size:11px;")
         bv.addWidget(self.base_info)
         bot_row.addWidget(base_card, 4)
 
         # Adaptive Model State Card
         model_card = QFrame()
-        model_card.setStyleSheet("background:#0d1424;border:1px solid #1b263b;border-radius:14px;padding:14px;")
+        model_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:14px;padding:14px;")
         mv = QVBoxLayout(model_card)
         m_head = QLabel("PATIENT-SPECIFIC ADAPTATION PARAMETERS")
-        m_head.setStyleSheet("color:#64748b;font-size:9px;font-weight:800;letter-spacing:1px;")
+        m_head.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;letter-spacing:1px;")
         mv.addWidget(m_head)
 
         self.model_status_lbl = QLabel(
@@ -297,13 +297,13 @@ class SelfLearningWindow(QWidget):
             "• Adaptation Weight: 0.35 (Converged)\n"
             "• Cross-Patient Leakage: 0.00% (Strictly isolated)"
         )
-        self.model_status_lbl.setStyleSheet("color:#e2e8f0;font-size:11px;font-family:monospace;line-height:1.6;")
+        self.model_status_lbl.setStyleSheet("color:#F2EDF8;font-size:11px;font-family:monospace;line-height:1.6;")
         mv.addWidget(self.model_status_lbl)
 
         # Disclaimer
         disc = QLabel(MULTI_PERSON_DISCLAIMER)
         disc.setWordWrap(True)
-        disc.setStyleSheet("background:#3b2910;color:#ffd47a;border-radius:8px;padding:8px;font-size:10px;")
+        disc.setStyleSheet("background:#1C182B;color:#F2C078;border-radius:8px;padding:8px;font-size:10px;")
         mv.addWidget(disc)
         bot_row.addWidget(model_card, 6)
 

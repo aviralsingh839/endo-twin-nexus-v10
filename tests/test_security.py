@@ -91,6 +91,13 @@ def test_security():
     except PermissionError:
         pass  # Expected
 
+    # Export encrypted package — must strip plaintext 'data'
+    enc_pkg = port_mgr.export_patient_package(patient_id, patient_id, "PATIENT", include_sensitive=True)
+    assert enc_pkg['data'] is None, "Encrypted export leaked plaintext 'data'!"
+    assert enc_pkg.get('data_encrypted'), "Encrypted export missing 'data_encrypted'"
+    enc_import_id = port_mgr.import_package(enc_pkg, doctor_id, "DOCTOR")
+    assert enc_import_id
+
     # Import package
     new_id = port_mgr.import_package(package, doctor_id, "DOCTOR")
     assert new_id

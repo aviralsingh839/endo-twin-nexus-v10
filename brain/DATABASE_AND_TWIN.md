@@ -28,7 +28,7 @@ All personal twin state is **strictly patient-scoped** — never mix records acr
 | `src/personal_twin/baseline_capture.py` | 112 | `BaselineCapture` | 60s gated real-data baseline capture (V9) |
 | `src/personal_twin/baseline_store.py` | 42 | `baseline_engine`, `baseline_summary` | Patient-scoped baseline storage helpers |
 | `src/personal_twin/profile_store.py` | 436 | `load_state`, `resolve_patient_name`, `get_latest_self_learned_participant`, `list_profiles`, `get_profile`, `get_active_participant` | Local patient-scoped Personal Twin registry |
-| `src/personal_twin/onboarding.py` | 581 | `PersonalTwinOnboarding`, `PeopleManagerDialog` | Profile manager & onboarding wizard |
+| `src/personal_twin/onboarding.py` | 620 | `PersonalTwinOnboarding`, `PeopleManagerDialog` | Profile manager & onboarding wizard (Tab 5: `☁️ Cloud Login & Sync` -> Render `cloud_sync_server/`) |
 | `src/personal_twin/participant_selector.py` | 109 | `ParticipantSelector`, `choose_participant` | Shared patient selector dialog for desktop apps |
 | `src/personal_twin/self_learning_app.py` | 472 | `SelfLearningWindow`, `row_to_feature`, `main` | Standalone Personal Twin workstation |
 

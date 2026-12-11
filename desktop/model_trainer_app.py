@@ -44,7 +44,7 @@ class ModelTrainerAppWindow(QMainWindow):
         self.setCentralWidget(self.trainer_widget)
 
         status = QStatusBar(self)
-        status.setStyleSheet("background:#080e1c;color:#94a3b8;font-size:11px;border-top:1px solid #162033;padding:4px 10px;")
+        status.setStyleSheet("background:#0D0B14;color:#A49BB8;font-size:11px;border-top:1px solid #30283F;padding:4px 10px;")
         status.showMessage("AI Model Training Studio Ready • Independent Engineering & Validation Environment")
         self.setStatusBar(status)
 

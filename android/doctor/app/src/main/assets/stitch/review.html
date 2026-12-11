@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>ENDO-TWIN DOC</title><link href="./fonts_text.css" rel="stylesheet"/><link href="./fonts_icons.css" rel="stylesheet"/>
+<link href="./fonts_icons.css" rel="stylesheet"/><script src="./tailwind.js"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed-variant": "#2f2ebe", "on-secondary-container": "#00311f", "on-secondary-fixed": "#002113", "surface-container-high": "#252a34", "primary-container": "#00e5ff", "on-tertiary": "#1000a9", "background": "#0f131d", "surface-container": "#1b2029", "primary-fixed": "#9cf0ff", "inverse-primary": "#006875", "surface-container-lowest": "#090e17", "tertiary-fixed-dim": "#c0c1ff", "on-secondary-fixed-variant": "#005236", "error-container": "#93000a", "on-error": "#690005", "secondary": "#4edea3", "inverse-on-surface": "#2c303b", "on-tertiary-container": "#4344d1", "surface-tint": "#00daf3", "primary": "#c3f5ff", "surface-container-low": "#171c25", "on-tertiary-fixed": "#07006c", "surface-bright": "#343944", "surface-dim": "#0f131d", "on-background": "#dee2f0", "outline-variant": "#3b494c", "on-surface-variant": "#bac9cc", "inverse-surface": "#dee2f0", "secondary-fixed-dim": "#4edea3", "on-secondary": "#003824", "surface-variant": "#30353f", "on-primary": "#00363d", "tertiary": "#edeaff", "on-surface": "#dee2f0", "secondary-fixed": "#6ffbbe", "tertiary-container": "#ccccff", "primary-fixed-dim": "#00daf3", "secondary-container": "#00a572", "surface": "#0f131d", "error": "#ffb4ab", "on-primary-fixed": "#001f24", "on-primary-fixed-variant": "#004f58", "surface-container-highest": "#30353f", "on-error-container": "#ffdad6", "outline": "#849396", "tertiary-fixed": "#e1e0ff", "on-primary-container": "#00626e" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "1rem", "space-xs": "0.25rem", "space-lg": "1rem", "space-xl": "1.5rem", "space-sm": "0.5rem", "margin-desktop": "1.5rem", "gutter": "0.75rem", "gutter-desktop": "1rem", "space-md": "0.75rem" }, "fontFamily": { "body-lg": ["Inter"], "telemetry-numeral-lg": ["Space Grotesk"], "headline-xl": ["Space Grotesk"], "label-mono": ["Space Grotesk"], "telemetry-numeral-md": ["Space Grotesk"], "body-sm": ["Inter"], "headline-lg": ["Space Grotesk"], "headline-sm": ["Space Grotesk"], "headline-xl-mobile": ["Space Grotesk"], "label-status": ["Space Grotesk"] }, "fontSize": { "body-lg": ["15px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }], "telemetry-numeral-lg": ["36px", { "lineHeight": "40px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-mono": ["11px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "500" }], "telemetry-numeral-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600" }], "headline-xl-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "label-status": ["10px", { "lineHeight": "12px", "letterSpacing": "0.08em", "fontWeight": "700" }] } } } }</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#0f131d;color:#dee2f0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface font-body-sm text-body-sm flex flex-col min-h-screen text-on-surface antialiased"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.4)] pt-safe"><div class="h-20 px-margin flex items-center justify-between"><div class="flex flex-col justify-center min-w-0 pr-space-sm"><div class="flex items-center gap-space-xs"><span class="flex items-center justify-center w-5 h-5 rounded bg-primary-container/20 text-primary-container"><span class="material-symbols-outlined text-[14px]">vital_signs</span></span><span class="font-headline-sm text-headline-sm text-primary tracking-tight truncate">ENDO-TWIN DOC</span></div><div class="flex items-center gap-space-xs mt-0.5"><span class="font-label-status text-label-status uppercase text-on-surface-variant tracking-wider">CLINICAL INTELLIGENCE V10.0</span><span class="w-1 h-1 rounded-full bg-secondary"></span><span class="font-label-status text-label-status uppercase text-secondary font-bold">TRIAGE LIVE</span></div></div><div class="flex items-center gap-space-sm shrink-0"><div class="flex flex-col items-end"><span class="font-label-mono text-label-mono text-on-surface font-semibold tracking-wider">DR. A. VERMA, MD</span><div class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span><span class="font-label-status text-label-status text-secondary uppercase">18 MONITORED</span></div></div><div class="relative flex items-center justify-center w-11 h-11"><button aria-label="Notifications" class="w-11 h-11 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-[22px]">notifications</span></button><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-margin pt-20 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full gap-space-md">
+<!-- Patient Header Card -->
+<div class="w-full bg-surface-container rounded-xl p-space-lg flex flex-col gap-space-sm relative overflow-hidden shadow-md">
+<div class="absolute -right-6 -bottom-6 w-32 h-32 bg-primary-container/5 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-center justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="px-space-xs py-0.5 rounded bg-surface-container-highest font-label-mono text-label-mono text-primary font-bold">#NX-8821</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-label-status text-label-status uppercase text-secondary">Ready For Sign-Off</span>
+</div>
+<div class="flex items-center gap-1 font-label-mono text-label-mono text-on-surface-variant bg-surface-container-lowest px-2 py-0.5 rounded">
+<span class="material-symbols-outlined text-[13px] text-primary">calendar_month</span>
+<span>DAY 21/32</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-1">
+<div class="flex flex-col min-w-0">
+<h2 class="font-headline-xl-mobile text-headline-xl-mobile text-on-surface truncate">Priya Sharma, 26F</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Protocol Cycle 04 · Luteal Transition Window</span>
+</div>
+<div class="w-11 h-11 rounded-xl bg-surface-container-highest flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[24px]">female</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs mt-1 bg-surface-container-low px-space-md py-space-sm rounded-lg">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[16px]">verified</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">14-Day Baseline Complete</span>
+</div>
+<span class="font-label-mono text-label-mono text-on-surface-variant">Validated 10:42 AM</span>
+</div>
+</div>
+<!-- Remission & Risk Forecast Trajectory -->
+<div class="w-full bg-surface-container rounded-xl p-space-lg flex flex-col gap-space-md shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary-container text-[20px]">insights</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Remission &amp; Risk Forecast</h3>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary/10 font-label-status text-label-status text-secondary uppercase font-semibold">In-Silico Verified</span>
+</div>
+<!-- Main Gauge & Projection Card -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md flex flex-col gap-space-sm">
+<div class="flex items-baseline justify-between">
+<div>
+<span class="font-label-status text-label-status uppercase text-on-surface-variant tracking-wider">Clinical Remission Index</span>
+<div class="flex items-baseline gap-space-xs mt-0.5">
+<span class="font-telemetry-numeral-lg text-telemetry-numeral-lg text-primary-container">78.4%</span>
+<span class="font-body-sm text-body-sm text-secondary font-medium">+2.6% vs C03</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-status text-label-status uppercase text-secondary font-semibold">High Healing Trajectory</span>
+<p class="font-label-mono text-label-mono text-on-surface-variant">Confidence: 94.2%</p>
+</div>
+</div>
+<!-- Sparkline Trajectory -->
+<div class="w-full pt-space-xs pb-1">
+<div class="flex justify-between font-label-mono text-label-mono text-on-surface-variant mb-1">
+<span>Cycle 04 (78.4%)</span>
+<span>+30d (80.8%)</span>
+<span>+60d (83.5%)</span>
+<span>+90d (86.0%)</span>
+</div>
+<div class="w-full h-8 relative flex items-center">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 300 40">
+<defs>
+<lineargradient id="trajGrad" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="#00daf3"></stop>
+<stop offset="50%" stop-color="#4edea3"></stop>
+<stop offset="100%" stop-color="#00e5ff"></stop>
+</lineargradient>
+</defs>
+<path d="M 0 32 Q 90 24 100 22 T 200 13 T 300 4" fill="none" stroke="url(#trajGrad)" stroke-linecap="round" stroke-width="2.5"></path>
+<circle cx="0" cy="32" fill="#00daf3" r="3.5"></circle>
+<circle cx="100" cy="22" fill="#4edea3" r="3.5"></circle>
+<circle cx="200" cy="13" fill="#4edea3" r="3.5"></circle>
+<circle class="animate-pulse" cx="300" cy="4" fill="#00e5ff" r="4"></circle>
+</svg>
+</div>
+</div>
+</div>
+<!-- 6-Domain Clinical Matrix (2-col compact grid) -->
+<div>
+<span class="font-label-status text-label-status uppercase text-on-surface-variant tracking-wider block mb-space-xs">6-Domain Organ Telemetry Vector</span>
+<div class="grid grid-cols-2 gap-space-xs">
+<!-- Glycemic -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-mono text-label-mono text-on-surface-variant">GLYCEMIC</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="mt-1">
+<span class="font-telemetry-numeral-md text-telemetry-numeral-md text-on-surface">1.56</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant block">HOMA-IR · ADA 2024</span>
+</div>
+</div>
+<!-- Cardio -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-mono text-label-mono text-on-surface-variant">CARDIO STRAIN</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="mt-1">
+<span class="font-telemetry-numeral-md text-telemetry-numeral-md text-on-surface">114/72</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant block">HRV 58ms · Class 1</span>
+</div>
+</div>
+<!-- Hepato -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-mono text-label-mono text-on-surface-variant">HEPATO-METABOLIC</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="mt-1">
+<span class="font-telemetry-numeral-md text-telemetry-numeral-md text-on-surface">0.82</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant block">FIB-4 · Quiescent</span>
+</div>
+</div>
+<!-- Endometrial -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-mono text-label-mono text-on-surface-variant">ENDOMETRIAL</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="mt-1">
+<span class="font-telemetry-numeral-md text-telemetry-numeral-md text-on-surface">&lt; 8mm</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant block">Luteal Phase Normal</span>
+</div>
+</div>
+<!-- Nocturnal -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-mono text-label-mono text-on-surface-variant">NOCTURNAL HYPOXIA</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="mt-1">
+<span class="font-telemetry-numeral-md text-telemetry-numeral-md text-on-surface">0.8 AHI</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant block">SpO2 Nadir 96%</span>
+</div>
+</div>
+<!-- Orthostatic -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-mono text-label-mono text-on-surface-variant">ORTHO / POTS</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="mt-1">
+<span class="font-telemetry-numeral-md text-telemetry-numeral-md text-on-surface">Δ +12 bpm</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant block">POTS Excluded</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Physician Guidance & Prescription Editor -->
+<div class="w-full bg-surface-container rounded-xl p-space-lg flex flex-col gap-space-md shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary-container text-[20px]">edit_note</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Physician Guidance Note</h3>
+</div>
+<span class="font-label-status text-label-status text-on-surface-variant uppercase">Dr. A. Verma, MD</span>
+</div>
+<!-- Pinned Doctor Note Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-lg flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[15px]">push_pin</span>
+<span class="font-label-status text-label-status uppercase text-primary font-semibold">Active Cycle Summary</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface leading-relaxed">
+        Baseline established; continue luteal phase monitoring. Orthostatic profile stable. Mid-cycle ultrasound confirmed 14 antral follicles (Phenotype B).
+      </p>
+</div>
+<!-- Quick Clinical Action Chips -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant tracking-wider">Quick Directive Insert</span>
+<div class="flex flex-wrap gap-space-xs">
+<button class="quick-chip px-space-sm py-1.5 rounded-lg bg-surface-container-high text-on-surface hover:bg-primary-container/20 hover:text-primary transition-colors font-label-mono text-label-mono flex items-center gap-1 active:scale-95" data-insert="Maintain Chronotherapy protocol (21:30 Melatonin cue)." type="button">
+<span class="material-symbols-outlined text-[13px]">add</span> Maintain Chronotherapy
+        </button>
+<button class="quick-chip px-space-sm py-1.5 rounded-lg bg-surface-container-high text-on-surface hover:bg-primary-container/20 hover:text-primary transition-colors font-label-mono text-label-mono flex items-center gap-1 active:scale-95" data-insert="Order Day-3 Serum AMH &amp; Free Testosterone panel." type="button">
+<span class="material-symbols-outlined text-[13px]">add</span> Order Serum AMH
+        </button>
+<button class="quick-chip px-space-sm py-1.5 rounded-lg bg-surface-container-high text-on-surface hover:bg-primary-container/20 hover:text-primary transition-colors font-label-mono text-label-mono flex items-center gap-1 active:scale-95" data-insert="Schedule Follicular Phase Day 14 Follow-up scan." type="button">
+<span class="material-symbols-outlined text-[13px]">add</span> Schedule 14-Day Checkup
+        </button>
+</div>
+</div>
+<!-- Interactive Note Editor -->
+<div class="flex flex-col gap-1">
+<div class="bg-surface-container-lowest rounded-lg p-space-sm focus-within:ring-1 focus-within:ring-primary-container/40 transition-all">
+<textarea class="w-full bg-transparent font-body-sm text-body-sm text-on-surface outline-none resize-none placeholder:text-outline" id="physicianNotes" placeholder="Append additional clinical observations, medication titration, or lifestyle recommendations..." rows="3"></textarea>
+</div>
+<div class="flex items-center justify-between px-1">
+<span class="font-label-mono text-label-mono text-on-surface-variant" id="charCounter">0 characters added</span>
+<button class="font-label-mono text-label-mono text-outline hover:text-error transition-colors" id="clearNoteBtn" type="button">Clear</button>
+</div>
+</div>
+</div>
+<!-- HL7 FHIR R4 Bundle & Cryptographic Seal -->
+<div class="w-full bg-surface-container rounded-xl p-space-lg flex flex-col gap-space-sm shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">lock</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">HL7 FHIR R4 Integrity</h3>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-secondary/15 text-secondary font-label-status text-label-status uppercase font-bold">Synchronized</span>
+</div>
+<div class="bg-surface-container-lowest rounded-lg p-space-md flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant">Tamper-Evident SHA-256</span>
+<span class="font-label-mono text-label-mono text-primary font-mono select-all">0x8F94D2...B839</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant">Ontology Standards</span>
+<span class="font-label-mono text-label-mono text-on-surface">LOINC · SNOMED-CT · ICD-11</span>
+</div>
+<div class="flex items-start justify-between pt-1">
+<span class="font-label-status text-label-status uppercase text-on-surface-variant">Resource Node</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant text-right">Observation/endo-twin-vitals-8821<br/><span class="text-secondary font-semibold">LOINC 8867-4, 8310-5 (FINAL)</span></span>
+</div>
+</div>
+</div>
+<!-- Clinical Action Buttons & Directives -->
+<div class="flex flex-col gap-space-sm mt-space-xs">
+<!-- Primary Glowing Button -->
+<button class="w-full py-3.5 px-space-lg rounded-xl bg-primary-container text-on-primary-container font-headline-sm text-headline-sm font-bold flex items-center justify-center gap-space-xs shadow-[0_0_20px_rgba(0,229,255,0.4)] active:scale-[0.98] transition-transform" id="signOffBtn" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">draw</span>
+<span>Sign Off 14-Day Cycle</span>
+</button>
+<!-- Secondary Action Grid -->
+<div class="grid grid-cols-1 gap-space-xs">
+<button class="w-full py-3 px-space-md rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-semibold flex items-center justify-between transition-colors" id="exportPdfBtn" type="button">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">picture_as_pdf</span>
+<span>Export Signed Vector PDF Dossier</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">download</span>
+</button>
+<button class="w-full py-3 px-space-md rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-semibold flex items-center justify-between transition-colors" id="pushGuidanceBtn" type="button">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[18px]">send_to_mobile</span>
+<span>Push Guidance to Patient App</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</button>
+<button class="w-full py-3 px-space-md rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-semibold flex items-center justify-between transition-colors" id="syncEmrBtn" type="button">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[18px]">cloud_sync</span>
+<span>Sync to Hospital EMR / Epic</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">sync</span>
+</button>
+</div>
+</div>
+<!-- Status Notification Toast (Hidden by default) -->
+<div class="fixed bottom-20 left-4 right-4 z-50 transform translate-y-32 opacity-0 transition-all duration-300 pointer-events-none" id="statusToast">
+<div class="w-full bg-surface-container-highest/95 backdrop-blur-md rounded-xl p-space-md shadow-2xl flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-secondary/20 flex items-center justify-center shrink-0" id="toastIconContainer">
+<span class="material-symbols-outlined text-secondary text-[18px]" id="toastIcon">check_circle</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-headline-sm text-headline-sm text-on-surface" id="toastTitle">Cycle Finalized</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate" id="toastMessage">Cryptographically sealed to HL7 FHIR archive.</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    const textarea = document.getElementById('physicianNotes');
+    const counter = document.getElementById('charCounter');
+    const clearBtn = document.getElementById('clearNoteBtn');
+    const chips = document.querySelectorAll('.quick-chip');
+    const toast = document.getElementById('statusToast');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastMsg = document.getElementById('toastMessage');
+
+    function showToast(title, message) {
+      if (!toast) return;
+      toastTitle.textContent = title;
+      toastMsg.textContent = message;
+      toast.classList.remove('translate-y-32', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.add('translate-y-32', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3400);
+    }
+
+    if (textarea && counter) {
+      textarea.addEventListener('input', () => {
+        const len = textarea.value.length;
+        counter.textContent = `${len} character${len === 1 ? '' : 's'} added`;
+      });
+    }
+
+    if (clearBtn && textarea) {
+      clearBtn.addEventListener('click', () => {
+        textarea.value = '';
+        counter.textContent = '0 characters added';
+      });
+    }
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const insertText = chip.getAttribute('data-insert');
+        if (!insertText) return;
+        if (textarea.value.trim() === '') {
+          textarea.value = insertText;
+        } else {
+          textarea.value = textarea.value.trim() + ' ' + insertText;
+        }
+        const len = textarea.value.length;
+        counter.textContent = `${len} characters added`;
+        textarea.focus();
+      });
+    });
+
+    const signBtn = document.getElementById('signOffBtn');
+    if (signBtn) {
+      signBtn.addEventListener('click', () => {
+        signBtn.innerHTML = `
+          <span class="material-symbols-outlined text-[20px] animate-spin">refresh</span>
+          <span>Cryptographically Sealing...</span>
+        `;
+        signBtn.disabled = true;
+        setTimeout(() => {
+          signBtn.innerHTML = `
+            <span class="material-symbols-outlined text-[20px]">verified</span>
+            <span>Cycle 04 Signed & Sealed</span>
+          `;
+          signBtn.classList.remove('bg-primary-container', 'text-on-primary-container');
+          signBtn.classList.add('bg-secondary', 'text-on-secondary');
+          showToast('Sign-Off Confirmed', 'FHIR R4 bundle published with SHA-256 seal.');
+        }, 1200);
+      });
+    }
+
+    const pdfBtn = document.getElementById('exportPdfBtn');
+    if (pdfBtn) {
+      pdfBtn.addEventListener('click', () => {
+        showToast('PDF Generated', 'Signed Vector Dossier ready for download.');
+      });
+    }
+
+    const pushBtn = document.getElementById('pushGuidanceBtn');
+    if (pushBtn) {
+      pushBtn.addEventListener('click', () => {
+        showToast('Push Dispatched', 'Guidance delivered to Priya Sharma’s Endo-Twin app.');
+      });
+    }
+
+    const emrBtn = document.getElementById('syncEmrBtn');
+    if (emrBtn) {
+      emrBtn.addEventListener('click', () => {
+        showToast('EMR Synced', 'Epic FHIR Bridge transaction verified.');
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-1px_12px_rgba(0,0,0,0.5)]" data-active-classes="text-primary-container font-headline-sm"><div class="flex justify-around items-center h-16 px-space-xs"><a class="flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] px-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="triage" href="#"><span class="material-symbols-outlined text-[22px]">emergency</span><span class="font-label-status text-label-status uppercase tracking-wider">Triage</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] px-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="roster" href="#"><span class="material-symbols-outlined text-[22px]">group</span><span class="font-label-status text-label-status uppercase tracking-wider">Roster</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] px-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="twin-ai" href="#"><span class="material-symbols-outlined text-[22px]">biotech</span><span class="font-label-status text-label-status uppercase tracking-wider">Twin AI</span></a><a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] px-space-xs transition-colors text-primary-container font-headline-sm" data-path="review" href="#"><span class="material-symbols-outlined text-[22px]">fact_check</span><span class="font-label-status text-label-status uppercase tracking-wider">Review</span></a></div></nav><script src="./mobile_doctor_bridge.js"></script>
+</body></html>

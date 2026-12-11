@@ -10,12 +10,30 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Name** | ENDO-TWIN NEXUS — Multimodal AI Digital Hormone Twin (V8.3 → V9.5 / V10.0) |
+| **Name** | ENDO-TWIN NEXUS — Multimodal AI Digital Hormone Twin (V8.3 → V10.0 → V11.0 Final Engineering Hybrid) |
 | **Disclaimer** | Research / risk-screening prototype. **NOT** a medical device. Never claim clinical diagnosis. |
 | **Primary Stack** | Python 3 (`.venv`), PySide6 (`6.12.0`), pyqtgraph, scikit-learn, numpy, pandas, scipy, SQLite |
 | **Secondary Stacks** | Kotlin / Jetpack Compose (Android), HTML/CSS/JS (`website/`), C++/Arduino (`hardware/`) |
 | **Test Runner** | `pytest` (`pytest.ini`: `testpaths = tests`, `pythonpath = . src`) |
 | **Total Repo Size** | ~3,500+ files — **only ~200 files are active source code**; the rest are Android build artifacts, docs, datasets, and exports. |
+
+---
+
+## 0. Graphify Code Graph (USE BEFORE grep/Read)
+
+A code-only knowledge graph of `src/ desktop/ database/ core/` lives in `graphify-out/graph.json` (gitignored; 169 files, 3,876 nodes). Prefer these tiny `file:line` lookups over reading files:
+
+| Need | Command |
+| :--- | :--- |
+| Where is X defined | `graphify def X` |
+| Who calls X / what X calls | `graphify callers X` / `graphify callees X` (`--depth 3` for blast radius) |
+| Path from A to B | `graphify chain A B` |
+| Who imports a file | `graphify importers path/to/file.py` |
+| Tests covering X | `graphify tests X` |
+| Symbols in a big file (instead of reading it) | `graphify outline desktop/patient_app/main.py` |
+| Broad "how does feature span files" | `graphify query "<question>"` |
+
+Rebuild after big code changes: `/graphify src --update` (AST only, zero LLM tokens). Never run graphify on docs/notebooklm/data (expensive semantic extraction).
 
 ---
 

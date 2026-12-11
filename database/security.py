@@ -177,8 +177,8 @@ class DataPortabilityManager:
         # Encrypt sensitive parts if needed
         if include_sensitive:
             package['data_encrypted'] = self.encryption_mgr.encrypt(json.dumps(data))
-            # Don't include raw data if encrypted export
-            # package['data'] = None
+            # Strip plaintext payload on encrypted export
+            package['data'] = None
 
         return package
 

@@ -310,9 +310,9 @@ def main() -> int:
 
     prs = pptx.Presentation(str(PPTX_PATH))
     n_slides = len(prs.slides)
-    print(f"[CHECK 1] PPTX Slide Count: {n_slides} (expected 18)")
-    if n_slides != 18:
-        errors.append(f"Expected 18 slides, found {n_slides}")
+    print(f"[CHECK 1] PPTX Slide Count: {n_slides} (expected 20)")
+    if n_slides != 20:
+        errors.append(f"Expected 20 slides, found {n_slides}")
 
     # Extract all PPTX text & speaker notes
     all_pptx_text: list[str] = []
@@ -331,7 +331,7 @@ def main() -> int:
         if len(ntxt) < 180:
             errors.append(f"Slide {idx:02d}: speaker notes too short ({len(ntxt)} chars)")
 
-    print(f"[CHECK 2] Speaker Notes on All 18 Slides: min={min(notes_lengths)} chars, max={max(notes_lengths)} chars")
+    print(f"[CHECK 2] Speaker Notes on All 20 Slides: min={min(notes_lengths)} chars, max={max(notes_lengths)} chars")
 
     # Strict hardware constraint audit (PPTX + HTML)
     joined_pptx = "\n".join(all_pptx_text)
@@ -352,11 +352,11 @@ def main() -> int:
 
     # Confirm HTML slide count & speaker notes parity
     html_slide_count = len(re.findall(r'<section class="slide\b', html_text))
-    print(f"[CHECK 4] HTML Slide Count: {html_slide_count} (expected 18)")
-    if html_slide_count != 18:
-        errors.append(f"Expected 18 slides in HTML deck, found {html_slide_count}")
+    print(f"[CHECK 4] HTML Slide Count: {html_slide_count} (expected 20)")
+    if html_slide_count != 20:
+        errors.append(f"Expected 20 slides in HTML deck, found {html_slide_count}")
 
-    # Render all 18 slides from PPTX XML & audit text overflow
+    # Render all 20 slides from PPTX XML & audit text overflow
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
     prs_w_in = prs.slide_width / 914400.0
     prs_h_in = prs.slide_height / 914400.0
@@ -368,8 +368,9 @@ def main() -> int:
         warnings.extend(s_warn)
 
     make_contact_sheet(rendered_imgs[:9], PREVIEW_DIR / "sheet_01_09.png")
-    make_contact_sheet(rendered_imgs[9:], PREVIEW_DIR / "sheet_10_18.png")
-    print(f"[CHECK 5] Rendered 18 PPTX slide previews + 2 contact sheets in {PREVIEW_DIR}")
+    make_contact_sheet(rendered_imgs[9:18], PREVIEW_DIR / "sheet_10_18.png")
+    make_contact_sheet(rendered_imgs[18:], PREVIEW_DIR / "sheet_19_20.png")
+    print(f"[CHECK 5] Rendered 20 PPTX slide previews + 3 contact sheets in {PREVIEW_DIR}")
     print(f"[CHECK 6] Layout/Overflow Warnings: {len(warnings)}")
     for w in warnings:
         print("   WARN:", w)
@@ -380,7 +381,7 @@ def main() -> int:
             print("   ERROR:", e)
         return 1
 
-    print("\nALL HARD AUDITS PASSED (18/18 slides, 18/18 notes, 0 forbidden hardware terms).")
+    print("\nALL HARD AUDITS PASSED (20/20 slides, 20/20 notes, 0 forbidden hardware terms).")
     return 0
 
 

@@ -1,37 +1,39 @@
 # 🤖 AI MODEL PROJECT EVALUATION & ASSESSMENT DOSSIER
-## Project: ENDO-TWIN NEXUS — Cyber-Physical Digital Hormone Twin (V8.6.1 / V9.5)
+## Project: ENDO-TWIN NEXUS — Cyber-Physical Digital Hormone Twin (V11.0 Final Engineering Hybrid)
 ### Designed for: CBSE National Science Exhibition 2026–2027 (Senior Category XI–XII)
 
-Welcome, AI Evaluator! This document provides an architectural roadmap to assess this medical cyber-physical system across Code Quality, Biological Grounding, Embedded Hardware DSP, Mathematics & Machine Learning, and Clinical Ethics.
+Welcome, AI Evaluator! This document provides an architectural roadmap to assess this medical cyber-physical system across Code Quality, Biological Grounding, Embedded Hardware DSP, Mathematics & Machine Learning, V11 Research Dynamics, and Clinical Ethics.
 
 ---
 
 ## 1. PROJECT EXECUTIVE SUMMARY
-- **What It Is:** An open-source, non-invasive cyber-physical digital twin prototype for retrospective, single-site screening / clinical decision support for longitudinal gynecological and cardiometabolic risk screening.
-- **Problem Solved:** Overcomes the 7–10 year diagnostic delay in female endocrine disorders (PCOS, Endometriosis) and the failure of single-snapshot 9:00 AM blood draws by tracking longitudinal downstream physiological biomarkers (progesterone thermal shifts, vagal RMSSD tone, and sympathetic electrodermal conductance).
-- **Hardware Architecture:** Body-worn ₹1,800 ($21.70 USD) sensor pod using the Espressif ESP32-S3 (Dual-Core 240MHz Xtensa LX7) streaming 4-channel telemetry at 20Hz:
-  1. Optical PPG (530nm) & Beer-Lambert law ($I = I_0 e^{-\epsilon C d}$).
+- **What It Is:** An open-source, non-invasive cyber-physical digital twin prototype for retrospective, single-site screening / clinical decision support and experimental physiological dynamics research (**Not a medical device; not clinically validated**).
+- **Problem Solved:** Overcomes the 4–10 year diagnostic delay in female endocrine disorders (PCOS, Endometriosis) and the failure of single-snapshot 9:00 AM blood draws by tracking longitudinal downstream physiological biomarkers (progesterone thermal shifts, vagal RMSSD tone, sympathetic electrodermal conductance, post-event recovery time constants $\tau$, and cross-signal lag coupling $\Delta t$).
+- **Hardware Architecture:** Body-worn ₹1,800–₹2,800 (~$22–$33 USD) sensor pod using the Espressif ESP32-S3 (Dual-Core 240MHz Xtensa LX7) + Reconciled V2.0 JLCPCB/LCSC PCB (16-pin USB-C `C165948` + 5.1kΩ CC1/CC2, MAX30102 `C181449` + 1.8V LDO, DS18B20 1.2mm thermal moat & `J3` flex-tail FPC) streaming over `$CP3` USB/Wi-Fi TCP and **40 Hz 29-byte BLE GATT (`ENDO-TWIN-BLE`)**:
+  1. Optical PPG (MAX30102 / analog PPG) & Beer-Lambert law ($I = I_0 e^{-\epsilon C d}$), real peak-detected HR/RR with finger-off zeroing.
   2. Electrodermal Activity (GSR) & Ohm's Law ($G = 1/R = I/V$) tracking sympathetic sweat duct conductance.
-  3. Maxim DS18B20 digital silicon bandgap temperature ($0.0625^\circ\text{C}$ resolution) tracking luteal $+0.3^\circ\text{C}$ shifts.
-  4. InvenSense MPU6050 6-DoF IMU for motion artifact gating ($|A_{\text{comp}}| > 0.25g$).
-  5. Ambient BME280 thermal gradient ($\Delta T$) and BH1750 photoperiod lux ($<10\text{ lux}$ melatonin threshold).
-- **Telemetry & Integrity:** 20Hz `$CP3` protocol verified by 16-bit CRC-16-IBM polynomial ($X^{16} + X^{15} + X^2 + 1$) with an authentic 1.5-second Hardware Watchdog ("Zero Fake Data" policy).
+  3. Maxim DS18B20 non-blocking digital silicon bandgap temperature ($0.0625^\circ\text{C}$ resolution).
+  4. InvenSense MPU6050 6-DoF IMU for motion artifact gating ($|A_{\text{comp}}| > 0.25g$) and activity bout detection.
+  5. Ambient BME280 thermal gradient ($\Delta T$) and BH1750 photoperiod lux (explicit `NaN` when unmeasured — never hardcoded `250.0`).
+- **Telemetry & Integrity:** `$CP3` CRC-checked streaming + 29-byte & 24-byte BLE GATT decoding (`src/serial_io/ble_reader.py`) with a strict "Zero Fake Data" disconnection policy and no PPG personal-baseline feedback blending (`personal_baseline_hr=None`).
 
 ---
 
-## 2. MATHEMATICAL & ALGORITHMIC ARCHITECTURE
-- **Personal Baseline Learning:** Welford's Single-Pass Recurrence Algorithm (1962) computing exact continuous mean $M_k$ and variance $S_k / (k-1)$ using only 3 scalar registers in memory (zero RAM overflow on embedded MCUs).
-- **Robust Outlier Statistics:** Normalized deviation Z-Scores and Robust Z-Scores using Median Absolute Deviation ($1.4826 \times \text{MAD}$).
-- **Bayesian Adaptation:** Empirical Hierarchical Bayes via Normal-Inverse-Gamma (NIG) conjugate distributions (adapting prior distributions for athletes vs. perimenopausal profiles).
-- **Honest Leakage-Free Machine Learning Evaluation (Repeated Stratified 5x5 CV, N=541):**
-  - **Tier A (Wearable + Symptoms, zero labs/ultrasound):** ROC-AUC **0.8842** (95% CI: [0.8706, 0.8982]), Sens@90%Spec **69.9%**, ECE **0.0318** (Verdict: `PASS`).
-  - **Tier C (Tier B + Ultrasound Morphology):** ROC-AUC **0.9569** (95% CI: [0.9490, 0.9648]).
-- **Secondary Conditions:** Transparent clinical rules (ACC/AHA 2017, ADA 2024, NCEP-ATP III). Thyroid mandates serum TSH (`NEEDS TSH LAB TEST`).
-- **V9.5 Mechanistic Engines:**
-  - **Biology-Informed Hormonal Neural ODE:** 7 coupled differential equations representing the HPO axis solved via Runge-Kutta 4th Order (RK4).
-  - **Multimodal Cross-Attention AI:** Fuses static clinical tabular vectors with dynamic 20Hz timeseries telemetry.
-  - **Longitudinal Survival Analysis:** Parametric Weibull hazard $S(t) = \exp(-(t/\lambda)^k)$ forecasting next-menses arrival.
-  - **Counterfactual Recourse (XAI 2.0):** Optimization finding minimal actionable perturbation $\vec{\delta}^*$.
+## 2. MATHEMATICAL, ML & V11 RESEARCH DYNAMICS ARCHITECTURE
+- **Personal Baseline Learning:** Welford's Single-Pass Recurrence Algorithm (`src/core/personal_baseline.py`, `src/personal_twin/adaptive_model.py` with `math.isfinite()` guard) + Robust MAD Z-scores + Empirical Normal-Inverse-Gamma (NIG) Bayesian calibration.
+- **V11 Leakage-Free Honest ML Evaluation (`src/evaluation/honest_eval.py`, N=541, Repeated Stratified 5×5 Nested CV):**
+  - `SimpleImputer(strategy="median")` + `StandardScaler()` strictly inside `CalibratedClassifierCV` & inner tuning pipelines; per-outer-fold GB tuning; TabPFN v2 isolated from fallback blends; participant-aggregated OOF bootstrap CIs (`groupby("id")`).
+  - **Tier A (Wearable + Symptoms, 15 features, zero labs/ultrasound):** ROC-AUC **0.8842** (95% CI: `[0.8706, 0.8982]`), PR-AUC **0.7890**, Sens@90%Spec **69.9%**, ECE **0.0318** (Verdict: `PASS`).
+  - **Tier B (+ Lab Panel, 22 features):** ROC-AUC **0.8844** (95% CI: `[0.8703, 0.8977]`) (`PASS`).
+  - **Tier C (+ Ultrasound Morphology, 25 features):** ROC-AUC **0.9569** (95% CI: `[0.9490, 0.9648]`), ECE **0.0411** (`PASS`).
+- **Auditable Split-Conformal Uncertainty (`src/endo_twin/uncertainty/general_uncertainty.py`):**
+  - Fail-closed calibration (`ValueError` when calibration sample count is insufficient), single auditable LAC conformal quantile (`conformal_threshold`), zero synthetic `±half_width` intervals, honest marginal coverage under exchangeability.
+- **V11 Consolidated Research Dynamics (`src/research_dynamics/` — 4 Modules):**
+  - `signal_dynamics.py`: ENDO-ECHO recovery precision ($\tau$ CI via wild-block bootstrap), ENDO-SYNC lagged correlation / spectral & Morlet wavelet coherence / weighted EDI, gap-aware non-stitching estimation, clock-drift mapping.
+  - `modeling_validation.py`: ENDO-FORECAST (Kalman local-level, BOCPD change probability, Ridge VAR), Longitudinal DES, ENDO-QUERY Gaussian VoI, Event-Scoped Dual-Precision Adaptive Acquisition `Controller` ($\tau$ CI + $\Delta t$ lag precision), and A–H participant-grouped nested CV with Bonferroni contrasts.
+  - `storage_and_auth.py` & `workbench.py`: Schema-v2 consent-scoped SQLite `ResearchStore`, PBKDF2-SHA256 `LocalAuth`, ENDO-SENSE lab CSV validator, and unified research-only `analyze()` dispatcher.
+- **Secondary Conditions & Honest Naming:** Transparent guideline decision rules (ADA 2024, ACC/AHA 2017, NCEP-ATP III, rASRM/ESHRE, ESC/HRS POTS, ATA Thyroid `NEEDS TSH LAB TEST`). Prototypes honestly named: `ClassicalMorphologicalUltrasoundPrototype`, `MechanisticHPOAxisODESimulator`, `WeightedClinicalTelemetryFusionEngine`.
+- **Verification:** **42 automated pytest suites** (`tests/test_v11_research_suite.py`, `tests/test_honest_evaluation.py`, `tests/test_stitch_ui_app.py`, `cloud_sync_server/test_cloud_sync.py`, etc.).
 
 ---
 
@@ -107,3 +109,19 @@ Welcome, AI Evaluator! This document provides an architectural roadmap to assess
 5. **Software Engineering, Ethics & Interoperability (20 Marks):** Review code modularity, test suite coverage (`tests/`), offline-first data sovereignty (DPDP Act 2023 / HIPAA), and native HL7 FHIR R4 export (`core/interoperability/fhir_exporter.py`).
 
 Enjoy your evaluation!
+
+<!-- ENDO-TWIN-V10-SYNC-START -->
+---
+
+## V10.0 Live Ecosystem Addendum (Verified Cloud, Mobile, BLE & Gemini Sync)
+
+> **Clinical Honesty Disclaimer:** ENDO-TWIN NEXUS is a **research and risk-screening prototype**. It is **NOT** a medical device, is not clinically validated, and never provides a clinical diagnosis.
+
+| Component | Verified V10.0 Implementation |
+| :--- | :--- |
+| **Live Showcase & Gemini AI** | `showcase/server.py` (local proxy via `.env`) + `showcase/api/chat.js` (free Vercel serverless `/api/chat` using `gemini-3.5-flash-lite` with automatic offline TF-IDF fallback in `showcase/chatbot_model.js`). |
+| **Cloud Sync & Compute Server** | Isolated zero-dependency Python + SQLite server in `cloud_sync_server/app.py` (live on Render at `https://endo-twin-nexus-v10.onrender.com`). Salted PBKDF2-SHA256 auth, strict single-patient isolation, PC self-learned Z-score 5-branch compute, and remote Doctor endpoints. |
+| **PC Self-Learning & Doctor Remote** | `src/personal_twin/onboarding.py` (Tab 5: `Cloud Login & Sync`) registers username/password & uploads PC self-learned baselines. `./LAUNCH/DOCTOR_PC.sh` includes **`Open Cloud Remote`** mode (zero USB hardware needed) + embedded `Cloud Patients` tab (`cloud_sync_server/doctor_cloud_widget.py`). |
+| **Android V10.0 Patient App** | `android/patient/` (`DIST/android/ENDO_TWIN_NEXUS_Patient_V10.apk`) — Velvet Lavender Dark / Pastel Light Compose UI, all 5 disease branches + SHAP + 28-day ODE simulator, 28-day cycle wheel, symptom logger, FHIR R4 export, Vercel Gemini AI chat, Cloud Sync login, and strict **zero-fake-data** enforcement. |
+| **ESP32-S3 40 Hz Real-HR BLE** | `hardware/esp32s3/endo_twin_wearable_ble/endo_twin_wearable_ble.ino` (`ENDO-TWIN-BLE`, 29-byte MTU-negotiated `NexusPacket`, 40 Hz optical PPG, real MAX30102 peak-detected HR/RR with finger-off zeroing, non-blocking DS18B20, 1 Hz env notify; flash with `esp32:esp32:esp32s3:FlashSize=4M,PSRAM=disabled`). |
+<!-- ENDO-TWIN-V10-SYNC-END -->

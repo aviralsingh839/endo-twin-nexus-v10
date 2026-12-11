@@ -124,7 +124,7 @@ class PrototypeLabWidget(QWidget):
             v = QVBoxLayout(box)
             head = QHBoxLayout()
             t = QLabel(name)
-            t.setStyleSheet("font-weight:850;color:#dfe5ef;")
+            t.setStyleSheet("font-weight:850;color:#F2EDF8;")
             head.addWidget(t)
             head.addStretch()
             badge = status_badge("NOT TESTED", "neutral")
@@ -176,11 +176,11 @@ class PrototypeLabWidget(QWidget):
         badge.setText(state)
         # status_badge returns a QLabel; update semantic colour class by rebuilding the style.
         style = {
-            "good": ("#183d35", "#69d5b3", "#28604f"),
-            "warn": ("#4a391e", "#e9ae45", "#6b5429"),
-            "poor": ("#4d2b25", "#ee8c79", "#714139"),
-            "neutral": ("#2a2f3b", "#b4bdcc", "#41495a"),
-        }.get(kind, ("#2a2f3b", "#b4bdcc", "#41495a"))
+            "good": ("#1C182B", "#6DD6A0", "#30283F"),
+            "warn": ("#30283F", "#F2C078", "#F2C078"),
+            "poor": ("#30283F", "#EF737F", "#EF737F"),
+            "neutral": ("#30283F", "#A49BB8", "#A49BB8"),
+        }.get(kind, ("#30283F", "#A49BB8", "#A49BB8"))
         bg, fg, border = style
         badge.setStyleSheet(
             f"background:{bg};color:{fg};border:1px solid {border};"

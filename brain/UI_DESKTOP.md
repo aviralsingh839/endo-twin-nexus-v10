@@ -10,11 +10,12 @@
 
 | App | Entry File | Lines | Key Classes / Functions | Launch Script |
 | :--- | :--- | :---: | :--- | :--- |
-| **Patient Workstation** | `desktop/patient_app/main.py` | 7,701 | `SmartStackedWidget`, `PatientWindow`, `run()` | `LAUNCH/PATIENT_APP.sh` / `LAUNCH/PATIENT_APP_DEMO.sh` |
-| **Doctor Workstation** | `desktop/doctor_app/main_enhanced.py` | 2,275 | `DoctorWindow`, `run()` | `LAUNCH/DOCTOR_PC.sh` |
+| **Patient Workstation** | `desktop/patient_app/main.py` | 8,465 | `SmartStackedWidget`, `PatientWindow` (top-bar `📡 Connect BLE` + inline Wearable Device BLE GATT scan/connect), `run()` | `LAUNCH/PATIENT_APP.sh` (`--ble`, `--ble-device`) / `LAUNCH/PATIENT_APP_DEMO.sh` |
+| **Doctor Workstation** | `desktop/doctor_app/main_enhanced.py` | 2,289 | `DoctorWindow` (includes `Cloud Patients` remote tab via `cloud_sync_server/doctor_cloud_widget.py` & BLE reconnect), `run()` | `LAUNCH/DOCTOR_PC.sh` |
 | **Unified Workstation** | `desktop/unified_workstation.py` | 617 | `LiveConfig`, `StartupDialog`, `Session`, `AddPatientDialog`, `UnifiedWorkstation`, `main()` | `LAUNCH/UNIFIED_WORKSTATION.sh` |
 | **Model Trainer Studio** | `desktop/model_trainer_app.py` | 61 | `ModelTrainerAppWindow`, `main()` | `LAUNCH/MODEL_TRAINER.sh` |
 | **Self-Learning Twin App** | `src/personal_twin/self_learning_app.py` | 472 | `SelfLearningWindow`, `main()` | — |
+| **Stitch Bio-Telemetry App** | `desktop/stitch_ui/app.py` | 120 | `StitchDesktopWindow`, `main()`, FastAPI+WS bridge (`desktop/stitch_ui/backend.py`, incl. `/api/wearable/ble/scan` & `mode="ble"`), 100%-offline `static/` | `LAUNCH/STITCH_APP.sh` / `LAUNCH/STITCH_APP_DEMO.sh` |
 | **Control Center Launcher** | `launcher/main.py` | 569 | `get_status`, `get_launcher_status`, `main()` | `START.sh` / `ENDO_TWIN.sh` |
 
 ---
@@ -63,3 +64,5 @@ Only touch if explicitly working on V8.3 compatibility or shared `PCOSComplicati
 - `src/ui/theme.py` (335L) & `src/ui/theme_v83_premium.py` (542L) — V8.3 QSS & plot styling
 - `src/ui/gauges.py`, `src/ui/live_plots.py`, `src/ui/vital_cards.py`
 - `apps/main/main_app.py` (600L) — `EndoTwinMainApp`
+| `extensions/ui/patient_panel.py` | Research Extensions tab, hooked in PatientWindow only when ENDO_EXT=1 |
+| Doctor: `main_enhanced.py` 'Research Extensions' nav page when ENDO_EXT=1 (reuses build_panel) |

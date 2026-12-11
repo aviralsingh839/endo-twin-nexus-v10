@@ -1,0 +1,15 @@
+{
+  "name": "ENDO-TWIN NEXUS — Bio-Telemetry Workstation",
+  "short_name": "ENDO-TWIN",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D0B14",
+  "theme_color": "#B8A1F5",
+  "icons": [
+    {
+      "src": "/static/assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

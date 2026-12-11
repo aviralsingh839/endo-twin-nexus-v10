@@ -38,6 +38,7 @@ class DiseaseBranchMeta:
     target_biometrics: List[str]
     key_calculations: List[str]
     default_profile: Dict[str, Any]
+    evidence_tier: str = "Guideline-Anchored Clinical Decision Rule"
 
     @property
     def clinical_domain(self) -> str:
@@ -56,6 +57,7 @@ class DiseaseBranchMeta:
             "target_biometrics": self.target_biometrics,
             "key_calculations": self.key_calculations,
             "default_profile": self.default_profile,
+            "evidence_tier": self.evidence_tier,
         }
 
 
@@ -95,11 +97,12 @@ DISEASE_BRANCHES: Dict[DiseaseBranchType, DiseaseBranchMeta] = {
             "acne_present": True,
             "hirsutism_present": True,
         },
+        evidence_tier="Validated ML Model (N=541, 5x5 CV, Tier A AUC 0.884, Tier C AUC 0.957) + Rotterdam Criteria",
     ),
     DiseaseBranchType.ENDOMETRIOSIS: DiseaseBranchMeta(
         branch_id=DiseaseBranchType.ENDOMETRIOSIS,
         display_name="Endometriosis & Adenomyosis",
-        tagline="Peritoneal lesion staging, cyclic inflammatory thermal flares, and visual pelvic pain mapping.",
+        tagline="Guideline-anchored clinical decision rule: rASRM/ESHRE staging, pelvic pain mapping, and flare tracking.",
         icon="🩸",
         primary_color="#e11d48",
         secondary_color="#be123c",
@@ -131,11 +134,12 @@ DISEASE_BRANCHES: Dict[DiseaseBranchType, DiseaseBranchMeta] = {
             "flare_frequency_per_month": 4.5,
             "on_hormonal_suppression": False,
         },
+        evidence_tier="Guideline-Anchored Clinical Decision Rule (rASRM / ESHRE)",
     ),
     DiseaseBranchType.DIABETES: DiseaseBranchMeta(
         branch_id=DiseaseBranchType.DIABETES,
         display_name="Type 2 Diabetes & Cardiometabolic",
-        tagline="Continuous glycemic Time-in-Range (TIR), Glycemic Variability (CV%), eA1c, and HOMA-IR sensitivity.",
+        tagline="Guideline-anchored clinical decision rule (ADA 2024 / NCEP-ATP III): glycemic TIR, CV%, eA1c, and HOMA-IR.",
         icon="💧",
         primary_color="#10b981",
         secondary_color="#059669",
@@ -167,11 +171,12 @@ DISEASE_BRANCHES: Dict[DiseaseBranchType, DiseaseBranchMeta] = {
             "step_count": 4200,
             "daily_carb_grams": 220.0,
         },
+        evidence_tier="Guideline-Anchored Clinical Decision Rule (ADA 2024 / AHA / NCEP-ATP III)",
     ),
     DiseaseBranchType.AUTONOMIC_POTS: DiseaseBranchMeta(
         branch_id=DiseaseBranchType.AUTONOMIC_POTS,
         display_name="POTS & Autonomic Dysregulation",
-        tagline="NASA 10-Minute Lean active standing test, orthostatic HR deltas, baroreflex, and vagal recovery.",
+        tagline="Guideline-anchored clinical decision rule (ESC/HRS & NASA 10-Min Active Standing): orthostatic HR delta & vagal recovery.",
         icon="⚡",
         primary_color="#0284c7",
         secondary_color="#38bdf8",
@@ -202,11 +207,12 @@ DISEASE_BRANCHES: Dict[DiseaseBranchType, DiseaseBranchMeta] = {
             "brain_fog_vas": 6.0,
             "presyncope_episodes_weekly": 3,
         },
+        evidence_tier="Guideline-Anchored Clinical Decision Rule (ESC/HRS & NASA 10-Min Active Standing)",
     ),
     DiseaseBranchType.THYROID: DiseaseBranchMeta(
         branch_id=DiseaseBranchType.THYROID,
         display_name="Thyroid & Basal Metabolism",
-        tagline="Basal body temperature (BBT) morning nadir, TSH/FT3/FT4 kinetics, and metabolic velocity.",
+        tagline="Guideline-anchored clinical decision rule (ATA): requires serum TSH lab; tracks BBT nadir & FT3/FT4 ratios.",
         icon="🦋",
         primary_color="#f59e0b",
         secondary_color="#fbbf24",
@@ -236,6 +242,7 @@ DISEASE_BRANCHES: Dict[DiseaseBranchType, DiseaseBranchMeta] = {
             "levothyroxine_dose_mcg": 75.0,
             "medication_taken_fasting": True,
         },
+        evidence_tier="Guideline-Anchored Clinical Decision Rule (ATA — Requires Serum TSH Lab)",
     ),
 }
 

@@ -40,26 +40,26 @@ from desktop.workstation_runtime import StreamingFeatureProcessor, bring_window_
 from desktop.ui_components import HeartbeatWaveformWidget
 
 APP_QSS = """
-QWidget{background:#07111f;color:#edf5f9;font-family:"Noto Sans","DejaVu Sans",sans-serif;}
-QFrame#sidebar{background:#0b1725;border-right:1px solid #173149;}
-QFrame#topbar{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #0f172a,stop:0.5 #1e1b4b,stop:1 #0f172a);border-bottom:1px solid #2e3856;}
-QFrame#card{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #0c1a2e,stop:0.5 #0c1527,stop:1 #080e1a);border:1px solid #1c3249;border-radius:14px;}
-QFrame#hero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #1a103c,stop:0.5 #141836,stop:1 #0b1124);border:1px solid #4f46e5;border-radius:16px;}
-QLabel#brand{font-size:19px;font-weight:900;color:#f8fbff;}
-QLabel#eyebrow{font-size:10px;font-weight:850;letter-spacing:1px;color:#7dbcd5;}
-QLabel#muted{color:#98aaba;font-size:11px;}
-QLabel#title{font-size:25px;font-weight:900;color:#f5f9fc;}
-QLabel#value{font-size:23px;font-weight:900;color:#f7fbff;}
-QLabel#risk{font-size:42px;font-weight:950;color:#73e0cf;}
-QLabel#warning{background:#392b18;color:#f1c46d;border:1px solid #684f27;border-radius:10px;padding:9px;}
-QPushButton#nav{background:transparent;border:0;border-radius:9px;padding:10px 12px;text-align:left;color:#bdcddb;font-weight:750;}
-QPushButton#nav:hover{background:#11283a;color:#fff;}
-QPushButton#nav:checked{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #1e1b4b,stop:1 #0f2744);color:#72d7e7;border-left:3px solid #46cadf;}
-QPushButton#primary{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #4f46e5,stop:0.5 #3b82f6,stop:1 #06b6d4);color:#ffffff;border:0;border-radius:10px;padding:10px 14px;font-weight:900;}
-QPushButton#secondary{background:#111a2e;color:#d6e6ee;border:1px solid #294a61;border-radius:10px;padding:9px 13px;font-weight:750;}
-QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QTextEdit{background:#091725;color:#ecf4f8;border:1px solid #244158;border-radius:9px;padding:8px;}
-QTableWidget{background:#091725;border:1px solid #1a364d;gridline-color:#173149;selection-background-color:#173e55;}
-QHeaderView::section{background:#102638;color:#9eb7c4;border:0;padding:7px;font-weight:800;}
+QWidget{background:#0D0B14;color:#F2EDF8;font-family:"Noto Sans","DejaVu Sans",sans-serif;}
+QFrame#sidebar{background:#151220;border-right:1px solid #30283F;}
+QFrame#topbar{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #1C182B,stop:0.5 #30283F,stop:1 #1C182B);border-bottom:1px solid #30283F;}
+QFrame#card{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #1C182B,stop:0.5 #1C182B,stop:1 #1C182B);border:1px solid #30283F;border-radius:14px;}
+QFrame#hero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #30283F,stop:0.5 #30283F,stop:1 #1C182B);border:1px solid #B8A1F5;border-radius:16px;}
+QLabel#brand{font-size:19px;font-weight:900;color:#D8C9FF;}
+QLabel#eyebrow{font-size:10px;font-weight:850;letter-spacing:1px;color:#D8C9FF;}
+QLabel#muted{color:#A49BB8;font-size:11px;}
+QLabel#title{font-size:25px;font-weight:900;color:#F2EDF8;}
+QLabel#value{font-size:23px;font-weight:900;color:#D8C9FF;}
+QLabel#risk{font-size:42px;font-weight:950;color:#6DD6A0;}
+QLabel#warning{background:#1C182B;color:#F2C078;border:1px solid #30283F;border-radius:10px;padding:9px;}
+QPushButton#nav{background:transparent;border:0;border-radius:9px;padding:10px 12px;text-align:left;color:#F2EDF8;font-weight:750;}
+QPushButton#nav:hover{background:#30283F;color:#F2EDF8;}
+QPushButton#nav:checked{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #30283F,stop:1 #30283F);color:#D8C9FF;border-left:3px solid #B8A1F5;}
+QPushButton#primary{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #B8A1F5,stop:0.5 #D8C9FF,stop:1 #D8C9FF);color:#151220;border:0;border-radius:10px;padding:10px 14px;font-weight:900;}
+QPushButton#secondary{background:#282039;color:#F2EDF8;border:1px solid #30283F;border-radius:10px;padding:9px 13px;font-weight:750;}
+QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QTextEdit{background:#1C182B;color:#F2EDF8;border:1px solid #30283F;border-radius:9px;padding:8px;}
+QTableWidget{background:#1C182B;border:1px solid #30283F;gridline-color:#30283F;selection-background-color:#A49BB8;}
+QHeaderView::section{background:#282039;color:#F2EDF8;border:0;padding:7px;font-weight:800;}
 """
 
 @dataclass
@@ -247,7 +247,7 @@ class UnifiedWorkstation(QMainWindow):
             q=QPushButton(t); q.setObjectName("nav"); q.setCheckable(True); q.clicked.connect(lambda _,kk=k:self._go(kk)); self.nav[k]=q; sv.addWidget(q)
         sv.addStretch(); m=QFrame(); m.setObjectName("hero"); mv=QVBoxLayout(m); e=QLabel("SESSION"); e.setObjectName("eyebrow"); mv.addWidget(e); self.mode_lbl=QLabel(); self.mode_lbl.setObjectName("value"); mv.addWidget(self.mode_lbl); self.state_lbl=QLabel("starting"); self.state_lbl.setObjectName("muted"); mv.addWidget(self.state_lbl); sv.addWidget(m); shell.addWidget(side,0,0)
         right=QWidget(); rv=QVBoxLayout(right); rv.setContentsMargins(0,0,0,0); rv.setSpacing(0)
-        top=QFrame(); top.setObjectName("topbar"); tv=QHBoxLayout(top); tv.setContentsMargins(16,7,16,7); brand=QLabel("ENDO-TWIN"); brand.setStyleSheet("font-size:16px;font-weight:900;color:#fff;"); tv.addWidget(brand); sub=QLabel("Personalized Physiological Modelling Platform"); sub.setStyleSheet("color:#e8eaff;font-size:10px;font-weight:700;"); tv.addWidget(sub); tv.addStretch(); self.patient_lbl=QLabel("No patient"); self.patient_lbl.setStyleSheet("color:#fff;font-weight:850;"); tv.addWidget(self.patient_lbl); self.quality=QLabel("Quality —"); self.quality.setStyleSheet("color:#fff;"); tv.addWidget(self.quality); rv.addWidget(top)
+        top=QFrame(); top.setObjectName("topbar"); tv=QHBoxLayout(top); tv.setContentsMargins(16,7,16,7); brand=QLabel("ENDO-TWIN"); brand.setStyleSheet("font-size:16px;font-weight:900;color:#F2EDF8;"); tv.addWidget(brand); sub=QLabel("Personalized Physiological Modelling Platform"); sub.setStyleSheet("color:#D8C9FF;font-size:10px;font-weight:700;"); tv.addWidget(sub); tv.addStretch(); self.patient_lbl=QLabel("No patient"); self.patient_lbl.setStyleSheet("color:#F2EDF8;font-weight:850;"); tv.addWidget(self.patient_lbl); self.quality=QLabel("Quality —"); self.quality.setStyleSheet("color:#F2EDF8;"); tv.addWidget(self.quality); rv.addWidget(top)
         self.stack=QStackedWidget(); rv.addWidget(self.stack,1); shell.addWidget(right,0,1)
         self.stack.addWidget(self._patient_page()); self.stack.addWidget(self._doctor_page()); self.stack.addWidget(self._complications_page()); self.stack.addWidget(ClinicalSimulatorWidget(ROOT)); self.stack.addWidget(self._lab_page()); self.stack.addWidget(ModelLabWidget(ROOT)); self.stack.addWidget(ModelTrainingWidget(ROOT)); self.stack.addWidget(self._settings_page()); self._go("patient")
     def _card(self,t,val="—",detail=""):
@@ -280,10 +280,10 @@ class UnifiedWorkstation(QMainWindow):
         waveform=QFrame(); waveform.setObjectName("card"); wv=QVBoxLayout(waveform)
         wh=QHBoxLayout(); wl=QLabel("LIVE ANALOG PPG & HEARTBEAT WAVEFORM"); wl.setObjectName("eyebrow"); wh.addWidget(wl); wh.addStretch()
         self.ppg_mode=QLabel("Waiting for CP3 wearable stream"); self.ppg_mode.setObjectName("muted"); wh.addWidget(self.ppg_mode); wv.addLayout(wh)
-        self.heartbeat_waveform = HeartbeatWaveformWidget("Cardiovascular Pulse Waveform & Heartbeat", accent_color="#38bdf8")
+        self.heartbeat_waveform = HeartbeatWaveformWidget("Cardiovascular Pulse Waveform & Heartbeat", accent_color="#B8A1F5")
         self.heartbeat_waveform.setMinimumHeight(150)
         wv.addWidget(self.heartbeat_waveform)
-        self.ppg_plot=pg.PlotWidget(); self.ppg_plot.setMinimumHeight(170); self.ppg_plot.setBackground("#091725"); self.ppg_plot.showGrid(x=True,y=True,alpha=0.15); self.ppg_plot.setLabel("left","Amplitude (calibrated)"); self.ppg_plot.setLabel("bottom","Seconds"); self.ppg_curve=self.ppg_plot.plot(pen=pg.mkPen("#45d9ff",width=2)); wv.addWidget(self.ppg_plot)
+        self.ppg_plot=pg.PlotWidget(); self.ppg_plot.setMinimumHeight(170); self.ppg_plot.setBackground("#151220"); self.ppg_plot.showGrid(x=True,y=True,alpha=0.15); self.ppg_plot.setLabel("left","Amplitude (calibrated)"); self.ppg_plot.setLabel("bottom","Seconds"); self.ppg_curve=self.ppg_plot.plot(pen=pg.mkPen("#B8A1F5",width=2)); wv.addWidget(self.ppg_plot)
         v.addWidget(waveform)
 
         cal=QFrame(); cal.setObjectName("card"); cv=QVBoxLayout(cal)

@@ -1,0 +1,53 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-03T16:24:14",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/41e6b368-5156-4533-a87d-3109120fe7db",
+            "violations": [
+                {
+                    "description": "Symbol 'SDCL1005C3N9STDF' doesn't match copy in library 'ring_parts'",
+                    "items": [
+                        {
+                            "description": "Symbol L1 [SDCL1005C3N9STDF]",
+                            "pos": {
+                                "x": 378.46,
+                                "y": 160.02
+                            },
+                            "uuid": "ace3ffa5-6aab-497a-80dd-12464c832ea6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                }
+            ]
+        }
+    ],
+    "source": "endo_twin_ring.kicad_sch"
+}

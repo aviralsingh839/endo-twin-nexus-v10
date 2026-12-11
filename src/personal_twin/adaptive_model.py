@@ -114,7 +114,10 @@ class PersonalAdaptiveModel:
             pass
 
     def observe(self, feature: Any, quality: float | None = None) -> None:
-        q = float(max(0.0, min(1.0, quality if quality is not None else getattr(feature, "signal_quality", 0.0))))
+        q = float(quality if quality is not None else getattr(feature, "signal_quality", 0.0))
+        if not math.isfinite(q):
+            return
+        q = max(0.0, min(1.0, q))
         if q < 0.25:
             return
         if self.participant_id not in self.state.get("people", {}):

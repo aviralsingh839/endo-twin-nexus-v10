@@ -79,7 +79,7 @@ FONT_MONO = "JetBrains Mono"
 
 SLIDE_W = Inches(13.333)
 SLIDE_H = Inches(7.5)
-TOTAL_SLIDES = 18
+TOTAL_SLIDES = 20
 
 
 # ==============================================================================
@@ -1435,10 +1435,95 @@ def build_slide_17(b: DeckBuilder):
     ))
 
 
+def build_slide_18_cloud(b: DeckBuilder):
+    slide = b.new_slide("bg_standard")
+    b.add_header(
+        slide, 18, "17 • LIVE CLOUD SYNC & REMOTE DOCTOR",
+        "Cloud Sync, Remote Doctor Mode & Live Gemini AI",
+        "Connecting home patients, far-away clinic doctors, and interactive Gemini guidance with strict isolation.",
+        accent_hex=HEX_CYAN,
+    )
+
+    cards = [
+        (0.65, HEX_CYAN, "RENDER CLOUD SYNC SERVER", "Zero-Dep Python + SQLite", [
+            ("Salted Auth", "PBKDF2-SHA256 username/password + Bearer tokens."),
+            ("Patient Isolation", "Patients read only their own twin; 403 on cross-access."),
+            ("Server Compute", "5-branch screening using PC self-learned Z-scores."),
+        ]),
+        (4.75, HEX_EMERALD, "REMOTE DOCTOR WORKSTATION", "Zero-USB Cloud Mode", [
+            ("Cloud Remote Start", "Open Cloud Remote mode with no local hardware."),
+            ("Linked Patient Roster", "View Patient IDs, baselines & live mobile vitals."),
+            ("PC Onboarding Tab 5", "Set login once during self-learned profile setup."),
+        ]),
+        (8.85, HEX_VIOLET_SOFT, "LIVE GEMINI SHOWCASE", "Vercel Serverless Proxy", [
+            ("Secret-Safe API", "Serverless /api/chat proxy keeps API key off client."),
+            ("Gemini 3.5 Flash-Lite", "Grounded in clinical honesty & Rotterdam 2023."),
+            ("Offline Fallback", "Automatic in-browser 10K-QA TF-IDF ML twin."),
+        ]),
+    ]
+    for cx, col, eyebrow, title, bullets in cards:
+        b.add_glass_card(slide, cx, 1.85, 3.82, 4.72, accent_hex=col, alpha=88, top_bar=True)
+        b.add_pill(slide, cx + 0.22, 2.05, 3.38, 0.34, eyebrow, col, HEX_GLASS_DEEP, size=8.6, solid=False)
+        b.add_text(slide, cx + 0.22, 2.52, 3.38, 0.42, title, size=15.5, bold=True, color=HEX_WHITE, font=FONT_HEADING)
+        b.add_bullets(slide, cx + 0.22, 3.05, 3.38, 3.30, bullets, bullet_color=col, size=11.0, space_after=10.0)
+
+    b.add_notes(slide, (
+        "In V10.0, ENDO-TWIN NEXUS bridges the real-world gap between a patient at home and a clinician in a distant clinic.\n\n"
+        "First, our isolated zero-dependency Cloud Sync and Server-Compute backend runs live on Render. It uses salted PBKDF2-SHA256 "
+        "authentication and strict patient isolation so a patient login can never inspect another patient's records. When a patient "
+        "creates a self-learned profile on PC, Tab 5 registers their username, password, optional doctor link, and self-learned baseline.\n\n"
+        "Second, the Doctor Workstation now supports Cloud Remote Mode with zero USB hardware attached, letting remote clinicians inspect "
+        "linked Patient IDs, baselines, server-computed 5-branch screenings, and live mobile BLE vitals with 15-second auto-refresh.\n\n"
+        "Third, our public Lavender showcase website deploys free on Vercel with a secret-safe /api/chat Gemini proxy and automatic offline TF-IDF fallback."
+    ))
+
+
+def build_slide_19_android_ble(b: DeckBuilder):
+    slide = b.new_slide("bg_standard")
+    b.add_header(
+        slide, 19, "18 • ANDROID V10.0 & 40 HZ REAL-HR BLE",
+        "Native Android V10.0 App & Real 40 Hz ESP32-S3 BLE",
+        "Full desktop parity in Kotlin + Jetpack Compose with zero fake data and real optical beat detection.",
+        accent_hex=HEX_VIOLET_SOFT,
+    )
+
+    # Left card: Android V10.0 Native App
+    b.add_glass_card(slide, 0.65, 1.85, 5.86, 4.72, accent_hex=HEX_VIOLET_SOFT, alpha=88, top_bar=True)
+    b.add_pill(slide, 0.88, 2.05, 3.20, 0.34, "KOTLIN • JETPACK COMPOSE", HEX_VIOLET_SOFT, HEX_GLASS_DEEP, size=8.8)
+    b.add_text(slide, 0.88, 2.50, 5.40, 0.42, "ENDO-TWIN NEXUS Patient APK (V10.0)", size=16.5, bold=True, color=HEX_WHITE, font=FONT_HEADING)
+    b.add_bullets(slide, 0.88, 3.04, 5.40, 3.35, [
+        ("Lavender & Pastel UI", "Velvet Dark & Pastel Light modes across 5 clean tabs."),
+        ("5 Branches + ODE Sim", "PCOS, Endo, Thyroid, Diabetes, POTS + SHAP + Room SQLite."),
+        ("28-Day Cycle & FHIR", "Interactive phase wheel, symptom logs & HL7 FHIR R4 export."),
+        ("Cloud & Gemini Chat", "Logs in with PC credentials; auto-uploads real BLE vitals."),
+    ], bullet_color=HEX_VIOLET_SOFT, size=11.0, space_after=9.0)
+
+    # Right card: 40 Hz Real-HR ESP32-S3 BLE
+    b.add_glass_card(slide, 6.82, 1.85, 5.86, 4.72, accent_hex=HEX_EMERALD, alpha=88, top_bar=True)
+    b.add_pill(slide, 7.05, 2.05, 3.30, 0.34, "ESP32-S3 • 40 HZ BLE GATT", HEX_EMERALD, HEX_GLASS_DEEP, size=8.8)
+    b.add_text(slide, 7.05, 2.50, 5.40, 0.42, "Zero-Fake-Data Optical Telemetry", size=16.5, bold=True, color=HEX_WHITE, font=FONT_HEADING)
+    b.add_bullets(slide, 7.05, 3.04, 5.40, 3.35, [
+        ("29-Byte NexusPacket", "128-byte MTU negotiation streams 40 Hz PPG cleanly."),
+        ("Real MAX30102 HR/RR", "On-chip DC blocker + peak detector (40-190 BPM)."),
+        ("Finger-Off Zeroing", "Reports 0 / — immediately when finger lifts; zero fake BPM."),
+        ("Non-Blocking DS18B20", "Async 1-Wire temp + 1 Hz env notify prevent BLE stalls."),
+    ], bullet_color=HEX_EMERALD, size=11.0, space_after=9.0)
+
+    b.add_notes(slide, (
+        "On mobile, we upgraded the native Kotlin and Jetpack Compose Patient App to V10.0 with full desktop feature parity.\n\n"
+        "Patients get a modern Velvet Lavender Dark and Pastel Light interface with all five endocrine branches, SHAP drivers, "
+        "an interactive 28-day hormonal simulator, 28-day cycle wheel, symptom logger, HL7 FHIR R4 bundle export, live Gemini AI chat "
+        "through our Vercel proxy, and Cloud Sync login using the exact credentials created on PC.\n\n"
+        "Crucially, we enforce strict real-data-only honesty: all synthetic demo waveforms and dummy defaults were removed from the APK. "
+        "Our ESP32-S3 BLE firmware negotiates a 128-byte MTU for 29-byte NexusPackets at 40 Hz, runs non-blocking DS18B20 temperature "
+        "conversions, and computes real live Heart Rate and RR intervals from MAX30102 optical peaks — immediately clearing HR to dash when no finger is touching the sensor."
+    ))
+
+
 def build_slide_18(b: DeckBuilder):
     slide = b.new_slide("bg_closing")
     b.add_header(
-        slide, 18, "17 • ROADMAP & CLINICAL IMPACT",
+        slide, 20, "19 • ROADMAP & CLINICAL IMPACT",
         "From Prototype to Preventive Endocrine Care",
         "A clear three-phase translational path from verified V10.0 platform to accessible community screening.",
         accent_hex=HEX_CYAN,
@@ -1452,9 +1537,9 @@ def build_slide_18(b: DeckBuilder):
     phases = [
         ("PHASE 1", "COMPLETE", HEX_EMERALD, "Verified V10.0 Foundation",
          [
-             ("Hardware & PCB", "ESP32-S3 wearable + JLCPCB/LCSC package."),
+             ("Hardware & 40 Hz BLE", "ESP32-S3 real-HR BLE + JLCPCB/LCSC PCB."),
              ("Honest AI Core", "5 isolated branches & 5×5 CV PASS."),
-             ("Full Ecosystem", "Desktop, Android, Web & 38 test suites."),
+             ("Cloud + Mobile + Web", "Render Cloud Sync, Android V10 & Vercel Gemini."),
          ]),
         ("PHASE 2", "NEXT", HEX_CYAN, "Prospective Clinical Validation",
          [
@@ -1487,7 +1572,7 @@ def build_slide_18(b: DeckBuilder):
                size=21.0, bold=True, color=HEX_WHITE, font=FONT_HEADING)
     b.add_text(
         slide, 0.96, 6.22, 8.10, 0.36,
-        "Live Demo: ESP32-S3 Telemetry ($CP3 / BLE) + Patient & Doctor Workstations",
+        "Live Demo: 40 Hz ESP32-S3 BLE + Android V10.0 + Remote Doctor Cloud Sync",
         size=10.6, bold=True, color=HEX_CYAN, font=FONT_MONO,
     )
     b.add_pill(slide, 9.24, 5.76, 3.18, 0.36, "ENDO-TWIN NEXUS V10.0", HEX_EMERALD, HEX_GLASS, size=10.0, solid=True)
@@ -1496,12 +1581,12 @@ def build_slide_18(b: DeckBuilder):
 
     b.add_notes(slide, (
         "To close, here is our three-phase translational roadmap from prototype to preventive endocrine care.\n\n"
-        "Phase 1 is complete: our ESP32-S3 wearable and JLCPCB/LCSC PCB package, five isolated screening branches, "
-        "V10.0 leakage-free honest evaluation, multi-platform Desktop/Android/Web software, and 38 automated pytest suites.\n"
+        "Phase 1 is complete: our 40 Hz real-HR ESP32-S3 BLE wearable and JLCPCB/LCSC PCB package, five isolated screening branches, "
+        "V10.0 leakage-free honest evaluation, Render Cloud Sync server, native Android V10.0 app, live Vercel Gemini showcase, and automated pytest suites.\n"
         "Phase 2 focuses on prospective, IRB-approved multi-center wearable validation and external cohort calibration across all five disease branches.\n"
         "Phase 3 scales preventive impact through federated privacy-preserving model updates, bidirectional HL7 FHIR R4 EHR synchronization, "
         "and low-cost open-hardware deployment for underserved clinics.\n\n"
-        "Thank you for your attention. I am happy to take questions and launch our live demo with the ESP32-S3 wearable and Patient/Doctor workstations."
+        "Thank you for your attention. I am happy to take questions and launch our live demo with the ESP32-S3 wearable, Android V10.0 app, and Remote Doctor Cloud Workstation."
     ))
 
 
@@ -1831,18 +1916,35 @@ def build_interactive_html_deck(prs: pptx.Presentation, assets: dict[str, Path],
           <article class="glass-card top-accent icon-card" style="--accent:#00E676"><img src="{ic['human']}" alt="" class="ico"><div><div class="card-top"><h3>Human-in-the-Loop Design</h3><span class="pill">EXPLAINABLE TRIAGE</span></div><p>Every alert surfaces calibration, conformal uncertainty bounds, SHAP drivers, and clear clinical follow-up steps.</p></div></article>
         </div>""", accent="#FFB300"))
 
-    # Slide 18: Roadmap & Closing
-    slides_html.append(slide_wrap(18, "17 • ROADMAP & CLINICAL IMPACT", "From Prototype to Preventive Endocrine Care",
+    # Slide 18: Live Cloud Sync, Remote Doctor & Vercel Gemini AI
+    slides_html.append(slide_wrap(18, "17 • LIVE CLOUD SYNC & REMOTE DOCTOR", "Cloud Sync, Remote Doctor Mode & Live Gemini AI",
+        "Connecting home patients, far-away clinic doctors, and interactive Gemini guidance with strict isolation.", """
+        <div class="grid-3">
+          <article class="glass-card top-accent" style="--accent:#00E5FF"><span class="pill">RENDER CLOUD SYNC</span><h3>Zero-Dep Python + SQLite</h3><ul><li><strong>Salted Auth:</strong> PBKDF2-SHA256 username/password + Bearer tokens.</li><li><strong>Patient Isolation:</strong> Patients read only their own twin; 403 cross-access block.</li><li><strong>Server Compute:</strong> 5-branch screening using PC self-learned Z-scores.</li></ul></article>
+          <article class="glass-card top-accent" style="--accent:#00E676"><span class="pill">REMOTE DOCTOR PC</span><h3>Zero-USB Cloud Mode</h3><ul><li><strong>Cloud Remote Start:</strong> Open Cloud Remote mode with no local hardware.</li><li><strong>Linked Patient Roster:</strong> Inspect Patient IDs, baselines &amp; live mobile vitals.</li><li><strong>PC Onboarding Tab 5:</strong> Set credentials once during self-learned setup.</li></ul></article>
+          <article class="glass-card top-accent" style="--accent:#A78BFA"><span class="pill">LIVE GEMINI SHOWCASE</span><h3>Vercel Serverless Proxy</h3><ul><li><strong>Secret-Safe API:</strong> Serverless /api/chat keeps API keys off the client.</li><li><strong>Gemini 3.5 Flash-Lite:</strong> Grounded in clinical honesty &amp; Rotterdam 2023.</li><li><strong>Offline Fallback:</strong> Automatic in-browser 10K-QA TF-IDF ML twin.</li></ul></article>
+        </div>""", accent="#00E5FF"))
+
+    # Slide 19: Android V10.0 & 40 Hz Real-HR BLE
+    slides_html.append(slide_wrap(19, "18 • ANDROID V10.0 & 40 HZ REAL-HR BLE", "Native Android V10.0 App & Real 40 Hz ESP32-S3 BLE",
+        "Full desktop parity in Kotlin + Jetpack Compose with zero fake data and real optical beat detection.", """
+        <div class="grid-2">
+          <article class="glass-card top-accent" style="--accent:#A78BFA"><span class="pill">KOTLIN • JETPACK COMPOSE</span><h3>ENDO-TWIN NEXUS Patient APK (V10.0)</h3><ul><li><strong>Lavender &amp; Pastel UI:</strong> Velvet Dark &amp; Pastel Light modes across 5 clean tabs.</li><li><strong>5 Branches + ODE Sim:</strong> PCOS, Endo, Thyroid, Diabetes, POTS + SHAP + Room SQLite.</li><li><strong>28-Day Cycle &amp; FHIR:</strong> Interactive phase wheel, symptom logs &amp; HL7 FHIR R4 export.</li><li><strong>Cloud &amp; Gemini Chat:</strong> Logs in with PC credentials; auto-uploads real BLE vitals.</li></ul></article>
+          <article class="glass-card top-accent" style="--accent:#00E676"><span class="pill">ESP32-S3 • 40 HZ BLE GATT</span><h3>Zero-Fake-Data Optical Telemetry</h3><ul><li><strong>29-Byte NexusPacket:</strong> 128-byte MTU negotiation streams 40 Hz PPG cleanly.</li><li><strong>Real MAX30102 HR/RR:</strong> On-chip DC blocker + peak detector (40–190 BPM).</li><li><strong>Finger-Off Zeroing:</strong> Reports 0 / — immediately when finger lifts; zero fake BPM.</li><li><strong>Non-Blocking DS18B20:</strong> Async 1-Wire temp + 1 Hz env notify prevent BLE stalls.</li></ul></article>
+        </div>""", accent="#A78BFA"))
+
+    # Slide 20: Roadmap & Closing
+    slides_html.append(slide_wrap(20, "19 • ROADMAP & CLINICAL IMPACT", "From Prototype to Preventive Endocrine Care",
         "A clear three-phase translational path from verified V10.0 platform to accessible community screening.", """
         <div class="grid-3 roadmap-grid">
-          <article class="glass-card top-accent" style="--accent:#00E676"><span class="pill solid">PHASE 1 • COMPLETE</span><h3>Verified V10.0 Foundation</h3><ul><li><strong>Hardware &amp; PCB:</strong> ESP32-S3 wearable + JLCPCB/LCSC package.</li><li><strong>Honest AI Core:</strong> 5 isolated branches &amp; 5×5 CV PASS.</li><li><strong>Full Ecosystem:</strong> Desktop, Android, Web &amp; 38 test suites.</li></ul></article>
+          <article class="glass-card top-accent" style="--accent:#00E676"><span class="pill solid">PHASE 1 • COMPLETE</span><h3>Verified V10.0 Foundation</h3><ul><li><strong>Hardware &amp; 40 Hz BLE:</strong> ESP32-S3 real-HR BLE + JLCPCB/LCSC PCB.</li><li><strong>Honest AI Core:</strong> 5 isolated branches &amp; 5×5 CV PASS.</li><li><strong>Cloud + Mobile + Web:</strong> Render Cloud Sync, Android V10 &amp; Vercel Gemini.</li></ul></article>
           <article class="glass-card top-accent" style="--accent:#00E5FF"><span class="pill">PHASE 2 • NEXT</span><h3>Prospective Clinical Validation</h3><ul><li><strong>IRB Wearable Study:</strong> Multi-center longitudinal ESP32-S3 trial.</li><li><strong>External Calibration:</strong> Multi-ethnic validation across all 5 branches.</li><li><strong>Clinician UX Study:</strong> Evaluate 10-Min Wear Hub triage impact.</li></ul></article>
           <article class="glass-card top-accent" style="--accent:#A78BFA"><span class="pill">PHASE 3 • SCALE</span><h3>Accessible Preventive Care</h3><ul><li><strong>Federated Updates:</strong> Privacy-preserving cross-clinic learning.</li><li><strong>Bidirectional FHIR:</strong> Live EHR sync without vendor lock-in.</li><li><strong>Open Hardware:</strong> Low-cost deployment for underserved clinics.</li></ul></article>
         </div>
         <div class="glass-card top-accent cta-banner" style="--accent:#00E5FF">
           <div>
             <h3>Thank You — Questions &amp; Live Demo Ready</h3>
-            <p class="mono cyan">Live Demo: ESP32-S3 Wearable Telemetry ($CP3 / BLE) + Patient &amp; Doctor Workstations</p>
+            <p class="mono cyan">Live Demo: 40 Hz ESP32-S3 BLE + Android V10.0 + Remote Doctor Cloud Sync</p>
           </div>
           <div class="cta-right">
             <span class="pill solid" style="--accent:#00E676">ENDO-TWIN NEXUS V10.0</span>
@@ -1857,7 +1959,7 @@ def build_interactive_html_deck(prs: pptx.Presentation, assets: dict[str, Path],
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ENDO-TWIN NEXUS (V10.0) — 18-Slide Clinical AI Presentation</title>
+<title>ENDO-TWIN NEXUS (V10.0) — 20-Slide Clinical AI Presentation</title>
 <style>
   :root {{
     --bg: #0B0F19;
@@ -2202,24 +2304,24 @@ def main() -> None:
     repo_root = SCRIPT_DIR.parent
     asset_dir = Path("/tmp/v10_deck_assets")
     print("=" * 78)
-    print("  ENDO-TWIN NEXUS (V10.0) — 18-Slide Presentation Builder")
+    print("  ENDO-TWIN NEXUS (V10.0) — 20-Slide Presentation Builder")
     print("=" * 78)
     print("[1/3] Generating high-DPI Dark Clinical Glassmorphism visual assets...")
     assets = generate_all_assets(asset_dir)
     print(f"      Generated {len(assets)} assets.")
 
-    print("[2/3] Building 18-slide PowerPoint presentation (.pptx) with speaker notes...")
+    print("[2/3] Building 20-slide PowerPoint presentation (.pptx) with speaker notes...")
     builder = DeckBuilder(assets)
     slide_builders = [
         build_slide_01, build_slide_02, build_slide_03, build_slide_04,
         build_slide_05, build_slide_06, build_slide_07, build_slide_08,
         build_slide_09, build_slide_10, build_slide_11, build_slide_12,
         build_slide_13, build_slide_14, build_slide_15, build_slide_16,
-        build_slide_17, build_slide_18,
+        build_slide_17, build_slide_18_cloud, build_slide_19_android_ble, build_slide_18,
     ]
     for idx, fn in enumerate(slide_builders, start=1):
         fn(builder)
-        print(f"      Slide {idx:02d}/18 built.")
+        print(f"      Slide {idx:02d}/{TOTAL_SLIDES} built.")
 
     pptx_path = repo_root / "ENDO_TWIN_NEXUS_V10_Presentation.pptx"
     builder.prs.save(str(pptx_path))

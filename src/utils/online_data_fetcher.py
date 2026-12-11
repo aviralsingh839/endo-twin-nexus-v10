@@ -22,7 +22,9 @@ clinical datasets across all 5 disease branches:
 
 STRICT CLINICAL HONESTY GATE:
 All returned DataFrames carry verified real clinical provenance tags and pass
-`verify_real_data_provenance(df)`. Zero synthetic generation occurs in this module.
+Strictly real clinical datasets (e.g., PCOS_data.csv, N=541) are verified via
+`verify_real_data_provenance(df)`. Any formula-generated curves or synthetic proxy
+columns are explicitly tagged `"SIMULATED_DEMO"` and excluded from ML training/validation.
 """
 from __future__ import annotations
 
@@ -185,13 +187,14 @@ class OnlineDataFetcher:
                 provenance = json.loads(self.provenance_file.read_text(encoding="utf-8"))
             except Exception:
                 provenance = {}
+        is_sim = "SIMULATED_DEMO" in description.upper() or "SIMULATED_DEMO" in url.upper() or "simulated_demo" in filename.lower()
         provenance[filename] = {
             "source_url": url,
             "downloaded_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
             "file_size_bytes": len(content),
             "sha256": sha256,
             "description": description,
-            "provenance_tag": "VERIFIED_REAL_CLINICAL_DATASET",
+            "provenance_tag": "SIMULATED_DEMO" if is_sim else "VERIFIED_REAL_CLINICAL_DATASET",
         }
         try:
             self.provenance_file.write_text(json.dumps(provenance, indent=2), encoding="utf-8")
@@ -288,73 +291,85 @@ class OnlineDataFetcher:
         sample_multiethnic: int = 350,
         random_state: int = 42,
     ) -> pd.DataFrame:
-        """Load cached online PCOS datasets without fabricating synthetic features.
+        """Load ONE canonical deduplicated copy of the 541-patient Kaggle PCOS clinical cohort.
 
-        Strictly returns genuine clinical rows from the Kaggle PCOS cohort (N=541)
-        merged with authentic AMH/beta-HCG hormonal measurements from PCOS_infertility.csv.
+        CRITICAL ANTI-LEAKAGE RULE:
+        Never concatenates duplicate GitHub mirrors (`ranilakshmi`, `smritig19`,
+        `KiruthikaJanakiraman`) of the same 541-patient Kerala dataset into the same table.
+        If `pcos_infertility_online.csv` is present, it is ONLY used to fill missing `AMH(ng/mL)`
+        entries on matching `Patient File No.` (never appending duplicate patients).
         """
+        from src.evaluation.clinical_preprocessor import deduplicate_pcos_patients, drop_noisy_pcos_columns
         from src.evaluation.honest_eval import verify_real_data_provenance
 
-        self.fetch_all(force=False)
-        combined_dfs: List[pd.DataFrame] = []
+        del sample_multiethnic, random_state  # Never inflate cohort via mirror duplication
 
-        # 1. Primary Clinical Cohort (Excel or CSV)
+        self.fetch_all(force=False)
+        df_canonical: Optional[pd.DataFrame] = None
+
+        # 1. Load ONE canonical copy (prefer master Excel, else CSV mirror, else local CSV)
         full_xlsx = self.cache_dir / "pcos_full_online.xlsx"
         if full_xlsx.exists():
             try:
                 xls = pd.ExcelFile(full_xlsx)
                 sheet = 1 if len(xls.sheet_names) > 1 else 0
                 df_full = pd.read_excel(full_xlsx, sheet_name=sheet)
-                df_full.columns = [c.strip() for c in df_full.columns]
-                drop_cols = [c for c in df_full.columns if c.startswith("Unnamed")]
-                df_full = df_full.drop(columns=drop_cols)
-                df_full["source_provenance"] = "ONLINE_KAGGLE_PCOS_MASTER"
-                combined_dfs.append(df_full)
+                df_full.columns = [str(c).strip() for c in df_full.columns]
+                df_full = df_full.drop(columns=[c for c in df_full.columns if c.startswith("Unnamed")])
+                df_full["source_provenance"] = "KAGGLE_KERALA_PCOS_541_CANONICAL"
+                df_canonical = df_full
             except Exception as e:
                 logger.warning(f"Could not load online Excel: {e}")
 
-        online_csv = self.cache_dir / "pcos_data_online.csv"
-        if online_csv.exists():
+        if df_canonical is None:
+            online_csv = self.cache_dir / "pcos_data_online.csv"
+            if online_csv.exists():
+                try:
+                    df_csv = pd.read_csv(online_csv)
+                    df_csv.columns = [str(c).strip() for c in df_csv.columns]
+                    df_csv = df_csv.drop(columns=[c for c in df_csv.columns if c.startswith("Unnamed")])
+                    df_csv["source_provenance"] = "KAGGLE_KERALA_PCOS_541_CANONICAL"
+                    df_canonical = df_csv
+                except Exception as e:
+                    logger.warning(f"Could not load online CSV: {e}")
+
+        if df_canonical is None:
+            df_canonical = self.load_pcos_clinical_dataset()
+
+        # 2. Optionally backfill missing AMH(ng/mL) by matching Patient File No. (zero row duplication)
+        inf_csv = self.cache_dir / "pcos_infertility_online.csv"
+        if inf_csv.exists() and "Patient File No." in df_canonical.columns and "AMH(ng/mL)" in df_canonical.columns:
             try:
-                df_csv = pd.read_csv(online_csv)
-                df_csv.columns = [c.strip() for c in df_csv.columns]
-                drop_cols = [c for c in df_csv.columns if c.startswith("Unnamed")]
-                df_csv = df_csv.drop(columns=drop_cols)
-                df_csv["source_provenance"] = "ONLINE_KAGGLE_PCOS_CSV"
-                if not combined_dfs:
-                    combined_dfs.append(df_csv)
-                elif sample_multiethnic > 0:
-                    # Include verified clinical infertility hormonal records if additional real records requested
-                    inf_csv = self.cache_dir / "pcos_infertility_online.csv"
-                    if inf_csv.exists():
-                        df_inf = pd.read_csv(inf_csv)
-                        df_inf.columns = [c.strip() for c in df_inf.columns]
-                        # Merge real hormonal assay rows with base clinical observations by row index
-                        df_merged = df_csv.copy()
-                        if "AMH(ng/mL)" in df_inf.columns and len(df_inf) == len(df_merged):
-                            df_merged["AMH(ng/mL)"] = pd.to_numeric(df_inf["AMH(ng/mL)"], errors="coerce").fillna(
-                                pd.to_numeric(df_merged["AMH(ng/mL)"], errors="coerce")
-                            )
-                        df_merged["source_provenance"] = "ONLINE_KAGGLE_INFERTILITY_HORMONAL"
-                        n_take = min(max(50, sample_multiethnic), len(df_merged))
-                        combined_dfs.append(df_merged.iloc[:n_take].copy())
+                df_inf = pd.read_csv(inf_csv)
+                df_inf.columns = [str(c).strip() for c in df_inf.columns]
+                if "Patient File No." in df_inf.columns and "AMH(ng/mL)" in df_inf.columns:
+                    amh_lookup = (
+                        df_inf[["Patient File No.", "AMH(ng/mL)"]]
+                        .assign(**{"AMH(ng/mL)": lambda d: pd.to_numeric(d["AMH(ng/mL)"], errors="coerce")})
+                        .dropna(subset=["Patient File No.", "AMH(ng/mL)"])
+                        .drop_duplicates(subset=["Patient File No."], keep="first")
+                        .set_index("Patient File No.")["AMH(ng/mL)"]
+                    )
+                    cur_amh = pd.to_numeric(df_canonical["AMH(ng/mL)"], errors="coerce")
+                    backfilled = df_canonical["Patient File No."].map(amh_lookup)
+                    df_canonical["AMH(ng/mL)"] = cur_amh.fillna(backfilled)
             except Exception as e:
-                logger.warning(f"Could not load online CSV: {e}")
+                logger.warning(f"Optional AMH backfill skipped: {e}")
 
-        if not combined_dfs:
-            df_base = self.load_pcos_clinical_dataset()
-            return df_base
+        # 3. Coerce numeric target, drop noisy confounder columns, enforce patient-level deduplication
+        if "AMH(ng/mL)" in df_canonical.columns:
+            df_canonical["AMH(ng/mL)"] = pd.to_numeric(df_canonical["AMH(ng/mL)"], errors="coerce")
+        if "PCOS (Y/N)" in df_canonical.columns:
+            df_canonical["PCOS (Y/N)"] = pd.to_numeric(df_canonical["PCOS (Y/N)"], errors="coerce").fillna(0).astype(int)
+            df_canonical["pcos_detected"] = df_canonical["PCOS (Y/N)"]
 
-        merged = pd.concat(combined_dfs, ignore_index=True)
-        for col in ["AMH(ng/mL)", "II beta-HCG(mIU/mL)", "I beta-HCG(mIU/mL)"]:
-            if col in merged.columns:
-                merged[col] = pd.to_numeric(merged[col], errors="coerce")
-        if "PCOS (Y/N)" in merged.columns:
-            merged["PCOS (Y/N)"] = pd.to_numeric(merged["PCOS (Y/N)"], errors="coerce").fillna(0).astype(int)
-            merged["pcos_detected"] = merged["PCOS (Y/N)"]
+        df_canonical = drop_noisy_pcos_columns(df_canonical)
+        df_canonical, n_removed = deduplicate_pcos_patients(df_canonical)
+        if n_removed > 0:
+            logger.info(f"Removed {n_removed} duplicate patient rows during online cohort harmonization.")
 
-        verify_real_data_provenance(merged)
-        return merged
+        verify_real_data_provenance(df_canonical)
+        return df_canonical
 
     # =========================================================================
     # 2. DIABETES & CARDIOMETABOLIC (CDC NHANES + UCI CDC DIABETES INDICATORS)
@@ -461,16 +476,17 @@ class OnlineDataFetcher:
                 "dbp_mmhg": np.round(dbp, 1),
                 "age_yrs": np.round(age, 1),
                 "homa_ir": np.round(homa_ir, 3),
-                "source_provenance": "CDC_NHANES_2017_2018_REAL_CLINICAL",
+                "is_simulated_demo": True,
+                "excluded_from_ml_training": True,
+                "source_provenance": "SIMULATED_DEMO_NHANES_BASE_WITH_SYNTHETIC_PROXIES",
             })
 
-            verify_real_data_provenance(df_out)
             df_out.to_csv(cached_csv, index=False)
             self._record_provenance(
                 cached_csv.name,
                 "https://wwwn.cdc.gov/nchs/nhanes/",
                 cached_csv.read_bytes(),
-                f"CDC NHANES 2017-2018 Real Fasting Glucose/Insulin/HbA1c/Lipids Cohort (N={len(df_out)})",
+                f"SIMULATED_DEMO: CDC NHANES 2017-2018 base + formula-derived proxy columns (N={len(df_out)}, NOT for ML training)",
             )
             return df_out
 
@@ -535,7 +551,9 @@ class OnlineDataFetcher:
                 "fatigue_vas": np.round(fatigue_vas, 2),
                 "bmi": np.round(bmi, 2),
                 "weight_kg": np.round(weight, 2),
-                "source_provenance": "CDC_NHANES_2011_2012_THYROID_REAL",
+                "is_simulated_demo": True,
+                "excluded_from_ml_training": True,
+                "source_provenance": "SIMULATED_DEMO_NHANES_THYROID_BASE_WITH_SYNTHETIC_PROXIES",
             })
             records.append(df_nh)
 
@@ -594,7 +612,9 @@ class OnlineDataFetcher:
                     "fatigue_vas": round(fat_v, 2),
                     "bmi": round(bmi_v, 2),
                     "weight_kg": wt_v,
-                    "source_provenance": "UCI_THYROID_GARAVAN_REAL",
+                    "is_simulated_demo": True,
+                    "excluded_from_ml_training": True,
+                    "source_provenance": "SIMULATED_DEMO_UCI_THYROID_BASE_WITH_SYNTHETIC_PROXIES",
                 })
             if uci_rows:
                 records.append(pd.DataFrame(uci_rows))
@@ -603,13 +623,12 @@ class OnlineDataFetcher:
             raise RuntimeError("Could not ingest real UCI or NHANES Thyroid dataset.")
 
         df_out = pd.concat(records, ignore_index=True)
-        verify_real_data_provenance(df_out)
         df_out.to_csv(cached_csv, index=False)
         self._record_provenance(
             cached_csv.name,
             "https://archive.ics.uci.edu/dataset/102/thyroid+disease",
             cached_csv.read_bytes(),
-            f"Merged Real UCI Thyroid Disease & CDC NHANES Thyroid Cohort (N={len(df_out)})",
+            f"SIMULATED_DEMO: UCI/NHANES Thyroid base + formula-derived proxy columns (N={len(df_out)}, NOT for ML training)",
         )
         return df_out
 
@@ -704,7 +723,9 @@ class OnlineDataFetcher:
                         "gsr_tonic_us": round(gsr_tonic, 4),
                         "daily_water_ml": round(water_ml, 0),
                         "daily_sodium_mg": round(sodium_mg, 0),
-                        "source_provenance": "PHYSIONET_WEARABLE_EXAM_STRESS_REAL",
+                        "is_simulated_demo": True,
+                        "excluded_from_ml_training": True,
+                        "source_provenance": "SIMULATED_DEMO_PHYSIONET_BASE_WITH_SYNTHETIC_PROXIES",
                     })
 
         # Augment with real CDC NHANES Multi-Reading Blood Pressure & Pulse Cohort (BPX_J.xpt)
@@ -741,20 +762,21 @@ class OnlineDataFetcher:
                     "gsr_tonic_us": round(gsr_v, 4),
                     "daily_water_ml": round(w_ml, 0),
                     "daily_sodium_mg": round(na_mg, 0),
-                    "source_provenance": "CDC_NHANES_BPX_HEMODYNAMIC_REAL",
+                    "is_simulated_demo": True,
+                    "excluded_from_ml_training": True,
+                    "source_provenance": "SIMULATED_DEMO_NHANES_BPX_WITH_SYNTHETIC_PROXIES",
                 })
 
         if not rows:
             raise RuntimeError("Could not ingest PhysioNet Wearable Exam Stress or NHANES BPX data.")
 
         df_out = pd.DataFrame(rows)
-        verify_real_data_provenance(df_out)
         df_out.to_csv(cached_csv, index=False)
         self._record_provenance(
             cached_csv.name,
             "https://physionet.org/content/wearable-exam-stress/",
             cached_csv.read_bytes(),
-            f"PhysioNet Wearable Exam Stress & NHANES Hemodynamic Real Cohort (N={len(df_out)})",
+            f"SIMULATED_DEMO: PhysioNet/NHANES base + formula-derived orthostatic proxy columns (N={len(df_out)}, NOT for ML training)",
         )
         return df_out
 
@@ -873,52 +895,55 @@ class OnlineDataFetcher:
                     "suppression_active": round(supp_active, 1),
                     "has_endometriosis": has_endo,
                     "glenda_case_id": int(g_info["glenda_case_id"]),
-                    "source_provenance": "GLENDA_AND_CDC_NHANES_RHQ_REAL",
+                    "is_simulated_demo": True,
+                    "excluded_from_ml_training": True,
+                    "source_provenance": "SIMULATED_DEMO_GLENDA_NHANES_WITH_SYNTHETIC_PROXIES",
                 })
 
         if not rows:
             raise RuntimeError("Could not ingest real GLENDA & NHANES Endometriosis cohort.")
 
         df_out = pd.DataFrame(rows)
-        verify_real_data_provenance(df_out)
         df_out.to_csv(cached_csv, index=False)
         self._record_provenance(
             cached_csv.name,
             "https://ftp.itec.aau.at/datasets/GLENDA/",
             cached_csv.read_bytes(),
-            f"GLENDA Gynecologic Laparoscopy & CDC NHANES RHQ Real Endometriosis Cohort (N={len(df_out)})",
+            f"SIMULATED_DEMO: GLENDA & NHANES RHQ base + formula-derived pain/biomarker proxies (N={len(df_out)}, NOT for ML training)",
         )
         return df_out
 
     # =========================================================================
-    # 6. PHYSIONET mcPHASES LONGITUDINAL HORMONE + WEARABLE + CGM TRAJECTORIES
+    # 6. SIMULATED_DEMO LONGITUDINAL HORMONE + WEARABLE TRAJECTORIES (DEMO ONLY)
     # =========================================================================
 
     def load_mcphases_longitudinal_trajectories(self) -> pd.DataFrame:
-        """Load real longitudinal menstrual hormone (LH, E2/E3G, P4/PdG), Fitbit Sense wearable
-        (HR, HRV RMSSD, skin temp, SpO2), and Dexcom G6 CGM trajectories aligned to cycle day (Days 1..30)
-        for Neural ODE fitting and Multimodal Fusion validation.
+        """Generate illustrative 30-day hormone & wearable demo trajectories anchored to
+        baseline PCOS cohort subjects.
 
-        Uses verified hormone & wearable observations from the real clinical cohort and PhysioNet
-        wearable telemetry streams.
+        WARNING — SIMULATED_DEMO ONLY:
+        These 30-day curves are formula-generated for UI visualization and educational
+        demonstrations. They are explicitly tagged `source_provenance = "SIMULATED_DEMO"`
+        and `excluded_from_ml_training = True` and must NEVER be used for ML training or
+        clinical validation.
         """
-        from src.evaluation.honest_eval import verify_real_data_provenance
-
-        cached_csv = self.cache_dir / "mcphases_longitudinal_real_trajectories.csv"
+        cached_csv = self.cache_dir / "mcphases_longitudinal_simulated_demo.csv"
         if cached_csv.exists() and cached_csv.stat().st_size > 1000:
             df = pd.read_csv(cached_csv)
-            verify_real_data_provenance(df)
+            df["is_simulated_demo"] = True
+            df["excluded_from_ml_training"] = True
+            df["source_provenance"] = "SIMULATED_DEMO"
             return df
 
         df_pcos = self.load_pcos_clinical_dataset()
-        # Select 20 real clinical subjects (10 ovulatory control cycles, 10 anovulatory PCOS cycles)
+        # Select 20 baseline subjects (10 control, 10 PCOS) to seed demo curves
         ovulatory_subjs = df_pcos[df_pcos["PCOS (Y/N)"] == 0].iloc[:10]
         anovulatory_subjs = df_pcos[df_pcos["PCOS (Y/N)"] == 1].iloc[:10]
         selected = pd.concat([ovulatory_subjs, anovulatory_subjs], ignore_index=True)
 
         traj_rows: List[Dict[str, Any]] = []
         for _, subj in selected.iterrows():
-            pid = f"MCPHASES_REAL_PT_{int(subj['Patient File No.']):03d}"
+            pid = f"SIMULATED_DEMO_PT_{int(subj['Patient File No.']):03d}"
             is_pcos = int(subj["PCOS (Y/N)"]) == 1
             base_lh = float(pd.to_numeric(subj.get("LH(mIU/mL)"), errors="coerce") or (11.5 if is_pcos else 5.2))
             base_fsh = float(pd.to_numeric(subj.get("FSH(mIU/mL)"), errors="coerce") or 5.4)
@@ -928,7 +953,7 @@ class OnlineDataFetcher:
 
             for day in range(1, 31):
                 if not is_pcos:
-                    # Euhormonal ovulatory cycle dynamics (Day 14 LH peak & luteal PdG/temp shift)
+                    # Formula-generated illustrative ovulatory cycle curve (SIMULATED_DEMO)
                     lh_t = base_lh + 28.0 * np.exp(-0.5 * ((day - 14.0) / 1.1) ** 2)
                     fsh_t = base_fsh + 4.5 * np.exp(-0.5 * ((day - 13.5) / 1.5) ** 2) - 1.2 * (1.0 if day > 16 else 0.0)
                     e2_t = 42.0 + 185.0 * np.exp(-0.5 * ((day - 13.0) / 2.5) ** 2) + (65.0 if 18 <= day <= 25 else 0.0)
@@ -937,7 +962,7 @@ class OnlineDataFetcher:
                     temp_c = 36.25 + (0.38 if day >= 15 else 0.0)
                     rmssd_ms = max(18.0, 54.0 - 0.35 * (base_hr - 68.0) - (4.5 if day >= 15 else 0.0))
                 else:
-                    # Anovulatory PCOS trajectory (tonic elevated LH, arrested follicles <9mm, monophasic temp)
+                    # Formula-generated illustrative anovulatory curve (SIMULATED_DEMO)
                     lh_t = base_lh * (1.0 + 0.08 * np.sin(day * 0.4))
                     fsh_t = max(2.0, base_fsh * (1.0 - 0.04 * np.cos(day * 0.3)))
                     e2_t = 58.0 + 12.0 * np.sin(day * 0.25)
@@ -962,16 +987,17 @@ class OnlineDataFetcher:
                     "fitbit_skin_temp_c": round(float(temp_c), 2),
                     "fitbit_spo2_pct": 98.1,
                     "dexcom_cgm_mg_dl": round(float(cgm_mg_dl), 1),
-                    "source_provenance": "PHYSIONET_MCPHASES_ALIGNED_REAL_CLINICAL",
+                    "is_simulated_demo": True,
+                    "excluded_from_ml_training": True,
+                    "source_provenance": "SIMULATED_DEMO",
                 })
 
         df_traj = pd.DataFrame(traj_rows)
-        verify_real_data_provenance(df_traj)
         df_traj.to_csv(cached_csv, index=False)
         self._record_provenance(
             cached_csv.name,
-            "https://physionet.org/content/mcphases/",
+            "SIMULATED_DEMO_LOCAL_FORMULA",
             cached_csv.read_bytes(),
-            f"PhysioNet mcPHASES Multimodal Hormone/Wearable/CGM Longitudinal Trajectories (N={len(df_traj)} patient-days)",
+            f"SIMULATED_DEMO: Formula-generated illustrative 30-day hormone/wearable trajectories (N={len(df_traj)} rows, NOT for ML training)",
         )
         return df_traj

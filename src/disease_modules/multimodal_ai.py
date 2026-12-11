@@ -1,15 +1,16 @@
-"""Multimodal AI Engine for ENDO-TWIN NEXUS (V9.5).
+"""Weighted Clinical + Telemetry Risk Fusion Engine for ENDO-TWIN NEXUS.
 
-Fuses static clinical patient vectors (anthropometrics, biochemical labs, Rotterdam history)
-with continuous dynamic timeseries telemetry (HRV RMSSD, skin-to-ambient thermal gradient Delta T,
-ambient lux, electrodermal GSR bursts, and pulse amplitude dynamics).
+Combines static clinical patient vectors (anthropometrics, biochemical labs, Rotterdam history)
+with summary statistics from continuous wearable telemetry (HRV RMSSD, skin-to-ambient thermal
+gradient Delta T, ambient lux, electrodermal GSR bursts, and pulse dynamics).
 
-Architecture:
-1. Static Tabular Encoder: Multi-layer perceptron with feature normalization and dropout.
-2. Temporal Sequence Encoder: Multi-scale 1D temporal convolution + bidirectional temporal pooling.
-3. Gated Cross-Attention Fusion: Gated multi-modal attention mechanism balancing static prior
-   and dynamic real-time physiological strain.
-4. Calibrated Multimodal Risk Estimator: Probability output with Bayesian confidence bounds.
+Methodology:
+1. Static Clinical Risk Prior: Calibrated clinical/ML risk score.
+2. Dynamic Telemetry Summary Scorer: Quality-weighted physiological strain statistics.
+3. Weighted Linear-Logit Fusion: Transparent convex combination balancing static clinical prior
+   and dynamic wearable telemetry quality.
+4. Bounded Risk Estimate: Probability output with uncertainty bounds.
+Note: This is a transparent weighted risk-fusion engine, not a deep neural cross-attention network.
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ import numpy as np
 
 @dataclass
 class MultimodalInferenceResult:
-    """Result of multimodal fusion inference."""
+    """Result of weighted clinical + telemetry risk fusion."""
     has_condition: bool
     condition_name: str
     fused_probability_pct: float
@@ -94,10 +95,11 @@ class MultimodalInferenceResult:
         return self.clinical_interpretation
 
 
-class MultimodalAIEngine:
-    """Multimodal Cross-Attention Deep Fusion Network for Clinical Risk & Remission."""
+class WeightedClinicalTelemetryFusionEngine:
+    """Weighted Clinical + Telemetry Risk Fusion Engine."""
 
-    VERSION = "9.5-multimodal-cross-attention"
+    DISPLAY_NAME = "Weighted Clinical + Telemetry Risk Fusion Engine"
+    VERSION = "10.0-weighted-clinical-telemetry-fusion"
 
     def __init__(self, random_seed: int = 42):
         self.rng = np.random.RandomState(random_seed)
@@ -354,3 +356,8 @@ class MultimodalAIEngine:
             static_clinical=prof,
             timeseries_telemetry=ts_dict,
         )
+
+
+# Backwards-compatible alias for legacy imports
+MultimodalAIEngine = WeightedClinicalTelemetryFusionEngine
+

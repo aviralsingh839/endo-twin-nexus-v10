@@ -76,7 +76,7 @@
         "serum_testosterone_ng_dl": 24.0,
         "testosterone_ng_dl": 24.0,
         "dhea_s_ug_dl": 110.0,
-        "last_period_date": "2026-10-19"
+        "last_period_date": "2026-11-25"
       },
       "learning": {}
     },
@@ -85,7 +85,7 @@
         "disease_branch": "diabetes",
         "age_years": 16,
         "bmi": 19.05,
-        "glucose_mg_dl": 88.0,
+        "glucose_mg_dl": 86.0,
         "postprandial_glucose_mg_dl": 105.0,
         "fasting_insulin_uIU_ml": 6.0,
         "hba1c_pct": 5.1,
@@ -121,7 +121,11 @@
         "lh_miu_ml": 5.0,
         "fsh_miu_ml": 5.2,
         "total_testosterone_ng_dl": 24.0,
-        "free_testosterone_pg_ml": 1.4
+        "free_testosterone_pg_ml": 1.4,
+        "serum_testosterone_ng_dl": 24.0,
+        "testosterone_ng_dl": 24.0,
+        "dhea_s_ug_dl": 110.0,
+        "last_period_date": "2026-10-29"
       },
       "learning": {}
     },
@@ -139,6 +143,112 @@
         "hba1c_pct": 6.7,
         "triglycerides_mg_dl": 174.0,
         "hdl_mg_dl": 55.0
+      },
+      "learning": {}
+    },
+    "PT-4BA7967763": {
+      "profile": {
+        "participant_id": "PT-4BA7967763",
+        "disease_branch": "diabetes",
+        "patient_name": "NITI saroha",
+        "alias": "NITI saroha",
+        "active": true,
+        "age_years": 16.0,
+        "bmi": 19.81,
+        "height_cm": 162.0,
+        "weight_kg": 52.0,
+        "sex": "Female",
+        "waist_cm": 28.0,
+        "usual_cycle_length_days": 28,
+        "period_duration_days": 5,
+        "days_since_last_period": 15,
+        "fasting_glucose_mg_dl": 88.0,
+        "glucose_mg_dl": 88.0,
+        "postprandial_glucose_mg_dl": 110.0,
+        "fasting_insulin_uIU_ml": 6.0,
+        "hba1c_pct": 5.0,
+        "triglycerides_mg_dl": 110.0,
+        "hdl_mg_dl": 55.0
+      },
+      "learning": {}
+    },
+    "PT-A2AD253AA8": {
+      "profile": {
+        "participant_id": "PT-A2AD253AA8",
+        "disease_branch": "diabetes",
+        "patient_name": "Avi",
+        "alias": "Avi",
+        "active": true,
+        "age_years": 17.0,
+        "bmi": 22.04,
+        "height_cm": 165.0,
+        "weight_kg": 60.0,
+        "sex": "Male",
+        "usual_cycle_length_days": 25,
+        "period_duration_days": 5,
+        "glucose_mg_dl": 82.0,
+        "has_pcod": true,
+        "has_pmos": true,
+        "resting_hr_bpm": 70.0,
+        "systolic_bp": 120.0,
+        "diastolic_bp": 80.0,
+        "fasting_glucose_mg_dl": 82.0,
+        "postprandial_glucose_mg_dl": 102.5,
+        "fasting_insulin_uIU_ml": 6.0,
+        "hba1c_pct": 5.0,
+        "triglycerides_mg_dl": 110.0,
+        "hdl_mg_dl": 55.0,
+        "step_count": 4200,
+        "daily_carb_grams": 220.0
+      },
+      "learning": {}
+    },
+    "TEST-STITCH-DEMO": {
+      "profile": {
+        "participant_id": "TEST-STITCH-DEMO",
+        "disease_branch": "diabetes",
+        "patient_name": "Patient",
+        "alias": "Patient",
+        "active": true,
+        "fasting_glucose_mg_dl": 88.0,
+        "glucose_mg_dl": 88.0,
+        "postprandial_glucose_mg_dl": 110.0,
+        "fasting_insulin_uIU_ml": 6.0,
+        "hba1c_pct": 5.0,
+        "triglycerides_mg_dl": 110.0,
+        "hdl_mg_dl": 55.0
+      },
+      "learning": {}
+    },
+    "PT-07485": {
+      "profile": {
+        "participant_id": "PT-07485",
+        "disease_branch": "diabetes",
+        "patient_name": "annie",
+        "alias": "annie",
+        "active": true,
+        "age_years": 16,
+        "bmi": 20.0,
+        "height_cm": 162.6,
+        "weight_kg": 53.0,
+        "sex": "Female",
+        "period_duration_days": 3,
+        "days_since_last_period": 20,
+        "known_conditions": "",
+        "medications": "",
+        "fasting_glucose_mg_dl": 88.0,
+        "glucose_mg_dl": 88.0,
+        "postprandial_glucose_mg_dl": 110.0,
+        "fasting_insulin_uIU_ml": 6.0,
+        "hba1c_pct": 5.0,
+        "triglycerides_mg_dl": 110.0,
+        "hdl_mg_dl": 55.0,
+        "systolic_bp": 132.0,
+        "diastolic_bp": 84.0,
+        "resting_hr_bpm": 78.0,
+        "step_count": 4200,
+        "daily_carb_grams": 220.0,
+        "last_period_date": "2026-10-07"
       },
       "learning": {}
     }

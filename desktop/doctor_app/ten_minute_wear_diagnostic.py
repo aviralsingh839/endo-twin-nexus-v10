@@ -70,16 +70,16 @@ class TenMinuteMultiGraphCanvas(QWidget):
 
         rect = self.rect().adjusted(14, 10, -14, -10)
         # Background canvas
-        p.fillRect(rect, QColor("#080d1a"))
-        p.setPen(QPen(QColor("#1b283f"), 1))
+        p.fillRect(rect, QColor("#0D0B14"))
+        p.setPen(QPen(QColor("#1C182B"), 1))
         p.drawRoundedRect(rect, 10, 10)
 
         # We display 4 channels: HR, RMSSD, Temp, GSR
         channels = [
-            ("Heart Rate", "hr_bpm", "bpm", 45.0, 125.0, "#f43f5e", "#fda4af"),
-            ("HRV (RMSSD)", "rmssd_ms", "ms", 10.0, 90.0, "#38bdf8", "#bae6fd"),
-            ("Skin Temperature", "skin_temp_c", "°C", 31.0, 37.5, "#f59e0b", "#fde68a"),
-            ("EDA / GSR Conductance", "gsr_tonic", "µS", 1.0, 30.0, "#c084fc", "#f3e8ff"),
+            ("Heart Rate", "hr_bpm", "bpm", 45.0, 125.0, "#EF737F", "#EF737F"),
+            ("HRV (RMSSD)", "rmssd_ms", "ms", 10.0, 90.0, "#B8A1F5", "#D8C9FF"),
+            ("Skin Temperature", "skin_temp_c", "°C", 31.0, 37.5, "#F2C078", "#F2C078"),
+            ("EDA / GSR Conductance", "gsr_tonic", "µS", 1.0, 30.0, "#9675DC", "#D8C9FF"),
         ]
 
         ch_height = (rect.height() - 28) / len(channels)
@@ -101,13 +101,13 @@ class TenMinuteMultiGraphCanvas(QWidget):
 
         # Draw time markers on the bottom axis (0m, 2m, 4m, 6m, 8m, 10m)
         p.setFont(muted_font)
-        p.setPen(QPen(QColor("#64748b"), 1))
+        p.setPen(QPen(QColor("#A49BB8"), 1))
         for minute in range(0, 11, 2):
             sec = minute * 60.0
             x_pos = x_left + (sec / self.target_s) * plot_width
             p.drawText(int(x_pos - 15), rect.bottom() - 4, 30, 14, Qt.AlignmentFlag.AlignCenter, f"{minute}m")
             # subtle vertical grid
-            p.setPen(QPen(QColor("#131d2e"), 1, Qt.PenStyle.DashLine))
+            p.setPen(QPen(QColor("#1C182B"), 1, Qt.PenStyle.DashLine))
             p.drawLine(int(x_pos), rect.top() + 6, int(x_pos), rect.bottom() - 20)
 
         # Plot each channel
@@ -118,12 +118,12 @@ class TenMinuteMultiGraphCanvas(QWidget):
 
             # Channel separator line
             if idx > 0:
-                p.setPen(QPen(QColor("#162238"), 1))
+                p.setPen(QPen(QColor("#1C182B"), 1))
                 p.drawLine(rect.left() + 8, int(y_top - 4), rect.right() - 8, int(y_top - 4))
 
             # Channel background lane
-            p.fillRect(int(x_left), int(y_top), int(plot_width), int(y_bottom - y_top), QColor("#091022"))
-            p.setPen(QPen(QColor("#131d2f"), 1))
+            p.fillRect(int(x_left), int(y_top), int(plot_width), int(y_bottom - y_top), QColor("#151220"))
+            p.setPen(QPen(QColor("#1C182B"), 1))
             p.drawRect(int(x_left), int(y_top), int(plot_width), int(y_bottom - y_top))
 
             # Extract series data
@@ -148,17 +148,17 @@ class TenMinuteMultiGraphCanvas(QWidget):
             p.drawText(rect.left() + 12, int(y_top + 16), label)
 
             p.setFont(val_font)
-            p.setPen(QColor("#f8fafc"))
+            p.setPen(QColor("#F2EDF8"))
             val_str = f"{latest_val:.1f} {unit}" if latest_val is not None else "—"
             p.drawText(rect.left() + 12, int(y_top + 36), val_str)
 
             p.setFont(muted_font)
-            p.setPen(QColor("#94a3b8"))
+            p.setPen(QColor("#A49BB8"))
             mean_str = f"Mean: {mean_val:.1f}" if mean_val is not None else "Awaiting wear"
             p.drawText(rect.left() + 12, int(y_top + 52), mean_str)
 
             # Reference baseline guide lines in channel
-            p.setPen(QPen(QColor("#182740"), 1, Qt.PenStyle.DotLine))
+            p.setPen(QPen(QColor("#1C182B"), 1, Qt.PenStyle.DotLine))
             mid_y = int(y_top + (y_bottom - y_top) * 0.5)
             p.drawLine(int(x_left), mid_y, int(x_right), mid_y)
 
@@ -206,17 +206,17 @@ class TenMinuteMultiGraphCanvas(QWidget):
                 norm_v = max(0.0, min(1.0, (curr_v - min_v) / span_v))
                 curr_y = y_bottom - norm_v * (y_bottom - y_top)
                 p.setBrush(QColor(stroke_hex))
-                p.setPen(QPen(QColor("#ffffff"), 1.5))
+                p.setPen(QPen(QColor("#F2EDF8"), 1.5))
                 p.drawEllipse(int(curr_x - 3), int(curr_y - 3), 6, 6)
             elif not pts:
                 p.setFont(muted_font)
-                p.setPen(QColor("#64748b"))
+                p.setPen(QColor("#A49BB8"))
                 p.drawText(int(x_left + plot_width * 0.28), int(y_top + (y_bottom - y_top) * 0.55), "Awaiting live sensor wear (~15–30s skin stabilization; 10 min for diagnostic)")
 
         # Current session vertical timeline cursor
         if self.elapsed_s > 0:
             cursor_x = x_left + (self.elapsed_s / self.target_s) * plot_width
-            p.setPen(QPen(QColor("#38bdf8"), 1.5, Qt.PenStyle.DashLine))
+            p.setPen(QPen(QColor("#B8A1F5"), 1.5, Qt.PenStyle.DashLine))
             p.drawLine(int(cursor_x), rect.top() + 6, int(cursor_x), rect.bottom() - 20)
 
 
@@ -301,22 +301,22 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         # 1. Header Control Banner (Uncluttered, Sleek)
         header_card = QFrame()
         header_card.setObjectName("card")
-        header_card.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #0d1527,stop:1 #111d35);border:1px solid #1e2e4a;border-radius:12px;padding:12px;")
+        header_card.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #151220,stop:1 #1C182B);border:1px solid #30283F;border-radius:12px;padding:12px;")
         hl = QHBoxLayout(header_card)
         hl.setSpacing(16)
 
         # Left title info
         icon_box = QLabel("⏱️")
-        icon_box.setStyleSheet("font-size:26px;background:#1e293b;border-radius:10px;padding:8px;")
+        icon_box.setStyleSheet("font-size:26px;background:#282039;border-radius:10px;padding:8px;")
         hl.addWidget(icon_box)
 
         title_col = QVBoxLayout()
         title_col.setSpacing(2)
         h_title = QLabel("10-Minute Wearable Diagnostic Hub & Multi-Disease Estimation")
-        h_title.setStyleSheet("color:#f8fafc;font-size:16px;font-weight:900;")
+        h_title.setStyleSheet("color:#F2EDF8;font-size:16px;font-weight:900;")
         title_col.addWidget(h_title)
         self.patient_summary_label = QLabel("Patient: No patient active • Standard 10-Minute Clinical Evaluation Protocol")
-        self.patient_summary_label.setStyleSheet("color:#94a3b8;font-size:11px;")
+        self.patient_summary_label.setStyleSheet("color:#A49BB8;font-size:11px;")
         title_col.addWidget(self.patient_summary_label)
         hl.addLayout(title_col, 1)
 
@@ -325,7 +325,7 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         timer_col.setSpacing(4)
         timer_col.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.timer_label = QLabel("00:00 / 10:00")
-        self.timer_label.setStyleSheet("color:#38bdf8;font-size:20px;font-weight:900;letter-spacing:1px;")
+        self.timer_label.setStyleSheet("color:#B8A1F5;font-size:20px;font-weight:900;letter-spacing:1px;")
         timer_col.addWidget(self.timer_label, 0, Qt.AlignmentFlag.AlignCenter)
 
         self.progress_bar = QProgressBar()
@@ -335,12 +335,12 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         self.progress_bar.setFixedHeight(8)
         self.progress_bar.setTextVisible(False)
         self.progress_bar.setStyleSheet("""
-            QProgressBar { background: #0f172a; border-radius: 4px; border: 1px solid #1e293b; }
-            QProgressBar::chunk { background: qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #06b6d4,stop:1 #3b82f6); border-radius: 3px; }
+            QProgressBar { background: #1C182B; border-radius: 4px; border: 1px solid #30283F; }
+            QProgressBar::chunk { background: qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #B8A1F5,stop:1 #B8A1F5); border-radius: 3px; }
         """)
         timer_col.addWidget(self.progress_bar, 0, Qt.AlignmentFlag.AlignCenter)
         self.status_badge = QLabel("●  IDLE (Ready to Wear)")
-        self.status_badge.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:700;")
+        self.status_badge.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:700;")
         timer_col.addWidget(self.status_badge, 0, Qt.AlignmentFlag.AlignCenter)
         hl.addLayout(timer_col)
 
@@ -350,7 +350,7 @@ class TenMinuteWearDiagnosticWidget(QWidget):
 
         self.btn_start = QPushButton("▶  Start 10-Min Session")
         self.btn_start.setObjectName("primary")
-        self.btn_start.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #059669,stop:1 #10b981);color:white;font-weight:800;padding:8px 14px;border-radius:8px;")
+        self.btn_start.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #6DD6A0,stop:1 #6DD6A0);color:#0D0B14;font-weight:800;padding:8px 14px;border-radius:8px;")
         self.btn_start.clicked.connect(self._toggle_session)
         btn_box.addWidget(self.btn_start)
 
@@ -361,7 +361,7 @@ class TenMinuteWearDiagnosticWidget(QWidget):
 
         self.btn_simulate = QPushButton("⚡  Simulate 10-Min Wear Data")
         self.btn_simulate.setObjectName("secondary")
-        self.btn_simulate.setStyleSheet("background:#1e1b4b;border:1px solid #6366f1;color:#c7d2fe;font-weight:800;padding:8px 12px;border-radius:8px;")
+        self.btn_simulate.setStyleSheet("background:#30283F;border:1px solid #B8A1F5;color:#D8C9FF;font-weight:800;padding:8px 12px;border-radius:8px;")
         self.btn_simulate.setToolTip("Instantly generate realistic continuous 10-minute wear session data tailored to patient profile for immediate diagnosis.")
         self.btn_simulate.clicked.connect(self.simulate_10min_wear)
         btn_box.addWidget(self.btn_simulate)
@@ -387,11 +387,11 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         # Graph Header
         gh = QHBoxLayout()
         gh_title = QLabel("Continuous 10-Minute Physiological Trajectories")
-        gh_title.setStyleSheet("color:#cbd5e1;font-size:12px;font-weight:800;")
+        gh_title.setStyleSheet("color:#F2EDF8;font-size:12px;font-weight:800;")
         gh.addWidget(gh_title)
         gh.addStretch()
         self.sample_count_label = QLabel("Samples: 0 | Quality: 100%")
-        self.sample_count_label.setStyleSheet("color:#64748b;font-size:10px;")
+        self.sample_count_label.setStyleSheet("color:#A49BB8;font-size:10px;")
         gh.addWidget(self.sample_count_label)
         left_layout.addLayout(gh)
 
@@ -400,7 +400,7 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         left_layout.addWidget(self.graph_canvas, 1)
 
         # Real-time Pulse Waveform strip
-        self.waveform = HeartbeatWaveformWidget("Real-Time Pulse Plethysmograph Waveform (PPG)", accent_color="#ec4899")
+        self.waveform = HeartbeatWaveformWidget("Real-Time Pulse Plethysmograph Waveform (PPG)", accent_color="#9675DC")
         self.waveform.setMinimumHeight(115)
         self.waveform.setMaximumHeight(130)
         left_layout.addWidget(self.waveform)
@@ -420,39 +420,39 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         # 1. Primary Disease Card: PCOD / PCOS
         self.pcos_card = QFrame()
         self.pcos_card.setObjectName("card")
-        self.pcos_card.setStyleSheet("background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;")
+        self.pcos_card.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:12px;padding:12px;")
         pcos_v = QVBoxLayout(self.pcos_card)
         pcos_v.setSpacing(8)
 
         pcos_top = QHBoxLayout()
         pcos_badge_title = QLabel("🌸  PCOD / PCOS Clinical & Wearable Estimation")
-        pcos_badge_title.setStyleSheet("color:#f472b6;font-size:13px;font-weight:900;")
+        pcos_badge_title.setStyleSheet("color:#9675DC;font-size:13px;font-weight:900;")
         pcos_top.addWidget(pcos_badge_title)
         pcos_top.addStretch()
         self.pcos_status_pill = QLabel("Awaiting 10-Min Telemetry")
-        self.pcos_status_pill.setStyleSheet("background:#1e293b;color:#94a3b8;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;")
+        self.pcos_status_pill.setStyleSheet("background:#282039;color:#A49BB8;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;")
         pcos_top.addWidget(self.pcos_status_pill)
         pcos_v.addLayout(pcos_top)
 
         # Big prediction metric row
         pred_row = QHBoxLayout()
         self.pcos_prob_label = QLabel("— %")
-        self.pcos_prob_label.setStyleSheet("color:#f43f5e;font-size:28px;font-weight:900;")
+        self.pcos_prob_label.setStyleSheet("color:#EF737F;font-size:28px;font-weight:900;")
         pred_row.addWidget(self.pcos_prob_label)
 
         pcos_desc_col = QVBoxLayout()
         self.pcos_verdict_label = QLabel("PCOD Estimation: Pending Analysis")
-        self.pcos_verdict_label.setStyleSheet("color:#f8fafc;font-size:12px;font-weight:800;")
+        self.pcos_verdict_label.setStyleSheet("color:#F2EDF8;font-size:12px;font-weight:800;")
         pcos_desc_col.addWidget(self.pcos_verdict_label)
         self.pcos_criteria_label = QLabel("Rotterdam 2023 Criteria: — | Autonomic Tone: —")
-        self.pcos_criteria_label.setStyleSheet("color:#94a3b8;font-size:10px;")
+        self.pcos_criteria_label.setStyleSheet("color:#A49BB8;font-size:10px;")
         pcos_desc_col.addWidget(self.pcos_criteria_label)
         pred_row.addLayout(pcos_desc_col, 1)
         pcos_v.addLayout(pred_row)
 
         # Biomarkers extracted from 10-min wear
         self.pcos_bio_label = QLabel("10-Min Wear Biomarkers:\n• Mean HR: — • HRV RMSSD: — • Skin Temp: — • EDA Tonic: —")
-        self.pcos_bio_label.setStyleSheet("background:#090d16;border:1px solid #1e293b;border-radius:8px;padding:8px;color:#cbd5e1;font-size:10px;line-height:1.4;")
+        self.pcos_bio_label.setStyleSheet("background:#0D0B14;border:1px solid #30283F;border-radius:8px;padding:8px;color:#F2EDF8;font-size:10px;line-height:1.4;")
         pcos_v.addWidget(self.pcos_bio_label)
 
         right_layout.addWidget(self.pcos_card)
@@ -460,25 +460,25 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         # 2. Other Diseases Tabs (Endo, Diabetes, POTS, Thyroid)
         tab_frame = QFrame()
         tab_frame.setObjectName("card")
-        tab_frame.setStyleSheet("background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;")
+        tab_frame.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:12px;padding:10px;")
         tv = QVBoxLayout(tab_frame)
         tv.setSpacing(8)
 
         tab_title = QLabel("🔬  Other Disease Predictions from 10-Min Wear & Clinical Profile")
-        tab_title.setStyleSheet("color:#e2e8f0;font-size:12px;font-weight:800;")
+        tab_title.setStyleSheet("color:#F2EDF8;font-size:12px;font-weight:800;")
         tv.addWidget(tab_title)
 
         self.disease_tabs = QTabWidget()
         self.disease_tabs.setStyleSheet("""
-            QTabBar::tab { background: #1e293b; color: #94a3b8; padding: 6px 12px; border-top-left-radius: 6px; border-top-right-radius: 6px; font-weight: 700; font-size: 10px; }
-            QTabBar::tab:selected { background: #3b82f6; color: white; font-weight: 800; }
-            QTabWidget::pane { border: 1px solid #1e293b; background: #0b1120; border-radius: 6px; }
+            QTabBar::tab { background: #282039; color: #A49BB8; padding: 6px 12px; border-top-left-radius: 6px; border-top-right-radius: 6px; font-weight: 700; font-size: 10px; }
+            QTabBar::tab:selected { background: #B8A1F5; color:#0D0B14; font-weight: 800; }
+            QTabWidget::pane { border: 1px solid #30283F; background: #0D0B14; border-radius: 6px; }
         """)
 
         # Tab 1: Endometriosis
         self.tab_endo = self._build_disease_subtab(
             "🩸 Endometriosis",
-            "#e11d48",
+            "#EF737F",
             "Inflammatory Flare Hazard & Pelvic Pain VAS",
             "Evaluates autonomic sympathetic pain tone and peripheral thermal instability."
         )
@@ -487,7 +487,7 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         # Tab 2: Diabetes
         self.tab_diab = self._build_disease_subtab(
             "💧 Diabetes",
-            "#10b981",
+            "#6DD6A0",
             "Glycemic Variability & HOMA-IR Estimation",
             "Models glycemic CV%, estimated HbA1c, and insulin sensitivity from baseline telemetry."
         )
@@ -496,7 +496,7 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         # Tab 3: POTS
         self.tab_pots = self._build_disease_subtab(
             "⚡ POTS / Autonomic",
-            "#0284c7",
+            "#B8A1F5",
             "NASA 10-Min Standing Test & Orthostatic Delta HR",
             "Evaluates whether standing delta HR >= 30 bpm criteria is reached during 10-min wear."
         )
@@ -505,7 +505,7 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         # Tab 4: Thyroid
         self.tab_thyroid = self._build_disease_subtab(
             "🦋 Thyroid",
-            "#f59e0b",
+            "#F2C078",
             "Barnes BBT Nadir & Hypometabolic Risk",
             "Detects hypometabolic thermal nadir and resting metabolic rate suppression."
         )
@@ -517,14 +517,14 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         # 3. Clinical Recommendation & Guidance Card
         rec_card = QFrame()
         rec_card.setObjectName("card")
-        rec_card.setStyleSheet("background:#08101e;border:1px solid #1d3557;border-radius:10px;padding:10px;")
+        rec_card.setStyleSheet("background:#0D0B14;border:1px solid #30283F;border-radius:10px;padding:10px;")
         rv = QVBoxLayout(rec_card)
         rv.setSpacing(4)
         r_head = QLabel("📋  Physician Clinical Guidance & Summary")
-        r_head.setStyleSheet("color:#38bdf8;font-size:11px;font-weight:800;")
+        r_head.setStyleSheet("color:#B8A1F5;font-size:11px;font-weight:800;")
         rv.addWidget(r_head)
         self.rec_text_label = QLabel("Start or simulate the 10-minute wear session to generate integrated multi-disease clinical guidance.")
-        self.rec_text_label.setStyleSheet("color:#cbd5e1;font-size:10px;line-height:1.4;")
+        self.rec_text_label.setStyleSheet("color:#F2EDF8;font-size:10px;line-height:1.4;")
         self.rec_text_label.setWordWrap(True)
         rv.addWidget(self.rec_text_label)
         right_layout.addWidget(rec_card)
@@ -546,7 +546,7 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         v.addWidget(h)
 
         sub = QLabel(subtitle)
-        sub.setStyleSheet("color:#94a3b8;font-size:9px;")
+        sub.setStyleSheet("color:#A49BB8;font-size:9px;")
         sub.setWordWrap(True)
         v.addWidget(sub)
 
@@ -555,8 +555,8 @@ class TenMinuteWearDiagnosticWidget(QWidget):
 
         c1 = self._stat_card("Status / Risk", "Pending", accent)
         c2 = self._stat_card("Primary Metric", "—", accent)
-        c3 = self._stat_card("Confidence", "—", "#38bdf8")
-        c4 = self._stat_card("Recommendation", "—", "#94a3b8")
+        c3 = self._stat_card("Confidence", "—", "#B8A1F5")
+        c4 = self._stat_card("Recommendation", "—", "#A49BB8")
 
         grid.addWidget(c1, 0, 0)
         grid.addWidget(c2, 0, 1)
@@ -569,12 +569,12 @@ class TenMinuteWearDiagnosticWidget(QWidget):
 
     def _stat_card(self, title: str, value: str, accent: str) -> QFrame:
         f = QFrame()
-        f.setStyleSheet("background:#080d19;border:1px solid #1a273e;border-radius:6px;padding:6px;")
+        f.setStyleSheet("background:#0D0B14;border:1px solid #30283F;border-radius:6px;padding:6px;")
         v = QVBoxLayout(f)
         v.setContentsMargins(4, 4, 4, 4)
         v.setSpacing(1)
         t = QLabel(title)
-        t.setStyleSheet("color:#64748b;font-size:9px;font-weight:700;")
+        t.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:700;")
         v.addWidget(t)
         val = QLabel(value)
         val.setStyleSheet(f"color:{accent};font-size:11px;font-weight:800;")
@@ -603,17 +603,17 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         self.is_running = True
         self.timer.start()
         self.btn_start.setText("⏸  Pause Session")
-        self.btn_start.setStyleSheet("background:#d97706;color:white;font-weight:800;padding:8px 14px;border-radius:8px;")
+        self.btn_start.setStyleSheet("background:#F2C078;color:#0D0B14;font-weight:800;padding:8px 14px;border-radius:8px;")
         self.status_badge.setText("●  RECORDING (Live Wear Telemetry)")
-        self.status_badge.setStyleSheet("color:#34d399;font-size:10px;font-weight:700;")
+        self.status_badge.setStyleSheet("color:#6DD6A0;font-size:10px;font-weight:700;")
 
     def pause_session(self):
         self.is_running = False
         self.timer.stop()
         self.btn_start.setText("▶  Resume Session")
-        self.btn_start.setStyleSheet("background:#059669;color:white;font-weight:800;padding:8px 14px;border-radius:8px;")
+        self.btn_start.setStyleSheet("background:#6DD6A0;color:#0D0B14;font-weight:800;padding:8px 14px;border-radius:8px;")
         self.status_badge.setText("●  PAUSED")
-        self.status_badge.setStyleSheet("color:#fbbf24;font-size:10px;font-weight:700;")
+        self.status_badge.setStyleSheet("color:#F2C078;font-size:10px;font-weight:700;")
 
     def reset_session(self):
         self.is_running = False
@@ -623,9 +623,9 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         self.progress_bar.setValue(0)
         self.timer_label.setText("00:00 / 10:00")
         self.btn_start.setText("▶  Start 10-Min Session")
-        self.btn_start.setStyleSheet("background:#059669;color:white;font-weight:800;padding:8px 14px;border-radius:8px;")
+        self.btn_start.setStyleSheet("background:#6DD6A0;color:#0D0B14;font-weight:800;padding:8px 14px;border-radius:8px;")
         self.status_badge.setText("●  IDLE (Ready to Wear)")
-        self.status_badge.setStyleSheet("color:#94a3b8;font-size:10px;font-weight:700;")
+        self.status_badge.setStyleSheet("color:#A49BB8;font-size:10px;font-weight:700;")
         self.sample_count_label.setText("Samples: 0 | Quality: 100%")
         self.graph_canvas.update_data([], 0.0)
 
@@ -634,7 +634,7 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         self.pcos_verdict_label.setText("PCOD Estimation: Pending Analysis")
         self.pcos_criteria_label.setText("Rotterdam 2023 Criteria: — | Autonomic Tone: —")
         self.pcos_status_pill.setText("Awaiting 10-Min Telemetry")
-        self.pcos_status_pill.setStyleSheet("background:#1e293b;color:#94a3b8;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;")
+        self.pcos_status_pill.setStyleSheet("background:#282039;color:#A49BB8;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;")
         self.pcos_bio_label.setText("10-Min Wear Biomarkers:\n• Mean HR: — • HRV RMSSD: — • Skin Temp: — • EDA Tonic: —")
         self.rec_text_label.setText("Start or simulate the 10-minute wear session to generate integrated multi-disease clinical guidance.")
 
@@ -744,9 +744,9 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         self.is_running = False
         self.timer.stop()
         self.btn_start.setText("✓  10-Min Session Completed")
-        self.btn_start.setStyleSheet("background:#3b82f6;color:white;font-weight:800;padding:8px 14px;border-radius:8px;")
+        self.btn_start.setStyleSheet("background:#B8A1F5;color:#0D0B14;font-weight:800;padding:8px 14px;border-radius:8px;")
         self.status_badge.setText("●  COMPLETED (10 Min Captured)")
-        self.status_badge.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:800;")
+        self.status_badge.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:800;")
 
         self._evaluate_multi_disease()
 
@@ -818,16 +818,16 @@ class TenMinuteWearDiagnosticWidget(QWidget):
         self.pcos_prob_label.setText(f"{int(round(final_pcos_prob))}%")
         if is_likely_pcos:
             self.pcos_status_pill.setText("LIKELY PCOD / PCOS")
-            self.pcos_status_pill.setStyleSheet("background:#881337;color:#fecdd3;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px;")
+            self.pcos_status_pill.setStyleSheet("background:#EF737F;color:#0D0B14;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px;")
             self.pcos_verdict_label.setText(f"PCOD Estimation: {risk_tier} Risk ({verdict})")
-            self.pcos_verdict_label.setStyleSheet("color:#f43f5e;font-size:13px;font-weight:900;")
-            self.pcos_prob_label.setStyleSheet("color:#f43f5e;font-size:28px;font-weight:900;")
+            self.pcos_verdict_label.setStyleSheet("color:#EF737F;font-size:13px;font-weight:900;")
+            self.pcos_prob_label.setStyleSheet("color:#EF737F;font-size:28px;font-weight:900;")
         else:
             self.pcos_status_pill.setText("LOW RISK / NORMAL")
-            self.pcos_status_pill.setStyleSheet("background:#064e3b;color:#a7f3d0;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px;")
+            self.pcos_status_pill.setStyleSheet("background:#1C182B;color:#6DD6A0;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px;")
             self.pcos_verdict_label.setText(f"PCOD Estimation: {risk_tier} Risk ({verdict})")
-            self.pcos_verdict_label.setStyleSheet("color:#10b981;font-size:13px;font-weight:900;")
-            self.pcos_prob_label.setStyleSheet("color:#10b981;font-size:28px;font-weight:900;")
+            self.pcos_verdict_label.setStyleSheet("color:#6DD6A0;font-size:13px;font-weight:900;")
+            self.pcos_prob_label.setStyleSheet("color:#6DD6A0;font-size:28px;font-weight:900;")
 
         self.pcos_criteria_label.setText(f"Rotterdam 2023 Consensus: {rot_met} Criteria Met • {phenotype}")
 

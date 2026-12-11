@@ -1,0 +1,11 @@
+{
+  "dataset": "data/chatbot_qa/endo_twin_qa_10k.jsonl",
+  "total_rows": 10000,
+  "train_rows": 8000,
+  "holdout_test_rows": 2000,
+  "num_intents": 17,
+  "vocab_size": 900,
+  "holdout_accuracy": 1.0,
+  "holdout_macro_f1": 1.0,
+  "note": "Trained on synthetic_qa_for_chatbot_training for website chatbot intent routing."
+}

@@ -332,8 +332,15 @@ class ModelTrainingEngine:
         if not all_records:
             return False, "Failed to load any records for augmented corpus.", 0
 
+        from src.evaluation.clinical_preprocessor import deduplicate_pcos_patients, drop_noisy_pcos_columns
+        merged_df = pd.DataFrame(all_records)
+        merged_df = drop_noisy_pcos_columns(merged_df)
+        merged_df, n_dups = deduplicate_pcos_patients(merged_df)
+        if n_dups > 0:
+            sources.append(f"Deduplicated (-{n_dups} mirror rows)")
+
         source_name = " + ".join(sources) if sources else "Augmented Corpus"
-        return self._build_dataframe_from_records(all_records, source_name=source_name)
+        return self._build_dataframe_from_records(merged_df.to_dict(orient="records"), source_name=source_name)
 
     # -------------------------------------------------------------------------
     # Parsing & Normalization
@@ -437,9 +444,12 @@ class ModelTrainingEngine:
         else:
             # Fallback if no target: synthesize an exploratory detection target based on clinical indicators
             self.target_col = "pcos_detected"
-            if "Cycle(R/I)" in df.columns or "cycle_irregular" in df.columns:
-                c_irreg = df.get("Cycle(R/I)", df.get("cycle_irregular", 0))
-                df[self.target_col] = ((c_irreg == 2) | (c_irreg == 1)).astype(int)
+            if "Cycle(R/I)" in df.columns:
+                c_irreg = pd.to_numeric(df["Cycle(R/I)"], errors="coerce")
+                df[self.target_col] = (c_irreg >= 4).astype(int)
+            elif "cycle_irregular" in df.columns:
+                c_irreg = pd.to_numeric(df["cycle_irregular"], errors="coerce")
+                df[self.target_col] = (c_irreg >= 1).astype(int)
             else:
                 df[self.target_col] = (np.random.rand(len(df)) > 0.65).astype(int)
 
@@ -491,14 +501,17 @@ class ModelTrainingEngine:
         else:
             df["metabolic_complication"] = derived_meta.fillna(0).astype(int)
 
-        # Domain 4: Endometrial / Cycle
-        code = _col_series("Cycle(R/I)", "cycle_irregular")
-        length = _col_series("Cycle length(days)", "cycle_length_days")
+        # Domain 4: Endometrial / Cycle (In PCOS_data.csv: 4/5 = Irregular, 2 = Regular; Cycle length(days) is bleeding duration)
+        code = _col_series("Cycle(R/I)")
+        irr_bin = _col_series("cycle_irregular")
+        interval_days = _col_series("cycle_interval_days", "usual_cycle_length_days")
         cond_cycle = None
         if code is not None:
-            cond_cycle = ((code == 2) | (code == 1))
-        if length is not None:
-            cond_cycle = (length > 35.0) if cond_cycle is None else (cond_cycle | (length > 35.0))
+            cond_cycle = (code >= 4.0)
+        if irr_bin is not None:
+            cond_cycle = (irr_bin >= 1.0) if cond_cycle is None else (cond_cycle | (irr_bin >= 1.0))
+        if interval_days is not None:
+            cond_cycle = (interval_days > 35.0) if cond_cycle is None else (cond_cycle | (interval_days > 35.0))
         raw_cycle = cond_cycle.astype(int) if cond_cycle is not None else (df[self.target_col] == 1).astype(int)
         derived_cycle = pd.Series(raw_cycle, index=df.index)
         if "cycle_complication" in df.columns:
@@ -524,44 +537,15 @@ class ModelTrainingEngine:
         else:
             df["autonomic_complication"] = derived_auto.fillna(0).astype(int)
 
-        # 3. High-Accuracy Physiological Feature Interactions
-        if "Follicle No. (L)" in df.columns and "Follicle No. (R)" in df.columns:
-            fl = pd.to_numeric(df["Follicle No. (L)"], errors="coerce").fillna(0)
-            fr = pd.to_numeric(df["Follicle No. (R)"], errors="coerce").fillna(0)
-            df["follicle_sum"] = fl + fr
-        if "LH(mIU/mL)" in df.columns and "FSH(mIU/mL)" in df.columns:
-            lh = pd.to_numeric(df["LH(mIU/mL)"], errors="coerce")
-            fsh = pd.to_numeric(df["FSH(mIU/mL)"], errors="coerce").replace(0, np.nan)
-            df["lh_fsh_ratio"] = lh / (fsh + 1e-3)
-        if "Waist(inch)" in df.columns and "Hip(inch)" in df.columns:
-            w = pd.to_numeric(df["Waist(inch)"], errors="coerce")
-            h = pd.to_numeric(df["Hip(inch)"], errors="coerce").replace(0, np.nan)
-            df["waist_hip_ratio_derived"] = w / (h + 1e-3)
+        # 3. Drop medically irrelevant confounders & untrained phantom wearable columns
+        from src.evaluation.clinical_preprocessor import drop_noisy_pcos_columns
+        df = drop_noisy_pcos_columns(df)
 
-        sbp_col = "BP _Systolic (mmHg)" if "BP _Systolic (mmHg)" in df.columns else ("systolic_bp" if "systolic_bp" in df.columns else None)
-        dbp_col = "BP _Diastolic (mmHg)" if "BP _Diastolic (mmHg)" in df.columns else ("diastolic_bp" if "diastolic_bp" in df.columns else None)
-        if sbp_col and dbp_col:
-            s_val = pd.to_numeric(df[sbp_col], errors="coerce")
-            d_val = pd.to_numeric(df[dbp_col], errors="coerce")
-            df["mean_arterial_pressure"] = (2.0 * d_val + s_val) / 3.0
-            df["pulse_pressure"] = s_val - d_val
-
-        hr_col = "Pulse rate(bpm)" if "Pulse rate(bpm)" in df.columns else ("pulse_rate_bpm" if "pulse_rate_bpm" in df.columns else None)
-        hrv_col = "hrv_rmssd_ms" if "hrv_rmssd_ms" in df.columns else ("rmssd_ms" if "rmssd_ms" in df.columns else None)
-        if hr_col and hrv_col:
-            h_val = pd.to_numeric(df[hr_col], errors="coerce")
-            r_val = pd.to_numeric(df[hrv_col], errors="coerce").replace(0, np.nan)
-            df["autonomic_sympathetic_ratio"] = h_val / (r_val + 1e-3)
-
-        if "weight_kg" in df.columns and "height_cm" in df.columns and "bmi" not in df.columns:
-            w_kg = pd.to_numeric(df["weight_kg"], errors="coerce")
-            h_cm = pd.to_numeric(df["height_cm"], errors="coerce").replace(0, np.nan)
-            df["bmi_derived"] = w_kg / ((h_cm / 100.0) ** 2 + 1e-4)
-
-        # 4. Identify Candidate Features (Exclude IDs, metadata, and targets)
+        # 4. Identify Candidate Features (Exclude IDs, metadata, noisy confounders, and targets)
         exclude_patterns = {
             "id", "patient", "file", "index", "subject", "timestamp", "date",
             "name", "source", "provenance", "tier", "report", "unnamed",
+            "blood group", "marraige", "marriage", "beta-hcg",
         }
         target_leakage_names = {
             "pcos_detected", "pcos (y/n)", "pcos", "pcos_risk", "condition_detected",
@@ -1087,15 +1071,15 @@ class ModelTrainingWidget(QWidget):
         self.sub_tabs = QTabWidget()
         self.sub_tabs.setStyleSheet("""
             QTabWidget::pane {
-                border: 1px solid #1e293b;
-                background: #0d1424;
+                border: 1px solid #30283F;
+                background: #1C182B;
                 border-radius: 12px;
                 padding: 10px;
             }
             QTabBar::tab {
-                background: #090e1a;
-                color: #94a3b8;
-                border: 1px solid #162033;
+                background: #0D0B14;
+                color: #A49BB8;
+                border: 1px solid #30283F;
                 border-bottom: none;
                 border-top-left-radius: 8px;
                 border-top-right-radius: 8px;
@@ -1105,12 +1089,12 @@ class ModelTrainingWidget(QWidget):
                 margin-right: 4px;
             }
             QTabBar::tab:selected {
-                background: #111927;
-                color: #38bdf8;
-                border-top: 2px solid #38bdf8;
+                background: #151220;
+                color: #B8A1F5;
+                border-top: 2px solid #B8A1F5;
             }
             QTabBar::tab:hover {
-                color: #f8fafc;
+                color: #F2EDF8;
             }
         """)
 
@@ -1124,24 +1108,24 @@ class ModelTrainingWidget(QWidget):
 
     def _build_header(self) -> QFrame:
         head = QFrame()
-        head.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #141c2e,stop:1 #0c1527);border:1px solid #1f2d48;border-radius:14px;padding:12px;")
+        head.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #1C182B,stop:1 #151220);border:1px solid #30283F;border-radius:14px;padding:12px;")
         hl = QHBoxLayout(head)
         hl.setContentsMargins(12, 8, 12, 8)
 
         left = QVBoxLayout()
         t = QLabel("🧠  AI Model Training & Accuracy Lab")
-        t.setStyleSheet("font-size:20px;font-weight:900;color:#f8fafc;")
+        t.setStyleSheet("font-size:20px;font-weight:900;color:#F2EDF8;")
         st = QLabel("Import JSON and REST API clinical streams • Train detection & complication models • Verify holdout accuracy")
-        st.setStyleSheet("font-size:11px;color:#94a3b8;")
+        st.setStyleSheet("font-size:11px;color:#A49BB8;")
         left.addWidget(t)
         left.addWidget(st)
         hl.addLayout(left, 1)
 
         # Quick Status Badges
         self.badge_rows = QLabel("Rows: 0")
-        self.badge_rows.setStyleSheet("background:#111927;color:#38bdf8;font-weight:800;font-size:11px;padding:6px 12px;border-radius:8px;border:1px solid #1e293b;")
+        self.badge_rows.setStyleSheet("background:#151220;color:#B8A1F5;font-weight:800;font-size:11px;padding:6px 12px;border-radius:8px;border:1px solid #30283F;")
         self.badge_status = QLabel("Status: Awaiting Data")
-        self.badge_status.setStyleSheet("background:#111927;color:#f59e0b;font-weight:800;font-size:11px;padding:6px 12px;border-radius:8px;border:1px solid #1e293b;")
+        self.badge_status.setStyleSheet("background:#151220;color:#F2C078;font-weight:800;font-size:11px;padding:6px 12px;border-radius:8px;border:1px solid #30283F;")
         hl.addWidget(self.badge_rows)
         hl.addWidget(self.badge_status)
         return head
@@ -1159,48 +1143,48 @@ class ModelTrainingWidget(QWidget):
 
         # 1. JSON Card
         json_card = QFrame()
-        json_card.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:12px;padding:12px;")
+        json_card.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:12px;padding:12px;")
         jv = QVBoxLayout(json_card)
         jt = QLabel("📁  JSON Data Ingestion")
-        jt.setStyleSheet("font-weight:800;color:#38bdf8;font-size:13px;")
+        jt.setStyleSheet("font-weight:800;color:#B8A1F5;font-size:13px;")
         jv.addWidget(jt)
         jd = QLabel("Import local JSON files, cohort directories (SYNTH_*.json), or clinical JSON benchmarks.")
-        jd.setStyleSheet("color:#64748b;font-size:10px;")
+        jd.setStyleSheet("color:#A49BB8;font-size:10px;")
         jd.setWordWrap(True)
         jv.addWidget(jd)
 
         b_file = QPushButton("📂  Select JSON File...")
-        b_file.setStyleSheet("background:#1e293b;color:#f8fafc;padding:8px 12px;border-radius:8px;font-weight:700;")
+        b_file.setStyleSheet("background:#282039;color:#F2EDF8;padding:8px 12px;border-radius:8px;font-weight:700;")
         b_file.clicked.connect(self._on_choose_json_file)
         jv.addWidget(b_file)
 
         b_cohort = QPushButton("🗂️  Load Synthetic Cohort JSONs (data/synthetic/cohort/)")
-        b_cohort.setStyleSheet("background:#1e293b;color:#f8fafc;padding:8px 12px;border-radius:8px;font-weight:700;")
+        b_cohort.setStyleSheet("background:#282039;color:#F2EDF8;padding:8px 12px;border-radius:8px;font-weight:700;")
         b_cohort.clicked.connect(self._on_load_cohort_jsons)
         jv.addWidget(b_cohort)
 
         b_bench = QPushButton("⚡  1-Click Load Benchmark Clinical Dataset (541 Records)")
-        b_bench.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #059669,stop:1 #10b981);color:#fff;padding:8px 12px;border-radius:8px;font-weight:800;")
+        b_bench.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #6DD6A0,stop:1 #6DD6A0);color:#0D0B14;padding:8px 12px;border-radius:8px;font-weight:800;")
         b_bench.clicked.connect(self._on_load_preset_benchmark)
         jv.addWidget(b_bench)
 
         b_paste = QPushButton("📝  Paste / Edit Raw JSON Text...")
-        b_paste.setStyleSheet("background:#1e293b;color:#94a3b8;padding:6px 10px;border-radius:8px;font-weight:600;")
+        b_paste.setStyleSheet("background:#282039;color:#A49BB8;padding:6px 10px;border-radius:8px;font-weight:600;")
         b_paste.clicked.connect(self._on_paste_raw_json)
         jv.addWidget(b_paste)
 
         b_reports = QPushButton("📑  Load Clinical Reports (Doctor & Patient Reports in Workspace)")
-        b_reports.setStyleSheet("background:#1e293b;color:#f8fafc;padding:8px 12px;border-radius:8px;font-weight:700;")
+        b_reports.setStyleSheet("background:#282039;color:#F2EDF8;padding:8px 12px;border-radius:8px;font-weight:700;")
         b_reports.clicked.connect(self._on_load_reports)
         jv.addWidget(b_reports)
 
         b_online = QPushButton("🌐  Load Online Public Cohorts (Kaggle & Multi-Ethnic)")
-        b_online.setStyleSheet("background:#1e293b;color:#f8fafc;padding:8px 12px;border-radius:8px;font-weight:700;")
+        b_online.setStyleSheet("background:#282039;color:#F2EDF8;padding:8px 12px;border-radius:8px;font-weight:700;")
         b_online.clicked.connect(self._on_load_online_cohorts)
         jv.addWidget(b_online)
 
         b_aug = QPushButton("🚀  Harmonize All (Local + Online Datasets + Reports)")
-        b_aug.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #7c3aed,stop:1 #8b5cf6);color:#fff;padding:8px 12px;border-radius:8px;font-weight:800;")
+        b_aug.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #9675DC,stop:1 #9675DC);color:#0D0B14;padding:8px 12px;border-radius:8px;font-weight:800;")
         b_aug.clicked.connect(self._on_load_augmented_corpus)
         jv.addWidget(b_aug)
         jv.addStretch()
@@ -1209,13 +1193,13 @@ class ModelTrainingWidget(QWidget):
 
         # 2. API Card
         api_card = QFrame()
-        api_card.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:12px;padding:12px;")
+        api_card.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:12px;padding:12px;")
         av = QVBoxLayout(api_card)
         at = QLabel("🌐  REST API Data Ingestion")
-        at.setStyleSheet("font-weight:800;color:#38bdf8;font-size:13px;")
+        at.setStyleSheet("font-weight:800;color:#B8A1F5;font-size:13px;")
         av.addWidget(at)
         ad = QLabel("Connect to real HTTP/HTTPS endpoints or simulated clinical hospital/wearable streaming APIs.")
-        ad.setStyleSheet("color:#64748b;font-size:10px;")
+        ad.setStyleSheet("color:#A49BB8;font-size:10px;")
         ad.setWordWrap(True)
         av.addWidget(ad)
 
@@ -1245,7 +1229,7 @@ class ModelTrainingWidget(QWidget):
         av.addLayout(api_form)
 
         b_fetch = QPushButton("🚀  Fetch Data from API")
-        b_fetch.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #2563eb,stop:1 #3b82f6);color:#fff;padding:8px 12px;border-radius:8px;font-weight:800;")
+        b_fetch.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #B8A1F5,stop:1 #B8A1F5);color:#0D0B14;padding:8px 12px;border-radius:8px;font-weight:800;")
         b_fetch.clicked.connect(self._on_fetch_api_data)
         av.addWidget(b_fetch)
         av.addStretch()
@@ -1255,10 +1239,10 @@ class ModelTrainingWidget(QWidget):
 
         # Bottom Area: Data Summary & Table Preview
         sum_card = QFrame()
-        sum_card.setStyleSheet("background:#090e1a;border:1px solid #162033;border-radius:10px;padding:8px;")
+        sum_card.setStyleSheet("background:#0D0B14;border:1px solid #30283F;border-radius:10px;padding:8px;")
         sv = QVBoxLayout(sum_card)
         self.dataset_info_lbl = QLabel("No dataset loaded yet. Choose a JSON file or click 'Load Benchmark Dataset'.")
-        self.dataset_info_lbl.setStyleSheet("color:#cbd5e1;font-weight:700;font-size:11px;")
+        self.dataset_info_lbl.setStyleSheet("color:#F2EDF8;font-weight:700;font-size:11px;")
         sv.addWidget(self.dataset_info_lbl)
 
         # Target Selector Row
@@ -1269,12 +1253,12 @@ class ModelTrainingWidget(QWidget):
         t_row.addWidget(self.target_selector, 1)
         t_row.addSpacing(20)
         self.complications_info_lbl = QLabel("Mapped Complications: 5 domains (Glycemic, BP, Metabolic, Cycle, Autonomic)")
-        self.complications_info_lbl.setStyleSheet("color:#38bdf8;font-size:10px;font-weight:700;")
+        self.complications_info_lbl.setStyleSheet("color:#B8A1F5;font-size:10px;font-weight:700;")
         t_row.addWidget(self.complications_info_lbl)
         sv.addLayout(t_row)
 
         self.table_preview = QTableWidget(0, 0)
-        self.table_preview.setStyleSheet("background:#080c16;gridline-color:#1e293b;color:#e2e8f0;font-size:11px;")
+        self.table_preview.setStyleSheet("background:#0D0B14;gridline-color:#30283F;color:#F2EDF8;font-size:11px;")
         self.table_preview.setMaximumHeight(180)
         sv.addWidget(self.table_preview)
         v.addWidget(sum_card, 1)
@@ -1289,10 +1273,10 @@ class ModelTrainingWidget(QWidget):
         v.setSpacing(14)
 
         opt_card = QFrame()
-        opt_card.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:12px;padding:14px;")
+        opt_card.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:12px;padding:14px;")
         ov = QVBoxLayout(opt_card)
         ot = QLabel("⚙️  Training Pipeline & Algorithm Configuration")
-        ot.setStyleSheet("color:#f8fafc;font-weight:800;font-size:13px;")
+        ot.setStyleSheet("color:#F2EDF8;font-weight:800;font-size:13px;")
         ov.addWidget(ot)
 
         f = QFormLayout()
@@ -1310,7 +1294,7 @@ class ModelTrainingWidget(QWidget):
         self.split_slider.setRange(15, 40)
         self.split_slider.setValue(25)
         self.split_lbl = QLabel("25% Holdout Test (75% Train)")
-        self.split_lbl.setStyleSheet("color:#38bdf8;font-weight:700;")
+        self.split_lbl.setStyleSheet("color:#B8A1F5;font-weight:700;")
         self.split_slider.valueChanged.connect(lambda v: self.split_lbl.setText(f"{v}% Holdout Test ({100-v}% Train)"))
         split_row.addWidget(self.split_slider, 1)
         split_row.addWidget(self.split_lbl)
@@ -1318,7 +1302,7 @@ class ModelTrainingWidget(QWidget):
 
         self.cb_comp_train = QCheckBox("Simultaneously Train All 5 Complication Detection Sub-Models")
         self.cb_comp_train.setChecked(True)
-        self.cb_comp_train.setStyleSheet("color:#f8fafc;font-weight:700;")
+        self.cb_comp_train.setStyleSheet("color:#F2EDF8;font-weight:700;")
         f.addRow("Complications Multi-Task:", self.cb_comp_train)
         ov.addLayout(f)
 
@@ -1326,8 +1310,8 @@ class ModelTrainingWidget(QWidget):
         self.train_btn = QPushButton("🚀  TRAIN MODELS & EVALUATE DETECTION ACCURACY")
         self.train_btn.setStyleSheet("""
             QPushButton {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #4f46e5, stop:1 #3b82f6);
-                color: #ffffff;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #B8A1F5, stop:1 #B8A1F5);
+                color: #F2EDF8;
                 border: none;
                 border-radius: 10px;
                 padding: 14px 20px;
@@ -1335,7 +1319,7 @@ class ModelTrainingWidget(QWidget):
                 font-weight: 900;
             }
             QPushButton:hover {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #6366f1, stop:1 #60a5fa);
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #B8A1F5, stop:1 #B8A1F5);
             }
         """)
         self.train_btn.clicked.connect(self._on_train_models)
@@ -1347,12 +1331,12 @@ class ModelTrainingWidget(QWidget):
         self.train_prog.setRange(0, 100)
         self.train_prog.setValue(0)
         self.train_prog.setFixedHeight(8)
-        self.train_prog.setStyleSheet("QProgressBar{background:#1e293b;border-radius:4px;} QProgressBar::chunk{background:#38bdf8;border-radius:4px;}")
+        self.train_prog.setStyleSheet("QProgressBar{background:#282039;border-radius:4px;} QProgressBar::chunk{background:#B8A1F5;border-radius:4px;}")
         v.addWidget(self.train_prog)
 
         self.train_log = QTextEdit()
         self.train_log.setReadOnly(True)
-        self.train_log.setStyleSheet("background:#080c16;border:1px solid #162033;color:#94a3b8;font-family:monospace;font-size:11px;")
+        self.train_log.setStyleSheet("background:#0D0B14;border:1px solid #30283F;color:#A49BB8;font-family:monospace;font-size:11px;")
         self.train_log.setPlaceholderText("Training execution logs will appear here...")
         v.addWidget(self.train_log, 1)
         return page
@@ -1363,7 +1347,7 @@ class ModelTrainingWidget(QWidget):
     def _build_tab_accuracy(self) -> QWidget:
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setStyleSheet("QScrollArea{background:#0d1424;border:none;}")
+        scroll.setStyleSheet("QScrollArea{background:#1C182B;border:none;}")
 
         page = QWidget()
         v = QVBoxLayout(page)
@@ -1374,23 +1358,23 @@ class ModelTrainingWidget(QWidget):
         # 1. PRIMARY CONDITION DETECTION ACCURACY
         # ---------------------------------------------------------------------
         det_box = QFrame()
-        det_box.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:14px;padding:16px;")
+        det_box.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:14px;padding:16px;")
         dv = QVBoxLayout(det_box)
         dv.setSpacing(10)
 
         dt_row = QHBoxLayout()
         dt_lbl = QLabel("1. Primary Condition Detection Accuracy")
-        dt_lbl.setStyleSheet("font-size:15px;font-weight:900;color:#f8fafc;")
+        dt_lbl.setStyleSheet("font-size:15px;font-weight:900;color:#F2EDF8;")
         dt_row.addWidget(dt_lbl)
         dt_row.addStretch()
 
         self.det_verdict_badge = QLabel("AWAITING TRAINING")
-        self.det_verdict_badge.setStyleSheet("background:#1e293b;color:#94a3b8;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;")
+        self.det_verdict_badge.setStyleSheet("background:#282039;color:#A49BB8;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;")
         dt_row.addWidget(self.det_verdict_badge)
         dv.addLayout(dt_row)
 
         self.det_summary_lbl = QLabel("Train the model in Tab 2 to verify whether detection is accurate.")
-        self.det_summary_lbl.setStyleSheet("color:#cbd5e1;font-size:12px;")
+        self.det_summary_lbl.setStyleSheet("color:#F2EDF8;font-size:12px;")
         self.det_summary_lbl.setWordWrap(True)
         dv.addWidget(self.det_summary_lbl)
 
@@ -1409,11 +1393,11 @@ class ModelTrainingWidget(QWidget):
 
         # Confusion Matrix Tile
         cm_box = QFrame()
-        cm_box.setStyleSheet("background:#090e1a;border:1px solid #162033;border-radius:10px;padding:10px;")
+        cm_box.setStyleSheet("background:#0D0B14;border:1px solid #30283F;border-radius:10px;padding:10px;")
         cv = QVBoxLayout(cm_box)
         cv.addWidget(QLabel("Confusion Matrix (Holdout Test Cohort):"))
         self.cm_lbl = QLabel("TN: —   |   FP: —\nFN: —   |   TP: —")
-        self.cm_lbl.setStyleSheet("font-family:monospace;font-size:12px;font-weight:800;color:#38bdf8;")
+        self.cm_lbl.setStyleSheet("font-family:monospace;font-size:12px;font-weight:800;color:#B8A1F5;")
         cv.addWidget(self.cm_lbl)
         dv.addWidget(cm_box)
         v.addWidget(det_box)
@@ -1422,23 +1406,23 @@ class ModelTrainingWidget(QWidget):
         # 2. COMPLICATION DETECTION ACCURACY
         # ---------------------------------------------------------------------
         comp_box = QFrame()
-        comp_box.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:14px;padding:16px;")
+        comp_box.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:14px;padding:16px;")
         cv = QVBoxLayout(comp_box)
         cv.setSpacing(10)
 
         ct_row = QHBoxLayout()
         ct_lbl = QLabel("2. Complication Detection Accuracy (5 Clinical Domains)")
-        ct_lbl.setStyleSheet("font-size:15px;font-weight:900;color:#f8fafc;")
+        ct_lbl.setStyleSheet("font-size:15px;font-weight:900;color:#F2EDF8;")
         ct_row.addWidget(ct_lbl)
         ct_row.addStretch()
 
         self.comp_verdict_badge = QLabel("AWAITING TRAINING")
-        self.comp_verdict_badge.setStyleSheet("background:#1e293b;color:#94a3b8;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;")
+        self.comp_verdict_badge.setStyleSheet("background:#282039;color:#A49BB8;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;")
         ct_row.addWidget(self.comp_verdict_badge)
         cv.addLayout(ct_row)
 
         self.comp_summary_lbl = QLabel("Evaluates detection accuracy across Glycemic, Cardiovascular, Metabolic, Endometrial, and Autonomic domains.")
-        self.comp_summary_lbl.setStyleSheet("color:#cbd5e1;font-size:12px;")
+        self.comp_summary_lbl.setStyleSheet("color:#F2EDF8;font-size:12px;")
         self.comp_summary_lbl.setWordWrap(True)
         cv.addWidget(self.comp_summary_lbl)
 
@@ -1456,7 +1440,7 @@ class ModelTrainingWidget(QWidget):
         ])
         self.comp_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.comp_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.comp_table.setStyleSheet("background:#090e1a;gridline-color:#1e293b;color:#f8fafc;font-size:11px;")
+        self.comp_table.setStyleSheet("background:#0D0B14;gridline-color:#30283F;color:#F2EDF8;font-size:11px;")
         self.comp_table.setMinimumHeight(210)
         cv.addWidget(self.comp_table)
         v.addWidget(comp_box)
@@ -1466,18 +1450,18 @@ class ModelTrainingWidget(QWidget):
 
     def _make_metric_tile(self, title: str, value: str, subtext: str) -> QFrame:
         tile = QFrame()
-        tile.setStyleSheet("background:#090e1a;border:1px solid #162033;border-radius:10px;padding:8px;")
+        tile.setStyleSheet("background:#0D0B14;border:1px solid #30283F;border-radius:10px;padding:8px;")
         tv = QVBoxLayout(tile)
         tv.setContentsMargins(10, 8, 10, 8)
         tv.setSpacing(2)
 
         t_lbl = QLabel(title)
-        t_lbl.setStyleSheet("color:#94a3b8;font-size:9px;font-weight:800;letter-spacing:0.8px;")
+        t_lbl.setStyleSheet("color:#A49BB8;font-size:9px;font-weight:800;letter-spacing:0.8px;")
         v_lbl = QLabel(value)
         v_lbl.setObjectName("metric_val")
-        v_lbl.setStyleSheet("color:#f8fafc;font-size:18px;font-weight:900;")
+        v_lbl.setStyleSheet("color:#F2EDF8;font-size:18px;font-weight:900;")
         s_lbl = QLabel(subtext)
-        s_lbl.setStyleSheet("color:#64748b;font-size:9px;")
+        s_lbl.setStyleSheet("color:#A49BB8;font-size:9px;")
 
         tv.addWidget(t_lbl)
         tv.addWidget(v_lbl)
@@ -1490,7 +1474,7 @@ class ModelTrainingWidget(QWidget):
     def _build_tab_testing(self) -> QWidget:
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setStyleSheet("QScrollArea{background:#0d1424;border:none;}")
+        scroll.setStyleSheet("QScrollArea{background:#1C182B;border:none;}")
 
         page = QWidget()
         v = QVBoxLayout(page)
@@ -1498,19 +1482,19 @@ class ModelTrainingWidget(QWidget):
         v.setContentsMargins(10, 10, 10, 16)
 
         test_card = QFrame()
-        test_card.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:14px;padding:16px;")
+        test_card.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:14px;padding:16px;")
         tv = QVBoxLayout(test_card)
 
         tt = QLabel("🔬  Verify Detection & Complications on Individual Record")
-        tt.setStyleSheet("font-size:15px;font-weight:900;color:#f8fafc;")
+        tt.setStyleSheet("font-size:15px;font-weight:900;color:#F2EDF8;")
         tv.addWidget(tt)
         td = QLabel("Load an unseen holdout patient sample or customize clinical and wearable features, then verify if predictions match ground truth.")
-        td.setStyleSheet("color:#94a3b8;font-size:11px;")
+        td.setStyleSheet("color:#A49BB8;font-size:11px;")
         tv.addWidget(td)
 
         btn_row = QHBoxLayout()
         b_rand = QPushButton("🎲  Pick Random Holdout Test Record")
-        b_rand.setStyleSheet("background:#1e293b;color:#38bdf8;padding:8px 14px;border-radius:8px;font-weight:700;")
+        b_rand.setStyleSheet("background:#282039;color:#B8A1F5;padding:8px 14px;border-radius:8px;font-weight:700;")
         b_rand.clicked.connect(self._on_pick_random_test_sample)
         btn_row.addWidget(b_rand)
         btn_row.addStretch()
@@ -1541,17 +1525,17 @@ class ModelTrainingWidget(QWidget):
         tv.addLayout(f_grid)
 
         b_check = QPushButton("⚡  Check Detection & Complications Accuracy on This Record")
-        b_check.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #059669,stop:1 #10b981);color:#fff;padding:10px 16px;border-radius:10px;font-weight:900;")
+        b_check.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #6DD6A0,stop:1 #6DD6A0);color:#0D0B14;padding:10px 16px;border-radius:10px;font-weight:900;")
         b_check.clicked.connect(self._on_check_sample_accuracy)
         tv.addWidget(b_check)
         v.addWidget(test_card)
 
         # Results Display Card
         res_card = QFrame()
-        res_card.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:14px;padding:16px;")
+        res_card.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:14px;padding:16px;")
         rv = QVBoxLayout(res_card)
         self.res_badge = QLabel("Awaiting Record Evaluation")
-        self.res_badge.setStyleSheet("font-size:14px;font-weight:800;color:#94a3b8;")
+        self.res_badge.setStyleSheet("font-size:14px;font-weight:800;color:#A49BB8;")
         rv.addWidget(self.res_badge)
 
         self.res_table = QTableWidget(6, 5)
@@ -1563,40 +1547,40 @@ class ModelTrainingWidget(QWidget):
             "Is Prediction Accurate?",
         ])
         self.res_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.res_table.setStyleSheet("background:#090e1a;gridline-color:#1e293b;color:#f8fafc;font-size:11px;")
+        self.res_table.setStyleSheet("background:#0D0B14;gridline-color:#30283F;color:#F2EDF8;font-size:11px;")
         self.res_table.setMinimumHeight(220)
         rv.addWidget(self.res_table)
         v.addWidget(res_card)
 
         # Cumulative Multi-Record Evaluation History Card (Never deletes data when checking >5 people)
         cohort_card = QFrame()
-        cohort_card.setStyleSheet("background:#111927;border:1px solid #1e293b;border-radius:14px;padding:16px;")
+        cohort_card.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:14px;padding:16px;")
         cv = QVBoxLayout(cohort_card)
 
         c_top = QHBoxLayout()
         ct_lbl = QLabel("📋  Cumulative Multi-Record Evaluation History (Retains All Checked People)")
-        ct_lbl.setStyleSheet("font-size:14px;font-weight:900;color:#f8fafc;")
+        ct_lbl.setStyleSheet("font-size:14px;font-weight:900;color:#F2EDF8;")
         c_top.addWidget(ct_lbl)
         c_top.addStretch()
 
         b_batch = QPushButton("⚡  Batch Test Next 5 People")
-        b_batch.setStyleSheet("background:#1e293b;color:#38bdf8;padding:6px 12px;border-radius:8px;font-weight:700;font-size:11px;")
+        b_batch.setStyleSheet("background:#282039;color:#B8A1F5;padding:6px 12px;border-radius:8px;font-weight:700;font-size:11px;")
         b_batch.clicked.connect(self._on_batch_test_people)
         c_top.addWidget(b_batch)
 
         b_export_hist = QPushButton("📥  Export History (.csv)")
-        b_export_hist.setStyleSheet("background:#1e293b;color:#34d399;padding:6px 12px;border-radius:8px;font-weight:700;font-size:11px;")
+        b_export_hist.setStyleSheet("background:#282039;color:#6DD6A0;padding:6px 12px;border-radius:8px;font-weight:700;font-size:11px;")
         b_export_hist.clicked.connect(self._on_export_cohort_history)
         c_top.addWidget(b_export_hist)
 
         b_clear = QPushButton("🗑  Clear History")
-        b_clear.setStyleSheet("background:#1e293b;color:#f87171;padding:6px 10px;border-radius:8px;font-weight:700;font-size:11px;")
+        b_clear.setStyleSheet("background:#282039;color:#EF737F;padding:6px 10px;border-radius:8px;font-weight:700;font-size:11px;")
         b_clear.clicked.connect(self._on_clear_cohort_history)
         c_top.addWidget(b_clear)
         cv.addLayout(c_top)
 
         self.cohort_summary_lbl = QLabel("0 people evaluated • No data is deleted when testing more than 5 people.")
-        self.cohort_summary_lbl.setStyleSheet("color:#94a3b8;font-size:11px;font-weight:600;")
+        self.cohort_summary_lbl.setStyleSheet("color:#A49BB8;font-size:11px;font-weight:600;")
         cv.addWidget(self.cohort_summary_lbl)
 
         self.cohort_table = QTableWidget(0, 8)
@@ -1604,7 +1588,7 @@ class ModelTrainingWidget(QWidget):
             "#", "Time", "Patient / Record", "Age / BMI", "Detection Pred (Truth)", "Complications Flagged", "Verdict", "Accuracy %"
         ])
         self.cohort_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.cohort_table.setStyleSheet("background:#090e1a;gridline-color:#1e293b;color:#f8fafc;font-size:11px;")
+        self.cohort_table.setStyleSheet("background:#0D0B14;gridline-color:#30283F;color:#F2EDF8;font-size:11px;")
         self.cohort_table.setMinimumHeight(240)
         cv.addWidget(self.cohort_table)
 
@@ -1623,12 +1607,12 @@ class ModelTrainingWidget(QWidget):
 
         top_row = QHBoxLayout()
         b_exp = QPushButton("📄  Export Audit Report (.txt)...")
-        b_exp.setStyleSheet("background:#1e293b;color:#f8fafc;padding:8px 14px;border-radius:8px;font-weight:700;")
+        b_exp.setStyleSheet("background:#282039;color:#F2EDF8;padding:8px 14px;border-radius:8px;font-weight:700;")
         b_exp.clicked.connect(self._on_export_report)
         top_row.addWidget(b_exp)
 
         b_save = QPushButton("💾  Save Trained Model Artifacts (.joblib & .json)...")
-        b_save.setStyleSheet("background:#1e293b;color:#38bdf8;padding:8px 14px;border-radius:8px;font-weight:700;")
+        b_save.setStyleSheet("background:#282039;color:#B8A1F5;padding:8px 14px;border-radius:8px;font-weight:700;")
         b_save.clicked.connect(self._on_save_model)
         top_row.addWidget(b_save)
         top_row.addStretch()
@@ -1636,7 +1620,7 @@ class ModelTrainingWidget(QWidget):
 
         self.audit_text = QTextEdit()
         self.audit_text.setReadOnly(True)
-        self.audit_text.setStyleSheet("background:#080c16;border:1px solid #162033;color:#e2e8f0;font-family:monospace;font-size:11px;")
+        self.audit_text.setStyleSheet("background:#0D0B14;border:1px solid #30283F;color:#F2EDF8;font-family:monospace;font-size:11px;")
         v.addWidget(self.audit_text, 1)
         return page
 
@@ -1706,11 +1690,11 @@ class ModelTrainingWidget(QWidget):
         dlg = QDialog(self)
         dlg.setWindowTitle("Paste Raw JSON Dataset")
         dlg.setMinimumSize(600, 400)
-        dlg.setStyleSheet("background:#080c16;color:#f8fafc;")
+        dlg.setStyleSheet("background:#0D0B14;color:#F2EDF8;")
         dl = QVBoxLayout(dlg)
         dl.addWidget(QLabel("Paste JSON array or dictionary:"))
         te = QTextEdit()
-        te.setStyleSheet("background:#111927;color:#e2e8f0;font-family:monospace;")
+        te.setStyleSheet("background:#151220;color:#F2EDF8;font-family:monospace;")
         te.setPlaceholderText('[\n  {"age": 28, "bmi": 24.5, "pcos_detected": 1, ...}\n]')
         dl.addWidget(te)
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
@@ -1765,7 +1749,7 @@ class ModelTrainingWidget(QWidget):
         n_rows, n_cols = df.shape
         self.badge_rows.setText(f"Rows: {n_rows}")
         self.badge_status.setText("Status: Data Loaded")
-        self.badge_status.setStyleSheet("background:#111927;color:#10b981;font-weight:800;font-size:11px;padding:6px 12px;border-radius:8px;border:1px solid #1e293b;")
+        self.badge_status.setStyleSheet("background:#151220;color:#6DD6A0;font-weight:800;font-size:11px;padding:6px 12px;border-radius:8px;border:1px solid #30283F;")
 
         src = self.engine.data_source_name
         self.dataset_info_lbl.setText(f"Loaded {n_rows} patient records with {len(self.engine.feature_cols)} usable features from {src}.")
@@ -1858,13 +1842,13 @@ class ModelTrainingWidget(QWidget):
         det_acc = det.get("accuracy", 0.0)
         if det.get("is_accurate"):
             self.det_verdict_badge.setText(f"✅  ACCURATE — {det_acc*100:.1f}% TEST ACCURACY")
-            self.det_verdict_badge.setStyleSheet("background:#064e3b;color:#34d399;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;border:1px solid #059669;")
+            self.det_verdict_badge.setStyleSheet("background:#1C182B;color:#6DD6A0;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;border:1px solid #B8A1F5;")
         elif det_verdict == "MARGINAL":
             self.det_verdict_badge.setText(f"⚠️  MODERATE — {det_acc*100:.1f}% TEST ACCURACY")
-            self.det_verdict_badge.setStyleSheet("background:#451a03;color:#fbbf24;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;border:1px solid #d97706;")
+            self.det_verdict_badge.setStyleSheet("background:#1C182B;color:#F2C078;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;border:1px solid #B8A1F5;")
         else:
             self.det_verdict_badge.setText(f"❌  INACCURATE — {det_acc*100:.1f}% TEST ACCURACY")
-            self.det_verdict_badge.setStyleSheet("background:#4c0519;color:#f87171;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;border:1px solid #e11d48;")
+            self.det_verdict_badge.setStyleSheet("background:#1C182B;color:#EF737F;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;border:1px solid #B8A1F5;")
 
         self.det_summary_lbl.setText(det.get("summary", ""))
 
@@ -1884,13 +1868,13 @@ class ModelTrainingWidget(QWidget):
         mean_acc = comp.get("mean_accuracy", 0.0)
         if comp.get("is_accurate"):
             self.comp_verdict_badge.setText(f"✅  ACCURATE — {mean_acc*100:.1f}% MEAN COMPLICATION ACCURACY")
-            self.comp_verdict_badge.setStyleSheet("background:#064e3b;color:#34d399;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;border:1px solid #059669;")
+            self.comp_verdict_badge.setStyleSheet("background:#1C182B;color:#6DD6A0;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;border:1px solid #B8A1F5;")
         elif comp_verdict == "MARGINAL":
             self.comp_verdict_badge.setText(f"⚠️  MODERATE — {mean_acc*100:.1f}% MEAN COMPLICATION ACCURACY")
-            self.comp_verdict_badge.setStyleSheet("background:#451a03;color:#fbbf24;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;border:1px solid #d97706;")
+            self.comp_verdict_badge.setStyleSheet("background:#1C182B;color:#F2C078;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;border:1px solid #B8A1F5;")
         else:
             self.comp_verdict_badge.setText(f"❌  INACCURATE — {mean_acc*100:.1f}% MEAN COMPLICATION ACCURACY")
-            self.comp_verdict_badge.setStyleSheet("background:#4c0519;color:#f87171;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;border:1px solid #e11d48;")
+            self.comp_verdict_badge.setStyleSheet("background:#1C182B;color:#EF737F;font-size:12px;font-weight:900;padding:6px 14px;border-radius:8px;border:1px solid #B8A1F5;")
 
         self.comp_summary_lbl.setText(comp.get("summary", ""))
 
@@ -1903,7 +1887,7 @@ class ModelTrainingWidget(QWidget):
 
             self.comp_table.setItem(r, 0, QTableWidgetItem(str(row.get("name"))))
             v_item = QTableWidgetItem(badge_text)
-            v_item.setForeground(QColor("#34d399") if is_acc else QColor("#fbbf24" if badge_text.startswith("⚠️") else "#f87171"))
+            v_item.setForeground(QColor("#6DD6A0") if is_acc else QColor("#F2C078" if badge_text.startswith("⚠️") else "#EF737F"))
             self.comp_table.setItem(r, 1, v_item)
 
             self.comp_table.setItem(r, 2, QTableWidgetItem(f"{row.get('accuracy', 0)*100:.1f}%"))
@@ -1976,13 +1960,13 @@ class ModelTrainingWidget(QWidget):
         lat_str = f" • ⏱️ Evaluated in {lat_ms:.1f} ms" if lat_ms > 0 else ""
         if case_acc is True:
             self.res_badge.setText(f"✅  ALL PREDICTIONS ACCURATE ON THIS SAMPLE ({frac} Matches){lat_str}")
-            self.res_badge.setStyleSheet("font-size:14px;font-weight:900;color:#34d399;")
+            self.res_badge.setStyleSheet("font-size:14px;font-weight:900;color:#6DD6A0;")
         elif case_acc is False:
             self.res_badge.setText(f"⚠️  PARTIAL ACCURACY ON THIS SAMPLE ({frac} Matches){lat_str}")
-            self.res_badge.setStyleSheet("font-size:14px;font-weight:900;color:#fbbf24;")
+            self.res_badge.setStyleSheet("font-size:14px;font-weight:900;color:#F2C078;")
         else:
             self.res_badge.setText(f"Inference Generated{lat_str} (Ground Truth Not Provided for this Sample)")
-            self.res_badge.setStyleSheet("font-size:13px;font-weight:700;color:#38bdf8;")
+            self.res_badge.setStyleSheet("font-size:13px;font-weight:700;color:#B8A1F5;")
 
         # Populate Results Table
         # Row 0: Condition Detection
@@ -1998,7 +1982,7 @@ class ModelTrainingWidget(QWidget):
 
         det_acc_str = "✅ ACCURATE" if det.get("is_accurate") is True else ("❌ INACCURATE" if det.get("is_accurate") is False else "UNVERIFIED")
         d_item = QTableWidgetItem(det_acc_str)
-        d_item.setForeground(QColor("#34d399") if det_acc_str.startswith("✅") else (QColor("#f87171") if det_acc_str.startswith("❌") else QColor("#94a3b8")))
+        d_item.setForeground(QColor("#6DD6A0") if det_acc_str.startswith("✅") else (QColor("#EF737F") if det_acc_str.startswith("❌") else QColor("#A49BB8")))
         self.res_table.setItem(0, 4, d_item)
 
         # Rows 1-5: Complications
@@ -2023,7 +2007,7 @@ class ModelTrainingWidget(QWidget):
             self.res_table.setItem(r, 3, QTableWidgetItem(f"{prob*100:.1f}%"))
 
             c_item = QTableWidgetItem(c_acc_str)
-            c_item.setForeground(QColor("#34d399") if c_acc_str.startswith("✅") else (QColor("#f87171") if c_acc_str.startswith("❌") else QColor("#94a3b8")))
+            c_item.setForeground(QColor("#6DD6A0") if c_acc_str.startswith("✅") else (QColor("#EF737F") if c_acc_str.startswith("❌") else QColor("#A49BB8")))
             self.res_table.setItem(r, 4, c_item)
 
         # Append to Cumulative Multi-Record Cohort History
@@ -2061,7 +2045,7 @@ class ModelTrainingWidget(QWidget):
         self.cohort_table.setItem(0, 4, QTableWidgetItem(p_str))
         self.cohort_table.setItem(0, 5, QTableWidgetItem(c_str))
         v_item = QTableWidgetItem(verdict_str)
-        v_item.setForeground(QColor("#34d399") if verdict_str == "ACCURATE" else (QColor("#fbbf24") if verdict_str == "PARTIAL" else QColor("#38bdf8")))
+        v_item.setForeground(QColor("#6DD6A0") if verdict_str == "ACCURATE" else (QColor("#F2C078") if verdict_str == "PARTIAL" else QColor("#B8A1F5")))
         self.cohort_table.setItem(0, 6, v_item)
         self.cohort_table.setItem(0, 7, QTableWidgetItem(acc_pct_str))
 

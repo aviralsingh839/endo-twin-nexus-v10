@@ -137,74 +137,128 @@ QSplitter::handle{background:#E2E8F0;}
 """
 
 # ---------------------------------------------------------------------------
-# Optional Dark Mode Theme (Configurable in Settings)
+# Bio-Telemetry Twin Core Dark Theme (Stitch Design System — Default for Patient/Doctor)
 # ---------------------------------------------------------------------------
 DARK_APP_QSS = """
 QMainWindow,QWidget{
-    background:#0B1120;color:#F8FAFC;
-    font-family:"Inter","Noto Sans","Segoe UI",sans-serif;font-size:12px;
+    background:#0D0B14;color:#F2EDF8;
+    font-family:"Space Grotesk","Inter","Noto Sans","Segoe UI",sans-serif;font-size:12px;
 }
-QFrame#sidebar{background:#0F172A;border-right:1px solid #1E293B;}
-QFrame#topbar{background:#0F172A;border-bottom:1px solid #1E293B;}
-QFrame#patientHeader{background:#111827;border:1px solid #0D9488;border-radius:12px;}
-QFrame#card,QFrame#vitalCard{background:#111827;border:1px solid #1E293B;border-radius:12px;}
-QFrame#soft{background:#1E293B;border:1px solid #334155;border-radius:10px;}
-QFrame#hero{background:#134E4A;border:1px solid #0D9488;border-radius:12px;}
-QLabel{background:transparent;}
-QLabel#brand{color:#F8FAFC;font-size:17px;font-weight:900;}
-QLabel#eyebrow{color:#5EEAD4;font-size:9px;font-weight:800;letter-spacing:0.9px;}
-QLabel#title{color:#F8FAFC;font-size:22px;font-weight:900;}
-QLabel#subtitle{color:#94A3B8;font-size:12px;font-weight:600;}
-QLabel#muted{color:#94A3B8;font-size:10px;}
-QLabel#metricValue{color:#F8FAFC;font-size:22px;font-weight:800;}
-QLabel#bigValue{color:#F8FAFC;font-size:30px;font-weight:900;}
-QLabel#sectionTitle{color:#F8FAFC;font-size:14px;font-weight:800;}
-QLabel#smallCaps{color:#94A3B8;font-size:9px;font-weight:800;letter-spacing:0.8px;}
-QLabel#dashboardWelcome{color:#F8FAFC;font-size:20px;font-weight:900;}
-QLabel#dashboardDate{color:#94A3B8;font-size:11px;}
-QLabel#dashboardClock{color:#5EEAD4;font-size:14px;font-weight:800;}
-QLabel#brandAccent{color:#5EEAD4;font-size:16px;font-weight:900;}
-QLabel#liveSignal{color:#34D399;font-weight:800;font-size:10px;}
-QLabel#signalName{color:#CBD5E1;font-weight:700;font-size:10px;}
-QLabel#signalValue{color:#F8FAFC;font-weight:800;font-size:11px;}
+QFrame#sidebar{
+    background:#151220;
+    border-right:1px solid rgba(184, 161, 245, 16%);
+}
+QFrame#topbar{
+    background:#151220;
+    border-bottom:1px solid rgba(184, 161, 245, 16%);
+}
+QFrame#patientHeader{
+    background:#1C182B;
+    border:1px solid rgba(184, 161, 245, 28%);border-radius:10px;
+}
+QFrame#card,QFrame#vitalCard{
+    background:#1C182B;
+    border:1px solid rgba(184, 161, 245, 16%);border-radius:10px;
+}
+QFrame#soft{
+    background:#282039;
+    border:1px solid rgba(164, 155, 184, 14%);border-radius:8px;
+}
+QFrame#hero{
+    background:#1C182B;
+    border:1px solid rgba(184, 161, 245, 26%);border-radius:10px;
+}
+QLabel{background:transparent;border:none;}
+QLabel#brand{color:#F2EDF8;font-size:16px;font-weight:800;letter-spacing:0.6px;}
+QLabel#eyebrow{color:#B8A1F5;font-size:9px;font-weight:800;letter-spacing:1.0px;}
+QLabel#title{color:#F2EDF8;font-size:22px;font-weight:800;}
+QLabel#subtitle{color:#A49BB8;font-size:12px;font-weight:500;}
+QLabel#muted{color:#A49BB8;font-size:10px;}
+QLabel#metricValue{color:#D8C9FF;font-size:24px;font-weight:800;}
+QLabel#bigValue{color:#D8C9FF;font-size:32px;font-weight:800;}
+QLabel#sectionTitle{color:#F2EDF8;font-size:14px;font-weight:700;}
+QLabel#smallCaps{color:#A49BB8;font-size:9px;font-weight:700;letter-spacing:1.0px;}
+QLabel#dashboardWelcome{color:#F2EDF8;font-size:20px;font-weight:800;}
+QLabel#dashboardDate{color:#A49BB8;font-size:11px;}
+QLabel#dashboardClock{color:#B8A1F5;font-size:13px;font-weight:700;}
+QLabel#brandAccent{color:#B8A1F5;font-size:15px;font-weight:800;}
+QLabel#liveSignal{color:#6DD6A0;font-weight:800;font-size:10px;}
+QLabel#signalName{color:#F2EDF8;font-weight:700;font-size:10px;}
+QLabel#signalValue{color:#F2EDF8;font-weight:800;font-size:11px;}
 QPushButton#nav{
-    text-align:left;background:transparent;border:none;border-radius:9px;
-    padding:9px 12px;color:#94A3B8;font-size:11px;font-weight:600;
+    text-align:left;background:transparent;border:1px solid transparent;border-radius:8px;
+    padding:9px 12px;color:#F2EDF8;font-size:11px;font-weight:600;
 }
-QPushButton#nav:hover{background:#1E293B;color:#F8FAFC;}
-QPushButton#nav:checked{background:#0D9488;color:#FFFFFF;font-weight:800;}
-QPushButton#primary{background:#0D9488;color:#FFFFFF;border:none;border-radius:8px;padding:9px 16px;font-weight:800;}
-QPushButton#primary:hover{background:#14B8A6;}
-QPushButton#secondary{background:#1E293B;color:#CBD5E1;border:1px solid #334155;border-radius:8px;padding:8px 14px;font-weight:700;}
-QPushButton#danger{background:#DC2626;color:#FFFFFF;border:none;border-radius:8px;padding:8px 14px;font-weight:800;}
+QPushButton#nav:hover{background:#282039;color:#F2EDF8;border:1px solid rgba(184, 161, 245, 16%);}
+QPushButton#nav:checked{
+    background:#B8A1F5;color:#0D0B14;font-weight:800;
+    border:1px solid #B8A1F5;
+}
+QPushButton#primary{
+    background:#B8A1F5;color:#0D0B14;border:none;border-radius:8px;
+    padding:9px 16px;font-weight:800;
+}
+QPushButton#primary:hover{background:#1C182B;}
+QPushButton#secondary{
+    background:#1C182B;color:#B8A1F5;border:1px solid rgba(184, 161, 245, 32%);
+    border-radius:8px;padding:8px 14px;font-weight:700;
+}
+QPushButton#secondary:hover{background:#282039;border-color:#B8A1F5;color:#D8C9FF;}
+QPushButton#danger{
+    background:rgba(239, 115, 127, 14%);color:#EF737F;border:1px solid #B8A1F5;
+    border-radius:8px;padding:8px 14px;font-weight:800;
+}
+QPushButton#danger:hover{background:#EF737F;color:#0D0B14;}
+QPushButton#tab{
+    background:transparent;border:0;border-bottom:2px solid transparent;
+    border-radius:0;padding:8px 12px;color:#A49BB8;font-weight:600;
+}
+QPushButton#tab:hover{color:#F2EDF8;}
+QPushButton#tab:checked{color:#B8A1F5;border-bottom-color:#B8A1F5;font-weight:800;}
 QLineEdit,QTextEdit,QListWidget,QTableWidget,QComboBox,QSpinBox,QDoubleSpinBox{
-    background:#0F172A;border:1px solid #334155;border-radius:8px;padding:7px 10px;color:#F8FAFC;
+    background:#151220;border:1px solid rgba(164, 155, 184, 22%);border-radius:6px;
+    padding:7px 10px;color:#F2EDF8;selection-background-color:#B8A1F5;selection-color:#0D0B14;
 }
-QTableWidget{gridline-color:#1E293B;background:#111827;alternate-background-color:#0F172A;}
-QHeaderView::section{background:#0F172A;color:#94A3B8;padding:8px;border:0;border-bottom:1px solid #1E293B;font-weight:700;}
-QTabBar::tab{background:#111827;color:#94A3B8;padding:8px 16px;margin-right:8px;border:1px solid #1E293B;border-radius:16px;font-weight:600;}
-QTabBar::tab:selected{color:#FFFFFF;background:#0D9488;border-color:#0D9488;font-weight:800;}
+QLineEdit:focus,QComboBox:focus,QSpinBox:focus,QDoubleSpinBox:focus{border:1px solid #B8A1F5;}
+QTableWidget{gridline-color:rgba(164, 155, 184, 12%);background:#1C182B;alternate-background-color:#151220;}
+QHeaderView::section{
+    background:#151220;color:#F2EDF8;padding:8px;border:0;
+    border-bottom:1px solid rgba(184, 161, 245, 18%);font-weight:700;
+}
+QTableWidget::item{padding:8px;color:#F2EDF8;}
+QTableWidget::item:selected{background:rgba(184, 161, 245, 18%);color:#D8C9FF;}
+QScrollBar:vertical{background:#151220;width:7px;border-radius:3px;}
+QScrollBar::handle:vertical{background:#1C182B;border-radius:3px;min-height:24px;}
+QScrollBar::handle:vertical:hover{background:#B8A1F5;}
+QTabBar::tab{
+    background:#282039;color:#F2EDF8;padding:7px 15px;margin-right:6px;
+    border:1px solid rgba(164, 155, 184, 16%);border-radius:8px;font-weight:600;
+}
+QTabBar::tab:hover{color:#F2EDF8;border-color:rgba(184, 161, 245, 35%);}
+QTabBar::tab:selected{color:#0D0B14;background:#B8A1F5;border-color:#B8A1F5;font-weight:800;}
 QTabWidget::pane{border:none;background:transparent;}
-QProgressBar{background:#1E293B;border:none;border-radius:6px;height:8px;}
-QProgressBar::chunk{background:#14B8A6;border-radius:6px;}
-QLabel#warning{background:#451A03;color:#FDE68A;border:1px solid #B45309;border-radius:8px;padding:8px;}
+QProgressBar{background:#30283F;border:none;border-radius:4px;height:6px;text-align:center;color:#F2EDF8;}
+QProgressBar::chunk{background:#6DD6A0;border-radius:4px;}
+QToolTip{background:#282039;color:#F2EDF8;border:1px solid rgba(184, 161, 245, 35%);padding:6px;border-radius:6px;}
+QLabel#warning{background:rgba(242, 192, 120, 14%);color:#F2C078;border:1px solid rgba(242, 192, 120, 45%);border-radius:8px;padding:8px;}
+QSplitter::handle{background:rgba(184, 161, 245, 16%);}
 """
 
 # Doctor-Only Clinical Header & Active Nav Overlay
 DOCTOR_CLINICAL_OVERLAY_QSS = """
 QFrame#topbar{
-    background:#0F172A;
-    border-bottom:1px solid #1E293B;
+    background:#151220;
+    border-bottom:1px solid rgba(184, 161, 245, 22%);
 }
 QFrame#topbar QLabel{
-    color:#FFFFFF;
+    color:#F2EDF8;
 }
 QPushButton#nav:checked{
-    background:#0F172A;color:#FFFFFF;font-weight:800;border:1px solid #0F172A;
+    background:#B8A1F5;color:#0D0B14;font-weight:800;border:1px solid #B8A1F5;
 }
 """
 
-# Default exported stylesheet is now Clean Clinical Light Theme
+# Default exported stylesheet is Clean Clinical Light Theme (preserves light-mode compatibility)
 APP_QSS = LIGHT_APP_QSS
 
 
@@ -218,11 +272,11 @@ def get_app_qss(theme_mode: str = "light", is_doctor: bool = False) -> str:
 
 # Per-disease subtle clinical accent vocabulary (clean light-first tokens)
 _BRANCH_ACCENTS: Dict[str, Dict[str, str]] = {
-    "pcos":           {"grad": "#0D9488", "grad_to": "#0F766E", "glow": "#0D9488", "accent": "#0F766E", "border": "#5EEAD4"},
-    "endometriosis":  {"grad": "#E11D48", "grad_to": "#BE123C", "glow": "#E11D48", "accent": "#BE123C", "border": "#FDA4AF"},
-    "diabetes":       {"grad": "#059669", "grad_to": "#047857", "glow": "#059669", "accent": "#047857", "border": "#6EE7B7"},
-    "autonomic_pots": {"grad": "#4F46E5", "grad_to": "#4338CA", "glow": "#4F46E5", "accent": "#4338CA", "border": "#A5B4FC"},
-    "thyroid":        {"grad": "#D97706", "grad_to": "#B45309", "glow": "#D97706", "accent": "#B45309", "border": "#FCD34D"},
+    "pcos":           {"grad": "#B8A1F5", "grad_to": "#D8C9FF", "glow": "#B8A1F5", "accent": "#D8C9FF", "border": "#9675DC"},
+    "endometriosis":  {"grad": "#eba9c6", "grad_to": "#f7c6db", "glow": "#eba9c6", "accent": "#f7c6db", "border": "#c18aa2"},
+    "diabetes":       {"grad": "#99d9c2", "grad_to": "#b5ead8", "glow": "#99d9c2", "accent": "#b5ead8", "border": "#83b6a4"},
+    "autonomic_pots": {"grad": "#aebcf1", "grad_to": "#cad3ff", "glow": "#aebcf1", "accent": "#cad3ff", "border": "#909dcc"},
+    "thyroid":        {"grad": "#ebc096", "grad_to": "#f9d8b7", "glow": "#ebc096", "accent": "#f9d8b7", "border": "#c29d7b"},
 }
 
 
@@ -246,7 +300,7 @@ def branch_accent_qss(meta) -> str:
     QProgressBar::chunk{{background:{grad};border-radius:6px;}}
     QLineEdit:focus,QComboBox:focus{{border:1.5px solid {grad};}}
     QTabBar::tab:selected{{
-        color:#FFFFFF;background:{grad};border:1px solid {grad};font-weight:800;
+        color:#0D0B14;background:{grad};border:1px solid {grad};font-weight:800;
     }}
     QPushButton#tab:checked{{color:{accent};border-bottom-color:{grad};}}
     """
@@ -296,10 +350,10 @@ def section_header(title, detail=""):
     return box
 
 
-def pill(text, bg="#F0FDFA", fg="#0F766E", parent=None):
+def pill(text, bg="#1C182B", fg="#D8C9FF", parent=None):
     x = QLabel(text, parent)
     x.setStyleSheet(
-        f"background:{bg};color:{fg};border:1px solid #5EEAD4;"
+        f"background:{bg};color:{fg};border:1px solid #30283F;"
         "border-radius:11px;padding:4px 10px;font-weight:700;font-size:10px;"
     )
     return x
@@ -307,22 +361,22 @@ def pill(text, bg="#F0FDFA", fg="#0F766E", parent=None):
 
 def status_badge(text, kind="neutral", parent=None):
     palette = {
-        "good":        ("#D1FAE5", "#047857", "#6EE7B7"),
-        "fair":        ("#FEF3C7", "#92400E", "#FCD34D"),
-        "poor":        ("#FEE2E2", "#B91C1C", "#FCA5A5"),
-        "info":        ("#EEF2FF", "#4338CA", "#A5B4FC"),
-        "neutral":     ("#F1F5F9", "#475569", "#CBD5E1"),
-        "measured":    ("#CCFBF1", "#0F766E", "#5EEAD4"),
-        "derived":     ("#EEF2FF", "#4338CA", "#A5B4FC"),
-        "demo":        ("#FEF3C7", "#92400E", "#FCD34D"),
-        "model":       ("#EEF2FF", "#4338CA", "#A5B4FC"),
-        "unavailable": ("#FEE2E2", "#B91C1C", "#FCA5A5"),
-        "connected":   ("#D1FAE5", "#047857", "#6EE7B7"),
-        "connecting":  ("#FEF3C7", "#92400E", "#FCD34D"),
-        "disconnected":("#FEE2E2", "#B91C1C", "#FCA5A5"),
-        "success":     ("#D1FAE5", "#047857", "#6EE7B7"),
-        "warning":     ("#FEF3C7", "#92400E", "#FCD34D"),
-        "danger":      ("#FEE2E2", "#B91C1C", "#FCA5A5"),
+        "good":        ("#1C182B", "#6DD6A0", "#30283F"),
+        "fair":        ("#1C182B", "#F2C078", "#30283F"),
+        "poor":        ("#1C182B", "#EF737F", "#30283F"),
+        "info":        ("#1C182B", "#B8A1F5", "#30283F"),
+        "neutral":     ("#1C182B", "#A49BB8", "#30283F"),
+        "measured":    ("#1C182B", "#B8A1F5", "#30283F"),
+        "derived":     ("#1C182B", "#B8A1F5", "#30283F"),
+        "demo":        ("#1C182B", "#F2C078", "#30283F"),
+        "model":       ("#1C182B", "#B8A1F5", "#30283F"),
+        "unavailable": ("#1C182B", "#EF737F", "#30283F"),
+        "connected":   ("#1C182B", "#6DD6A0", "#30283F"),
+        "connecting":  ("#1C182B", "#F2C078", "#30283F"),
+        "disconnected":("#1C182B", "#EF737F", "#30283F"),
+        "success":     ("#1C182B", "#6DD6A0", "#30283F"),
+        "warning":     ("#1C182B", "#F2C078", "#30283F"),
+        "danger":      ("#1C182B", "#EF737F", "#30283F"),
     }
     bg, fg, border = palette.get(kind, palette["neutral"])
     x = QLabel(text, parent)

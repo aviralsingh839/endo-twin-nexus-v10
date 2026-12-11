@@ -1,67 +1,50 @@
 # 🤖 AI CHATBOT INSTRUCTIONS & DEVELOPER BRIEFING
-## Project: ENDO-TWIN NEXUS — Cyber-Physical Digital Hormone Twin (V8.6.1 / V9.5)
+## Project: ENDO-TWIN NEXUS — Cyber-Physical Digital Hormone Twin (V11.0 Final Engineering Hybrid)
 ### Designed for: CBSE National Science Exhibition 2026–2027 (Senior Category XI–XII)
 
-Welcome, AI Assistant! You have received the complete codebase, architecture, UI designs, and documentation for **ENDO-TWIN NEXUS**.
+Welcome, AI Assistant! You have received the complete codebase, architecture, UI designs, and documentation for **ENDO-TWIN NEXUS V11.0**.
 This document gives you the exact context, conventions, and architectural roadmaps required to **edit code, redesign interfaces, add clinical modules, and refactor components** without breaking the system.
+Always consult [`brain/INDEX.md`](brain/INDEX.md) and [`docs/V11_TECHNICAL_REFERENCE.md`](docs/V11_TECHNICAL_REFERENCE.md) first!
 
 ---
 
 ## 1. PROJECT OVERVIEW & CORE MISSION
-- **What It Is:** The world's first open-source, non-invasive cyber-physical digital hormone twin for longitudinal gynecological and cardiometabolic risk screening (PCOS, Endometriosis, Type 2 Diabetes, POTS/Autonomic Dysregulation, and Subclinical Hypothyroidism).
-- **The Core Problem:** Overcomes the 7–10 year diagnostic delay in female endocrine disorders and the limitation of single snapshot blood draws by continuously monitoring longitudinal downstream physiological biomarkers (progesterone thermal shifts, vagal RMSSD tone, and sympathetic electrodermal conductance).
-- **Hardware Integration:** Body-worn ₹1,800 ($21.70 USD) sensor pod using an Espressif ESP32-S3 streaming 4-channel telemetry at 20Hz:
-  1. Optical PPG (530nm) & Beer-Lambert law ($I = I_0 e^{-\epsilon C d}$)
-  2. Electrodermal Activity (GSR) & Ohm's Law ($G = 1/R = I/V$)
-  3. Maxim DS18B20 digital temperature ($0.0625^\circ\text{C}$ resolution)
-  4. InvenSense MPU6050 6-DoF IMU for motion gating ($|A_{\text{comp}}| > 0.25g$)
-  5. Ambient BME280 thermal gradient ($\Delta T$) and BH1750 photoperiod lux (<10 lux melatonin threshold)
-- **Zero Fake Data Policy:** Every byte of telemetry is verified with a 16-bit CRC-16-IBM checksum (`$CP3` protocol) and an active 1.5s hardware watchdog.
+- **What It Is:** An open-source, non-invasive cyber-physical digital hormone twin prototype for longitudinal gynecological and cardiometabolic risk screening (PCOS, Endometriosis, Type 2 Diabetes, POTS/Autonomic Dysregulation, and Thyroid) plus V11 experimental physiological research dynamics. **Research prototype — NOT a medical device.**
+- **The Core Problem:** Overcomes multi-year diagnostic delays in female endocrine disorders and the limitation of single snapshot blood draws by continuously monitoring longitudinal downstream physiological biomarkers, post-event recovery time constants ($\tau$), and cross-signal coupling ($\Delta t$).
+- **Hardware Integration:** Body-worn ESP32-S3 wearable + Reconciled V2.0 JLCPCB/LCSC PCB (16-pin USB-C `C165948`, MAX30102 `C181449` + 1.8V LDO, DS18B20 1.2mm thermal moat) streaming over `$CP3` USB/Wi-Fi TCP and **40 Hz 29-byte BLE GATT (`ENDO-TWIN-BLE`)** with real MAX30102 peak-detected HR/RR, finger-off zeroing, non-blocking DS18B20, and `NaN` unmeasured lux honesty.
+- **Zero Fake Data Policy:** Strict disconnection flatline/dash enforcement, CRC verification, no PPG personal-baseline feedback blending, and `math.isfinite()` guards.
 
 ---
 
 ## 2. DIRECTORY MAP & SYSTEM COMPONENTS
 
-### 🎨 Desktop Workstations (`desktop/`) — PySide6 / Qt GUI
-- `desktop/doctor_app/`: High-Altitude Doctor Cockpit, Rotterdam 2023 criteria visualization, XAI waterfall, and clinical decision support.
-- `desktop/patient_app/`: Patient Engagement Hub, cycle calendar, recovery timers, pain tracker, and symptom logs.
-- `desktop/clinical_simulator_widget.py`: Interactive physiological simulator (allows doctors/students to tune hormone levels and observe twin dynamics in real time).
-- `desktop/model_trainer_widget.py` & `desktop/model_trainer_app.py`: Machine learning training studio and holdout validation suite.
-- `desktop/unified_workstation.py`: Unified workstation launcher integrating all modes.
-- `desktop/ui_components.py`: Custom PySide6 UI widgets, glassmorphism cards, animated telemetry graphs, and status badges.
-- `desktop/workstation_theme.py`: Global dark-mode palette, typography, and QSS style sheets.
+### 🎨 Desktop Workstations (`desktop/`) — PySide6 / Qt & 100%-Offline Stitch UI
+- `desktop/stitch_ui/`: **V11 100%-Offline Stitch Bio-Telemetry Native Desktop Apps** (`app.py`, `backend.py` FastAPI+WS, `static/` — Patient, Doctor, Self-Learning via `./LAUNCH/STITCH_*.sh`).
+- `desktop/doctor_app/`: Doctor Clinical Workstation (`main_enhanced.py` with `Cloud Patients` remote tab, `ten_minute_wear_diagnostic.py`, ultrasound viewer).
+- `desktop/patient_app/`: Patient Workstation (`main.py`, `disease_branch_views.py`, `ai_upgrade_widgets.py`).
+- `desktop/clinical_simulator_widget.py`, `desktop/model_trainer_widget.py`, `desktop/unified_workstation.py`, `desktop/workstation_runtime.py` (`personal_baseline_hr=None`), `desktop/design_system.py`.
 
-### 🧠 Production Core Engine (`src/`) — Python ML & Bio-Math
-- `src/core/personal_baseline.py`: Welford's Single-Pass Recurrence Algorithm (1962) computing continuous mean and variance with zero RAM overflow; Robust MAD ($1.4826 \times \text{MAD}$) Z-scores.
-- `src/core/quality_control.py`: 4-tier Signal Quality Indexing (SQI) for PPG, EDA, and thermal telemetry.
-- `src/core/feature_extraction.py`: 20Hz sliding window physiological feature extraction.
-- `src/disease_modules/hormonal_neural_ode.py`: Mechanistic HPO axis 7-variable coupled differential equations solved via Runge-Kutta 4th Order (RK4).
-- `src/disease_modules/multimodal_ai.py`: Gated Cross-Attention Static (clinical tabular) + Dynamic (20Hz timeseries) fusion network.
-- `src/disease_modules/longitudinal_forecaster.py`: Parametric Weibull hazard model ($S(t) = \exp(-(t/\lambda)^k)$) for next-cycle forecasting.
-- `src/disease_modules/counterfactual_recourse.py`: Actionable delta vector optimization finding minimal lifestyle perturbations to reverse clinical risk.
-- `src/disease_branches/`:
-  - `pcos_engine.py`: Rotterdam 2023 consensus engine (Phenotypes A, B, C, D).
-  - `endometriosis_engine.py`: 4-quadrant pelvic pain mapping, #Enzian classification, and Triple Warning system.
-  - `diabetes_engine.py`: Continuous glucose dynamics, Nathan eA1c formula, and clearance ODE.
-  - `autonomic_pots_engine.py`: NASA 10-Minute Active Standing test with orthostatic HR delta $\ge 30\text{ bpm}$.
-  - `thyroid_engine.py`: Barnes basal body temperature nadir & deiodinase conversion ratio.
-- `src/signal_processing/`: DC-Blocker IIR filters, Pan-Tompkins QRS peak detection, RMSSD, SDNN, and pNN50 HRV engines.
-- `src/personal_twin/bayesian_calibration.py`: Normal-Inverse-Gamma (NIG) conjugate Bayesian updating.
-- `src/serial_io/packet_parser.py`: Embedded `$CP3` protocol parser and CRC-16-IBM hardware verification.
+### 🧠 Production Core Engine (`src/`) — V11 Research Dynamics, Honest ML & Bio-Math
+- `src/research_dynamics/` (**V11 Consolidated 4-Module Package**):
+  - `signal_dynamics.py`: ENDO-ECHO recovery precision ($\tau$ CI), ENDO-SYNC lag/coherence/Morlet wavelet/EDI, gap-aware non-stitching, clock drift, IMU bouts.
+  - `modeling_validation.py`: ENDO-FORECAST (Kalman, BOCPD, Ridge VAR), Longitudinal DES, ENDO-QUERY VoI, Dual-Precision Acquisition `Controller`, A–H grouped nested CV with Bonferroni contrasts.
+  - `storage_and_auth.py` & `workbench.py`: Schema-v2 consent-scoped SQLite `ResearchStore`, PBKDF2-SHA256 `LocalAuth`, ENDO-SENSE lab validator, unified `analyze()` dispatcher.
+- `src/evaluation/honest_eval.py`: V11 leakage-free nested 5×5 CV (`SimpleImputer`+`StandardScaler` inside `CalibratedClassifierCV`, per-outer-fold GB tuning, participant-aggregated OOF bootstrap CIs).
+- `src/endo_twin/uncertainty/general_uncertainty.py`: Fail-closed auditable LAC split-conformal calibration (`conformal_threshold`, no synthetic intervals).
+- `src/disease_modules/`: Honestly named prototypes (`ClassicalMorphologicalUltrasoundPrototype`, `MechanisticHPOAxisODESimulator`, `WeightedClinicalTelemetryFusionEngine`), SHAP `XAIExplainer`, DiCE `CounterfactualRecourseEngine`, `LongitudinalForecaster`.
+- `src/disease_branches/`: 5 isolated branches (`pcos_engine.py`, `endometriosis_engine.py`, `diabetes_engine.py`, `autonomic_pots_engine.py`, `thyroid_engine.py`, `isolated_branch_store.py`).
+- `src/personal_twin/` & `src/core/`: Welford `PersonalAdaptiveModel` (`math.isfinite()` guarded), NIG Bayesian calibration, Tab 5 Cloud Login onboarding.
+- `src/serial_io/`: `$CP3` `packet_parser.py`, `ble_reader.py` (29-byte & 24-byte `NexusPacket`, `NaN` lux honesty), `arduino_reader.py`, `network_reader.py`.
 
-### 📱 Mobile Applications (`android/`) — Kotlin & Jetpack
-- `android/doctor/`: Clinician Android app (patient list, diagnostic radar charts, alerts).
-- `android/patient/`: Patient Android app (daily symptom check-in, Bluetooth sensor sync, cycle tracker).
+### ☁️ Cloud Sync, Mobile (`android/`) & Showcase Web (`showcase/`, `website/`)
+- `cloud_sync_server/`: Isolated zero-dependency Python + SQLite Cloud Sync & Server-Compute backend (`app.py`, `doctor_cloud_widget.py`, `pc_cloud_portal.py`, live on Render).
+- `android/patient/` & `android/doctor/`: Native Kotlin + Jetpack Compose apps (Velvet Lavender Dark / Pastel Light, 5 branches, 40 Hz BLE GATT, FHIR R4, Gemini chat, Cloud Sync, zero fake data).
+- `showcase/`: Interactive Lavender showcase website with Vercel serverless Gemini `/api/chat` proxy + 10K-QA offline TF-IDF fallback (`chatbot_model.js`).
+- `website/`: Local-first Patient Web Portal.
 
-### 🌐 Web Frontend (`website/`) — Modern Web Portal
-- `website/index.html`: Web-based twin portal and exhibition showcase.
-- `website/style.css`: Modern responsive CSS styling with clean dark aesthetic and CSS grid/flexbox.
-- `website/script.js`: Interactive telemetry visualizer and simulation charts.
-
-### ⚡ Embedded Firmware & Hardware (`hardware/`) — C++ / Arduino / ESP32-S3
-- `hardware/esp32s3/`: ESP32-S3 firmware with hardware timer interrupts (20Hz), ADC oversampling, and CRC-16 calculation.
-- `hardware/arduino/`: Arduino Mega sensor hub firmware.
-- `hardware/pcb/` & `hardware/wiring_diagram.md`: Circuit schematics, BOM, and pin connections.
+### ⚡ Embedded Firmware & PCB (`hardware/`)
+- `hardware/esp32s3/endo_twin_wearable_ble/` (40 Hz 29-byte BLE GATT) & `hardware/esp32s3/endo_twin_wearable/` (`$CP3` USB/Wi-Fi TCP).
+- `hardware/pcb/`: Reconciled V2.0 Gerbers (`ENDO_TWIN_NEXUS_PCB_GERBERS.zip`), `BOM_LCSC_JLCPCB.csv`, `CIRCUIT_NETLIST.net`, `SCHEMATIC_DESIGN_GUIDE.md`, `ENCLOSURE_3D_PRINTING_SPECS.md`.
 
 ### 📚 Comprehensive Documentation (`docs/`)
 - `docs/THE_COMPLETE_ENDO_TWIN_NEXUS_BOOK_FOR_PCB_STUDENTS.md`: 30-chapter PCB master textbook.
@@ -107,3 +90,19 @@ When the user asks you to perform tasks, follow these strict principles:
 - **Run Full Automated Test Suite:** `pytest` or `pytest tests/`
 - **Launch Model Training Studio:** `python3 desktop/model_trainer_app.py`
 - **Launch Patient Web Portal:** Open `website/index.html` in any modern browser.
+
+<!-- ENDO-TWIN-V10-SYNC-START -->
+---
+
+## V10.0 Live Ecosystem Addendum (Verified Cloud, Mobile, BLE & Gemini Sync)
+
+> **Clinical Honesty Disclaimer:** ENDO-TWIN NEXUS is a **research and risk-screening prototype**. It is **NOT** a medical device, is not clinically validated, and never provides a clinical diagnosis.
+
+| Component | Verified V10.0 Implementation |
+| :--- | :--- |
+| **Live Showcase & Gemini AI** | `showcase/server.py` (local proxy via `.env`) + `showcase/api/chat.js` (free Vercel serverless `/api/chat` using `gemini-3.5-flash-lite` with automatic offline TF-IDF fallback in `showcase/chatbot_model.js`). |
+| **Cloud Sync & Compute Server** | Isolated zero-dependency Python + SQLite server in `cloud_sync_server/app.py` (live on Render at `https://endo-twin-nexus-v10.onrender.com`). Salted PBKDF2-SHA256 auth, strict single-patient isolation, PC self-learned Z-score 5-branch compute, and remote Doctor endpoints. |
+| **PC Self-Learning & Doctor Remote** | `src/personal_twin/onboarding.py` (Tab 5: `Cloud Login & Sync`) registers username/password & uploads PC self-learned baselines. `./LAUNCH/DOCTOR_PC.sh` includes **`Open Cloud Remote`** mode (zero USB hardware needed) + embedded `Cloud Patients` tab (`cloud_sync_server/doctor_cloud_widget.py`). |
+| **Android V10.0 Patient App** | `android/patient/` (`DIST/android/ENDO_TWIN_NEXUS_Patient_V10.apk`) — Velvet Lavender Dark / Pastel Light Compose UI, all 5 disease branches + SHAP + 28-day ODE simulator, 28-day cycle wheel, symptom logger, FHIR R4 export, Vercel Gemini AI chat, Cloud Sync login, and strict **zero-fake-data** enforcement. |
+| **ESP32-S3 40 Hz Real-HR BLE** | `hardware/esp32s3/endo_twin_wearable_ble/endo_twin_wearable_ble.ino` (`ENDO-TWIN-BLE`, 29-byte MTU-negotiated `NexusPacket`, 40 Hz optical PPG, real MAX30102 peak-detected HR/RR with finger-off zeroing, non-blocking DS18B20, 1 Hz env notify; flash with `esp32:esp32:esp32s3:FlashSize=4M,PSRAM=disabled`). |
+<!-- ENDO-TWIN-V10-SYNC-END -->

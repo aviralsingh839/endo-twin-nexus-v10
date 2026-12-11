@@ -261,13 +261,18 @@ class ClinicalReportChartGenerator:
         right_w = (width - 2 * margin_x - gap_x) * 0.50
         panel_h = height - margin_y - 45
 
-        # Extract Risk Data
-        pcos_prob = float(getattr(pcos_result, "probability_pct", profile.get("risk_estimate_pct") or 68.0))
-        rem_score = float(getattr(healing_result, "remission_score_pct", 72.0))
-        d30 = float(getattr(healing_result, "projected_30d_score", min(100.0, rem_score + 6.0)))
-        d60 = float(getattr(healing_result, "projected_60d_score", min(100.0, rem_score + 11.0)))
-        d90 = float(getattr(healing_result, "projected_90d_score", min(100.0, rem_score + 16.0)))
-        phase_desc = str(getattr(healing_result, "phase_description", "Metabolic Resensitization & Adipose Restructuring"))
+        # Extract Risk Data (None-safe when baseline-only history has no fabricated projections)
+        _pcos_raw = getattr(pcos_result, "probability_pct", None)
+        pcos_prob = float(_pcos_raw if _pcos_raw is not None else (profile.get("risk_estimate_pct") or 50.0))
+        _rem_raw = getattr(healing_result, "remission_score_pct", None)
+        rem_score = float(_rem_raw if _rem_raw is not None else 50.0)
+        _d30_raw = getattr(healing_result, "projected_30d_score", None)
+        _d60_raw = getattr(healing_result, "projected_60d_score", None)
+        _d90_raw = getattr(healing_result, "projected_90d_score", None)
+        d30 = float(_d30_raw if _d30_raw is not None else rem_score)
+        d60 = float(_d60_raw if _d60_raw is not None else rem_score)
+        d90 = float(_d90_raw if _d90_raw is not None else rem_score)
+        phase_desc = str(getattr(healing_result, "phase_description", "Baseline Only — Insufficient Longitudinal History"))
 
         # 5 Domains: (Name, Baseline Risk %, Current Risk %, Target Risk %, Color)
         domains = [

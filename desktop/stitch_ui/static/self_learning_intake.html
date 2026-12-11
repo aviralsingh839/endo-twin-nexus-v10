@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ENDO-TWIN — Register New Subject &amp; Clinical Intake</title>
+  <script src="/static/tailwind.js"></script>
+  <link href="/static/fonts_text.css" rel="stylesheet"/>
+  <link href="/static/fonts_icons.css" rel="stylesheet"/>
+  <link rel="manifest" href="/static/manifest.json"/>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#0D0B14",
+            "surface-dim": "#0D0B14",
+            "surface-container-lowest": "#151220",
+            "surface-container-low": "#1C182B",
+            "surface-container": "#1C182B",
+            "surface-container-high": "#282039",
+            "on-surface": "#F2EDF8",
+            "on-surface-variant": "#A49BB8",
+            "outline-variant": "#30283F",
+            "primary": "#D8C9FF",
+            "primary-container": "#B8A1F5",
+            "on-primary-container": "#0D0B14",
+            "secondary": "#6DD6A0",
+            "secondary-container": "#6DD6A0",
+            "error": "#EF737F",
+          },
+          fontFamily: {
+            display: ["Space Grotesk", "Inter", "sans-serif"],
+            body: ["Inter", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { color-scheme: dark; }
+    body { background: #0D0B14; color: #F2EDF8; font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; }
+    .st-input,
+    input.st-input,
+    select.st-input,
+    input[type="text"].st-input,
+    input[type="number"].st-input,
+    input[type="date"].st-input,
+    input[type="password"].st-input {
+      background-color: #151220 !important;
+      border: 1px solid rgba(164,155,184, 0.26) !important;
+      border-radius: 8px !important;
+      padding: 8px 11px !important;
+      color: #F2EDF8 !important;
+      font-size: 13px !important;
+      width: 100%;
+    }
+    .st-input::placeholder { color: #A49BB8 !important; }
+    .st-input:focus { outline: none !important; border-color: #B8A1F5 !important; box-shadow: 0 0 0 1px #B8A1F5 !important; }
+    .st-label {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #A49BB8;
+      margin-bottom: 4px;
+    }
+    .st-card {
+      background: #1C182B;
+      border: 1px solid rgba(48,40,63, 0.18);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .chip-btn {
+      background: #1C182B;
+      color: #A49BB8;
+      border: 1px solid rgba(164,155,184, 0.2);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+    .chip-btn.active {
+      background: rgba(184,161,245, 0.15);
+      color: #B8A1F5;
+      border-color: #B8A1F5;
+    }
+    .chip-btn .dot {
+      width: 8px; height: 8px; border-radius: 9999px; background: #30283F;
+    }
+    .chip-btn.active .dot { background: #B8A1F5; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Bar -->
+  <header class="h-14 bg-surface-container-lowest border-b border-primary-container/20 px-5 flex items-center justify-between sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+      <img src="/static/assets/logo.svg" alt="ENDO-TWIN" class="w-7 h-7"/>
+      <div>
+        <div class="font-display font-bold text-sm tracking-wide text-on-surface">ENDO-TWIN</div>
+        <div class="text-[9px] font-bold tracking-widest text-secondary uppercase">CALIBRATOR OS · SELF-LEARNING</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="px-3 py-1 rounded bg-surface-container-low border border-primary-container/25 text-[10px] font-mono text-secondary font-bold">PERSONAL TWIN INTAKE</span>
+      <button type="button" onclick="window.location.href='/self-learning'" class="px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface-variant hover:text-primary">← Back to Profiles</button>
+    </div>
+  </header>
+
+  <div class="flex flex-1">
+    <!-- Left Sidebar -->
+    <aside class="w-60 hidden lg:flex flex-col justify-between bg-surface-container-lowest border-r border-primary-container/15 p-4">
+      <nav class="flex flex-col gap-1.5">
+        <div class="text-[10px] font-bold tracking-widest text-on-surface-variant px-2 mb-1 uppercase">WORKSPACE MODULES</div>
+        <a href="/self-learning" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface">
+          <span class="material-symbols-outlined text-base">badge</span> Subject Profiles
+        </a>
+        <a href="/self-learning/register" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold bg-primary-container text-on-primary-container">
+          <span class="material-symbols-outlined text-base">person_add</span> Register &amp; Intake
+        </a>
+        <a href="/self-learning/calibrate" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface">
+          <span class="material-symbols-outlined text-base">tune</span> Sensor Calibration Studio
+        </a>
+        <a href="/" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface">
+          <span class="material-symbols-outlined text-base">dashboard</span> Patient Dashboard
+        </a>
+      </nav>
+      <div class="p-3 rounded-lg bg-surface-container-low border border-primary-container/15 text-[10px] font-mono text-on-surface-variant">
+        <div class="flex justify-between"><span>LOCAL TWIN DB</span><span class="text-secondary font-bold">READY</span></div>
+        <div class="mt-1 text-on-surface-variant">SQLite Isolated · Cloud Sync Ready</div>
+      </div>
+    </aside>
+
+    <!-- Main Form Area -->
+    <main class="flex-1 p-5 lg:p-7 max-w-6xl mx-auto w-full pb-28">
+      <!-- Title Banner -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-primary-container/15 border border-primary-container/35 flex items-center justify-center text-primary-container">
+            <span class="material-symbols-outlined">person_add</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-display text-xl font-bold text-on-surface">Register New Subject &amp; Clinical Intake</h1>
+              <span class="px-2 py-0.5 rounded bg-secondary/15 text-secondary text-[10px] font-bold uppercase tracking-wider">COMPLETE INTAKE</span>
+            </div>
+            <p class="text-xs text-on-surface-variant">Create an isolated Personal Twin profile, initialize self-learning baselines, and optionally link to Cloud Sync.</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] font-mono uppercase text-on-surface-variant">SUBJECT ID</div>
+          <div id="header-gen-id" class="font-display text-xl font-bold text-primary-container">#PT-NEW</div>
+        </div>
+      </div>
+
+      <!-- Row 1: 01 Identity & Anthropometrics + 02 Disease Branch, Sensor & Goals -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+        <!-- 01 Identity & Body (Height in Feet + Inches, Auto BMI, NO WHR) -->
+        <section class="st-card">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary-container font-mono text-xs font-bold">01</span>
+              <h2 class="font-display text-base font-bold text-on-surface">Identity &amp; Body Metrics</h2>
+            </div>
+            <span class="text-[10px] font-mono uppercase text-on-surface-variant">HEIGHT IN FT / IN</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="st-label" for="in-pid">Subject ID (Auto / Custom)</label>
+              <input id="in-pid" class="st-input font-mono" placeholder="Auto-generated if blank"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-name">Patient Full Name *</label>
+              <input id="in-name" class="st-input" placeholder="Enter full name" required/>
+            </div>
+            <div>
+              <label class="st-label" for="in-alias">Local Alias / Nickname</label>
+              <input id="in-alias" class="st-input" placeholder="Optional short name"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-sex">Biological Sex</label>
+              <select id="in-sex" class="st-input">
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+            <div>
+              <label class="st-label" for="in-age">Age (Years)</label>
+              <input id="in-age" type="number" min="10" max="100" value="25" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-height-ft">Height (Feet)</label>
+              <input id="in-height-ft" type="number" min="3" max="7" value="5" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-height-in">Height (Inches)</label>
+              <input id="in-height-in" type="number" min="0" max="11" step="0.5" value="4" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-weight">Weight (kg)</label>
+              <input id="in-weight" type="number" min="25" max="220" step="0.5" value="60" class="st-input font-mono"/>
+            </div>
+          </div>
+
+          <!-- Auto-Calculated BMI Box (replaces WHR cleanly) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3 rounded-lg bg-surface-container-lowest border border-primary-container/20 flex items-center justify-between">
+              <div>
+                <div class="text-[10px] font-mono uppercase text-on-surface-variant">AUTO-CALCULATED BMI</div>
+                <div class="flex items-baseline gap-1.5 mt-0.5">
+                  <span id="out-bmi" class="font-display text-2xl font-bold text-primary-container">22.7</span>
+                  <span class="text-xs text-on-surface-variant">kg/m²</span>
+                </div>
+              </div>
+              <span id="out-bmi-badge" class="px-2 py-1 rounded bg-secondary/15 text-secondary text-[10px] font-bold uppercase">NORMAL</span>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-lowest border border-outline-variant/25 flex flex-col justify-center">
+              <div class="text-[10px] font-mono uppercase text-on-surface-variant">HEIGHT CONVERSION</div>
+              <div id="out-height-conv" class="font-mono text-sm font-bold text-on-surface mt-1">5 ft 4 in  =  162.6 cm</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 Disease Branch, Sensor & Daily Goals -->
+        <section class="st-card">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary-container font-mono text-xs font-bold">02</span>
+              <h2 class="font-display text-base font-bold text-on-surface">Disease Branch, Sensor &amp; Goals</h2>
+            </div>
+            <span class="text-[10px] font-mono uppercase text-secondary">WEARABLE + GOALS</span>
+          </div>
+
+          <div class="mb-3">
+            <label class="st-label">Target Endocrine / Autonomic Branch</label>
+            <div class="flex flex-wrap gap-2" id="branch-selector-group">
+              <button type="button" class="chip-btn active" data-branch="pcos">PCOS &amp; Repro-Endo</button>
+              <button type="button" class="chip-btn" data-branch="endometriosis">Endometriosis</button>
+              <button type="button" class="chip-btn" data-branch="diabetes">Type 2 Diabetes</button>
+              <button type="button" class="chip-btn" data-branch="autonomic_pots">POTS / Autonomic</button>
+              <button type="button" class="chip-btn" data-branch="thyroid">Thyroid</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="st-label" for="in-sensor-loc">Sensor Wear Location</label>
+              <select id="in-sensor-loc" class="st-input">
+                <option value="Wrist">Wrist (Primary Wearable)</option>
+                <option value="Finger">Finger Clip / Ring</option>
+                <option value="Upper Arm">Upper Arm Band</option>
+                <option value="Chest">Chest Strap</option>
+              </select>
+            </div>
+            <div>
+              <label class="st-label" for="in-fitzpatrick">Fitzpatrick Skin Phototype (PPG)</label>
+              <select id="in-fitzpatrick" class="st-input">
+                <option value="Type I">Type I (Very Fair)</option>
+                <option value="Type II">Type II (Fair)</option>
+                <option value="Type III" selected>Type III (Medium)</option>
+                <option value="Type IV">Type IV (Olive / Tan)</option>
+                <option value="Type V">Type V (Brown)</option>
+                <option value="Type VI">Type VI (Deep Brown)</option>
+              </select>
+            </div>
+            <div>
+              <label class="st-label" for="in-fitness">Activity / Fitness Profile</label>
+              <select id="in-fitness" class="st-input">
+                <option value="Sedentary">Sedentary</option>
+                <option value="Light">Lightly Active</option>
+                <option value="Moderate" selected>Moderately Active</option>
+                <option value="Active">Very Active</option>
+                <option value="Athlete">Athlete</option>
+              </select>
+            </div>
+            <div>
+              <label class="st-label" for="in-pcos-status">Clinical PCOS Status</label>
+              <select id="in-pcos-status" class="st-input">
+                <option value="Unknown">Unknown / Screening</option>
+                <option value="Suspected">Suspected</option>
+                <option value="Confirmed">Clinically Confirmed</option>
+                <option value="None">No History</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="st-label" for="in-step-goal">Daily Step Goal</label>
+              <input id="in-step-goal" type="number" min="1000" max="30000" step="500" value="8000" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-sleep-goal">Target Sleep (hrs)</label>
+              <input id="in-sleep-goal" type="number" min="4" max="12" step="0.5" value="8.0" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-actual-sleep">Typical Sleep (hrs)</label>
+              <input id="in-actual-sleep" type="number" min="2" max="14" step="0.5" value="7.0" class="st-input font-mono"/>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Row 2: 03 Menstrual Cycle & Clinical Questionnaire + 04 Vitals, Conditions & Optional Labs -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+        <!-- 03 Menstrual Cycle & Clinical Screening Questionnaire -->
+        <section class="st-card">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary-container font-mono text-xs font-bold">03</span>
+              <h2 class="font-display text-base font-bold text-on-surface">Menstrual Cycle &amp; Symptom Screening</h2>
+            </div>
+            <span class="text-[10px] font-mono uppercase text-on-surface-variant">TIER A QUESTIONS</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-3">
+            <div>
+              <label class="st-label" for="in-cycle-reg">Cycle Regularity</label>
+              <select id="in-cycle-reg" class="st-input">
+                <option value="Regular">Regular</option>
+                <option value="Irregular">Irregular</option>
+                <option value="Absent">Absent / Amenorrhea</option>
+              </select>
+            </div>
+            <div>
+              <label class="st-label" for="in-cycle-len">Cycle Length (Days)</label>
+              <input id="in-cycle-len" type="number" min="15" max="120" value="28" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-period-dur">Period Duration (Days)</label>
+              <input id="in-period-dur" type="number" min="1" max="15" value="5" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-days-since">Days Since Last Period</label>
+              <input id="in-days-since" type="number" min="0" max="180" value="14" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-lmp">Last Period Date</label>
+              <input id="in-lmp" type="date" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-menarche">Years Post-Menarche</label>
+              <input id="in-menarche" type="number" min="0" max="50" value="10" class="st-input font-mono"/>
+            </div>
+          </div>
+
+          <label class="st-label mt-2">Symptom &amp; Phenotype Checklist (Click all that apply)</label>
+          <div class="grid grid-cols-2 gap-2" id="symptom-checklist">
+            <button type="button" class="chip-btn" data-sym="hirsutism"><span>Hirsutism (Excess Hair)</span><span class="dot"></span></button>
+            <button type="button" class="chip-btn" data-sym="weight_gain"><span>Unexplained Weight Gain</span><span class="dot"></span></button>
+            <button type="button" class="chip-btn" data-sym="hair_loss"><span>Hair Loss / Thinning</span><span class="dot"></span></button>
+            <button type="button" class="chip-btn" data-sym="skin_darkening"><span>Skin Darkening</span><span class="dot"></span></button>
+            <button type="button" class="chip-btn" data-sym="acne"><span>Acne / Pimples</span><span class="dot"></span></button>
+            <button type="button" class="chip-btn" data-sym="fast_food"><span>Frequent Fast Food</span><span class="dot"></span></button>
+            <button type="button" class="chip-btn" data-sym="regular_exercise"><span>Regular Exercise (3x/wk)</span><span class="dot"></span></button>
+            <button type="button" class="chip-btn" data-sym="pelvic_pain"><span>Pelvic Pain / Cramps</span><span class="dot"></span></button>
+            <button type="button" class="chip-btn" data-sym="orthostatic_dizziness"><span>Dizziness on Standing</span><span class="dot"></span></button>
+            <button type="button" class="chip-btn" data-sym="cold_intolerance"><span>Cold Intolerance / Fatigue</span><span class="dot"></span></button>
+          </div>
+        </section>
+
+        <!-- 04 Vitals, Medical History & Optional Lab Priors -->
+        <section class="st-card">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary-container font-mono text-xs font-bold">04</span>
+              <h2 class="font-display text-base font-bold text-on-surface">Vitals, History &amp; Optional Labs</h2>
+            </div>
+            <span class="text-[10px] font-mono uppercase text-on-surface-variant">OPTIONAL PRIORS</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mb-3">
+            <div>
+              <label class="st-label" for="in-bp-sys">Resting BP Sys</label>
+              <input id="in-bp-sys" type="number" placeholder="118" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-bp-dia">Resting BP Dia</label>
+              <input id="in-bp-dia" type="number" placeholder="76" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-rhr">Resting HR (bpm)</label>
+              <input id="in-rhr" type="number" placeholder="72" class="st-input font-mono"/>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-3">
+            <div>
+              <label class="st-label" for="in-glucose">Fasting Glucose (mg/dL)</label>
+              <input id="in-glucose" type="number" step="0.1" placeholder="Optional" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-hba1c">Recent HbA1c (%)</label>
+              <input id="in-hba1c" type="number" step="0.1" placeholder="Optional" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-amh">AMH (ng/mL)</label>
+              <input id="in-amh" type="number" step="0.1" placeholder="Optional" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-lhfsh">LH / FSH Ratio</label>
+              <input id="in-lhfsh" type="number" step="0.1" placeholder="Optional" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-tsh">TSH (mIU/L)</label>
+              <input id="in-tsh" type="number" step="0.01" placeholder="Optional" class="st-input font-mono"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-afc">Follicle Count (AFC)</label>
+              <input id="in-afc" type="number" placeholder="Optional" class="st-input font-mono"/>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3">
+            <div>
+              <label class="st-label" for="in-conditions">Known Medical Conditions</label>
+              <input id="in-conditions" class="st-input" placeholder="e.g., Hypothyroidism, Migraine, Insulin Resistance (optional)"/>
+            </div>
+            <div>
+              <label class="st-label" for="in-meds">Current Medications / Supplements</label>
+              <input id="in-meds" class="st-input" placeholder="e.g., Metformin, Inositol, Levothyroxine, Vitamin D (optional)"/>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Row 3: 05 Cloud Login & Sync Account Linking -->
+      <section class="st-card border-primary-container/35">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary-container font-mono text-xs font-bold">05</span>
+            <h2 class="font-display text-base font-bold text-on-surface">Cloud Account &amp; Mobile Sync Linking</h2>
+          </div>
+          <span class="text-[10px] font-mono uppercase text-secondary">SYNC PC ↔ ANDROID ↔ DOCTOR</span>
+        </div>
+        <p class="text-xs text-on-surface-variant mb-3">Optional: create a Cloud Sync login so this profile and its self-learned baselines sync automatically with the Android Mobile App and your linked Doctor.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="st-label" for="sl-cloud-url">Cloud Server URL</label>
+            <input id="sl-cloud-url" value="https://endo-twin-nexus-v10.onrender.com" class="st-input font-mono"/>
+          </div>
+          <div>
+            <label class="st-label" for="sl-cloud-user">Cloud Login Username</label>
+            <input id="sl-cloud-user" placeholder="Same as Android App" class="st-input"/>
+          </div>
+          <div>
+            <label class="st-label" for="sl-cloud-pass">Cloud Password</label>
+            <input id="sl-cloud-pass" type="password" placeholder="Create password" class="st-input"/>
+          </div>
+          <div>
+            <label class="st-label" for="sl-cloud-doc">Link Doctor Username</label>
+            <input id="sl-cloud-doc" placeholder="Optional doctor username" class="st-input"/>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Sticky Bottom Action Bar -->
+  <footer class="fixed bottom-0 left-0 right-0 bg-surface-container-lowest/95 border-t border-primary-container/20 px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-50">
+    <div class="text-xs text-on-surface-variant flex items-center gap-2">
+      <span class="material-symbols-outlined text-secondary text-base">lock</span>
+      <span>Patient-Isolated SQLite Twin Store · Research Prototype (Not a Medical Device)</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="button" id="btn-intake-cancel" class="px-4 py-2 rounded-lg bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface-variant hover:text-on-surface">CANCEL</button>
+      <button type="button" id="btn-intake-save" class="px-4 py-2 rounded-lg bg-surface-container-high border border-primary-container/35 text-xs font-bold text-primary hover:border-primary-container">SAVE PROFILE</button>
+      <button type="button" id="btn-intake-save-cal" class="px-5 py-2 rounded-lg bg-primary-container text-on-primary-container text-xs font-extrabold hover:opacity-90 flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm">tune</span> SAVE &amp; LAUNCH CALIBRATION
+      </button>
+    </div>
+  </footer>
+
+  <script src="/static/self_learning_bridge.js"></script>
+</body>
+</html>

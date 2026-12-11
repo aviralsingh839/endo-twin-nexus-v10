@@ -20,22 +20,80 @@ data class Cp2AndroidSample(
 
 class Cp2AndroidParser {
     fun parse(line: String): Cp2AndroidSample? {
-        val raw=line.trim()
-        if (!raw.startsWith("\$CP2,")) return null
-        val parts=raw.split(",")
-        if (parts.size!=25) return null
-        val received=parts.last().toIntOrNull(16) ?: return null
-        val payload=parts.dropLast(1).joinToString(",")
-        var crc=0
-        for (c in payload) crc=crc xor c.code
-        if ((crc and 0xFF)!=received) return null
-        fun nullableDouble(s:String)=s.toDoubleOrNull()?.takeIf { it.isFinite() }
+        val raw = line.trim()
+        if (!raw.startsWith("\$CP2,") && !raw.startsWith("\$CP3,")) return null
+        val parts = raw.split(",")
+        if (parts.size < 2) return null
+        val received = parts.last().toIntOrNull(16) ?: return null
+        val payload = parts.dropLast(1).joinToString(",")
+        var crc = 0
+        for (c in payload) crc = crc xor c.code
+        if ((crc and 0xFF) != received) return null
+        fun nullableDouble(s: String) = s.toDoubleOrNull()?.takeIf { it.isFinite() }
         return try {
-            Cp2AndroidSample(raw,parts[1].toLong(),parts[2].toLong(),parts[3].toLong(),
-                parts[4].toDouble(),parts[5].toDouble(),parts[6].toDouble(),
-                parts[7].toDouble(),parts[8].toDouble(),parts[9].toDouble(),
-                nullableDouble(parts[10]),nullableDouble(parts[11]),parts[12].toInt(),parts[23].toInt())
-        } catch(_:Exception) { null }
+            when {
+                raw.startsWith("\$CP3,") && parts.size == 18 -> {
+                    // $CP3,ms,ir,red,gsr,ax,ay,az,gx,gy,gz,skinT,roomT,hum,press,lux,status,crc
+                    Cp2AndroidSample(
+                        raw = raw,
+                        ms = parts[1].toLong(),
+                        ir = parts[2].toLong(),
+                        red = parts[3].toLong(),
+                        ax = parts[5].toDouble(),
+                        ay = parts[6].toDouble(),
+                        az = parts[7].toDouble(),
+                        gx = parts[8].toDouble(),
+                        gy = parts[9].toDouble(),
+                        gz = parts[10].toDouble(),
+                        temp0 = nullableDouble(parts[11]),
+                        temp1 = nullableDouble(parts[12]),
+                        gsr = parts[4].toInt(),
+                        status = parts[16].toInt()
+                    )
+                }
+                raw.startsWith("\$CP3,") && parts.size == 17 -> {
+                    // $CP3,ms,ppg_raw,gsr,ax,ay,az,gx,gy,gz,skinT,roomT,hum,press,lux,status,crc
+                    val ppgVal = parts[2].toDouble().toLong()
+                    Cp2AndroidSample(
+                        raw = raw,
+                        ms = parts[1].toLong(),
+                        ir = ppgVal,
+                        red = ppgVal,
+                        ax = parts[4].toDouble(),
+                        ay = parts[5].toDouble(),
+                        az = parts[6].toDouble(),
+                        gx = parts[7].toDouble(),
+                        gy = parts[8].toDouble(),
+                        gz = parts[9].toDouble(),
+                        temp0 = nullableDouble(parts[10]),
+                        temp1 = nullableDouble(parts[11]),
+                        gsr = parts[3].toInt(),
+                        status = parts[15].toInt()
+                    )
+                }
+                raw.startsWith("\$CP2,") && parts.size == 25 -> {
+                    Cp2AndroidSample(
+                        raw = raw,
+                        ms = parts[1].toLong(),
+                        ir = parts[2].toLong(),
+                        red = parts[3].toLong(),
+                        ax = parts[4].toDouble(),
+                        ay = parts[5].toDouble(),
+                        az = parts[6].toDouble(),
+                        gx = parts[7].toDouble(),
+                        gy = parts[8].toDouble(),
+                        gz = parts[9].toDouble(),
+                        temp0 = nullableDouble(parts[10]),
+                        temp1 = nullableDouble(parts[11]),
+                        gsr = parts[12].toInt(),
+                        status = parts[23].toInt()
+                    )
+                }
+                else -> null
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 }
 
@@ -73,13 +131,13 @@ class EndoTwinTcpClient(private val context: Context) {
                 while (true) {
                     val line=reader.readLine() ?: break
                     val frame=line.trim()
-                    if(frame.length>4096){ error("CP2 frame exceeded safety limit"); break }
+                    if(frame.length>4096){ error("Telemetry frame exceeded safety limit"); break }
                     withContext(Dispatchers.Main){ onRawPacket?.invoke(frame) }
                     val sample = parser.parse(frame)
                     if (sample != null) {
                         withContext(Dispatchers.Main) { onSample?.invoke(sample) }
-                    } else if (frame.startsWith("\$CP2,")) {
-                        error("Invalid CP2/CRC")
+                    } else if (frame.startsWith("\$CP2,") || frame.startsWith("\$CP3,")) {
+                        error("Invalid CP2/CP3 CRC frame")
                     }
                 }
                 withContext(Dispatchers.Main){ state=State.DISCONNECTED; onState?.invoke(State.DISCONNECTED) }

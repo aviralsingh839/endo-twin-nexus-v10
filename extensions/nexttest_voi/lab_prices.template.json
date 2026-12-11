@@ -1,0 +1,13 @@
+{
+  "_note": "Copy to lab_prices.json and replace every null with your local lab price (> 0). Nulls are rejected.",
+  "currency": "INR",
+  "prices": {
+    "AMH": null,
+    "TSH": null,
+    "total_testosterone": null,
+    "LH_FSH_ratio": null,
+    "prolactin": null,
+    "HbA1c": null,
+    "fasting_insulin": null
+  }
+}

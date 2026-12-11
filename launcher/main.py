@@ -216,28 +216,28 @@ if PYSIDE_AVAILABLE:
 
             st = status_info.get('status', 'WARN')
             if st == 'PASS':
-                border_color = "#10b981"
-                status_color = "#10b981"
+                border_color = "#6DD6A0"
+                status_color = "#6DD6A0"
                 status_icon = "PASS"
             elif st == 'WARN':
-                border_color = "#f59e0b"
-                status_color = "#f59e0b"
+                border_color = "#F2C078"
+                status_color = "#F2C078"
                 status_icon = "WARN"
             else:
-                border_color = "#ef4444"
-                status_color = "#ef4444"
+                border_color = "#EF737F"
+                status_color = "#EF737F"
                 status_icon = "FAIL"
 
             self.setStyleSheet(f"""
                 QFrame {{
-                    background: white;
+                    background: #1C182B;
                     border: 2px solid {border_color};
                     border-radius: 12px;
                     padding: 4px;
                 }}
                 QFrame:hover {{
-                    background: #f8fafc;
-                    border: 2px solid #0ea5e9;
+                    background: #30283F;
+                    border: 2px solid #B8A1F5;
                 }}
             """)
 
@@ -248,14 +248,14 @@ if PYSIDE_AVAILABLE:
             # Title
             title_label = QLabel(title)
             title_label.setWordWrap(True)
-            title_label.setStyleSheet("font-size: 14px; font-weight: bold; color: #0f172a; border: none; background: transparent;")
+            title_label.setStyleSheet("font-size: 14px; font-weight: bold; color: #F2EDF8; border: none; background: transparent;")
             title_label.setMinimumHeight(30)
             layout.addWidget(title_label)
 
             # Description
             desc_label = QLabel(description)
             desc_label.setWordWrap(True)
-            desc_label.setStyleSheet("font-size: 11px; color: #64748b; border: none; background: transparent;")
+            desc_label.setStyleSheet("font-size: 11px; color: #A49BB8; border: none; background: transparent;")
             desc_label.setMinimumHeight(40)
             desc_label.setMaximumHeight(60)
             layout.addWidget(desc_label)
@@ -275,12 +275,12 @@ if PYSIDE_AVAILABLE:
             btn.setStyleSheet("""
                 QPushButton {
                     font-size: 12px; font-weight: bold; 
-                    background: #0ea5e9; color: white; 
+                    background: #B8A1F5; color: #0D0B14; 
                     border: none; border-radius: 6px; 
                     padding: 8px;
                 }
-                QPushButton:hover { background: #0284c7; }
-                QPushButton:pressed { background: #0369a1; }
+                QPushButton:hover { background: #1C182B; }
+                QPushButton:pressed { background: #9675DC; }
             """)
             btn.setToolTip(f"Launch {launcher_name}.sh\n{description}")
             btn.clicked.connect(lambda: self.launch())
@@ -343,7 +343,7 @@ if PYSIDE_AVAILABLE:
 
             # Header with proper spacing
             header_frame = QFrame()
-            header_frame.setStyleSheet("background: #142B3A; border: 1px solid #294657; border-radius: 10px; padding: 10px;")
+            header_frame.setStyleSheet("background: #1C182B; border: 1px solid #30283F; border-radius: 10px; padding: 10px;")
             header_layout = QVBoxLayout(header_frame)
             header_layout.setContentsMargins(20, 20, 20, 20)
             header_layout.setSpacing(8)
@@ -355,25 +355,25 @@ if PYSIDE_AVAILABLE:
 
             subtitle1 = QLabel("CHRONO-PCOS is First Disease Model - Engineering Engineering Control Center")
             subtitle1.setAlignment(Qt.AlignCenter)
-            subtitle1.setStyleSheet("font-size: 16px; font-weight: 600; color: #cbd5e1; background: transparent; border: none; letter-spacing: 1px;")
+            subtitle1.setStyleSheet("font-size: 16px; font-weight: 600; color: #A49BB8; background: transparent; border: none; letter-spacing: 1px;")
             header_layout.addWidget(subtitle1)
 
             subtitle2 = QLabel("Understand your physiological patterns over time - Sense • Model • Predict • Personalize")
             subtitle2.setAlignment(Qt.AlignCenter)
-            subtitle2.setStyleSheet("font-size: 12px; color: #0ea5e9; font-weight: 600; background: transparent; border: none; letter-spacing: 2px;")
+            subtitle2.setStyleSheet("font-size: 12px; color: #B8A1F5; font-weight: 600; background: transparent; border: none; letter-spacing: 2px;")
             header_layout.addWidget(subtitle2)
 
             disclaimer = QLabel("ENDO-TWIN is general platform, CHRONO-PCOS is first disease-specific model - General physiological monitoring, personal baseline, longitudinal tracking, AI/ML infrastructure, disease models plugin - NOT clinically validated universal digital twin - Research / risk-screening output — not a medical diagnosis • Local-first • Offline • Privacy-focused • Garuda Linux Ready • Kotlin + Compose Native Android")
             disclaimer.setAlignment(Qt.AlignCenter)
             disclaimer.setWordWrap(True)
-            disclaimer.setStyleSheet("font-size: 10px; color: #fbbf24; background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3); padding: 8px; border-radius: 6px; margin-top: 8px;")
+            disclaimer.setStyleSheet("font-size: 10px; color: #F2C078; background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3); padding: 8px; border-radius: 6px; margin-top: 8px;")
             header_layout.addWidget(disclaimer)
 
             main_layout.addWidget(header_frame)
 
             # Status overview with responsive grid
             status_group = QGroupBox("System Status - Actual Checks, Never Fake PASS")
-            status_group.setStyleSheet("QGroupBox { font-size: 14px; font-weight: bold; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 8px; margin-top: 10px; padding-top: 10px; } QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 5px; }")
+            status_group.setStyleSheet("QGroupBox { font-size: 14px; font-weight: bold; color: #F2EDF8; border: 1px solid #30283F; border-radius: 8px; margin-top: 10px; padding-top: 10px; } QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 5px; }")
             status_layout = QGridLayout()
             status_layout.setContentsMargins(12, 12, 12, 12)
             status_layout.setSpacing(8)
@@ -383,17 +383,17 @@ if PYSIDE_AVAILABLE:
                 st = info['status']
                 if st == 'PASS':
                     icon = ""
-                    color = "#10b981"
+                    color = "#6DD6A0"
                 elif st == 'WARN':
                     icon = ""
-                    color = "#f59e0b"
+                    color = "#F2C078"
                 else:
                     icon = ""
-                    color = "#ef4444"
+                    color = "#EF737F"
                 card = QFrame()
                 card.setMinimumSize(200, 60)
                 card.setMaximumHeight(80)
-                card.setStyleSheet(f"background: white; border: 1px solid {color}; border-left: 4px solid {color}; border-radius: 6px; padding: 4px;")
+                card.setStyleSheet(f"background: #1C182B; border: 1px solid {color}; border-left: 4px solid {color}; border-radius: 6px; padding: 4px;")
                 card_layout = QVBoxLayout(card)
                 card_layout.setContentsMargins(8, 4, 8, 4)
                 card_layout.setSpacing(2)
@@ -402,7 +402,7 @@ if PYSIDE_AVAILABLE:
                 label1.setWordWrap(True)
                 card_layout.addWidget(label1)
                 label2 = QLabel(info['detail'][:70])
-                label2.setStyleSheet("font-size: 9px; color: #64748b; border: none; background: transparent;")
+                label2.setStyleSheet("font-size: 9px; color: #A49BB8; border: none; background: transparent;")
                 label2.setWordWrap(True)
                 card_layout.addWidget(label2)
                 card.setToolTip(f"{info['label']}: {st}\n{info['detail']}")
@@ -419,7 +419,7 @@ if PYSIDE_AVAILABLE:
             # Helper to create category with AppCards
             def add_category(title_text, description, buttons):
                 group = QGroupBox(f"{title_text} - {description}")
-                group.setStyleSheet("QGroupBox { font-size: 13px; font-weight: bold; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 12px; padding-top: 10px; background: #f8fafc; } QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 6px; background: white; border-radius: 4px; }")
+                group.setStyleSheet("QGroupBox { font-size: 13px; font-weight: bold; color: #F2EDF8; border: 1px solid #30283F; border-radius: 8px; margin-top: 12px; padding-top: 10px; background: #30283F; } QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 6px; background: #1C182B; border-radius: 4px; }")
                 layout = QGridLayout()
                 layout.setContentsMargins(12, 20, 12, 12)
                 layout.setSpacing(12)
@@ -496,7 +496,7 @@ if PYSIDE_AVAILABLE:
 
             # Footer with proper wrapping
             footer_frame = QFrame()
-            footer_frame.setStyleSheet("background: #0f172a; border-radius: 8px; padding: 10px;")
+            footer_frame.setStyleSheet("background: #151220; border-radius: 8px; padding: 10px;")
             footer_layout = QVBoxLayout(footer_frame)
             footer_layout.setContentsMargins(12, 12, 12, 12)
             footer_layout.setSpacing(6)
@@ -510,19 +510,19 @@ if PYSIDE_AVAILABLE:
             footer2 = QLabel("ENDO-TWIN is general platform, CHRONO-PCOS is first disease-specific model - General physiological monitoring, personal baseline, longitudinal tracking, AI/ML infrastructure, disease models plugin - NOT clinically validated universal digital twin - Research / risk-screening output — not a medical diagnosis - Local-first offline privacy-focused Garuda Linux Ready - Kotlin + Compose Native Android - One sentence: ENDO-TWIN is platform, CHRONO-PCOS is first disease-specific model")
             footer2.setAlignment(Qt.AlignCenter)
             footer2.setWordWrap(True)
-            footer2.setStyleSheet("font-size: 10px; color: #94a3b8; background: transparent; border: none;")
+            footer2.setStyleSheet("font-size: 10px; color: #A49BB8; background: transparent; border: none;")
             footer_layout.addWidget(footer2)
 
             footer3 = QLabel(f"Project Root: {PROJECT_ROOT} | Logs: {PROJECT_ROOT / 'logs'} | DIST: {PROJECT_ROOT / 'DIST' / 'android'} + dist/android/ | Website: {PROJECT_ROOT / 'website' / 'index.html'} | ENDO-TWIN: {PROJECT_ROOT / 'endo_twin'} | Native: android/patient/ android/doctor/ Kotlin+Compose")
             footer3.setAlignment(Qt.AlignCenter)
             footer3.setWordWrap(True)
-            footer3.setStyleSheet("font-size: 10px; color: #64748b; background: transparent; border: none;")
+            footer3.setStyleSheet("font-size: 10px; color: #A49BB8; background: transparent; border: none;")
             footer_layout.addWidget(footer3)
 
             footer4 = QLabel("Double-click LAUNCH/ individual .sh for direct launch, or use this Engineering Control Center - All launchers auto-detect project root, use .venv/bin/python, work from any directory, log to logs/ - Multi-Patient Safety DEMO-001/002/003 isolation OK - No cross-contamination database level")
             footer4.setAlignment(Qt.AlignCenter)
             footer4.setWordWrap(True)
-            footer4.setStyleSheet("font-size: 10px; color: #64748b; background: transparent; border: none;")
+            footer4.setStyleSheet("font-size: 10px; color: #A49BB8; background: transparent; border: none;")
             footer_layout.addWidget(footer4)
 
             main_layout.addWidget(footer_frame)
@@ -534,7 +534,7 @@ if PYSIDE_AVAILABLE:
             )
             info.setAlignment(Qt.AlignCenter)
             info.setWordWrap(True)
-            info.setStyleSheet("font-size: 10px; color: #94a3b8; background: #f8fafc; padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0;")
+            info.setStyleSheet("font-size: 10px; color: #A49BB8; background: #30283F; padding: 8px; border-radius: 6px; border: 1px solid #30283F;")
             main_layout.addWidget(info)
 
             # Add stretch at end
@@ -561,6 +561,7 @@ def main():
     app = QApplication(sys.argv)
     # Set application style for better look
     app.setStyle("Fusion")
+    app.setStyleSheet("QWidget { background: #0D0B14; color: #F2EDF8; }")
     win = ControlCenter()
     win.show()
     return app.exec()

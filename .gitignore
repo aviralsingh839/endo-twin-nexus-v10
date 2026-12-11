@@ -61,3 +61,14 @@ ENDO_TWIN_NEXUS_CHATBOT_READY.zip
 .env
 showcase/.env
 
+# Local lock files, IDE dirs, backups & scratch zip archives
+.~lock.*
+android/patient/.idea/
+showcase_backup/
+ENDO_TWIN_NEXUS_CHATGPT_COMPACT.zip
+ENDO_TWIN_NEXUS_V11_EXTENDED_RESEARCH.zip
+stitch_endotwin_nexus_dashboard*.zip
+graphify-out/
+
+# Nested editor/backup git history
+.history/

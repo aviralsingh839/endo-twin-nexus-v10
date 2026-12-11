@@ -1,8 +1,9 @@
-# ENDO-TWIN NEXUS — Multimodal AI Digital Hormone Twin
+# ENDO-TWIN NEXUS V11 — Multimodal AI Digital Hormone Twin & Research Dynamics
 
-> **Research / Risk-Screening Innovation Prototype**  
+> **Research / Risk-Screening Innovation Prototype (V11.0 Final Engineering Hybrid)**  
 > *Not a medical device. Not clinically validated. Does not produce a medical diagnosis.*  
-> *Clinical decisions must be made by qualified healthcare professionals.*
+> *Clinical decisions must be made by qualified healthcare professionals.*  
+> **New in V11:** Consolidated 4-module [`src/research_dynamics/`](src/research_dynamics/) (ENDO-ECHO recovery precision, ENDO-SYNC lag/Morlet wavelet/EDI, ENDO-FORECAST Kalman/BOCPD/Ridge VAR, Longitudinal DES, ENDO-QUERY VoI, A–H grouped nested CV with Bonferroni paired contrasts, schema-v2 lab/DES store), leakage-free [`honest_eval.py`](src/evaluation/honest_eval.py), auditable LAC conformal calibration, and 29-byte BLE telemetry decoding. See [**`docs/V11_TECHNICAL_REFERENCE.md`**](docs/V11_TECHNICAL_REFERENCE.md).
 
 ---
 
@@ -12,15 +13,18 @@ This project has been developed for the **CBSE Science Exhibition (Senior Catego
 
 | Document | Purpose / Audience | Link |
 | :--- | :--- | :--- |
-| **Project Synopsis** | Official CBSE 2-3 page proforma entry | [**`01_CBSE_EXHIBITION_PROJECT_SYNOPSIS.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/01_CBSE_EXHIBITION_PROJECT_SYNOPSIS.md) |
-| **Investigatory Project File** | 13-Chapter Comprehensive Senior School Report | [**`02_CBSE_INVESTIGATORY_PROJECT_REPORT.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/02_CBSE_INVESTIGATORY_PROJECT_REPORT.md) |
-| **Scientific Research Paper** | IEEE-formatted publication-grade research paper | [**`03_RESEARCH_PAPER_ENDO_TWIN_NEXUS.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/03_RESEARCH_PAPER_ENDO_TWIN_NEXUS.md) |
-| **Development Progress History** | Chronological engineering evolution (V1.0 → V9.5) | [**`04_DEVELOPMENT_PROGRESS_HISTORY_COMPLETE.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/04_DEVELOPMENT_PROGRESS_HISTORY_COMPLETE.md) |
-| **Showcase & Presenter Guide** | Easy-language walkthrough, pitches, analogies & Q&A | [**`05_SHOWCASE_AND_PRESENTER_GUIDE.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/05_SHOWCASE_AND_PRESENTER_GUIDE.md) |
-| **Tri-Fold Display Board Plan** | 4ft × 3ft booth graphics, typography & table layout | [**`06_CBSE_EXHIBITION_TRIFOLD_DISPLAY_BOARD_PLAN.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/06_CBSE_EXHIBITION_TRIFOLD_DISPLAY_BOARD_PLAN.md) |
-| **Teacher Guide & Scoring Rubric** | 100-mark rubric alignment & NCERT curriculum links | [**`07_CBSE_TEACHER_AND_JUDGING_RUBRIC_GUIDE.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/07_CBSE_TEACHER_AND_JUDGING_RUBRIC_GUIDE.md) |
-| **Presentation Deck & Script** | 15-Slide Master Deck with word-for-word speaker notes | [**`08_PRESENTATION_SLIDES_AND_SPEAKER_SCRIPT.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/08_PRESENTATION_SLIDES_AND_SPEAKER_SCRIPT.md) |
-| **Documentation Master Index** | Executive summary & directory map | [**`docs/cbse_exhibition_2026_2027/README.md`**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/README.md) |
+| **V11 Technical Reference** | Consolidated V11 Final Engineering architecture, ML rigor & CLI | [**`docs/V11_TECHNICAL_REFERENCE.md`**](docs/V11_TECHNICAL_REFERENCE.md) |
+| **V11 22-Slide Presentation Deck** | Publication-grade 16:9 PPTX & interactive HTML keynote deck | [**`ENDO_TWIN_NEXUS_V11_Presentation.pptx`**](ENDO_TWIN_NEXUS_V11_Presentation.pptx) / [**`HTML`**](ENDO_TWIN_NEXUS_V11_Presentation.html) |
+| **V11 Two-Speaker Script** | 22-Slide equal 50/50 presenter script (Aviral & Swapnil) | [**`09_TWO_SPEAKER_SCRIPT_AVIRAL_AND_SWAPNIL_V11.md`**](docs/cbse_exhibition_2026_2027/09_TWO_SPEAKER_SCRIPT_AVIRAL_AND_SWAPNIL_V11.md) |
+| **Project Synopsis** | Official CBSE 2-3 page proforma entry | [**`01_CBSE_EXHIBITION_PROJECT_SYNOPSIS.md`**](docs/cbse_exhibition_2026_2027/01_CBSE_EXHIBITION_PROJECT_SYNOPSIS.md) |
+| **Investigatory Project File** | 13-Chapter Comprehensive Senior School Report | [**`02_CBSE_INVESTIGATORY_PROJECT_REPORT.md`**](docs/cbse_exhibition_2026_2027/02_CBSE_INVESTIGATORY_PROJECT_REPORT.md) |
+| **Scientific Research Paper** | IEEE-formatted publication-grade research paper | [**`03_RESEARCH_PAPER_ENDO_TWIN_NEXUS.md`**](docs/cbse_exhibition_2026_2027/03_RESEARCH_PAPER_ENDO_TWIN_NEXUS.md) |
+| **Development Progress History** | Chronological engineering evolution (V1.0 → V11.0) | [**`04_DEVELOPMENT_PROGRESS_HISTORY_COMPLETE.md`**](docs/cbse_exhibition_2026_2027/04_DEVELOPMENT_PROGRESS_HISTORY_COMPLETE.md) |
+| **Showcase & Presenter Guide** | Easy-language walkthrough, pitches, analogies & Q&A | [**`05_SHOWCASE_AND_PRESENTER_GUIDE.md`**](docs/cbse_exhibition_2026_2027/05_SHOWCASE_AND_PRESENTER_GUIDE.md) |
+| **Tri-Fold Display Board Plan** | 4ft × 3ft booth graphics, typography & table layout | [**`06_CBSE_EXHIBITION_TRIFOLD_DISPLAY_BOARD_PLAN.md`**](docs/cbse_exhibition_2026_2027/06_CBSE_EXHIBITION_TRIFOLD_DISPLAY_BOARD_PLAN.md) |
+| **Teacher Guide & Scoring Rubric** | 100-mark rubric alignment & NCERT curriculum links | [**`07_CBSE_TEACHER_AND_JUDGING_RUBRIC_GUIDE.md`**](docs/cbse_exhibition_2026_2027/07_CBSE_TEACHER_AND_JUDGING_RUBRIC_GUIDE.md) |
+| **Presentation Deck & Script** | Master exhibition deck outline & speaker notes | [**`08_PRESENTATION_SLIDES_AND_SPEAKER_SCRIPT.md`**](docs/cbse_exhibition_2026_2027/08_PRESENTATION_SLIDES_AND_SPEAKER_SCRIPT.md) |
+| **Documentation Master Index** | Executive summary & directory map | [**`docs/cbse_exhibition_2026_2027/README.md`**](docs/cbse_exhibition_2026_2027/README.md) |
 
 ---
 
@@ -135,15 +139,30 @@ Launch the master interactive console:
   ```bash
   ./START.sh unified
   ```
+* **100%-Offline Stitch Bio-Telemetry Native Desktop Workstations (New in V11):**
+  ```bash
+  ./LAUNCH/STITCH_APP.sh            # Stitch Patient Workstation (live hardware + optional Cloud Sync)
+  ./LAUNCH/STITCH_APP_DEMO.sh       # Stitch Patient Workstation (explicit labeled Demo stream)
+  ./LAUNCH/STITCH_DOCTOR.sh         # Stitch Doctor Clinical Workstation
+  ./LAUNCH/STITCH_SELF_LEARNING.sh  # Stitch Self-Learning Twin Setup
+  ```
+* **V11 Research Dynamics CLI (`src/research_dynamics/`):**
+  ```bash
+  # A-H participant-grouped nested CV ablation with Bonferroni paired contrasts:
+  .venv/bin/python -m scripts.research_v11_cli ablation <cohort.csv> <config.json> <results.json>
+
+  # Synthetic dual-precision adaptive acquisition benchmark (sampling proxy only):
+  .venv/bin/python -m scripts.research_v11_cli simulate --seed 42 --replicates 20
+  ```
 * **Self-Learning Personal Model:**
   ```bash
   ./START.sh self-learning
   ```
-* **Run Automated Tests (149/149 Tests Green):**
+* **Run Automated Tests (42 Pytest Test Suites):**
   ```bash
   ./START.sh test
-  # Or directly via pytest:
-  pytest
+  # Or targeted V11 + core integrity suites:
+  .venv/bin/pytest -q tests/test_v11_research_suite.py tests/test_honest_evaluation.py tests/test_stitch_ui_app.py
   ```
 
 ---
@@ -245,38 +264,75 @@ python src/train_models.py
 
 Ensure Arduino CLI is installed with ESP32 board definitions:
 ```bash
-# Compile and flash to connected ESP32-S3
-arduino-cli compile --fqbn esp32:esp32:adafruit_feather_esp32s3 hardware/esp32s3/endo_twin_wearable
-arduino-cli upload -p /dev/ttyACM0 --fqbn esp32:esp32:adafruit_feather_esp32s3 hardware/esp32s3/endo_twin_wearable
+# Option A: ESP32-S3 BLE Wearable (40 Hz smooth PPG, real peak-detected HR/RR, zero fake BPM, non-blocking DS18B20)
+arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=4M,PSRAM=disabled hardware/esp32s3/endo_twin_wearable_ble
+arduino-cli upload -p /dev/ttyACM0 --fqbn esp32:esp32:esp32s3:FlashSize=4M,PSRAM=disabled hardware/esp32s3/endo_twin_wearable_ble
+
+# Option B: ESP32-S3 Wi-Fi TCP + USB Serial Wearable ($CP3)
+arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=4M,PSRAM=disabled hardware/esp32s3/endo_twin_wearable
+arduino-cli upload -p /dev/ttyACM0 --fqbn esp32:esp32:esp32s3:FlashSize=4M,PSRAM=disabled hardware/esp32s3/endo_twin_wearable
 ```
 
 ---
 
-## 8. Android Native Apps (Kotlin + Compose)
+## 8. Android Native Apps V10.0 (Kotlin + Jetpack Compose)
 
 The mobile ecosystem includes native Kotlin + Jetpack Compose + Material 3 applications located in:
-* `android/patient` (Patient Mobile Companion)
-* `android/doctor` (Doctor Mobile Companion)
+* `android/patient` — **V10.0 Patient Mobile Companion** (Velvet Lavender Dark ↔ Pastel Light theme, all 5 disease branches with SHAP drivers + 28-day ODE simulator, 28-day cycle wheel, symptom logger, ultrasound/lab entry, FHIR R4 export, real 40 Hz ESP32-S3 BLE GATT client with zero fake/synthetic data, live Vercel Gemini AI chat, and Cloud Sync login for remote Doctor sync)
+* `android/doctor` — Doctor Mobile Companion
 
 ### Build Commands:
 ```bash
+cd android/patient && ./gradlew assembleDebug --no-daemon
+# Or build all APKs:
 ./setup_android.sh
 ./build_apks.sh all
 ```
-Generated debug APKs are placed in `DIST/android/`.
+Generated debug APK: `DIST/android/ENDO_TWIN_NEXUS_Patient_V10.apk` (`adb install -r "DIST/android/ENDO_TWIN_NEXUS_Patient_V10.apk"`).
 
 ---
 
-## 9. Automated Testing & Quality Assurance
+## 9. Cloud Sync, Remote Doctor Mode & Live Gemini Website (V10.0)
 
-All unit and integration tests are verified and passing cleanly with zero warnings:
+* **Interactive Showcase Website (`showcase/`) + Live Gemini AI:**
+  * Local server + Gemini proxy: `./LAUNCH/SHOWCASE.sh` (runs `showcase/server.py`, reads `GEMINI_API_KEY` from git-ignored `.env`, defaults to `gemini-3.5-flash-lite`, with automatic offline TF-IDF ML fallback).
+  * Free Vercel deployment: `showcase/api/chat.js` + `showcase/.vercelignore` (deploy with Root Directory = `showcase` and `GEMINI_API_KEY` in Vercel Environment Variables).
+* **Isolated Cloud Sync & Server-Compute Backend (`cloud_sync_server/`):**
+  * Zero-dependency Python + SQLite server (`cloud_sync_server/app.py`, deployed free on Render at `https://endo-twin-nexus-v10.onrender.com`).
+  * **PC Self-Learning Onboarding (`src/personal_twin/onboarding.py` Tab 5):** Enter a Username, Password (salted PBKDF2-SHA256), and optional Doctor Username when creating a self-learned profile to sync immediately to the cloud server.
+  * **Mobile App ↔ Cloud ↔ Remote Doctor PC:** Patients log in on Android at home with the same Username + Password to pull their PC self-learned baseline, compute 5-branch screenings using personal Z-scores, and auto-upload live ESP32-S3 BLE vitals.
+  * **Doctor Workstation Cloud Remote Mode:** Launch `./LAUNCH/DOCTOR_PC.sh` → choose **`Open Cloud Remote`** (zero USB hardware needed) → log in under **Cloud Patients** to inspect linked remote patients, exact Patient IDs (`PT-...`), baselines, and live mobile BLE telemetry.
+
+---
+
+## 10. Automated Testing & Quality Assurance
+
+All unit and integration tests are verified and passing cleanly:
 ```bash
-pytest -ra
+.venv/bin/pytest -ra
+.venv/bin/pytest tests/test_showcase_website.py cloud_sync_server/test_cloud_sync.py -v
 ```
 Test suite verifies:
 * CP3 packet parser round-trip & CRC integrity
-* Patient isolation & zero cross-contamination
+* Patient isolation & zero cross-contamination (local SQLite & Cloud Sync)
 * Modular sensor manager & missing-sensor fallback
 * HL7 FHIR R4 export & validation
 * Global i18n & WHO regional benchmark adjustments
 * Personal baseline capture & Welford model adaptation
+* Showcase Gemini proxy & Cloud Sync end-to-end auth/Z-score computation
+
+<!-- ENDO-TWIN-V10-SYNC-START -->
+---
+
+## V10.0 Live Ecosystem Addendum (Verified Cloud, Mobile, BLE & Gemini Sync)
+
+> **Clinical Honesty Disclaimer:** ENDO-TWIN NEXUS is a **research and risk-screening prototype**. It is **NOT** a medical device, is not clinically validated, and never provides a clinical diagnosis.
+
+| Component | Verified V10.0 Implementation |
+| :--- | :--- |
+| **Live Showcase & Gemini AI** | `showcase/server.py` (local proxy via `.env`) + `showcase/api/chat.js` (free Vercel serverless `/api/chat` using `gemini-3.5-flash-lite` with automatic offline TF-IDF fallback in `showcase/chatbot_model.js`). |
+| **Cloud Sync & Compute Server** | Isolated zero-dependency Python + SQLite server in `cloud_sync_server/app.py` (live on Render at `https://endo-twin-nexus-v10.onrender.com`). Salted PBKDF2-SHA256 auth, strict single-patient isolation, PC self-learned Z-score 5-branch compute, and remote Doctor endpoints. |
+| **PC Self-Learning & Doctor Remote** | `src/personal_twin/onboarding.py` (Tab 5: `Cloud Login & Sync`) registers username/password & uploads PC self-learned baselines. `./LAUNCH/DOCTOR_PC.sh` includes **`Open Cloud Remote`** mode (zero USB hardware needed) + embedded `Cloud Patients` tab (`cloud_sync_server/doctor_cloud_widget.py`). |
+| **Android V10.0 Patient App** | `android/patient/` (`DIST/android/ENDO_TWIN_NEXUS_Patient_V10.apk`) — Velvet Lavender Dark / Pastel Light Compose UI, all 5 disease branches + SHAP + 28-day ODE simulator, 28-day cycle wheel, symptom logger, FHIR R4 export, Vercel Gemini AI chat, Cloud Sync login, and strict **zero-fake-data** enforcement. |
+| **ESP32-S3 40 Hz Real-HR BLE** | `hardware/esp32s3/endo_twin_wearable_ble/endo_twin_wearable_ble.ino` (`ENDO-TWIN-BLE`, 29-byte MTU-negotiated `NexusPacket`, 40 Hz optical PPG, real MAX30102 peak-detected HR/RR with finger-off zeroing, non-blocking DS18B20, 1 Hz env notify; flash with `esp32:esp32:esp32s3:FlashSize=4M,PSRAM=disabled`). |
+<!-- ENDO-TWIN-V10-SYNC-END -->

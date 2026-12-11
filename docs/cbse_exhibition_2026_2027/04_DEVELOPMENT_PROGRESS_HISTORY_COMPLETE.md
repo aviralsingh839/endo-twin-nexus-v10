@@ -1,13 +1,11 @@
 # DEVELOPMENT PROGRESS HISTORY & SYSTEM EVOLUTION
-## FROM ARDUINO PROTOTYPE TO MULTIMODAL AI DIGITAL TWIN (V1.0 → V9.5)
+## FROM ARDUINO PROTOTYPE TO V11.0 MULTIMODAL AI DIGITAL TWIN & RESEARCH DYNAMICS (V1.0 → V11.0)
 
 ---
 
 ### EXECUTIVE SUMMARY
 
-The **ENDO-TWIN NEXUS** platform is the culmination of a multi-year, research-intensive engineering journey by a Senior Secondary (Class XI–XII) student researcher. Starting from an exploratory 8-bit microcontroller breadboard in late 2024, the project has evolved through seven distinct architectural phases, systematically addressing biological, algorithmic, hardware, and regulatory hurdles.
-
-Today, the system stands as a publication-grade cyber-physical ecosystem featuring an **ESP32-S3 dual-core wearable**, an online **Welford recurrence baseline engine**, a **Soft-Voting Machine Learning Ensemble (97.92% accuracy, 0.9989 ROC-AUC)**, **five secondary complication forecasting models (99.93% accuracy)**, **five specialized disease branches**, an **offline-first 18-table SQLite schema**, and **152 passing automated unit and integration tests (100% green)**.
+The **ENDO-TWIN NEXUS** platform is the culmination of a multi-year, research-intensive engineering journey by a Senior Secondary (Class XI–XII) student researcher. Starting from an exploratory 8-bit microcontroller breadboard in late 2024, the project has evolved through **nine distinct architectural phases** — culminating in **V11.0 Final Engineering Hybrid**, where early optimistic synthetic benchmarks were rigorously audited and replaced with leakage-free nested CV, fail-closed split-conformal uncertainty, consolidated 4-module physiological research dynamics (`src/research_dynamics/`), reconciled V2.0 JLCPCB/LCSC PCB fabrication assets, 100%-offline Stitch desktop workstations, native Android BLE apps, Render Cloud Sync, and **42 automated pytest test suites**.
 
 ---
 
@@ -171,3 +169,19 @@ Today, the system stands as a publication-grade cyber-physical ecosystem featuri
 2. **Personal Baselines Trump Population Averages:** Early versions suffered from high false alarm rates because individuals have wildly varying resting physiology. Adopting Welford's algorithm to model each person's unique homeostatic baseline unlocked sub-clinical sensitivity without sacrificing specificity.
 3. **Ensembles Beat Single Classifiers:** Single decision trees or linear models either overfit or underfit across multi-center datasets. Combining Random Forest, Histogram Gradient Boosting, and Logistic Regression in a soft-voting architecture delivered superior generalization across 1,437 patient records.
 4. **Honesty Builds Trust:** Implementing the 1.5-second disconnection flatline watchdog proved vital. Judges, evaluators, and doctors immediately trust a system that refuses to display fake data when unplugged.
+
+<!-- ENDO-TWIN-V10-SYNC-START -->
+---
+
+## V10.0 Live Ecosystem Addendum (Verified Cloud, Mobile, BLE & Gemini Sync)
+
+> **Clinical Honesty Disclaimer:** ENDO-TWIN NEXUS is a **research and risk-screening prototype**. It is **NOT** a medical device, is not clinically validated, and never provides a clinical diagnosis.
+
+| Component | Verified V10.0 Implementation |
+| :--- | :--- |
+| **Live Showcase & Gemini AI** | `showcase/server.py` (local proxy via `.env`) + `showcase/api/chat.js` (free Vercel serverless `/api/chat` using `gemini-3.5-flash-lite` with automatic offline TF-IDF fallback in `showcase/chatbot_model.js`). |
+| **Cloud Sync & Compute Server** | Isolated zero-dependency Python + SQLite server in `cloud_sync_server/app.py` (live on Render at `https://endo-twin-nexus-v10.onrender.com`). Salted PBKDF2-SHA256 auth, strict single-patient isolation, PC self-learned Z-score 5-branch compute, and remote Doctor endpoints. |
+| **PC Self-Learning & Doctor Remote** | `src/personal_twin/onboarding.py` (Tab 5: `Cloud Login & Sync`) registers username/password & uploads PC self-learned baselines. `./LAUNCH/DOCTOR_PC.sh` includes **`Open Cloud Remote`** mode (zero USB hardware needed) + embedded `Cloud Patients` tab (`cloud_sync_server/doctor_cloud_widget.py`). |
+| **Android V10.0 Patient App** | `android/patient/` (`DIST/android/ENDO_TWIN_NEXUS_Patient_V10.apk`) — Velvet Lavender Dark / Pastel Light Compose UI, all 5 disease branches + SHAP + 28-day ODE simulator, 28-day cycle wheel, symptom logger, FHIR R4 export, Vercel Gemini AI chat, Cloud Sync login, and strict **zero-fake-data** enforcement. |
+| **ESP32-S3 40 Hz Real-HR BLE** | `hardware/esp32s3/endo_twin_wearable_ble/endo_twin_wearable_ble.ino` (`ENDO-TWIN-BLE`, 29-byte MTU-negotiated `NexusPacket`, 40 Hz optical PPG, real MAX30102 peak-detected HR/RR with finger-off zeroing, non-blocking DS18B20, 1 Hz env notify; flash with `esp32:esp32:esp32s3:FlashSize=4M,PSRAM=disabled`). |
+<!-- ENDO-TWIN-V10-SYNC-END -->

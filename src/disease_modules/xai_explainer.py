@@ -93,8 +93,8 @@ FEATURE_DISPLAY_MAP = {
     "AMH(ng/mL)": ("Anti-Müllerian Hormone (AMH)", "ng/mL", 2.2, 5.0, "elevated AMH indicates expanded pre-antral follicle pool characteristic of PCOM"),
     "Follicle No. (L)": ("Left Ovary Follicle Count", "follicles", 5.0, 12.0, "density >= 12-20 follicles meets Rotterdam PCOM morphology"),
     "Follicle No. (R)": ("Right Ovary Follicle Count", "follicles", 5.0, 12.0, "density >= 12-20 follicles meets Rotterdam PCOM morphology"),
-    "Cycle length(days)": ("Menstrual Cycle Length", "days", 28.0, 35.0, "prolonged cycle (> 35 days) signifies chronic anovulation / oligomenorrhea"),
-    "Cycle(R/I)": ("Menstrual Cycle Regularity", "", 4.0, 2.0, "unpredictable irregularity indicates ovulatory dysfunction"),
+    "Cycle length(days)": ("Menstrual Bleeding Duration", "days", 5.0, 7.0, "altered menstrual bleeding duration (median 5 days in cohort)"),
+    "Cycle(R/I)": ("Menstrual Cycle Regularity", "", 2.0, 4.0, "unpredictable irregularity (4=Irregular vs 2=Regular) indicates ovulatory dysfunction"),
     "RBS(mg/dl)": ("Fasting Blood Glucose", "mg/dL", 88.0, 105.0, "elevated blood sugar reflects peripheral insulin resistance"),
     "BMI": ("Body Mass Index (BMI)", "kg/m²", 21.5, 25.0, "elevated BMI amplifies hyperinsulinemia and steroidogenesis dysfunction"),
     "hair growth(Y/N)": ("Clinical Hirsutism", "", 0.0, 1.0, "terminal androgenic facial/body hair confirms clinical hyperandrogenism"),
@@ -174,10 +174,7 @@ class XAIExplainer:
                         val_f = float(v) if v is not None and not pd.isna(v) else np.nan
                     except (ValueError, TypeError):
                         val_f = np.nan
-                    # Note: in normalize_input, Cycle(R/I) == 2 means irregular, whereas in raw CSV 4 means irregular
-                    if f == "Cycle(R/I)" and not np.isnan(val_f):
-                        cyc_len = float(record.get("Cycle length(days)", 28.0) or 28.0)
-                        val_f = 4.0 if (val_f == 2.0 or cyc_len > 35.0) else 2.0
+                    # Cycle(R/I) is already aligned with PCOS_data.csv (4.0 = Irregular, 2.0 = Regular)
                     row_vals[f] = val_f
                 x_df = pd.DataFrame([row_vals], columns=feats)
                 x_imp = pd.DataFrame(bundle["imputer"].transform(x_df), columns=feats)
@@ -231,14 +228,13 @@ class XAIExplainer:
             if feat_key in ("hair growth(Y/N)", "Pimples(Y/N)", "Skin darkening (Y/N)", "Weight gain(Y/N)"):
                 domain_score = 0.14 if val >= 0.5 else -0.04
             elif feat_key == "Cycle(R/I)":
-                domain_score = 0.22 if val == 2 else -0.08
+                domain_score = 0.22 if val >= 4.0 else -0.08
             elif feat_key == "Cycle length(days)":
-                if val > cut_val:
-                    domain_score = min(0.24, 0.08 + (val - cut_val) * 0.007)
-                elif val < 21:
-                    domain_score = 0.12
+                # Bleeding duration in days (normal 3-7d)
+                if val > 7.0 or val < 3.0:
+                    domain_score = 0.06
                 else:
-                    domain_score = -0.06
+                    domain_score = -0.02
             elif feat_key in ("Follicle No. (L)", "Follicle No. (R)"):
                 domain_score = min(0.22, 0.09 + (val - cut_val) * 0.012) if val >= cut_val else -0.04
             elif feat_key == "AMH(ng/mL)":

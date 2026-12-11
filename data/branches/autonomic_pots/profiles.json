@@ -81,7 +81,7 @@
         "testosterone_ng_dl": 24.0,
         "dhea_s_ug_dl": 110.0,
         "fasting_insulin_uIU_ml": 6.0,
-        "last_period_date": "2026-10-19"
+        "last_period_date": "2026-11-25"
       },
       "learning": {}
     },
@@ -129,7 +129,12 @@
         "lh_miu_ml": 5.0,
         "fsh_miu_ml": 5.2,
         "total_testosterone_ng_dl": 24.0,
-        "free_testosterone_pg_ml": 1.4
+        "free_testosterone_pg_ml": 1.4,
+        "serum_testosterone_ng_dl": 24.0,
+        "testosterone_ng_dl": 24.0,
+        "dhea_s_ug_dl": 110.0,
+        "fasting_insulin_uIU_ml": 6.0,
+        "last_period_date": "2026-10-29"
       },
       "learning": {}
     },
@@ -151,6 +156,114 @@
         "daily_sodium_intake_mg": 0.0,
         "supine_sbp": 118.0,
         "standing_sbp": 122.0
+      },
+      "learning": {}
+    },
+    "PT-4BA7967763": {
+      "profile": {
+        "participant_id": "PT-4BA7967763",
+        "disease_branch": "autonomic_pots",
+        "patient_name": "NITI saroha",
+        "alias": "NITI saroha",
+        "active": true,
+        "age_years": 16.0,
+        "bmi": 19.81,
+        "height_cm": 162.0,
+        "weight_kg": 52.0,
+        "sex": "Female",
+        "waist_cm": 28.0,
+        "usual_cycle_length_days": 28,
+        "period_duration_days": 5,
+        "days_since_last_period": 15,
+        "supine_hr_bpm": 70.0,
+        "standing_hr_bpm": 82.0,
+        "standing_hr_10min_bpm": 82.0,
+        "orthostatic_delta_hr": 12.0,
+        "orthostatic_hypotension_present": false,
+        "hrv_rmssd_ms": 48.0,
+        "gsr_tonic_us": 0.28
+      },
+      "learning": {}
+    },
+    "PT-A2AD253AA8": {
+      "profile": {
+        "participant_id": "PT-A2AD253AA8",
+        "disease_branch": "autonomic_pots",
+        "patient_name": "Avi",
+        "alias": "Avi",
+        "active": true,
+        "age_years": 17.0,
+        "bmi": 22.04,
+        "height_cm": 165.0,
+        "weight_kg": 60.0,
+        "sex": "Male",
+        "usual_cycle_length_days": 25,
+        "period_duration_days": 5,
+        "glucose_mg_dl": 82.0,
+        "has_pcod": true,
+        "has_pmos": true,
+        "resting_hr_bpm": 70.0,
+        "systolic_bp": 120.0,
+        "diastolic_bp": 80.0,
+        "supine_hr_bpm": 70.0,
+        "standing_hr_bpm": 82.0,
+        "standing_hr_10min_bpm": 82.0,
+        "orthostatic_delta_hr": 12.0,
+        "orthostatic_hypotension_present": false,
+        "hrv_rmssd_ms": 48.0,
+        "gsr_tonic_us": 0.28,
+        "daily_sodium_grams": 4.5,
+        "daily_fluid_liters": 2.2,
+        "brain_fog_vas": 6.0,
+        "presyncope_episodes_weekly": 3
+      },
+      "learning": {}
+    },
+    "TEST-STITCH-DEMO": {
+      "profile": {
+        "participant_id": "TEST-STITCH-DEMO",
+        "disease_branch": "autonomic_pots",
+        "patient_name": "Patient",
+        "alias": "Patient",
+        "active": true,
+        "supine_hr_bpm": 70.0,
+        "standing_hr_bpm": 82.0,
+        "standing_hr_10min_bpm": 82.0,
+        "orthostatic_delta_hr": 12.0,
+        "orthostatic_hypotension_present": false,
+        "hrv_rmssd_ms": 48.0,
+        "gsr_tonic_us": 0.28
+      },
+      "learning": {}
+    },
+    "PT-07485": {
+      "profile": {
+        "participant_id": "PT-07485",
+        "disease_branch": "autonomic_pots",
+        "patient_name": "annie",
+        "alias": "annie",
+        "active": true,
+        "age_years": 16,
+        "bmi": 20.0,
+        "height_cm": 162.6,
+        "weight_kg": 53.0,
+        "sex": "Female",
+        "period_duration_days": 3,
+        "days_since_last_period": 20,
+        "known_conditions": "",
+        "medications": "",
+        "supine_hr_bpm": 70.0,
+        "standing_hr_bpm": 82.0,
+        "standing_hr_10min_bpm": 82.0,
+        "orthostatic_delta_hr": 12.0,
+        "orthostatic_hypotension_present": false,
+        "hrv_rmssd_ms": 48.0,
+        "gsr_tonic_us": 0.28,
+        "daily_sodium_grams": 4.5,
+        "daily_fluid_liters": 2.2,
+        "brain_fog_vas": 6.0,
+        "presyncope_episodes_weekly": 3,
+        "last_period_date": "2026-10-07"
       },
       "learning": {}
     }

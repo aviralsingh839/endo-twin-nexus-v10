@@ -1,18 +1,17 @@
 package org.chronopcos.patient.data.database
 
+import android.content.Context
 import androidx.room.*
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * ENDO-TWIN Patient Database - Local-first SQLite, Room
- * All patient-specific records must contain patient_id
- * Stable IDs, foreign keys, no cross-patient contamination
- * Patient app only sees its own patient data - single patient
+ * ENDO-TWIN Patient Database - Local-first SQLite via Room (v4)
+ * All patient-specific records contain patientId for strict single-patient isolation.
  */
 
 @Entity(tableName = "patients")
 data class PatientEntity(
-    @PrimaryKey val patientId: String, // Stable ID CP-0001, DEMO-001
+    @PrimaryKey val patientId: String,
     val anonymousId: String,
     val displayName: String? = null,
     val ageYears: Double? = null,
@@ -29,7 +28,7 @@ data class PatientEntity(
 )
 data class MeasurementEntity(
     @PrimaryKey val measurementId: String,
-    val patientId: String, // Must contain patient_id
+    val patientId: String,
     val type: String,
     val value: Double,
     val unit: String,
@@ -87,11 +86,46 @@ data class RawSensorPacketEntity(
 )
 data class ReportEntity(
     @PrimaryKey val reportId: String,
-    val patientId: String, // Reports patient-specific
+    val patientId: String,
     val reportType: String,
     val contentText: String,
     val createdAt: Long,
     val isDemo: Boolean = false
+)
+
+@Entity(tableName = "symptom_logs", indices = [Index("patientId")])
+data class SymptomLogEntity(
+    @PrimaryKey val logId: String,
+    val patientId: String,
+    val symptomType: String,
+    val severity: Int,
+    val cycleDay: Int? = null,
+    val notes: String = "",
+    val loggedAt: Long
+)
+
+@Entity(tableName = "cycle_entries", indices = [Index("patientId")])
+data class CycleEntryEntity(
+    @PrimaryKey val entryId: String,
+    val patientId: String,
+    val eventType: String, // period_start, period_end, ovulation, spotting, bbt_log
+    val cycleDay: Int,
+    val cycleLengthDays: Int = 28,
+    val bbtCelsius: Double? = null,
+    val notes: String = "",
+    val recordedAt: Long
+)
+
+@Entity(tableName = "branch_assessments", indices = [Index("patientId")])
+data class BranchAssessmentEntity(
+    @PrimaryKey val assessmentId: String,
+    val patientId: String,
+    val branchId: String, // pcos, endometriosis, thyroid, diabetes, pots
+    val riskScore: Double, // 0.0 - 1.0 research screening index
+    val uncertaintyBand: String,
+    val topDrivers: String,
+    val inputSummary: String,
+    val createdAt: Long
 )
 
 @Dao
@@ -100,7 +134,7 @@ interface PatientDao {
     suspend fun getPatient(patientId: String): PatientEntity?
 
     @Query("SELECT * FROM patients LIMIT 1")
-    suspend fun getCurrentPatient(): PatientEntity? // Patient app only ONE patient
+    suspend fun getCurrentPatient(): PatientEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPatient(patient: PatientEntity)
@@ -149,6 +183,28 @@ interface PatientDao {
 
     @Query("SELECT MAX(receivedAt) FROM raw_sensor_packets WHERE patientId=:patientId AND receivedAt BETWEEN :from AND :to")
     suspend fun lastPacketAt(patientId: String, from: Long, to: Long): Long?
+
+    // V10.0 local-first Symptom, Cycle & 5-Branch Assessment tables
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSymptomLog(log: SymptomLogEntity)
+
+    @Query("SELECT * FROM symptom_logs WHERE patientId = :patientId ORDER BY loggedAt DESC LIMIT 100")
+    suspend fun getSymptomLogs(patientId: String): List<SymptomLogEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCycleEntry(entry: CycleEntryEntity)
+
+    @Query("SELECT * FROM cycle_entries WHERE patientId = :patientId ORDER BY recordedAt DESC LIMIT 100")
+    suspend fun getCycleEntries(patientId: String): List<CycleEntryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertBranchAssessment(assessment: BranchAssessmentEntity)
+
+    @Query("SELECT * FROM branch_assessments WHERE patientId = :patientId ORDER BY createdAt DESC LIMIT 50")
+    suspend fun getBranchAssessments(patientId: String): List<BranchAssessmentEntity>
+
+    @Query("SELECT * FROM branch_assessments WHERE patientId = :patientId AND branchId = :branchId ORDER BY createdAt DESC LIMIT 1")
+    suspend fun getLatestAssessmentForBranch(patientId: String, branchId: String): BranchAssessmentEntity?
 }
 
 val MIGRATION_2_3 = object : androidx.room.migration.Migration(2, 3) {
@@ -157,12 +213,51 @@ val MIGRATION_2_3 = object : androidx.room.migration.Migration(2, 3) {
     }
 }
 
+val MIGRATION_3_4 = object : androidx.room.migration.Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS symptom_logs (logId TEXT NOT NULL, patientId TEXT NOT NULL, symptomType TEXT NOT NULL, severity INTEGER NOT NULL, cycleDay INTEGER, notes TEXT NOT NULL, loggedAt INTEGER NOT NULL, PRIMARY KEY(logId))")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_symptom_logs_patientId ON symptom_logs(patientId)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS cycle_entries (entryId TEXT NOT NULL, patientId TEXT NOT NULL, eventType TEXT NOT NULL, cycleDay INTEGER NOT NULL, cycleLengthDays INTEGER NOT NULL, bbtCelsius REAL, notes TEXT NOT NULL, recordedAt INTEGER NOT NULL, PRIMARY KEY(entryId))")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_cycle_entries_patientId ON cycle_entries(patientId)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS branch_assessments (assessmentId TEXT NOT NULL, patientId TEXT NOT NULL, branchId TEXT NOT NULL, riskScore REAL NOT NULL, uncertaintyBand TEXT NOT NULL, topDrivers TEXT NOT NULL, inputSummary TEXT NOT NULL, createdAt INTEGER NOT NULL, PRIMARY KEY(assessmentId))")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_branch_assessments_patientId ON branch_assessments(patientId)")
+    }
+}
+
 @Database(
-    entities = [PatientEntity::class, MeasurementEntity::class, TimelineEntity::class, ReportEntity::class, RawSensorPacketEntity::class, PublicStudyEntity::class],
-    version = 3,
+    entities = [
+        PatientEntity::class,
+        MeasurementEntity::class,
+        TimelineEntity::class,
+        ReportEntity::class,
+        RawSensorPacketEntity::class,
+        PublicStudyEntity::class,
+        SymptomLogEntity::class,
+        CycleEntryEntity::class,
+        BranchAssessmentEntity::class
+    ],
+    version = 4,
     exportSchema = false
 )
 abstract class PatientDatabase : RoomDatabase() {
-
     abstract fun patientDao(): PatientDao
+
+    companion object {
+        @Volatile
+        private var INSTANCE: PatientDatabase? = null
+
+        fun getInstance(context: Context): PatientDatabase {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    PatientDatabase::class.java,
+                    "endo_twin_patient_v10.db"
+                )
+                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
+                    .fallbackToDestructiveMigration()
+                    .build()
+                    .also { INSTANCE = it }
+            }
+        }
+    }
 }

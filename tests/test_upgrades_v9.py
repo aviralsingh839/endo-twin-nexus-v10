@@ -55,7 +55,10 @@ def test_xai_explainer_severe_pcos():
         assert driver.direction == "risk_driver"
 
     # Verify ASCII waterfall chart is properly formatted
-    assert "EXPLAINABLE AI (XAI) LOCAL FEATURE ATTRIBUTION WATERFALL" in res.waterfall_ascii_chart
+    assert (
+        "EXPLAINABLE AI (SHAP) LOCAL FEATURE ATTRIBUTION WATERFALL" in res.waterfall_ascii_chart
+        or "EXPLAINABLE AI (XAI) LOCAL FEATURE ATTRIBUTION WATERFALL" in res.waterfall_ascii_chart
+    )
     assert "Final Predicted Probability:" in res.waterfall_ascii_chart
 
     # Verify dictionary serialization

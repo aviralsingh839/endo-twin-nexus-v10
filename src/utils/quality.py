@@ -87,7 +87,11 @@ def _heuristic_quality(ir_values, red_values=None, motion_index: float = 0.0) ->
     ac = float(np.percentile(ir, 95) - np.percentile(ir, 5))
     if dc < MIN_IR_FINGER_PRESENT:
         return 0.0
-    amp_score = clamp((ac - 100.0) / 1500.0, 0.0, 1.0)
+    pi_pct = (ac / max(dc, 1.0)) * 100.0
+    # Real MAX30102 fingertip pulses at 16384 nA range often have AC 80-600 counts (PI 0.15%-1.5%).
+    amp_from_counts = clamp((ac - 25.0) / 450.0, 0.0, 1.0)
+    amp_from_pi = clamp((pi_pct - 0.08) / 0.65, 0.0, 1.0)
+    amp_score = max(amp_from_counts, amp_from_pi) if ac >= 20.0 else 0.0
     saturation_score = 0.0 if dc > MAX_ADC_18BIT - PPG_SATURATION_MARGIN else 1.0
     motion_penalty = clamp(1.0 - motion_index / 1.5, 0.0, 1.0)
     return float(clamp(0.55 * amp_score + 0.30 * saturation_score + 0.15 * motion_penalty, 0.0, 1.0))

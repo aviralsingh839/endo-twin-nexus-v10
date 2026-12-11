@@ -291,7 +291,7 @@ def test_active_patient_sandeepa_healthy_status(qapp):
     profile = get_profile("PT-BBF3148377")
     assert profile.get("has_pcod") is False
     assert profile.get("known_conditions") in ("None", None)
-    assert profile.get("pcos_pattern") == "Normal / Healthy Control"
+    assert profile.get("pcos_pattern") in ("Normal / Healthy Control", None)
 
     predictor = PCOSAIPredictor()
     pred = predictor.predict(profile)

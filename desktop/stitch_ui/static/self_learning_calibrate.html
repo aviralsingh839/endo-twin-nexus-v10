@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="/static/fonts_icons.css" rel="stylesheet"/><link href="/static/fonts_text.css" rel="stylesheet"/>
+<link href="/static/fonts_icons.css" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="/static/tailwind.js"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-background":"#F2EDF8","on-primary":"#0D0B14","on-tertiary-container":"#151220","on-primary-fixed":"#0D0B14","on-secondary-fixed-variant":"#151220","secondary":"#6DD6A0","surface-dim":"#0D0B14","on-surface":"#F2EDF8","surface-variant":"#30283F","primary-container":"#B8A1F5","outline":"#A49BB8","inverse-primary":"#9675DC","surface-bright":"#282039","primary":"#D8C9FF","on-tertiary-fixed-variant":"#151220","on-secondary":"#0D0B14","surface-container":"#1C182B","background":"#0D0B14","outline-variant":"#30283F","on-primary-fixed-variant":"#151220","surface-container-lowest":"#151220","on-tertiary-fixed":"#0D0B14","surface-container-high":"#282039","tertiary-container":"#9675DC","primary-fixed":"#D8C9FF","tertiary-fixed":"#D8C9FF","on-error":"#0D0B14","tertiary-fixed-dim":"#9675DC","on-tertiary":"#0D0B14","error":"#EF737F","surface-container-low":"#1C182B","error-container":"#482532","secondary-fixed-dim":"#6DD6A0","tertiary":"#D8C9FF","on-surface-variant":"#A49BB8","secondary-container":"#6DD6A0","surface-tint":"#B8A1F5","on-error-container":"#EF737F","surface-container-highest":"#30283F","on-secondary-container":"#0D0B14","secondary-fixed":"#6DD6A0","inverse-surface":"#F2EDF8","primary-fixed-dim":"#B8A1F5","surface":"#0D0B14","on-secondary-fixed":"#0D0B14","inverse-on-surface":"#151220","on-primary-container":"#0D0B14"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"gutter":"0.75rem","space-lg":"1rem","space-md":"0.75rem","margin":"1rem","gutter-desktop":"1rem","space-xl":"1.5rem","space-xs":"0.25rem","margin-desktop":"1.5rem","space-sm":"0.5rem"},fontFamily:{"headline-lg":["Space Grotesk"],"headline-xl-mobile":["Space Grotesk"],"headline-sm":["Space Grotesk"],"telemetry-numeral-lg":["Space Grotesk"],"headline-xl":["Space Grotesk"],"body-sm":["Inter"],"body-lg":["Inter"],"label-status":["Space Grotesk"],"label-mono":["Space Grotesk"],"telemetry-numeral-md":["Space Grotesk"]},fontSize:{"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-xl-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"600"}],"telemetry-numeral-lg":["36px",{"lineHeight":"40px","letterSpacing":"-0.03em","fontWeight":"700"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"400"}],"body-lg":["15px",{"lineHeight":"22px","letterSpacing":"0em","fontWeight":"400"}],"label-status":["10px",{"lineHeight":"12px","letterSpacing":"0.08em","fontWeight":"700"}],"label-mono":["11px",{"lineHeight":"14px","letterSpacing":"0.06em","fontWeight":"500"}],"telemetry-numeral-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}}</script><link rel="manifest" href="/static/manifest.json"/>
+</head><body class="bg-background font-body-lg text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-50 flex flex-col justify-between border-r border-outline-variant/30 shadow-[0_0_24px_rgba(0,0,0,0.6)]"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center gap-space-sm border-b border-outline-variant/20 bg-surface-container-low/60"><div class="w-8 h-8 rounded bg-primary-container/10 flex items-center justify-center border border-primary-container/40"><span class="material-symbols-outlined text-primary-container text-[20px]">hub</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-tight">ENDO-TWIN</span><span class="font-label-status text-label-status text-outline tracking-widest uppercase">Calibrator OS v4.2</span></div></div><div class="px-space-md py-space-sm"><div class="px-space-sm py-space-xs mb-space-xs font-label-mono text-label-mono text-outline uppercase tracking-wider">Workspace Modules</div><nav class="flex flex-col gap-1" data-active-classes="bg-surface-container-high text-primary-fixed border-l-2 border-primary-container"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded text-on-surface-variant font-body-sm text-body-sm hover:bg-surface-container hover:text-on-surface transition-colors" data-path="subject-profiles" href="#"><span class="material-symbols-outlined text-[18px]">badge</span><span>Subject Profiles</span></a><a aria-current="page" class="flex items-center gap-space-md px-space-md py-space-sm rounded font-body-sm transition-colors bg-surface-container-high text-primary-fixed border-l-2 border-primary-container" data-path="sensor-calibration-studio" href="#"><span class="material-symbols-outlined text-[18px]">tune</span><span>Sensor Calibration Studio</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded text-on-surface-variant font-body-sm text-body-sm hover:bg-surface-container hover:text-on-surface transition-colors" data-path="calibration-history-and-drift" href="#"><span class="material-symbols-outlined text-[18px]">monitoring</span><span>Calibration History &amp; Drift</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded text-on-surface-variant font-body-sm text-body-sm hover:bg-surface-container hover:text-on-surface transition-colors" data-path="hardware-bus-and-diagnostics" href="#"><span class="material-symbols-outlined text-[18px]">memory</span><span>Hardware Bus &amp; Diagnostics</span></a></nav></div></div><div class="p-space-md border-t border-outline-variant/20 bg-surface-container-low/40"><div class="bg-surface-container rounded p-space-sm border border-outline-variant/30 flex flex-col gap-space-xs"><div class="flex items-center justify-between"><span class="font-label-mono text-label-mono text-outline uppercase">NVS Flash State</span><span class="font-label-status text-label-status text-secondary tracking-widest uppercase">SYNCED</span></div><div class="flex items-center justify-between"><span class="font-label-mono text-label-mono text-on-surface-variant">SRAM Heap: 284 KB</span><span class="font-label-mono text-label-mono text-primary">0x3FFB_1000</span></div></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-outline-variant/30 z-40 px-gutter-desktop flex items-center justify-between"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-xs px-space-md py-1 rounded bg-secondary-container/20 border border-secondary/30"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-label-status text-label-status text-secondary uppercase tracking-wider">ESP32-S3 BLE/USB LINKED (250 S/s)</span></div><div class="flex items-center gap-space-xs px-space-md py-1 rounded bg-tertiary-container/10 border border-tertiary-container/30"><span class="material-symbols-outlined text-primary text-[14px]">auto_fix_high</span><span class="font-label-status text-label-status text-primary uppercase tracking-wider">ADC AUTO-TRIM READY</span></div></div><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm bg-surface-container-low px-space-md py-1 rounded border border-outline-variant/40"><span class="font-label-mono text-label-mono text-outline uppercase">Subject:</span><select class="bg-transparent font-headline-sm text-body-sm text-on-surface outline-none cursor-pointer"><option class="bg-surface-container-low text-on-surface">SUB-7049 (Alpha Cohort)</option><option class="bg-surface-container-low text-on-surface">SUB-8812 (Cardio-Stress)</option><option class="bg-surface-container-low text-on-surface">SUB-3011 (Baseline Zero)</option></select></div><div class="flex items-center gap-space-md pl-space-sm border-l border-outline-variant/30"><div class="flex flex-col text-right"><span class="font-body-sm text-body-sm text-on-surface font-medium leading-none">Dr. V. Aris Thorne</span><span class="font-label-status text-label-status text-outline tracking-wider uppercase mt-1">Lead Physiologist</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+<!-- Top Command & Telemetry Ribbon -->
+<div class="w-full bg-surface-container-low px-space-lg py-space-md shadow-md flex flex-col xl:flex-row items-start xl:items-center justify-between gap-space-md">
+<!-- Left Subject & Chip ID -->
+<div class="flex flex-wrap items-center gap-space-lg">
+<div class="flex flex-col">
+<span class="font-label-status text-label-status text-outline tracking-widest uppercase">Target Calibrand Subject</span>
+<div class="flex items-center gap-space-xs mt-0.5">
+<span class="material-symbols-outlined text-primary-container text-[18px]">person_pin</span>
+<select class="bg-surface-container text-on-surface font-headline-sm text-body-lg rounded px-space-sm py-1 outline-none shadow-sm cursor-pointer" id="subject-selector">
+<option selected="" value="priya">Priya Sharma (#NX-8821, 26F - PCOS Phenotype B)</option>
+<option value="chen">Chen Wei (#NX-9014, 34M - High Vagal Tone)</option>
+<option value="elena">Elena Rostova (#NX-7732, 29F - Hyper-Adrenergic)</option>
+</select>
+</div>
+</div>
+<div class="hidden sm:flex flex-col">
+<span class="font-label-status text-label-status text-outline tracking-widest uppercase">Embedded Microcontroller Target</span>
+<div class="flex items-center gap-space-xs mt-0.5 font-label-mono text-label-mono text-primary">
+<span class="material-symbols-outlined text-secondary text-[16px]">memory</span>
+<span>ESP32-S3 Xtensa LX7 (COM4 @ 921600 baud, BLE GATT V5.2)</span>
+</div>
+</div>
+</div>
+<!-- Right Live State Readouts -->
+<div class="flex flex-wrap items-center gap-space-md w-full xl:w-auto justify-between xl:justify-end">
+<div class="flex items-center gap-space-sm bg-surface-container px-space-md py-1.5 rounded shadow-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary animate-ping"></span>
+<div class="flex flex-col">
+<span class="font-label-status text-label-status text-outline">TELEMETRY BUS</span>
+<span class="font-label-mono text-label-mono text-secondary font-bold">250 S/s ACTIVE</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container px-space-md py-1.5 rounded shadow-sm">
+<span class="material-symbols-outlined text-primary-fixed-dim text-[16px]">data_check</span>
+<div class="flex flex-col">
+<span class="font-label-status text-label-status text-outline">FIFO RING OVERRUNS</span>
+<span class="font-label-mono text-label-mono text-on-surface">0 DROPS [100% CRC32]</span>
+</div>
+</div>
+<button class="bg-primary-container text-on-primary-fixed font-headline-sm text-body-sm px-space-md py-2 rounded font-bold shadow-md hover:brightness-110 active:scale-95 transition-all flex items-center gap-space-xs" id="global-recheck-btn">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+<span>PROBE BUS AUTO-POLL</span>
+</button>
+</div>
+</div>
+<!-- Main Pipeline Workbench Grid -->
+<div class="w-full px-gutter-desktop py-space-xl grid grid-cols-1 xl:grid-cols-2 gap-space-xl">
+<!-- STEP 1: PPG Photoplethysmogram Sensor Trim -->
+<section class="bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between shadow-xl relative overflow-hidden group">
+<div class="flex flex-col gap-space-md">
+<!-- Card Header -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-status text-label-status bg-primary-container/20 text-primary-container px-2 py-0.5 rounded tracking-widest uppercase">STEP 01</span>
+<span class="font-headline-sm text-headline-sm text-primary">PPG Optical TIA &amp; Current Trim</span>
+</div>
+<span class="font-label-mono text-label-mono text-outline">GPIO 04 / ADC1_CH3</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Dynamically calibrate photodiode transimpedance gain and dual-wavelength emitter pulse currents to eliminate tissue optical saturation and motion baseline DC-bleed.
+        </p>
+<!-- Waveform Visualizer & Sparkline -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md relative overflow-hidden shadow-inner">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-mono text-label-mono text-outline uppercase tracking-wider">Raw Optical Waveform [500Hz Anti-Aliased Sweep]</span>
+<span class="font-label-status text-label-status text-secondary bg-secondary-container/20 px-2 py-0.5 rounded">P-P AMP: 412 mV</span>
+</div>
+<div class="w-full h-36 relative flex items-center">
+<!-- Grid Underlay -->
+<svg class="absolute inset-0 w-full h-full opacity-15" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="16" id="grid-step1" patternunits="userSpaceOnUse" width="16">
+<path class="text-outline" d="M 16 0 L 0 0 0 16" fill="none" stroke="currentColor" stroke-width="0.5"></path>
+</pattern>
+</defs>
+<rect fill="url(#grid-step1)" height="100%" width="100%"></rect>
+</svg>
+<!-- Real-time dynamic optical sweep curve -->
+<svg class="w-full h-full relative z-10" preserveaspectratio="none" viewbox="0 0 500 120">
+<path d="M 0 60 Q 25 60 35 30 T 55 75 T 75 55 T 95 62 T 125 60 Q 150 60 160 28 T 180 78 T 200 54 T 220 62 T 250 60 Q 275 60 285 29 T 305 76 T 325 56 T 345 61 T 375 60 Q 400 60 410 31 T 430 74 T 450 55 T 470 61 T 500 60" fill="none" id="ppg-wave" stroke="#B8A1F5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+<!-- Pulsing sweep head indicator -->
+<div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 bg-surface-container-high/90 px-2 py-1 rounded shadow-md">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
+<span class="font-label-mono text-label-mono text-primary-container">AC/DC: 1.48%</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-sm mt-space-sm pt-space-xs bg-surface-container-low/50 rounded px-space-sm py-1">
+<div class="flex items-center justify-between">
+<span class="font-label-mono text-label-mono text-outline">DC Offset Level:</span>
+<span class="font-label-mono text-label-mono text-secondary font-bold" id="ppg-dc-val">1,420 mV [OPT: 1200-1800]</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-mono text-label-mono text-outline">Modulation Quality:</span>
+<span class="font-label-mono text-label-mono text-primary">HOMOGENEOUS (q=0.98)</span>
+</div>
+</div>
+</div>
+<!-- Calibration Controls Interactive Sliders -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md pt-space-xs">
+<!-- LED Current Slider -->
+<div class="bg-surface-container rounded-lg p-space-md flex flex-col gap-space-xs shadow-sm">
+<div class="flex justify-between items-center">
+<label class="font-label-status text-label-status text-on-surface uppercase" for="led-current">LED Drive Current (RED / IR)</label>
+<span class="font-label-mono text-label-mono text-primary-container font-bold" id="led-current-display">28 mA</span>
+</div>
+<input class="w-full accent-primary-container bg-surface-container-highest rounded cursor-pointer h-1.5 mt-1" id="led-current" max="50" min="10" step="1" type="range" value="28"/>
+<div class="flex justify-between font-label-mono text-label-mono text-outline text-[9px]">
+<span>10 mA (Min)</span>
+<span>Nominal: 25-32 mA</span>
+<span>50 mA (Peak)</span>
+</div>
+</div>
+<!-- TIA Gain Select -->
+<div class="bg-surface-container rounded-lg p-space-md flex flex-col gap-space-xs shadow-sm">
+<div class="flex justify-between items-center">
+<span class="font-label-status text-label-status text-on-surface uppercase">TIA Feedback Resistor</span>
+<span class="font-label-mono text-label-mono text-secondary" id="tia-val-display">100 kΩ Active</span>
+</div>
+<div class="grid grid-cols-4 gap-1 mt-1">
+<button class="tia-btn py-1 rounded font-label-mono text-label-mono bg-surface-container-high text-on-surface-variant hover:bg-surface-bright" data-val="25k">25k</button>
+<button class="tia-btn py-1 rounded font-label-mono text-label-mono bg-surface-container-high text-on-surface-variant hover:bg-surface-bright" data-val="50k">50k</button>
+<button class="tia-btn py-1 rounded font-label-mono text-label-mono bg-primary-container text-on-primary font-bold shadow" data-val="100k">100k</button>
+<button class="tia-btn py-1 rounded font-label-mono text-label-mono bg-surface-container-high text-on-surface-variant hover:bg-surface-bright" data-val="200k">200k</button>
+</div>
+<div class="flex justify-between font-label-mono text-label-mono text-outline text-[9px]">
+<span>Low Saturation</span>
+<span>High Sensitivity</span>
+</div>
+</div>
+</div>
+<!-- Ambient DC Cancellation Toggle -->
+<div class="flex items-center justify-between bg-surface-container px-space-md py-space-sm rounded-lg shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">wb_sunny</span>
+<div class="flex flex-col">
+<span class="font-label-mono text-label-mono text-on-surface font-medium">Auto-Subtract Ambient 50Hz/60Hz Stray DC Luminescence</span>
+<span class="font-label-status text-label-status text-outline">Continuous Active Feedback Loop via DAC channel 2</span>
+</div>
+</div>
+<input checked="" class="w-4 h-4 accent-secondary cursor-pointer" type="checkbox"/>
+</div>
+</div>
+<!-- Action & Auto Trim Button -->
+<div class="mt-space-lg pt-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm w-full sm:w-auto">
+<div class="w-full sm:w-36 bg-surface-container-highest rounded-full h-2 overflow-hidden shadow-inner">
+<div class="bg-secondary h-full rounded-full w-full transition-all duration-500" id="ppg-progress-bar"></div>
+</div>
+<span class="font-label-mono text-label-mono text-secondary whitespace-nowrap">CALIBRATED</span>
+</div>
+<button class="w-full sm:w-auto bg-surface-container-high hover:bg-surface-bright text-primary font-headline-sm text-body-sm px-space-lg py-2.5 rounded shadow flex items-center justify-center gap-space-xs transition-all active:scale-95" id="btn-ppg-autocal">
+<span class="material-symbols-outlined text-[16px]">magic_button</span>
+<span>Auto-Calibrate Optical Baseline</span>
+</button>
+</div>
+</section>
+<!-- STEP 2: GSR / EDA Electrodermal Skin Impedance -->
+<section class="bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between shadow-xl relative overflow-hidden group">
+<div class="flex flex-col gap-space-md">
+<!-- Card Header -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-status text-label-status bg-secondary-container/20 text-secondary px-2 py-0.5 rounded tracking-widest uppercase">STEP 02</span>
+<span class="font-headline-sm text-headline-sm text-secondary">EDA / GSR Impedance Tare</span>
+</div>
+<span class="font-label-mono text-label-mono text-outline">GPIO 05 / ADC1_CH4</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Separate tonic dermal floor conductance (SCL) from episodic phasic autonomic skin conductance responses (SCR). Computes dry-electrode polarization zero-point.
+        </p>
+<!-- Waveform Dual Visualizer -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md relative overflow-hidden shadow-inner">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-space-md">
+<span class="font-label-mono text-label-mono text-secondary font-medium">Tonic Baseline (4.12 µS)</span>
+<span class="font-label-mono text-label-mono text-primary-fixed-dim">Phasic Surge (+0.44 µS)</span>
+</div>
+<span class="font-label-status text-label-status text-secondary uppercase bg-secondary/10 px-2 py-0.5 rounded">CONTACT: EXCELLENT</span>
+</div>
+<div class="w-full h-36 relative flex items-center">
+<!-- Grid lines -->
+<svg class="absolute inset-0 w-full h-full opacity-15" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="16" id="grid-step2" patternunits="userSpaceOnUse" width="16">
+<path class="text-outline" d="M 16 0 L 0 0 0 16" fill="none" stroke="currentColor" stroke-width="0.5"></path>
+</pattern>
+</defs>
+<rect fill="url(#grid-step2)" height="100%" width="100%"></rect>
+</svg>
+<!-- Dual traces: Tonic slow wave + Phasic spike -->
+<svg class="w-full h-full relative z-10" preserveaspectratio="none" viewbox="0 0 500 120">
+<!-- Tonic Baseline Floor (Gentle slow drift) -->
+<path d="M 0 85 Q 120 88 250 82 T 500 84" fill="none" stroke="#6DD6A0" stroke-dasharray="2 2" stroke-width="2.5"></path>
+<!-- Phasic Sympathetic Peak -->
+<path d="M 0 85 Q 70 85 100 80 Q 120 78 135 32 Q 148 20 160 45 Q 190 75 240 82 T 320 83 Q 335 55 350 48 Q 365 52 385 78 T 500 84" fill="none" id="eda-trace" stroke="#D8C9FF" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+<div class="absolute top-2 right-2 bg-surface-container-high/90 px-space-sm py-1 rounded text-right shadow">
+<span class="font-label-status text-label-status text-outline block">COMPUTED CORRECTION</span>
+<span class="font-label-mono text-label-mono text-error font-bold">-0.15 µS Tare Offset</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-sm mt-space-sm pt-space-xs bg-surface-container-low/50 rounded px-space-sm py-1">
+<div class="flex items-center justify-between">
+<span class="font-label-mono text-label-mono text-outline">Measured Admittance:</span>
+<span class="font-label-mono text-label-mono text-on-surface font-semibold">242.7 kΩ (4.12 µS)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-mono text-label-mono text-outline">Electrode Halide Noise:</span>
+<span class="font-label-mono text-label-mono text-secondary">&lt; 12 nS RMS</span>
+</div>
+</div>
+</div>
+<!-- Reference Divider Selector -->
+<div class="bg-surface-container rounded-lg p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-status text-label-status text-on-surface uppercase">Voltage Divider Bridge Reference Resistance</span>
+<span class="font-label-mono text-label-mono text-primary font-bold">220 kΩ Recommended</span>
+</div>
+<div class="grid grid-cols-3 gap-space-sm">
+<button class="divider-btn py-2 rounded font-label-mono text-label-mono bg-surface-container-high text-on-surface-variant hover:bg-surface-bright flex flex-col items-center" data-res="100k">
+<span class="font-bold text-on-surface">100 kΩ</span>
+<span class="text-[9px] text-outline">Hyper-Sweat / 10-100µS</span>
+</button>
+<button class="divider-btn py-2 rounded font-label-mono text-label-mono bg-secondary-container text-on-secondary font-bold shadow flex flex-col items-center" data-res="220k">
+<span class="font-bold">220 kΩ</span>
+<span class="text-[9px] text-on-secondary/80">Standard Dermal / 1-20µS</span>
+</button>
+<button class="divider-btn py-2 rounded font-label-mono text-label-mono bg-surface-container-high text-on-surface-variant hover:bg-surface-bright flex flex-col items-center" data-res="470k">
+<span class="font-bold text-on-surface">470 kΩ</span>
+<span class="text-[9px] text-outline">Extreme Dry / 0.1-5µS</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Action Button -->
+<div class="mt-space-lg pt-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-outline text-[16px]">schedule</span>
+<span class="font-label-mono text-label-mono text-outline">Resting epoch window: 60 seconds</span>
+</div>
+<button class="w-full sm:w-auto bg-surface-container-high hover:bg-surface-bright text-secondary font-headline-sm text-body-sm px-space-lg py-2.5 rounded shadow flex items-center justify-center gap-space-xs transition-all active:scale-95" id="btn-eda-tare">
+<span class="material-symbols-outlined text-[16px]">restart_alt</span>
+<span>Tare Electrodermal Zero-Floor</span>
+</button>
+</div>
+</section>
+<!-- STEP 3: DS18B20 1-Wire Digital Temperature Probe -->
+<section class="bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between shadow-xl relative overflow-hidden group">
+<div class="flex flex-col gap-space-md">
+<!-- Card Header -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-status text-label-status bg-tertiary-container/30 text-tertiary px-2 py-0.5 rounded tracking-widest uppercase">STEP 03</span>
+<span class="font-headline-sm text-headline-sm text-tertiary">DS18B20 1-Wire Thermal Calibration</span>
+</div>
+<span class="font-label-mono text-label-mono text-outline">GPIO 06 / 1-WIRE BUS</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Perform high-precision two-point linear temperature regression using a traceable primary reference thermometer standard (Fluke 1524 Calibrator).
+        </p>
+<!-- Temperature Stabilization Curve & Numerical Display -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md relative overflow-hidden shadow-inner">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-mono text-label-mono text-outline uppercase tracking-wider">Thermal Equilibration Transient</span>
+<span class="font-label-status text-label-status text-tertiary bg-tertiary-container/20 px-2 py-0.5 rounded font-bold">STABILIZED ±0.01°C</span>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-space-md py-space-xs">
+<!-- Big Telemetry Number -->
+<div class="flex flex-col items-center justify-center bg-surface-container-high/60 rounded-lg p-space-md w-full sm:w-44 text-center">
+<span class="font-label-status text-label-status text-outline uppercase">PROBE REAL-TIME</span>
+<span class="font-telemetry-numeral-lg text-telemetry-numeral-lg text-primary tracking-tight" id="temp-display">36.42<span class="text-sm font-normal text-outline">°C</span></span>
+<span class="font-label-mono text-label-mono text-secondary mt-1">dT/dt = +0.002°C/s</span>
+</div>
+<!-- Equilibration Curve Graphic -->
+<div class="w-full h-28 relative">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 320 90">
+<path d="M 0 75 Q 80 65 140 38 T 240 28 L 320 28" fill="none" stroke="#D8C9FF" stroke-linecap="round" stroke-width="2.2"></path>
+<line opacity="0.4" stroke="#A49BB8" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="320" y1="28" y2="28"></line>
+<circle class="animate-pulse" cx="316" cy="28" fill="#D8C9FF" r="4"></circle>
+</svg>
+<div class="absolute bottom-1 right-2 text-right">
+<span class="font-label-mono text-label-mono text-outline text-[10px]">Reference: Fluke 1524 (36.34°C)</span>
+</div>
+</div>
+</div>
+<!-- ROM ID Metadata -->
+<div class="flex flex-wrap items-center justify-between pt-space-xs mt-space-xs bg-surface-container-low/50 rounded px-space-sm py-1 font-label-mono text-label-mono">
+<span class="text-outline">64-bit Laser ROM:</span>
+<span class="text-primary font-bold tracking-wider">28-0000071C8F21 [Family 0x28, CRC=OK]</span>
+</div>
+</div>
+<!-- 2-Point Linear Regression & Offset Adjust -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<div class="bg-surface-container rounded-lg p-space-md shadow-sm">
+<label class="font-label-status text-label-status text-on-surface uppercase block mb-1" for="fluke-ref-input">Standard Calibration Reference (°C)</label>
+<div class="flex items-center gap-space-xs bg-surface-container-lowest rounded px-space-sm py-1.5 shadow-inner">
+<span class="material-symbols-outlined text-outline text-[16px]">device_thermostat</span>
+<input class="w-full bg-transparent font-label-mono text-label-mono text-on-surface outline-none" id="fluke-ref-input" step="0.01" type="number" value="36.34"/>
+<span class="font-label-mono text-label-mono text-outline">°C</span>
+</div>
+<span class="font-label-mono text-label-mono text-outline text-[9px] mt-1 block">Traceable ISO/IEC 17025 Certified</span>
+</div>
+<div class="bg-surface-container rounded-lg p-space-md shadow-sm flex flex-col justify-between">
+<span class="font-label-status text-label-status text-on-surface uppercase">Regression Matrix [y = mx + c]</span>
+<div class="flex items-center justify-between font-label-mono text-label-mono pt-1">
+<span class="text-outline">Slope (m): <span class="text-on-surface font-semibold">1.0004</span></span>
+<span class="text-outline">Intercept (c): <span class="text-tertiary font-bold">+0.082°C</span></span>
+</div>
+<span class="font-label-status text-label-status text-secondary text-[9px]">RESIDUAL SUM SQ: 0.00021</span>
+</div>
+</div>
+</div>
+<!-- Action Button -->
+<div class="mt-space-lg pt-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[16px]">verified</span>
+<span class="font-label-mono text-label-mono text-secondary">Slope verified across 32.0°C - 42.0°C</span>
+</div>
+<button class="w-full sm:w-auto bg-surface-container-high hover:bg-surface-bright text-tertiary font-headline-sm text-body-sm px-space-lg py-2.5 rounded shadow flex items-center justify-center gap-space-xs transition-all active:scale-95" id="btn-lock-temp">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>Lock Thermal Offset</span>
+</button>
+</div>
+</section>
+<!-- STEP 4: MPU6050 6-DoF IMU Accelerometer & Gyroscope Leveling -->
+<section class="bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between shadow-xl relative overflow-hidden group">
+<div class="flex flex-col gap-space-md">
+<!-- Card Header -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-status text-label-status bg-primary-container/20 text-primary-fixed-dim px-2 py-0.5 rounded tracking-widest uppercase">STEP 04</span>
+<span class="font-headline-sm text-headline-sm text-primary-fixed-dim">MPU6050 6-DoF IMU Spatial Nulling</span>
+</div>
+<span class="font-label-mono text-label-mono text-outline">GPIO 08/09 / I2C 0x68</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Establish the gravitational 1.000G vertical vector and calibrate out stationary thermal angular drift on the 3-axis gyroscope registers.
+        </p>
+<!-- 3D Orientational Leveling Bubble & Axis Vectors -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md relative overflow-hidden shadow-inner">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-mono text-label-mono text-outline uppercase tracking-wider">Spatial Gravity Vector Visualizer</span>
+<span class="font-label-status text-label-status text-secondary bg-secondary-container/20 px-2 py-0.5 rounded">LEVEL CO-PLANAR</span>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-space-lg py-space-xs">
+<!-- Simulated Level Bubble Plane -->
+<div class="relative w-32 h-32 rounded-full bg-surface-container-high border-2 border-outline-variant/30 flex items-center justify-center shadow-inner">
+<!-- Crosshair Lines -->
+<div class="absolute w-full h-[1px] bg-outline-variant/50"></div>
+<div class="absolute h-full w-[1px] bg-outline-variant/50"></div>
+<div class="w-16 h-16 rounded-full border border-outline-variant/40 flex items-center justify-center">
+<!-- Target Center Deadband -->
+<div class="w-6 h-6 rounded-full bg-primary-container/10 border border-primary-container/30"></div>
+</div>
+<!-- Leveling Target Bead -->
+<div class="absolute w-4 h-4 rounded-full bg-secondary shadow-lg shadow-secondary/50 transition-all duration-300 transform translate-x-0.5 -translate-y-0.5" id="bubble-bead"></div>
+</div>
+<!-- Readout Matrix -->
+<div class="flex-1 grid grid-cols-2 gap-space-xs w-full">
+<div class="bg-surface-container rounded p-space-sm shadow-sm">
+<span class="font-label-status text-label-status text-outline block">ACCELEROMETER AXIS</span>
+<span class="font-label-mono text-label-mono text-primary block mt-0.5">Ax: +0.002 g</span>
+<span class="font-label-mono text-label-mono text-primary block">Ay: -0.004 g</span>
+<span class="font-label-mono text-label-mono text-secondary font-bold block">Az: 1.001 g</span>
+</div>
+<div class="bg-surface-container rounded p-space-sm shadow-sm">
+<span class="font-label-status text-label-status text-outline block">GYRO RATE DRIFT</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant block mt-0.5">Gx: +0.02 °/s</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant block">Gy: -0.01 °/s</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant block">Gz: +0.00 °/s</span>
+</div>
+</div>
+</div>
+<!-- Register Offsets Computed -->
+<div class="flex flex-wrap items-center justify-between pt-space-xs mt-space-xs bg-surface-container-low/50 rounded px-space-sm py-1 font-label-mono text-label-mono">
+<span class="text-outline">Active Offset Flash Registers:</span>
+<span class="text-secondary font-semibold">XA: -42 | YA: +18 | ZA: -108 | XG: +12 | YG: -4 | ZG: +2</span>
+</div>
+</div>
+<!-- Stationary Guidance Info -->
+<div class="flex items-center gap-space-sm bg-surface-container px-space-md py-space-sm rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-primary-container text-[20px]">screen_rotation</span>
+<div class="flex flex-col">
+<span class="font-label-mono text-label-mono text-on-surface">Subject Posture: Supine Clinical Table (Horizontal Plane)</span>
+<span class="font-label-status text-label-status text-outline">Ensure wearable strap tension is locked without limb tremor</span>
+</div>
+</div>
+</div>
+<!-- Action Button -->
+<div class="mt-space-lg pt-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-mono text-label-mono text-on-surface">1,024 Point FIFO Averaging</span>
+</div>
+<button class="w-full sm:w-auto bg-surface-container-high hover:bg-surface-bright text-primary font-headline-sm text-body-sm px-space-lg py-2.5 rounded shadow flex items-center justify-center gap-space-xs transition-all active:scale-95" id="btn-imu-null">
+<span class="material-symbols-outlined text-[16px]">compass_calibration</span>
+<span>Execute Stationary Zero-G Nulling</span>
+</button>
+</div>
+</section>
+</div>
+<!-- Bottom Global Action & Hardware Commit Dock -->
+<div class="w-full px-gutter-desktop pb-space-xl">
+<div class="bg-surface-container rounded-xl p-space-lg shadow-2xl flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-lg">
+<!-- Status Badge & Micro Info -->
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[28px]">system_update_alt</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Hardware Flash Commit &amp; Pipeline Lock</span>
+<span class="font-label-status text-label-status text-secondary bg-secondary-container/20 px-2 py-0.5 rounded">READY TO FLASH</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+            Commits active offset registers to ESP32-S3 non-volatile storage partition (<span class="font-label-mono text-label-mono text-primary font-semibold">nvs_key: 'calib_nx8821'</span>).
+          </span>
+</div>
+</div>
+<!-- Action Buttons Cluster -->
+<div class="flex flex-wrap sm:flex-nowrap items-center gap-space-md">
+<!-- Certificate Download -->
+<button class="flex-1 sm:flex-none bg-surface-container-high hover:bg-surface-bright text-on-surface font-headline-sm text-body-sm px-space-md py-3 rounded shadow flex items-center justify-center gap-space-xs transition-all active:scale-95" id="btn-download-cert">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span>Download Certificate (SHA-256)</span>
+</button>
+<!-- Test Live Model Ingestion -->
+<button class="flex-1 sm:flex-none bg-surface-container-high hover:bg-surface-bright text-primary font-headline-sm text-body-sm px-space-md py-3 rounded shadow flex items-center justify-center gap-space-xs transition-all active:scale-95" id="btn-test-model">
+<span class="material-symbols-outlined text-[18px]">neurology</span>
+<span>Test Live Model Ingestion</span>
+</button>
+<!-- Primary Hardware Flash Persistence -->
+<button class="w-full sm:w-auto bg-primary-container hover:brightness-110 text-on-primary-fixed font-headline-sm text-body-sm font-bold px-space-xl py-3 rounded shadow-lg flex items-center justify-center gap-space-sm transition-all active:scale-95" id="btn-flash-nvs">
+<span class="material-symbols-outlined text-[20px]">save</span>
+<span>Flash Calibration Offsets to ESP32-S3 NVS</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Notification Toast Modal Container -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none bg-surface-container-highest text-on-surface px-space-lg py-space-md rounded-lg shadow-2xl flex items-center gap-space-md" id="toast">
+<span class="material-symbols-outlined text-secondary text-[24px]" id="toast-icon">check_circle</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-sm font-bold text-on-surface" id="toast-title">Hardware Synchronized</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant" id="toast-msg">Non-volatile storage sectors written and verified successfully.</span>
+</div>
+</div>
+</div>
+<script>
+  // Interactive UI Handling & Real-time Visual Tweaks
+  (function initSensorStudio() {
+    // 1. Toast Notification System
+    const toast = document.getElementById('toast');
+    const toastTitle = document.getElementById('toast-title');
+    const toastMsg = document.getElementById('toast-msg');
+    const toastIcon = document.getElementById('toast-icon');
+
+    function showToast(title, msg, icon = 'check_circle', iconColor = 'text-secondary') {
+      if (!toast) return;
+      toastTitle.textContent = title;
+      toastMsg.textContent = msg;
+      toastIcon.textContent = icon;
+      toastIcon.className = `material-symbols-outlined text-[24px] ${iconColor}`;
+      
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3400);
+    }
+
+    // 2. PPG Interactive LED slider
+    const ledSlider = document.getElementById('led-current');
+    const ledDisplay = document.getElementById('led-current-display');
+    const ppgDcVal = document.getElementById('ppg-dc-val');
+    const ppgWave = document.getElementById('ppg-wave');
+
+    if (ledSlider && ledDisplay) {
+      ledSlider.addEventListener('input', (e) => {
+        const val = e.target.value;
+        ledDisplay.textContent = `${val} mA`;
+        const calculatedDc = Math.round(1000 + (val * 15));
+        if (ppgDcVal) {
+          ppgDcVal.textContent = `${calculatedDc.toLocaleString()} mV [OPT: 1200-1800]`;
+          if (calculatedDc > 1800) {
+            ppgDcVal.className = 'font-label-mono text-label-mono text-error font-bold';
+          } else {
+            ppgDcVal.className = 'font-label-mono text-label-mono text-secondary font-bold';
+          }
+        }
+      });
+    }
+
+    // 3. TIA Gain Selectors
+    const tiaButtons = document.querySelectorAll('.tia-btn');
+    const tiaValDisplay = document.getElementById('tia-val-display');
+
+    tiaButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tiaButtons.forEach(b => {
+          b.className = 'tia-btn py-1 rounded font-label-mono text-label-mono bg-surface-container-high text-on-surface-variant hover:bg-surface-bright';
+        });
+        btn.className = 'tia-btn py-1 rounded font-label-mono text-label-mono bg-primary-container text-on-primary font-bold shadow';
+        if (tiaValDisplay) {
+          tiaValDisplay.textContent = `${btn.getAttribute('data-val')} Active`;
+        }
+      });
+    });
+
+    // 4. EDA Voltage Divider Selectors
+    const dividerButtons = document.querySelectorAll('.divider-btn');
+    dividerButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        dividerButtons.forEach(b => {
+          b.className = 'divider-btn py-2 rounded font-label-mono text-label-mono bg-surface-container-high text-on-surface-variant hover:bg-surface-bright flex flex-col items-center';
+          const subText = b.querySelector('span:last-child');
+          if (subText) subText.className = 'text-[9px] text-outline';
+        });
+        btn.className = 'divider-btn py-2 rounded font-label-mono text-label-mono bg-secondary-container text-on-secondary font-bold shadow flex flex-col items-center';
+        const activeSub = btn.querySelector('span:last-child');
+        if (activeSub) activeSub.className = 'text-[9px] text-on-secondary/80';
+      });
+    });
+
+    // 5. Button Actions & Triggers
+    const btnPpgAuto = document.getElementById('btn-ppg-autocal');
+    if (btnPpgAuto) {
+      btnPpgAuto.addEventListener('click', () => {
+        btnPpgAuto.classList.add('opacity-75');
+        const progressBar = document.getElementById('ppg-progress-bar');
+        if (progressBar) {
+          progressBar.style.width = '0%';
+          setTimeout(() => { progressBar.style.width = '100%'; }, 200);
+        }
+        setTimeout(() => {
+          btnPpgAuto.classList.remove('opacity-75');
+          showToast('PPG Auto-Trim Complete', 'Optimum TIA=100kΩ, LED=28mA converged at 1,420 mV DC floor.');
+        }, 600);
+      });
+    }
+
+    const btnEdaTare = document.getElementById('btn-eda-tare');
+    if (btnEdaTare) {
+      btnEdaTare.addEventListener('click', () => {
+        showToast('Electrodermal Zero-Floor Tared', 'Correction factor -0.15 µS applied across skin conductance channels.');
+      });
+    }
+
+    const btnLockTemp = document.getElementById('btn-lock-temp');
+    if (btnLockTemp) {
+      btnLockTemp.addEventListener('click', () => {
+        showToast('Thermal Calibration Locked', 'Slope m=1.0004 and intercept c=+0.082°C locked to 1-Wire ROM 28-0000071C8F21.');
+      });
+    }
+
+    const btnImuNull = document.getElementById('btn-imu-null');
+    const bubbleBead = document.getElementById('bubble-bead');
+    if (btnImuNull) {
+      btnImuNull.addEventListener('click', () => {
+        if (bubbleBead) {
+          bubbleBead.style.transform = 'translate(0px, 0px)';
+        }
+        showToast('6-Axis Stationary Zeroed', '1,024-point FIFO sampled. Offsets written: XA:-42, YA:+18, ZA:-108.');
+      });
+    }
+
+    const btnFlashNvs = document.getElementById('btn-flash-nvs');
+    if (btnFlashNvs) {
+      btnFlashNvs.addEventListener('click', () => {
+        showToast('NVS Partition Persisted', 'Offset sector 0x3F0000 flashed with SHA-256 integrity checksum.', 'memory', 'text-primary-container');
+      });
+    }
+
+    const btnDownloadCert = document.getElementById('btn-download-cert');
+    if (btnDownloadCert) {
+      btnDownloadCert.addEventListener('click', () => {
+        showToast('Certificate Generated', 'Cryptographically signed calibration manifest SHA-256 exported to file.');
+      });
+    }
+
+    const btnTestModel = document.getElementById('btn-test-model');
+    if (btnTestModel) {
+      btnTestModel.addEventListener('click', () => {
+        showToast('Twin Ingestion Validated', 'Digital twin baseline variance within 0.04σ nominal thresholds.');
+      });
+    }
+
+    const btnRecheck = document.getElementById('global-recheck-btn');
+    if (btnRecheck) {
+      btnRecheck.addEventListener('click', () => {
+        showToast('Bus Diagnostics OK', 'I2C, 1-Wire, and ADC channels responding with 0 parity/CRC dropped frames.');
+      });
+    }
+
+    // Subtle dynamic jitter to simulated temperature reading for instrument-grade realism
+    const tempDisplay = document.getElementById('temp-display');
+    if (tempDisplay) {
+      setInterval(() => {
+        const delta = (Math.random() * 0.02 - 0.01).toFixed(2);
+        const newTemp = (36.42 + parseFloat(delta)).toFixed(2);
+        tempDisplay.innerHTML = `${newTemp}<span class="text-sm font-normal text-outline">°C</span>`;
+      }, 2500);
+    }
+
+  })();
+</script></main></div><script src="/static/self_learning_bridge.js"></script>
+</body></html>

@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "ring_parts")(type "KiCad")(uri "${KIPRJMOD}/libs/ring_parts.pretty")(options "")(descr "Verified LCSC Smart Ring Footprints"))
+)

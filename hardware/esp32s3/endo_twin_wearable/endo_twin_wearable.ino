@@ -38,8 +38,9 @@ static constexpr uint8_t GSR_PIN=5, ONE_WIRE_BUS=6;
 // #define USE_PHYSICAL_GSR
 static constexpr uint8_t STATUS_LED_PIN=LED_BUILTIN;
 static constexpr uint32_t BAUD_RATE=115200, TCP_PORT=7777;
-static constexpr uint32_t PPG_PERIOD_MS=20, IMU_PERIOD_MS=20, GSR_PERIOD_MS=50;
-static constexpr uint32_t ENV_PERIOD_MS=500, TEMP_PERIOD_MS=1000, TEMP_CONVERSION_MS=200, PACKET_PERIOD_MS=50;
+static constexpr uint32_t PPG_PERIOD_MS=10, IMU_PERIOD_MS=20, GSR_PERIOD_MS=50;
+static constexpr uint32_t ENV_PERIOD_MS=500, TEMP_PERIOD_MS=1000, TEMP_CONVERSION_MS=200, PACKET_PERIOD_MS=25;
+static constexpr uint32_t LED_AUTOGAIN_MS=1500, PPG_STALL_RESET_MS=1500;
 
 static const char* AP_NAME="ENDO-TWIN-S3";
 static const char* AP_PASSWORD="endotwins3";
@@ -67,11 +68,13 @@ uint8_t envChipId=0x00, envAddress=0x76;
 bool tempPending=false;
 uint16_t statusBase=0;
 uint32_t irValue=0, redValue=0;
+uint8_t irLedLevel=0x3F;
 uint16_t ppgRaw=2048, gsrRaw=1200;
 float ax_g=0, ay_g=0, az_g=1, gx_dps=0, gy_dps=0, gz_dps=0;
 float axBias=0, ayBias=0, azBiasError=0, gxBias=0, gyBias=0, gzBias=0;
 float skinTemp=NAN, roomTemp=NAN, humidity=NAN, pressure=NAN, luxValue=NAN;
 uint32_t lastPPG=0, lastIMU=0, lastGSR=0, lastEnv=0, lastTempRequest=0, lastTempRead=0, lastPacket=0, lastStatus=0, lastSensorRetry=0;
+uint32_t lastPpgSampleMs=0, lastLedAutogainMs=0;
 uint32_t tempRequestStarted=0;
 bool i2cInitAttempted=false;
 
@@ -227,21 +230,22 @@ static void setupMAX30102(){
   ppgOK=true;
   statusBase&=~(1u<<ST_PPG_LOW);
 
-  // High-sensitivity LED brightness (powerLevel 0x3C ~12.5mA for clear finger optical signal)
-  byte ledBrightness = 60; // 0x3C
+  // High-sensitivity balanced LED drive (~12.6mA), 200 Hz / 4-avg = exact 50 Hz, 16384 nA range prevents saturation
+  irLedLevel = 0x3F;
   byte sampleAverage = 4;
   byte ledMode = 2; // 2 = Red + IR mode
-  int sampleRate = 100;
+  int sampleRate = 200;
   int pulseWidth = 411; // 18-bit ADC resolution
-  int adcRange = 4096;
-  max30102.setup(ledBrightness, sampleAverage, ledMode, sampleRate, pulseWidth, adcRange);
-  max30102.setPulseAmplitudeRed(ledBrightness);
-  max30102.setPulseAmplitudeIR(ledBrightness);
+  int adcRange = 16384;
+  max30102.setup(irLedLevel, sampleAverage, ledMode, sampleRate, pulseWidth, adcRange);
+  max30102.setPulseAmplitudeRed(irLedLevel);
+  max30102.setPulseAmplitudeIR(irLedLevel);
   max30102.setPulseAmplitudeGreen(0);
   max30102.clearFIFO();
+  lastPpgSampleMs = millis();
 
   Serial.println("  ✅ MAX30102 initialized successfully!");
-  Serial.println("     Mode: Red + IR, 100 Hz, 18-bit ADC resolution.");
+  Serial.println("     Mode: Red + IR, 50 Hz (200Hz/4-avg), 18-bit ADC, 16384 nA, direct 32-sample FIFO.");
   Serial.println("----------------------------------------------\n");
 }
 
@@ -409,41 +413,98 @@ static void calibrateIMU(){
   gxBias=sgx/N;gyBias=sgy/N;gzBias=sgz/N;
 }
 
+static bool readMaxReg8(uint8_t reg, uint8_t& out){
+  Wire.beginTransmission((uint8_t)0x57);
+  Wire.write(reg);
+  if(Wire.endTransmission(false)!=0) return false;
+  if(Wire.requestFrom((uint8_t)0x57,(uint8_t)1)!=1) return false;
+  out=(uint8_t)Wire.read();
+  return true;
+}
+
 static void readPPG(){
   if(!ppgOK) return;
+  uint32_t now = millis();
 
-  // 1. Check for fresh samples from MAX30102 FIFO
-  if(max30102.safeCheck(25)){
-    uint32_t i = max30102.getFIFOIR();
-    uint32_t r = max30102.getFIFORed();
-    if(i > 0){
-      irValue = i;
-      redValue = r;
+  // 1. Direct 32-sample hardware FIFO drain (fixes safeCheck()==true bug & missing nextSample() 6.25 Hz aliasing!)
+  uint8_t wrPtr = 0, rdPtr = 0;
+  uint8_t gotSamples = 0;
+  if(readMaxReg8(0x04, wrPtr) && readMaxReg8(0x06, rdPtr)){
+    uint8_t numSamples = (uint8_t)((wrPtr - rdPtr) & 0x1F);
+    uint8_t processed = 0;
+    while(processed < numSamples){
+      uint8_t chunk = (uint8_t)((numSamples - processed) > 4 ? 4 : (numSamples - processed));
+      uint8_t bytesToRead = (uint8_t)(chunk * 6);
+      Wire.beginTransmission((uint8_t)0x57);
+      Wire.write((uint8_t)0x07);
+      if(Wire.endTransmission(false)!=0) break;
+      uint8_t got = (uint8_t)Wire.requestFrom((uint8_t)0x57, bytesToRead);
+      if(got != bytesToRead){
+        while(Wire.available()) Wire.read();
+        break;
+      }
+      for(uint8_t k=0; k<chunk; ++k){
+        uint32_t r0=(uint32_t)Wire.read(), r1=(uint32_t)Wire.read(), r2=(uint32_t)Wire.read();
+        uint32_t i0=(uint32_t)Wire.read(), i1=(uint32_t)Wire.read(), i2=(uint32_t)Wire.read();
+        uint32_t rSample = ((r0<<16)|(r1<<8)|r2) & 0x3FFFFUL;
+        uint32_t iSample = ((i0<<16)|(i1<<8)|i2) & 0x3FFFFUL;
+        if(iSample == 0x3FFFFUL && irValue < 220000UL){
+          processed++;
+          continue;
+        }
+        redValue = rSample;
+        irValue = iSample;
+        gotSamples++;
+        processed++;
+      }
     }
   }
 
-  // 2. Direct getter fallback if FIFO is empty
-  if(irValue == 0){
-    uint32_t i = max30102.getIR();
-    uint32_t r = max30102.getRed();
-    if(i > 0){
-      irValue = i;
-      redValue = r;
+  if(gotSamples > 0){
+    lastPpgSampleMs = now;
+  } else if(lastPpgSampleMs > 0 && (now - lastPpgSampleMs) >= PPG_STALL_RESET_MS){
+    Serial.println("[MAX30102] FIFO stalled >1.5s — re-initializing...");
+    irValue = 0;
+    redValue = 0;
+    setupMAX30102();
+    lastPpgSampleMs = now;
+    return;
+  }
+
+  // 2. Gentle hysteresis LED auto-gain every 1.5s to prevent saturation or weak signal
+  if(now - lastLedAutogainMs >= LED_AUTOGAIN_MS){
+    lastLedAutogainMs = now;
+    if(irValue >= 5000UL){
+      uint8_t nextLed = irLedLevel;
+      if(irValue > 235000UL && irLedLevel > 0x18) nextLed = (uint8_t)(irLedLevel - 0x06);
+      else if(irValue < 22000UL && irLedLevel < 0x90) nextLed = (uint8_t)(irLedLevel + 0x06);
+      if(nextLed != irLedLevel){
+        irLedLevel = nextLed;
+        max30102.setPulseAmplitudeIR(irLedLevel);
+        max30102.setPulseAmplitudeRed(irLedLevel);
+      }
+    } else if(irLedLevel != 0x3F){
+      irLedLevel = 0x3F;
+      max30102.setPulseAmplitudeIR(irLedLevel);
+      max30102.setPulseAmplitudeRed(irLedLevel);
     }
   }
 
-  // 3. Compute dynamic AC cardiac waveform proxy centered at 2048 (12-bit ADC range)
-  if(irValue > 1000){
-    static float irDC = 100000.0f;
-    irDC = 0.98f * irDC + 0.02f * (float)irValue;
-    float ac = (float)irValue - irDC;
+  // 3. Compute dynamic AC cardiac waveform proxy centered at 2048 (upright systole = positive)
+  if(irValue >= 5000UL){
+    static float irDC = 0.0f;
+    if(irDC < 1000.0f || fabsf((float)irValue - irDC) > fmaxf(irDC * 0.08f, 3000.0f)){
+      irDC = (float)irValue;
+    }
+    irDC = 0.985f * irDC + 0.015f * (float)irValue;
+    float ac = -((float)irValue - irDC);
     ppgRaw = (uint16_t)constrain(2048.0f + (ac * 0.8f), 50.0f, 4000.0f);
   } else {
     ppgRaw = 2048;
   }
 
   // 4. Update status bits based on finger detection
-  if(irValue < 5000){
+  if(irValue < 5000UL){
     statusBase |= (1u << ST_PPG_LOW); // Finger not on sensor
   } else {
     statusBase &= ~(1u << ST_PPG_LOW); // Finger present

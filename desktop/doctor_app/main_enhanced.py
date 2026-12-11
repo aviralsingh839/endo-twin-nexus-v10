@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import os as _os
 import time
 from pathlib import Path
 from datetime import datetime, timedelta
@@ -14,7 +15,7 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QApplication, QFileDialog, QComboBox, QDialog, QDialogButtonBox, QFrame,
     QFormLayout, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
-    QMessageBox, QPushButton, QScrollArea, QDoubleSpinBox, QSplitter,
+    QMessageBox, QProgressBar, QPushButton, QScrollArea, QDoubleSpinBox, QSplitter,
     QStackedWidget, QTableWidget, QTableWidgetItem, QTextEdit, QVBoxLayout,
     QWidget
 )
@@ -76,7 +77,9 @@ class DoctorWindow(QMainWindow):
         self.participant_id = str(shared_profile.get("participant_id") or "LOCAL-PARTICIPANT")
         self.personal_model = PersonalAdaptiveModel(self.participant_id)
         self.baseline_capture = BaselineCapture(self.participant_id, duration_s=60.0, min_samples=60, min_quality=0.45)
-        self.page_keys = ["dashboard", "patients", "lab", "complications", "personal", "patient", "mobile", "settings", "model_training", "wear_diagnostic", "clinical_twins"]
+        self.page_keys = ["dashboard", "cloud_patients", "patients", "lab", "complications", "personal", "patient", "mobile", "settings", "model_training", "wear_diagnostic", "clinical_twins"]
+        if _os.environ.get("ENDO_EXT") == "1":
+            self.page_keys.append("research_ext")
 
         self.bridge = EndoTwinBridgeServer(ROOT, 7777)
         try:
@@ -148,7 +151,7 @@ class DoctorWindow(QMainWindow):
         brand_row.addWidget(logo_lbl)
         brand = QLabel("ENDO-TWIN NEXUS")
         brand.setObjectName("brand")
-        brand.setStyleSheet("color:#F8FAFC;font-size:13px;font-weight:900;")
+        brand.setStyleSheet("color:#F2EDF8;font-size:13px;font-weight:900;")
         brand_row.addWidget(brand, 1)
         sl.addLayout(brand_row)
 
@@ -165,6 +168,7 @@ class DoctorWindow(QMainWindow):
         self.nav = {}
         nav_specs = [
             ("dashboard", "Dashboard", "dashboard"),
+            ("cloud_patients", "Cloud Patients", "community"),
             ("patients", "Patients", "community"),
             ("patient_profile", "Patient Profile", "doctor_share"),
             ("monitoring", "Monitoring", "vitals"),
@@ -178,11 +182,13 @@ class DoctorWindow(QMainWindow):
             ("device", "Device & Hardware", "history"),
             ("settings", "Settings", "settings"),
         ]
+        if _os.environ.get("ENDO_EXT") == "1":
+            nav_specs.insert(-1, ("research_ext", "Research Extensions", "self_learning"))
         for key, text, icon_name in nav_specs:
             b = QPushButton(f"  {text}")
             b.setObjectName("nav")
             b.setCheckable(True)
-            b.setIcon(load_svg_icon(icon_name, color="#94A3B8", size=17))
+            b.setIcon(load_svg_icon(icon_name, color="#A49BB8", size=17))
             b.setIconSize(QSize(17, 17))
             b.clicked.connect(lambda _=False, k=key: self._go(k))
             self.nav[key] = b
@@ -211,17 +217,17 @@ class DoctorWindow(QMainWindow):
 
         mode_box = QFrame()
         mode_box.setObjectName("hero")
-        mode_box.setStyleSheet("background:#111827;border:1px solid #1E293B;border-radius:10px;")
+        mode_box.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:10px;")
         mv = QVBoxLayout(mode_box)
         mv.setContentsMargins(10, 10, 10, 10)
         mx = QLabel("CLINICIAN ACCESS ONLY")
-        mx.setStyleSheet("color:#5EEAD4;font-size:9px;font-weight:800;letter-spacing:0.8px;")
+        mx.setStyleSheet("color:#D8C9FF;font-size:9px;font-weight:800;letter-spacing:0.8px;")
         mv.addWidget(mx)
         self.side_mode = QLabel()
-        self.side_mode.setStyleSheet("color:#F8FAFC;font-size:11px;font-weight:700;")
+        self.side_mode.setStyleSheet("color:#F2EDF8;font-size:11px;font-weight:700;")
         mv.addWidget(self.side_mode)
         self.side_state = QLabel()
-        self.side_state.setStyleSheet("color:#94A3B8;font-size:10px;")
+        self.side_state.setStyleSheet("color:#A49BB8;font-size:10px;")
         self.side_state.setWordWrap(True)
         mv.addWidget(self.side_state)
         rec_btn = QPushButton("Connect Wearable")
@@ -245,7 +251,7 @@ class DoctorWindow(QMainWindow):
 
         clinician_pill = QLabel("DOCTOR-ONLY WORKSTATION")
         clinician_pill.setStyleSheet(
-            "background:#1E293B;color:#5EEAD4;border:1px solid #0D9488;"
+            "background:#282039;color:#D8C9FF;border:1px solid #B8A1F5;"
             "border-radius:11px;padding:4px 12px;font-weight:800;font-size:10px;"
         )
         tl.addWidget(clinician_pill)
@@ -258,7 +264,10 @@ class DoctorWindow(QMainWindow):
 
         tl.addStretch()
 
-        self.top_stream_btn = QPushButton("Wearable Live" if (self.mode.mode == "live" and self.latest_row) else ("Connect Hardware" if self.mode.mode == "live" else "Demo Mode"))
+        self.top_stream_btn = QPushButton(
+            "Cloud Remote" if self.mode.mode == "cloud"
+            else ("Wearable Live" if (self.mode.mode == "live" and self.latest_row) else ("Connect Hardware" if self.mode.mode == "live" else "Demo Mode"))
+        )
         self.top_stream_btn.setObjectName("secondary")
         self.top_stream_btn.clicked.connect(self._toggle_data_mode)
         tl.addWidget(self.top_stream_btn)
@@ -267,7 +276,7 @@ class DoctorWindow(QMainWindow):
         tl.addWidget(self.patient_badge)
 
         # Keep legacy status labels attached cleanly (hidden to avoid topbar clutter)
-        self.dash_live_badge = QLabel("AWAITING HARDWARE" if (self.mode.mode == "live" and not self.latest_row) else "STREAMING ACTIVE")
+        self.dash_live_badge = QLabel("CLOUD REMOTE" if self.mode.mode == "cloud" else ("AWAITING HARDWARE" if (self.mode.mode == "live" and not self.latest_row) else "STREAMING ACTIVE"))
         self.dash_live_badge.setVisible(False)
         self.connection_badge = status_badge("Research mode", "info")
         self.connection_badge.setVisible(False)
@@ -275,9 +284,11 @@ class DoctorWindow(QMainWindow):
         self.quality_badge.setVisible(False)
         rv.addWidget(top)
 
+        from cloud_sync_server.doctor_cloud_widget import CloudRemotePatientsWidget
         self.stack = QStackedWidget()
         self.pages = {
             "dashboard": self._dashboard_page(),
+            "cloud_patients": CloudRemotePatientsWidget(self),
             "patients": self._patients_page(),
             "lab": PrototypeLabWidget(self.session, self.mode, ROOT),
             "complications": self._complications_page(),
@@ -289,6 +300,9 @@ class DoctorWindow(QMainWindow):
             "wear_diagnostic": TenMinuteWearDiagnosticWidget(),
             "clinical_twins": self._complications_page(),
         }
+        if _os.environ.get("ENDO_EXT") == "1":
+            from extensions.ui.patient_panel import build_panel
+            self.pages["research_ext"] = build_panel()
         for key in self.page_keys:
             if key in self.pages:
                 self.stack.addWidget(self.pages[key])
@@ -300,7 +314,7 @@ class DoctorWindow(QMainWindow):
         rv.addWidget(foot)
         shell.addWidget(right, 0, 1)
 
-        self._go("dashboard")
+        self._go("cloud_patients" if self.mode.mode == "cloud" else "dashboard")
 
     def _go(self, key: str):
         if key in ("patient", "patient_profile", "monitoring", "timeline", "trends", "reports"):
@@ -333,7 +347,7 @@ class DoctorWindow(QMainWindow):
         self._refresh_header()
 
     def _reconnect_wearable(self):
-        new_mode = choose_mode("Connect / Reconnect Wearable")
+        new_mode = choose_mode("Connect / Reconnect Wearable", force_dialog=True)
         if new_mode is not None:
             self.mode = new_mode
             self.session.reconnect(new_mode)
@@ -342,6 +356,8 @@ class DoctorWindow(QMainWindow):
     def _mode_text(self):
         if self.mode.mode == "demo":
             return "DEMO MODE", "Synthetic showcase stream"
+        if self.mode.mode == "ble":
+            return "LIVE SENSOR MODE", f"ESP32-S3 BLE • {self.mode.ble_device or 'ENDO-TWIN-BLE'}"
         if self.mode.mode == "wifi":
             return "LIVE SENSOR MODE", f"ESP32-S3 Wi-Fi • {self.mode.host}:{self.mode.tcp_port}"
         return "LIVE SENSOR MODE", f"USB serial • {self.mode.port}"
@@ -372,19 +388,25 @@ class DoctorWindow(QMainWindow):
                 self.current_group.setVisible(False)
                 self.patient_badge.setText("No patient selected")
 
-        if self.mode.mode == "live":
+        if self.mode.mode == "cloud":
+            self.connection_badge.setText("●  Cloud Remote • no USB")
+        elif self.mode.mode == "live":
             self.connection_badge.setText("●  " + ("Wearable • connected" if self.latest_row else "Wearable • waiting"))
         else:
             self.connection_badge.setText("●  Demo data • synthetic")
 
         if hasattr(self, "top_stream_btn"):
-            if self.mode.mode == "live":
+            if self.mode.mode == "cloud":
+                self.top_stream_btn.setText("Cloud Remote")
+            elif self.mode.mode == "live":
                 self.top_stream_btn.setText("Wearable Streaming" if self.latest_row else "Hardware Disconnected")
             else:
                 self.top_stream_btn.setText("Demo Simulation Mode")
 
         if hasattr(self, "dash_live_badge"):
-            if self.mode.mode == "live":
+            if self.mode.mode == "cloud":
+                self.dash_live_badge.setText("CLOUD REMOTE MODE (NO USB REQUIRED)")
+            elif self.mode.mode == "live":
                 self.dash_live_badge.setText("LIVE WEARABLE STREAMING" if self.latest_row else "AWAITING HARDWARE (Wear ~15-30s on skin)")
             else:
                 self.dash_live_badge.setText("DEMO COHORT SIMULATION")
@@ -467,19 +489,19 @@ class DoctorWindow(QMainWindow):
         avatar = QLabel((p["pid"][-3:] if p else "000"))
         avatar.setAlignment(Qt.AlignmentFlag.AlignCenter)
         avatar.setFixedSize(46, 46)
-        avatar.setStyleSheet("background:#0b6670;color:white;border-radius:10px;font-size:16px;font-weight:900;")
+        avatar.setStyleSheet("background:#B8A1F5;color:#0D0B14;border-radius:10px;font-size:16px;font-weight:900;")
         lay.addWidget(avatar)
         lay.addSpacing(9)
 
         col = QVBoxLayout()
         title = QLabel(f'{p["alias"]}  ')
-        title.setStyleSheet("font-size:17px;font-weight:900;color:#eef1f7;")
+        title.setStyleSheet("font-size:17px;font-weight:900;color:#F2EDF8;")
         col.addWidget(title)
         pid = QLabel(f'{p["pid"]}  ·  internal reference only')
         pid.setObjectName("muted")
         col.addWidget(pid)
         tag = QLabel("DEMO DATA" if self.current_case else "LOCAL RECORD")
-        tag.setStyleSheet("background:#2d3341;color:#c3cad8;border-radius:8px;padding:4px 7px;font-size:9px;font-weight:850;")
+        tag.setStyleSheet("background:#30283F;color:#F2EDF8;border-radius:8px;padding:4px 7px;font-size:9px;font-weight:850;")
         col.addWidget(tag)
         lay.addLayout(col, 1)
 
@@ -494,7 +516,7 @@ class DoctorWindow(QMainWindow):
             lab = QLabel(k)
             lab.setObjectName("smallCaps")
             val = QLabel(str(v))
-            val.setStyleSheet("color:#e6eaf2;font-weight:800;")
+            val.setStyleSheet("color:#F2EDF8;font-weight:800;")
             meta.addWidget(lab, 0, i)
             meta.addWidget(val, 1, i)
         lay.addLayout(meta)
@@ -507,7 +529,7 @@ class DoctorWindow(QMainWindow):
         v.setContentsMargins(14, 12, 14, 10)
         top = QHBoxLayout()
         a = QLabel(title)
-        a.setStyleSheet("font-size:12px;font-weight:800;color:#d5dbea;")
+        a.setStyleSheet("font-size:12px;font-weight:800;color:#F2EDF8;")
         top.addWidget(a)
         top.addStretch()
         u = QLabel(unit)
@@ -532,7 +554,7 @@ class DoctorWindow(QMainWindow):
         chart.set_values(values)
         v.addWidget(chart)
         prov = QLabel(provenance)
-        prov.setStyleSheet("border:1px solid #566178;border-radius:6px;padding:3px 7px;color:#aab9ff;font-size:9px;font-weight:800;")
+        prov.setStyleSheet("border:1px solid #30283F;border-radius:6px;padding:3px 7px;color:#D8C9FF;font-size:9px;font-weight:800;")
         v.addWidget(prov, 0, Qt.AlignmentFlag.AlignLeft)
         self.metric_cards[title] = (big, chart)
         return panel
@@ -581,11 +603,11 @@ class DoctorWindow(QMainWindow):
         g.setSpacing(9)
         self.dash_kpis = {}
         kpis = [
-            ("Active Patients", "—", "Research roster", "#28d5ee"),
-            ("Live Devices", "1 / 1", "Sensor bridge", "#45e5b3"),
-            ("Data Collected", "Local", "Offline-first", "#8c7dff"),
-            ("AI Analyses", "—", "Research modules", "#b083ff"),
-            ("Research Studies", "5", "Platform modules", "#45d9ff"),
+            ("Active Patients", "—", "Research roster", "#B8A1F5"),
+            ("Live Devices", "1 / 1", "Sensor bridge", "#6DD6A0"),
+            ("Data Collected", "Local", "Offline-first", "#9675DC"),
+            ("AI Analyses", "—", "Research modules", "#9675DC"),
+            ("Research Studies", "5", "Platform modules", "#B8A1F5"),
         ]
         for i, (a, b, detail, accent) in enumerate(kpis):
             f = card(a, b, detail, accent=accent)
@@ -598,9 +620,9 @@ class DoctorWindow(QMainWindow):
         # Personalization + PCOS research-screening status
         status_grid = QGridLayout()
         status_grid.setSpacing(9)
-        self.baseline_status_card = card("PERSONAL BASELINE", "1 HOUR", "Quality-gated calibration before interpretation", accent="#28d5ee")
-        self.pcos_screen_status_card = card("CHRONO-PCOS SCREENING", "WAITING", "Research signal • not a diagnosis", accent="#b083ff")
-        self.personalization_status_card = card("ADAPTATION", "READY AFTER BASELINE", "High-quality observations update the personal reference", accent="#45e5b3")
+        self.baseline_status_card = card("PERSONAL BASELINE", "1 HOUR", "Quality-gated calibration before interpretation", accent="#B8A1F5")
+        self.pcos_screen_status_card = card("CHRONO-PCOS SCREENING", "WAITING", "Research signal • not a diagnosis", accent="#9675DC")
+        self.personalization_status_card = card("ADAPTATION", "READY AFTER BASELINE", "High-quality observations update the personal reference", accent="#6DD6A0")
         status_grid.addWidget(self.baseline_status_card, 0, 0)
         status_grid.addWidget(self.pcos_screen_status_card, 0, 1)
         status_grid.addWidget(self.personalization_status_card, 0, 2)
@@ -629,10 +651,10 @@ class DoctorWindow(QMainWindow):
 
         self.dashboard_signal_charts = {}
         signal_defs = [
-            ("PPG (IR)", "hr_bpm", "bpm", "#2ed9b0"),
-            ("EDA (GSR)", "gsr_tonic", "µS", "#37b8ff"),
-            ("Skin Temp", "skin_temp_c", "°C", "#ffb74d"),
-            ("Accelerometer", "activity_level", "g", "#9a7cff"),
+            ("PPG (IR)", "hr_bpm", "bpm", "#6DD6A0"),
+            ("EDA (GSR)", "gsr_tonic", "µS", "#B8A1F5"),
+            ("Skin Temp", "skin_temp_c", "°C", "#F2C078"),
+            ("Accelerometer", "activity_level", "g", "#9675DC"),
         ]
         for label, key, unit, accent in signal_defs:
             row = QHBoxLayout()
@@ -677,11 +699,11 @@ class DoctorWindow(QMainWindow):
             h = QHBoxLayout(f)
             h.setContentsMargins(9, 7, 9, 7)
             ic = QLabel(icon)
-            ic.setStyleSheet("color:#55dfff;font-size:15px;font-weight:900;")
+            ic.setStyleSheet("color:#B8A1F5;font-size:15px;font-weight:900;")
             h.addWidget(ic)
             vv = QVBoxLayout()
             tt = QLabel(title)
-            tt.setStyleSheet("color:#e8f5ff;font-weight:800;font-size:10px;")
+            tt.setStyleSheet("color:#D8C9FF;font-weight:800;font-size:10px;")
             vv.addWidget(tt)
             dd = QLabel(detail)
             dd.setObjectName("muted")
@@ -742,7 +764,7 @@ class DoctorWindow(QMainWindow):
         device_label.setObjectName("eyebrow")
         dv.addWidget(device_label)
         dev_state = QLabel("●  Sensor Pod  •  Connected")
-        dev_state.setStyleSheet("color:#45e5b3;font-weight:850;font-size:10px;")
+        dev_state.setStyleSheet("color:#6DD6A0;font-weight:850;font-size:10px;")
         dv.addWidget(dev_state)
         dev_ip = QLabel("USB serial / ESP bridge  •  Local-first")
         dev_ip.setObjectName("muted")
@@ -819,14 +841,14 @@ class DoctorWindow(QMainWindow):
                 h.addWidget(time)
                 col = QVBoxLayout()
                 tt = QLabel(title)
-                tt.setStyleSheet("color:#e8f5ff;font-weight:800;font-size:10px;")
+                tt.setStyleSheet("color:#D8C9FF;font-weight:800;font-size:10px;")
                 col.addWidget(tt)
                 dd = QLabel(detail)
                 dd.setObjectName("muted")
                 col.addWidget(dd)
                 h.addLayout(col, 1)
                 ok = QLabel("●")
-                ok.setStyleSheet("color:#45e5b3;font-weight:900;")
+                ok.setStyleSheet("color:#6DD6A0;font-weight:900;")
                 h.addWidget(ok)
                 self.dashboard_activity.addWidget(row)
 
@@ -1265,9 +1287,9 @@ class DoctorWindow(QMainWindow):
         alert = QHBoxLayout()
         if self.current_case:
             text = f"{p['tier']} synthetic research-screening tier • research risk {p['risk']:.0f}%"
-            alert.addWidget(pill(text, "#2b274c", "#b7a8ff"))
+            alert.addWidget(pill(text, "#30283F", "#D8C9FF"))
         else:
-            alert.addWidget(pill("LIVE SESSION • model output not run", "#2a2a38", "#b9bfd2"))
+            alert.addWidget(pill("LIVE SESSION • model output not run", "#30283F", "#A49BB8"))
         alert.addStretch()
         box = QWidget()
         box.setLayout(alert)
@@ -1334,17 +1356,17 @@ class DoctorWindow(QMainWindow):
         from src.disease_branches.branch_definitions import get_branch_meta
         meta = get_branch_meta(b_id)
         head = QLabel(f"{meta.display_name} — Clinical Digital Twin")
-        head.setStyleSheet("color:#F8FAFC;font-size:17px;font-weight:900;")
+        head.setStyleSheet("color:#F2EDF8;font-size:17px;font-weight:900;")
         v.addWidget(head)
         sub = QLabel("Personalized clinical twin model combining wearable signals, labs, and cycle history.")
-        sub.setStyleSheet("color:#94A3B8;font-size:11px;")
+        sub.setStyleSheet("color:#A49BB8;font-size:11px;")
         v.addWidget(sub)
 
         kpi_row = QHBoxLayout()
         kpi_row.setSpacing(10)
-        kpi_row.addWidget(card("Target Condition", meta.display_name, "Isolated disease model", accent="#14B8A6"))
-        kpi_row.addWidget(card("Clinical Domain", meta.clinical_domain, "Primary physiological axis", accent="#818CF8"))
-        kpi_row.addWidget(card("Minimum Window", "10+ Days Logged", "Required for accurate tracking", accent="#34D399"))
+        kpi_row.addWidget(card("Target Condition", meta.display_name, "Isolated disease model", accent="#B8A1F5"))
+        kpi_row.addWidget(card("Clinical Domain", meta.clinical_domain, "Primary physiological axis", accent="#B8A1F5"))
+        kpi_row.addWidget(card("Minimum Window", "10+ Days Logged", "Required for accurate tracking", accent="#6DD6A0"))
         v.addLayout(kpi_row)
 
         tbl = QTableWidget(4, 4)
@@ -1425,11 +1447,11 @@ class DoctorWindow(QMainWindow):
         iv = QVBoxLayout(insight)
         iv.addWidget(section_header("Clinical Summary", "Key health drivers and evidence status."))
         if self.current_case:
-            iv.addWidget(pill("Demo clinical case", "#1E293B", "#5EEAD4"))
+            iv.addWidget(pill("Demo clinical case", "#282039", "#D8C9FF"))
             iv.addWidget(QLabel("Main drivers: " + " • ".join(p["drivers"])))
             iv.addWidget(QLabel("Use the 10-Day PCOD Timeline and Clinical Inputs tabs for full review."))
         else:
-            iv.addWidget(pill("Live patient session", "#1E293B", "#CBD5E1"))
+            iv.addWidget(pill("Live patient session", "#282039", "#F2EDF8"))
             iv.addWidget(QLabel("Live sensor data is active. Collect at least 10 days of logs for high-confidence PCOD estimation."))
         warn = QLabel(f"{DISCLAIMER}  Clinical validation: NOT ESTABLISHED")
         warn.setObjectName("warning")
@@ -1443,12 +1465,12 @@ class DoctorWindow(QMainWindow):
         av.addWidget(section_header("Recent Activity", "Latest patient records and updates."))
         events = self._patient_events()
         for date, title, detail in events[:4]:
-            line = QLabel(f"<b>{date}</b><br><span style='color:#F8FAFC'>{title}</span><br><span style='color:#94A3B8'>{detail}</span>")
+            line = QLabel(f"<b>{date}</b><br><span style='color:#F2EDF8'>{title}</span><br><span style='color:#A49BB8'>{detail}</span>")
             line.setWordWrap(True)
             av.addWidget(line)
             sep = QFrame()
             sep.setFrameShape(QFrame.Shape.HLine)
-            sep.setStyleSheet("color:#1E293B;")
+            sep.setStyleSheet("color:#282039;")
             av.addWidget(sep)
         split.addWidget(activity, 0, 1)
         split.setColumnStretch(0, 1)
@@ -1503,7 +1525,7 @@ class DoctorWindow(QMainWindow):
 
         lh = QHBoxLayout()
         title_lbl = QLabel("PCOD / PCOS Clinical Estimation Engine")
-        title_lbl.setStyleSheet("color:#F8FAFC;font-size:15px;font-weight:800;")
+        title_lbl.setStyleSheet("color:#F2EDF8;font-size:15px;font-weight:800;")
         lh.addWidget(title_lbl)
         lh.addStretch()
         lh.addWidget(
@@ -1517,20 +1539,20 @@ class DoctorWindow(QMainWindow):
         lv.addLayout(lh)
 
         prob_sub = QLabel("Probability estimate:")
-        prob_sub.setStyleSheet("color:#94A3B8;font-size:11px;")
+        prob_sub.setStyleSheet("color:#A49BB8;font-size:11px;")
         lv.addWidget(prob_sub)
 
         if gate_met and est_pct:
             prob_html = (
-                f"<span style='color:#F43F5E;font-size:18px;font-weight:900'>{est_pct}%</span> "
-                f"<span style='color:#F8FAFC;font-size:16px;font-weight:800'>{'Elevated' if est_pct >= 65 else 'Moderate'} PCOD Likelihood</span> "
-                f"<span style='color:#94A3B8;font-size:14px'>— Confidence: </span>"
-                f"<span style='color:#14B8A6;font-size:15px;font-weight:800'>High</span>"
+                f"<span style='color:#EF737F;font-size:18px;font-weight:900'>{est_pct}%</span> "
+                f"<span style='color:#F2EDF8;font-size:16px;font-weight:800'>{'Elevated' if est_pct >= 65 else 'Moderate'} PCOD Likelihood</span> "
+                f"<span style='color:#A49BB8;font-size:14px'>— Confidence: </span>"
+                f"<span style='color:#B8A1F5;font-size:15px;font-weight:800'>High</span>"
             )
         else:
             prob_html = (
-                f"<span style='color:#FBBF24;font-size:16px;font-weight:800'>Preliminary ({days_logged}/10 Days Logged)</span> "
-                f"<span style='color:#94A3B8;font-size:13px'>— Continue tracking through Day 10 for accurate PCOD estimation</span>"
+                f"<span style='color:#F2C078;font-size:16px;font-weight:800'>Preliminary ({days_logged}/10 Days Logged)</span> "
+                f"<span style='color:#A49BB8;font-size:13px'>— Continue tracking through Day 10 for accurate PCOD estimation</span>"
             )
         prob_lbl = QLabel(prob_html)
         prob_lbl.setWordWrap(True)
@@ -1548,20 +1570,20 @@ class DoctorWindow(QMainWindow):
         rv.setSpacing(12)
 
         rt = QLabel("Accuracy-First Analysis &\nTiming Protocol")
-        rt.setStyleSheet("color:#F8FAFC;font-size:14px;font-weight:800;")
+        rt.setStyleSheet("color:#F2EDF8;font-size:14px;font-weight:800;")
         rv.addWidget(rt)
 
         rs = QLabel("Minimum required analysis windows (prioritized for accuracy, not speed):")
-        rs.setStyleSheet("color:#94A3B8;font-size:10px;")
+        rs.setStyleSheet("color:#A49BB8;font-size:10px;")
         rs.setWordWrap(True)
         rv.addWidget(rs)
 
         # Sub-card 1: 10-Min Stabilized Skin-Contact Wear
         c1 = QFrame()
-        c1.setStyleSheet("background:#0F2929;border:1px solid #0D9488;border-radius:10px;")
+        c1.setStyleSheet("background:#151220;border:1px solid #B8A1F5;border-radius:10px;")
         c1l = QVBoxLayout(c1)
         c1l.setContentsMargins(12, 10, 12, 10)
-        c1l.addWidget(QLabel("<b style='color:#F8FAFC'>10-Min Stabilized Skin-Contact Wear:</b> <span style='color:#2DD4BF;font-weight:800'>Complete</span>"))
+        c1l.addWidget(QLabel("<b style='color:#F2EDF8'>10-Min Stabilized Skin-Contact Wear:</b> <span style='color:#B8A1F5;font-weight:800'>Complete</span>"))
         pb = QProgressBar()
         pb.setRange(0, 100)
         pb.setValue(100 if (self.latest_row or self.current_case) else 45)
@@ -1571,16 +1593,16 @@ class DoctorWindow(QMainWindow):
 
         # Sub-card 2: 10-Day Longitudinal Baseline
         c2 = QFrame()
-        c2.setStyleSheet("background:#0F172A;border:1px solid #1E293B;border-radius:10px;")
+        c2.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:10px;")
         c2l = QVBoxLayout(c2)
         c2l.setContentsMargins(12, 10, 12, 10)
         c2l.addWidget(QLabel(
-            f"<b style='color:#F8FAFC'>10-Day Longitudinal Baseline:</b><br>"
-            f"<span style='color:{'#2DD4BF' if gate_met else '#FBBF24'};font-weight:800'>{days_logged}/{min_days} Days {'Met' if gate_met else 'Logged'}</span>"
+            f"<b style='color:#F2EDF8'>10-Day Longitudinal Baseline:</b><br>"
+            f"<span style='color:{'#B8A1F5' if gate_met else '#F2C078'};font-weight:800'>{days_logged}/{min_days} Days {'Met' if gate_met else 'Logged'}</span>"
         ))
         c2_row = QHBoxLayout()
         c2_tag = QLabel("Methodology")
-        c2_tag.setStyleSheet("background:#1E293B;color:#CBD5E1;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:600;")
+        c2_tag.setStyleSheet("background:#282039;color:#F2EDF8;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:600;")
         c2_row.addWidget(c2_tag, 1)
         c2_row.addWidget(
             InfoPopoverButton(
@@ -1595,16 +1617,16 @@ class DoctorWindow(QMainWindow):
 
         # Sub-card 3: Deep Ensemble Inference
         c3 = QFrame()
-        c3.setStyleSheet("background:#0F172A;border:1px solid #1E293B;border-radius:10px;")
+        c3.setStyleSheet("background:#1C182B;border:1px solid #30283F;border-radius:10px;")
         c3l = QVBoxLayout(c3)
         c3l.setContentsMargins(12, 10, 12, 10)
         c3l.addWidget(QLabel(
-            "<b style='color:#F8FAFC'>Deep Ensemble Inference:</b><br>"
-            "<span style='color:#CBD5E1;font-size:10px'>~45s — Optimized for Clinical Accuracy, Not Speed</span>"
+            "<b style='color:#F2EDF8'>Deep Ensemble Inference:</b><br>"
+            "<span style='color:#F2EDF8;font-size:10px'>~45s — Optimized for Clinical Accuracy, Not Speed</span>"
         ))
         c3_row = QHBoxLayout()
         c3_tag = QLabel("Methodology")
-        c3_tag.setStyleSheet("background:#1E293B;color:#CBD5E1;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:600;")
+        c3_tag.setStyleSheet("background:#282039;color:#F2EDF8;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:600;")
         c3_row.addWidget(c3_tag, 1)
         c3_row.addWidget(
             InfoPopoverButton(
@@ -1627,12 +1649,12 @@ class DoctorWindow(QMainWindow):
         o.addWidget(section_header("Sensor Data", "Readable signal cards with provenance and live trends."))
         grid=QGridLayout()
         specs=[
-            ("Heart rate","hr_bpm","bpm","MEASURED","#ff4fa3"),
-            ("HRV / RMSSD","rmssd_ms","ms","DERIVED","#39c9ff"),
-            ("GSR / EDA","gsr_tonic","rel.","MEASURED","#a86bff"),
-            ("Skin temperature","skin_temp_c","°C","MEASURED","#ff9f43"),
-            ("Activity","activity_level","%","DERIVED","#31d7a1"),
-            ("SpO₂","spo2_pct","%","AVAILABLE ONLY WITH APPROPRIATE SENSOR","#44d9ff"),
+            ("Heart rate","hr_bpm","bpm","MEASURED","#9675DC"),
+            ("HRV / RMSSD","rmssd_ms","ms","DERIVED","#B8A1F5"),
+            ("GSR / EDA","gsr_tonic","rel.","MEASURED","#9675DC"),
+            ("Skin temperature","skin_temp_c","°C","MEASURED","#F2C078"),
+            ("Activity","activity_level","%","DERIVED","#6DD6A0"),
+            ("SpO₂","spo2_pct","%","AVAILABLE ONLY WITH APPROPRIATE SENSOR","#B8A1F5"),
         ]
         for i,(name,key,unit,prov,accent) in enumerate(specs):
             current=(self.latest_row or {}).get(key)
@@ -1642,7 +1664,7 @@ class DoctorWindow(QMainWindow):
             grid.addWidget(p,i//3,i%3)
         o.addLayout(grid)
         g=QGridLayout()
-        for i,(name,key,unit,accent) in enumerate([("Cardiovascular","hr_bpm","bpm","#ff4fa3"),("Autonomic","rmssd_ms","ms","#39c9ff"),("Stress / EDA","gsr_tonic","","#a86bff"),("Movement","activity_level","%","#31d7a1")]):
+        for i,(name,key,unit,accent) in enumerate([("Cardiovascular","hr_bpm","bpm","#9675DC"),("Autonomic","rmssd_ms","ms","#B8A1F5"),("Stress / EDA","gsr_tonic","","#9675DC"),("Movement","activity_level","%","#6DD6A0")]):
             p=trend_panel(name,self._doctor_series(key),unit,accent,185); g.addWidget(p,i//2,i%2); self.visual_graphs[key]=p.graph
         o.addLayout(g,1)
         return w
@@ -1651,7 +1673,7 @@ class DoctorWindow(QMainWindow):
         w=QWidget(); o=QVBoxLayout(w); o.setSpacing(10)
         o.addWidget(section_header("Physiological Trends", "The graphs are the primary view; gaps remain visible when data is unavailable."))
         g=QGridLayout()
-        for i,(name,key,unit,accent) in enumerate([("Heart rate","hr_bpm","bpm","#ff4fa3"),("HRV","rmssd_ms","ms","#39c9ff"),("Skin temperature","skin_temp_c","°C","#ff9f43"),("Activity","activity_level","%","#31d7a1"),("GSR / EDA","gsr_tonic","","#a86bff")]):
+        for i,(name,key,unit,accent) in enumerate([("Heart rate","hr_bpm","bpm","#9675DC"),("HRV","rmssd_ms","ms","#B8A1F5"),("Skin temperature","skin_temp_c","°C","#F2C078"),("Activity","activity_level","%","#6DD6A0"),("GSR / EDA","gsr_tonic","","#9675DC")]):
             p=trend_panel(name,self._doctor_series(key),unit,accent,210); g.addWidget(p,i//2,i%2); self.visual_graphs[key]=p.graph
         o.addLayout(g,1)
         return w
@@ -1668,7 +1690,7 @@ class DoctorWindow(QMainWindow):
         status.setObjectName("muted")
         left.addWidget(status)
         self.image_status = QLabel("No validated image attached")
-        self.image_status.setStyleSheet("font-size:18px;font-weight:850;color:#eef2f7;")
+        self.image_status.setStyleSheet("font-size:18px;font-weight:850;color:#F2EDF8;")
         left.addWidget(self.image_status)
         load = QPushButton("Attach image")
         load.setObjectName("primary")
@@ -1678,7 +1700,7 @@ class DoctorWindow(QMainWindow):
         self.image_preview = QLabel("UNKNOWN")
         self.image_preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.image_preview.setMinimumSize(260, 190)
-        self.image_preview.setStyleSheet("background:#161b25;border:1px solid #3a4457;border-radius:10px;color:#7f8a9e;font-weight:800;")
+        self.image_preview.setStyleSheet("background:#151220;border:1px solid #30283F;border-radius:10px;color:#A49BB8;font-weight:800;")
         h.addWidget(self.image_preview)
         o.addWidget(hero)
 
@@ -1718,13 +1740,13 @@ class DoctorWindow(QMainWindow):
         o.addWidget(section_header("AI / Models", "Active clinical models, minimum data requirements, and accuracy timing."))
         top=QGridLayout()
         if self.current_case:
-            top.addWidget(RingGauge("PCOD Risk",self.current_case.risk,"%", "#14B8A6"),0,0)
-            top.addWidget(metric_card("Signal quality",self._fmt(self.current_case.quality*100," %",0),"Stabilized sensor quality",self._doctor_series("hr_bpm"),"#14B8A6",""),0,1)
-            top.addWidget(metric_card("Condition",self.current_case.condition,"Active clinical case",accent="#818CF8"),0,2)
+            top.addWidget(RingGauge("PCOD Risk",self.current_case.risk,"%", "#B8A1F5"),0,0)
+            top.addWidget(metric_card("Signal quality",self._fmt(self.current_case.quality*100," %",0),"Stabilized sensor quality",self._doctor_series("hr_bpm"),"#B8A1F5",""),0,1)
+            top.addWidget(metric_card("Condition",self.current_case.condition,"Active clinical case",accent="#B8A1F5"),0,2)
         else:
-            top.addWidget(RingGauge("Model output",None,"%", "#14B8A6"),0,0)
-            top.addWidget(metric_card("Signal quality",self._data_quality_text(self._profile()["quality"] if self._profile() else None)[0],"Live sensor quality",accent="#14B8A6"),0,1)
-            top.addWidget(metric_card("PCOD Engine","WAITING","Needs >= 10 days logged",accent="#F59E0B"),0,2)
+            top.addWidget(RingGauge("Model output",None,"%", "#B8A1F5"),0,0)
+            top.addWidget(metric_card("Signal quality",self._data_quality_text(self._profile()["quality"] if self._profile() else None)[0],"Live sensor quality",accent="#B8A1F5"),0,1)
+            top.addWidget(metric_card("PCOD Engine","WAITING","Needs >= 10 days logged",accent="#F2C078"),0,2)
         o.addLayout(top)
 
         tbl = QTableWidget(4, 5)
@@ -1760,12 +1782,12 @@ class DoctorWindow(QMainWindow):
         p=self._shared_patient_profile()
         top=QGridLayout()
         fields=[
-            ("Age", p.get("age_years"), "years", "#14B8A6"),
-            ("BMI", p.get("bmi"), "kg/m²", "#F59E0B"),
-            ("Systolic BP", p.get("systolic_bp"), "mmHg", "#818CF8"),
-            ("Diastolic BP", p.get("diastolic_bp"), "mmHg", "#818CF8"),
-            ("Glucose", p.get("glucose_mg_dl"), "mg/dL", "#34D399"),
-            ("Cycle Length", p.get("usual_cycle_length_days"), "days", "#14B8A6"),
+            ("Age", p.get("age_years"), "years", "#B8A1F5"),
+            ("BMI", p.get("bmi"), "kg/m²", "#F2C078"),
+            ("Systolic BP", p.get("systolic_bp"), "mmHg", "#B8A1F5"),
+            ("Diastolic BP", p.get("diastolic_bp"), "mmHg", "#B8A1F5"),
+            ("Glucose", p.get("glucose_mg_dl"), "mg/dL", "#6DD6A0"),
+            ("Cycle Length", p.get("usual_cycle_length_days"), "days", "#B8A1F5"),
         ]
         for i,(name,val,unit,accent) in enumerate(fields):
             top.addWidget(metric_card(name,self._fmt(val,f" {unit}",1) if val is not None else "—","CLINICAL / PATIENT INPUT",accent=accent),0,i)
@@ -1791,8 +1813,8 @@ class DoctorWindow(QMainWindow):
         o.addWidget(tbl)
 
         gauge_row=QHBoxLayout()
-        gauge_row.addWidget(RingGauge("PCOD Status",100 if p.get("has_pcod") is True else 0,"%","#14B8A6"))
-        gauge_row.addWidget(RingGauge("Cycle Regularity",100 if p.get("cycle_irregular") is False else 60 if p.get("cycle_irregular") is True else 0,"%","#818CF8"))
+        gauge_row.addWidget(RingGauge("PCOD Status",100 if p.get("has_pcod") is True else 0,"%","#B8A1F5"))
+        gauge_row.addWidget(RingGauge("Cycle Regularity",100 if p.get("cycle_irregular") is False else 60 if p.get("cycle_irregular") is True else 0,"%","#B8A1F5"))
         note=QFrame(); note.setObjectName("card"); nv=QVBoxLayout(note)
         nv.addWidget(QLabel("<b>Clinical Data Rule</b>"))
         nv.addWidget(QLabel("Clinical inputs are stored in SI units and displayed in both Metric and Imperial units. Nothing is guessed from wearable signals alone."))
@@ -1811,11 +1833,11 @@ class DoctorWindow(QMainWindow):
         o.addWidget(section_header("Reports & Export", "Visual report preview with local generation."))
         p=self._profile()
         grid=QGridLayout()
-        grid.addWidget(metric_card("Heart rate",self._fmt((self.latest_row or {}).get("hr_bpm")," bpm",0),"Current observation",self._doctor_series("hr_bpm"),"#ff4fa3"),0,0)
-        grid.addWidget(metric_card("HRV",self._fmt((self.latest_row or {}).get("rmssd_ms")," ms",0),"Derived feature",self._doctor_series("rmssd_ms"),"#39c9ff"),0,1)
-        grid.addWidget(RingGauge("Baseline",baseline_summary(self.participant_id)["quality"]*100 if baseline_summary(self.participant_id)["available"] else 0,"%","#31d7a1"),0,2)
+        grid.addWidget(metric_card("Heart rate",self._fmt((self.latest_row or {}).get("hr_bpm")," bpm",0),"Current observation",self._doctor_series("hr_bpm"),"#9675DC"),0,0)
+        grid.addWidget(metric_card("HRV",self._fmt((self.latest_row or {}).get("rmssd_ms")," ms",0),"Derived feature",self._doctor_series("rmssd_ms"),"#B8A1F5"),0,1)
+        grid.addWidget(RingGauge("Baseline",baseline_summary(self.participant_id)["quality"]*100 if baseline_summary(self.participant_id)["available"] else 0,"%","#6DD6A0"),0,2)
         o.addLayout(grid)
-        o.addWidget(trend_panel("Report-ready trend",self._doctor_series("hr_bpm"),"bpm","#5b7cff",210))
+        o.addWidget(trend_panel("Report-ready trend",self._doctor_series("hr_bpm"),"bpm","#B8A1F5",210))
         row=QHBoxLayout(); b=QPushButton("Generate Report"); b.setObjectName("primary"); b.clicked.connect(self._generate_report); row.addWidget(b); b2=QPushButton("PCOD Healing"); b2.setObjectName("secondary"); b2.clicked.connect(lambda:self._show_patient_tab("PCOD Healing & Complications")); row.addWidget(b2); row.addStretch(); o.addLayout(row); return w
 
     def _generate_report(self):
@@ -1956,7 +1978,7 @@ class DoctorWindow(QMainWindow):
         grid.setSpacing(12)
         quick=QFrame(); quick.setObjectName("card"); qv=QVBoxLayout(quick)
         qv.addWidget(QLabel("<b>Quick Clinical Flags</b>"))
-        qv.addWidget(QLabel("<span style='color:#94A3B8;font-size:10px'>Click to append to note:</span>"))
+        qv.addWidget(QLabel("<span style='color:#A49BB8;font-size:10px'>Click to append to note:</span>"))
         for label in [
             "Irregular cycle (>35 days)",
             "Pelvic pain / cramping",
@@ -2014,12 +2036,12 @@ class DoctorWindow(QMainWindow):
         o.addWidget(section_header("Data Provenance & Source Map", "Clear breakdown of what is measured by sensors, calculated by AI, or entered by patient/doctor."))
         grid=QGridLayout()
         for i,(title,value,detail,accent) in enumerate([
-            ("PPG Pulse","MEASURED","Direct optical sensor","#14B8A6"),
-            ("HRV (RMSSD)","DERIVED","Beat-to-beat calculation","#818CF8"),
-            ("GSR / Stress","MEASURED","Skin conductance sensor","#34D399"),
-            ("Skin Temp","MEASURED","Thermistor (10m warm-up)","#F59E0B"),
-            ("Labs & Body","CLINICAL INPUT","Entered in dual units","#14B8A6"),
-            ("PCOD Status","DOCTOR-GATED","Requires >= 10 days","#F43F5E"),
+            ("PPG Pulse","MEASURED","Direct optical sensor","#B8A1F5"),
+            ("HRV (RMSSD)","DERIVED","Beat-to-beat calculation","#B8A1F5"),
+            ("GSR / Stress","MEASURED","Skin conductance sensor","#6DD6A0"),
+            ("Skin Temp","MEASURED","Thermistor (10m warm-up)","#F2C078"),
+            ("Labs & Body","CLINICAL INPUT","Entered in dual units","#B8A1F5"),
+            ("PCOD Status","DOCTOR-GATED","Requires >= 10 days","#EF737F"),
         ]):
             grid.addWidget(metric_card(title,value,detail,accent=accent),i//3,i%3)
         o.addLayout(grid)
@@ -2046,10 +2068,10 @@ class DoctorWindow(QMainWindow):
         w=QWidget(); o=QVBoxLayout(w); o.setSpacing(10)
         o.addWidget(section_header("Audit & Session", "Key session state as visual KPIs plus the detailed event table."))
         g=QGridLayout()
-        g.addWidget(metric_card("Packets",str(self.packet_count),"Current session",accent="#39c9ff"),0,0)
-        g.addWidget(metric_card("Bridge inbox",str(self.bridge.received_count),"Local packages",accent="#31d7a1"),0,1)
-        g.addWidget(metric_card("Mode","DEMO" if self.mode.mode=="demo" else "LIVE","Selected at startup",accent="#a86bff"),0,2)
-        g.addWidget(metric_card("PCOD","YES" if self._shared_patient_profile().get("has_pcod") is True else "NO/UNKNOWN","Patient-reported gate",accent="#ff4fa3"),0,3)
+        g.addWidget(metric_card("Packets",str(self.packet_count),"Current session",accent="#B8A1F5"),0,0)
+        g.addWidget(metric_card("Bridge inbox",str(self.bridge.received_count),"Local packages",accent="#6DD6A0"),0,1)
+        g.addWidget(metric_card("Mode","DEMO" if self.mode.mode=="demo" else "LIVE","Selected at startup",accent="#9675DC"),0,2)
+        g.addWidget(metric_card("PCOD","YES" if self._shared_patient_profile().get("has_pcod") is True else "NO/UNKNOWN","Patient-reported gate",accent="#9675DC"),0,3)
         o.addLayout(g)
         t=QTableWidget(0,3); t.setHorizontalHeaderLabels(["Time","Event","Detail"]); self._fit_table(t)
         for row in reversed(self.events):
@@ -2061,10 +2083,10 @@ class DoctorWindow(QMainWindow):
         w=QWidget(); o=QVBoxLayout(w); o.setContentsMargins(25,18,20,15); o.setSpacing(10)
         o.addWidget(section_header("Mobile / Patient Link", "Small, clear connection surface."))
         grid=QGridLayout()
-        grid.addWidget(metric_card("Workstation endpoint",self.bridge.endpoint,"Doctor bridge • port 7777",accent="#39c9ff"),0,0)
-        grid.addWidget(metric_card("Pairing code",self.bridge.pair_code,"Regenerated at bridge restart",accent="#a86bff"),0,1)
-        grid.addWidget(RingGauge("Inbox",min(100,float(self.bridge.received_count)), "", "#31d7a1"),0,2)
-        grid.addWidget(metric_card("Security","TRUSTED LAN","Production needs stronger transport/authentication",accent="#ff9f43"),0,3)
+        grid.addWidget(metric_card("Workstation endpoint",self.bridge.endpoint,"Doctor bridge • port 7777",accent="#B8A1F5"),0,0)
+        grid.addWidget(metric_card("Pairing code",self.bridge.pair_code,"Regenerated at bridge restart",accent="#9675DC"),0,1)
+        grid.addWidget(RingGauge("Inbox",min(100,float(self.bridge.received_count)), "", "#6DD6A0"),0,2)
+        grid.addWidget(metric_card("Security","TRUSTED LAN","Production needs stronger transport/authentication",accent="#F2C078"),0,3)
         o.addLayout(grid)
         row=QHBoxLayout(); b=QPushButton("Copy pairing"); b.setObjectName("primary"); b.clicked.connect(self._copy_mobile); row.addWidget(b); b2=QPushButton("Restart bridge"); b2.setObjectName("secondary"); b2.clicked.connect(self._restart_bridge); row.addWidget(b2); row.addStretch(); o.addLayout(row); return w
 
@@ -2091,10 +2113,10 @@ class DoctorWindow(QMainWindow):
         o.addWidget(section_header("Settings & Safety", "Visual status cards with the detailed boundary below."))
         grid=QGridLayout()
         mode="DEMO" if self.mode.mode=="demo" else "LIVE"
-        grid.addWidget(metric_card("Data source",mode,"Chosen at startup",accent="#39c9ff"),0,0)
-        grid.addWidget(metric_card("Storage","LOCAL-FIRST","Patient-scoped local data",accent="#31d7a1"),0,1)
-        grid.addWidget(metric_card("Validation","NOT ESTABLISHED","Research prototype",accent="#ff9f43"),0,2)
-        grid.addWidget(metric_card("PCOD gate","YES ONLY","Complications activate only for reported PCOD",accent="#a86bff"),0,3)
+        grid.addWidget(metric_card("Data source",mode,"Chosen at startup",accent="#B8A1F5"),0,0)
+        grid.addWidget(metric_card("Storage","LOCAL-FIRST","Patient-scoped local data",accent="#6DD6A0"),0,1)
+        grid.addWidget(metric_card("Validation","NOT ESTABLISHED","Research prototype",accent="#F2C078"),0,2)
+        grid.addWidget(metric_card("PCOD gate","YES ONLY","Complications activate only for reported PCOD",accent="#9675DC"),0,3)
         o.addLayout(grid)
         o.addWidget(status_badge("Measured • Derived • Patient-reported • Image-derived • Model-inferred • Demo remain distinct.", "info"))
         return w

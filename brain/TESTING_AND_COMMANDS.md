@@ -16,16 +16,18 @@ Always prefer running **targeted** test files first, then the full suite when ne
 .venv/bin/pytest -q
 ```
 
-### Categorized Test Suite Map (`tests/` — 38 files)
+#### Categorized Test Suite Map (`tests/` — 39 files)
 
 **Disease Branches & AI Models**
+- `tests/test_pcos_model_honesty_v12.py` — **V12.0 Pure-Software Honesty, Tier A/B/C Conformal Routing, Cycle(R/I) & Bleeding Separation, C-VoI Triage, Longitudinal Tracking & Continuous ODE**
 - `tests/test_disease_branches.py` — 5 disease branches (PCOS, Endo, Diabetes, POTS, Thyroid)
 - `tests/test_disease_modules.py` — Core disease modules
 - `tests/test_ai_model_upgrades_v95.py` — V9.5 AI upgrades (Multimodal, Neural ODE, DiCE, Survival, Bayesian, OCR)
 - `tests/test_patient_app_ai_upgrades.py` — Patient App AI upgrade widgets
-- `tests/test_pcos_healing.py` — PCOS/PCOD healing trajectory & complications
+- `tests/test_pcos_healing.py` — Honest PCOS/PCOD longitudinal tracking & guideline complications
 - `tests/test_patient_metrics_and_pcod.py` — Patient metrics & PCOD
-- `tests/test_honest_evaluation.py` — V10.0 leakage-free honest evaluation gates & ECE/bootstrap CIs
+- `tests/test_honest_evaluation.py` — V12.0 leakage-free honest evaluation gates, Split-Conformal & bootstrap CIs
+- `tests/test_v11_research_suite.py` — V11 Final Engineering research dynamics (ECHO, SYNC, wavelet, VAR forecast, DES, grouped CV, store v2, 29-byte BLE)
 - `tests/test_model_training_augmented.py` — Augmented model training pipeline
 - `tests/test_model_trainer_tab.py` — Model Trainer UI widget
 - `tests/test_fusion.py` — Multimodal fusion engine
@@ -49,6 +51,7 @@ Always prefer running **targeted** test files first, then the full suite when ne
 - `tests/test_upgrades_v9.py` — V9 upgrades
 - `tests/test_website_portal.py` — Website portal (previous `website/`)
 - `tests/test_showcase_website.py` — Interactive project showcase website (`showcase/`)
+- `tests/test_stitch_ui_app.py` — 100%-offline Stitch Bio-Telemetry Native Desktop App + FastAPI/WS bridge
 
 **Hardware, Sensors & Bridge**
 - `tests/test_hardware_honesty_and_auto_sync.py` — Hardware honesty & auto-sync (critical!)
@@ -59,6 +62,7 @@ Always prefer running **targeted** test files first, then the full suite when ne
 - `tests/test_sensor_quality.py` — Signal quality control
 - `tests/test_prototype_lab.py` — Prototype lab widget
 - `tests/test_bridge.py` — Local LAN bridge server
+- `cloud_sync_server/test_cloud_sync.py` — Isolated Cloud Sync & Server-Compute auth, Z-score calculation, doctor remote view & patient isolation
 
 **Database, Security, Interop & Care**
 - `tests/test_database.py` — SQLite schemas & CRUD
@@ -76,16 +80,34 @@ Always prefer running **targeted** test files first, then the full suite when ne
 ./START.sh                     # or ./ENDO_TWIN.sh
 
 # Individual Desktop Workstations
+./LAUNCH/STITCH_APP.sh         # Exact Stitch Bio-Telemetry Patient Native App (100% offline + Cloud Sync)
+./LAUNCH/STITCH_APP_DEMO.sh    # Stitch Patient App with labeled Demo Simulation stream
+./LAUNCH/STITCH_DOCTOR.sh      # Exact Stitch Doctor Clinical Workstation (100% offline + Cloud Sync)
+./LAUNCH/STITCH_DOCTOR_DEMO.sh # Stitch Doctor Workstation with labeled Demo Simulation stream
 ./LAUNCH/PATIENT_APP.sh
 ./LAUNCH/PATIENT_APP_DEMO.sh
-./LAUNCH/DOCTOR_PC.sh
+./LAUNCH/DOCTOR_PC.sh          # Choose 'Open Cloud Remote' for zero-USB remote patient view
 ./LAUNCH/UNIFIED_WORKSTATION.sh
 ./LAUNCH/MODEL_TRAINER.sh
 ./LAUNCH/WEBSITE.sh
-./LAUNCH/SHOWCASE.sh
+./LAUNCH/SHOWCASE.sh           # Runs showcase/server.py with Gemini /api/chat proxy
 
-# Model Training & CLI Inference
+# Cloud Sync Server & Standalone PC Portal
+python3 cloud_sync_server/app.py --port 8787
+.venv/bin/python3 cloud_sync_server/pc_cloud_portal.py
+
+# Flash ESP32-S3 BLE Wearable (50 Hz PPG DSP / 25 Hz zero-backlog BLE + fast DS18B20)
+arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=4M,PSRAM=disabled hardware/esp32s3/endo_twin_wearable_ble
+arduino-cli upload -p /dev/ttyACM0 --fqbn esp32:esp32:esp32s3:FlashSize=4M,PSRAM=disabled hardware/esp32s3/endo_twin_wearable_ble
+
+# Build Android V10.0 Patient APK
+cd android/patient && ./gradlew assembleDebug --no-daemon
+
+# V12.0 Model Training, Honest Evaluation, C-VoI Triage & NHANES Screening
 .venv/bin/python src/train_models.py
+.venv/bin/python src/evaluation/honest_eval.py
+.venv/bin/python src/research_dynamics/conformal_voi_triage.py
+.venv/bin/python src/disease_modules/nhanes_metabolic_screener.py
 .venv/bin/python src/train_multi_disease.py
 .venv/bin/python src/disease_branches/train_branch_models.py
 .venv/bin/python src/predict_pcos.py
@@ -102,5 +124,12 @@ Always prefer running **targeted** test files first, then the full suite when ne
 ## 3. Key Utility Scripts (`scripts/`)
 
 - **Validation & Diagnostics**: `scripts/validate_sensors.py`, `scripts/v9_ready_check.sh`, `scripts/diagnostics.sh`, `scripts/validate-all.sh`
-- **Data & Metrics**: `scripts/dataset_links.py`, `scripts/generate_synthetic_dataset.py`, `scripts/import_public_study.py`, `scripts/update_metrics_docs.py`
-- **Docs / Exhibition / Packaging**: `scripts/generate_v10_presentation.py` (V10.0 18-slide PPTX + HTML deck), `scripts/v10_deck_assets.py`, `scripts/verify_v10_presentation.py`, `scripts/build_cbse_investigatory_project_book.py`, `scripts/generate_cbse_docx.py`, `scripts/generate_cbse_student_project_report.py`, `scripts/build_html_deck.py`, `scripts/generate_presentation.py`, `scripts/build_gamma_ppt_zip.py`, `scripts/build_pcb_master_book_pdf_and_txt.py`, `scripts/create_gerber_zip.py`, `scripts/build_chatbot_zip.py`, `scripts/create_compact_assessment_zip.py`
+- **Data & Metrics**: `scripts/dataset_links.py`, `scripts/generate_synthetic_dataset.py`, `scripts/generate_chatbot_qa_dataset.py` (10k chatbot Q&A training dataset -> `data/chatbot_qa/`), `scripts/train_website_chatbot.py` (trains TF-IDF+LogReg intent model -> `models/trained/chatbot_intent_model.joblib` & `showcase/chatbot_model.js`), `scripts/import_public_study.py`, `scripts/update_metrics_docs.py`
+- **Docs / Exhibition / Packaging**: `scripts/sync_v10_docs_and_audit.py` (idempotent V10.0 sync across all 217 project `.md` docs), `scripts/generate_v10_presentation.py` (V10.0 20-slide PPTX + animated HTML deck), `scripts/v10_deck_assets.py`, `scripts/verify_v10_presentation.py` (20-slide visual & overflow auditor), `scripts/build_cbse_investigatory_project_book.py`, `scripts/generate_cbse_docx.py`, `scripts/generate_cbse_student_project_report.py`, `scripts/build_html_deck.py`, `scripts/generate_presentation.py`, `scripts/build_gamma_ppt_zip.py`, `scripts/build_pcb_master_book_pdf_and_txt.py`, `scripts/create_gerber_zip.py`, `scripts/build_chatbot_zip.py`, `scripts/create_compact_assessment_zip.py`
+
+## Extensions (opt-in)
+```bash
+.venv/bin/python -m pytest -q extensions/tests   # isolated suite, run on request only
+ENDO_EXT=1 ./START.sh                            # enable extensions
+```
+- tests: extensions/tests/test_ui_panel.py; android/patient/app/src/test/.../extensions/ExtensionsTest.kt (./gradlew testDebugUnitTest)

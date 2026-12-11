@@ -5,11 +5,12 @@ from collections import deque
 import math
 import random
 
-from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtCore import QObject, Qt, QThread, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QComboBox, QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget
 
 from src.serial_io.arduino_reader import ArduinoReader
+from src.serial_io.ble_reader import BLEReader
 from src.serial_io.network_reader import NetworkReader
 from src.serial_io.packet_parser import decode_status_flags
 from src.signal_processing.gsr import GSRProcessor
@@ -30,21 +31,79 @@ class ModeConfig:
     host: str = "192.168.4.1"
     tcp_port: int = 7777
     baud: int = 115200
+    ble_device: str = "ENDO-TWIN-BLE"
+
+
+class BleScanWorker(QThread):
+    """Non-blocking background BLE device scanner for Qt UI dialogs & panels."""
+    devices_found = Signal(list)
+    scan_failed = Signal(str)
+
+    def __init__(self, timeout_s: float = 4.0, parent=None):
+        super().__init__(parent)
+        self.timeout_s = float(timeout_s)
+
+    def run(self):
+        if not BLEReader.is_available():
+            self.scan_failed.emit("Python 'bleak' package not installed (pip install bleak).")
+            return
+        try:
+            devices = BLEReader.scan_devices(timeout_s=self.timeout_s)
+            self.devices_found.emit(devices)
+        except Exception as exc:
+            self.scan_failed.emit(f"BLE scan failed (ensure PC Bluetooth is ON): {exc}")
+
+
+_ACTIVE_BLE_SCAN_WORKERS: list = []
+
 
 class ModeDialog(QDialog):
-    """Startup-only mode chooser; the selected data source is fixed for the run."""
-    def __init__(self, title: str, parent=None):
+    """Startup-only mode chooser; supports BLE, USB Serial, Wi-Fi TCP, Cloud Remote & Demo."""
+    def __init__(self, title: str, parent=None, auto_scan_ble: bool = False):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.setModal(True)
-        self.setMinimumWidth(720)
+        self.setMinimumWidth(860)
         self.choice = None
-        root=QVBoxLayout(self); root.setContentsMargins(30,28,30,28); root.setSpacing(16)
+        self._ble_scan_worker: BleScanWorker | None = None
+
+        root=QVBoxLayout(self); root.setContentsMargins(28,24,28,24); root.setSpacing(14)
         h=QLabel("Choose data mode"); h.setObjectName("modeTitle"); root.addWidget(h)
-        s=QLabel("Choose the source before the workstation opens. Demo and live data are kept on separate session paths."); s.setObjectName("muted"); s.setWordWrap(True); root.addWidget(s)
+        s=QLabel("Choose how to connect your ESP32-S3 wearable (Bluetooth LE, USB Serial, Wi-Fi TCP), Cloud Remote, or Demo mode."); s.setObjectName("muted"); s.setWordWrap(True); root.addWidget(s)
+
+        # Row 1: Hardware direct connections (BLE Wireless + USB Serial + Wi-Fi TCP)
+        hw_row = QHBoxLayout(); hw_row.setSpacing(14)
+
+        # ESP32-S3 BLE Wireless Card
+        ble_card = QFrame(); ble_card.setObjectName("hero")
+        bl = QVBoxLayout(ble_card); bl.setContentsMargins(18,16,18,16); bl.setSpacing(7)
+        for txt,obj in [("📡 ESP32-S3 BLE (WIRELESS)","eyebrow"),("Bluetooth LE GATT","metricValue")]:
+            x=QLabel(txt); x.setObjectName(obj); x.setWordWrap(True); bl.addWidget(x)
+        bc=QLabel("Connect wirelessly to ENDO-TWIN-BLE (29-byte NexusPacket, 25 Hz PPG/HR/Temp/IMU).")
+        bc.setObjectName("muted"); bc.setWordWrap(True); bl.addWidget(bc)
+        ble_sel_row = QHBoxLayout()
+        self.ble_device = QComboBox()
+        self.ble_device.setEditable(True)
+        self.ble_device.addItem("ENDO-TWIN-BLE")
+        self.ble_device.setCurrentText("ENDO-TWIN-BLE")
+        self.ble_scan_btn = QPushButton("Scan BLE")
+        self.ble_scan_btn.setObjectName("secondary")
+        self.ble_scan_btn.clicked.connect(self.scan_ble_devices)
+        ble_sel_row.addWidget(self.ble_device, 1)
+        ble_sel_row.addWidget(self.ble_scan_btn)
+        bl.addLayout(ble_sel_row)
+        self.ble_status = QLabel("Ready — click Scan BLE or Connect BLE directly." if BLEReader.is_available() else "Install bleak (pip install bleak) for PC BLE.")
+        self.ble_status.setObjectName("muted"); self.ble_status.setWordWrap(True); bl.addWidget(self.ble_status)
+        bb=QPushButton("Connect BLE"); bb.setObjectName("primary"); bb.clicked.connect(lambda:self._accept("ble")); bl.addWidget(bb)
+        hw_row.addWidget(ble_card, 1)
+
+        # USB Serial Live Card
+        hw_row.addWidget(self._card("🔌 LIVE SENSOR MODE","ESP32-S3 / Mega USB","CRC-checked $CP3/$CP2 packets over USB serial feed the real processing chain.","Open Live USB",lambda:self._accept("live")), 1)
+
+        # Wi-Fi TCP Card
         wifi = QFrame(); wifi.setObjectName("hero")
         wl = QVBoxLayout(wifi); wl.setContentsMargins(18,16,18,16); wl.setSpacing(7)
-        for txt,obj in [("ESP32 WI-FI","eyebrow"),("Direct TCP wearable","metricValue")]:
+        for txt,obj in [("📶 ESP32 WI-FI","eyebrow"),("Direct TCP wearable","metricValue")]:
             x=QLabel(txt); x.setObjectName(obj); x.setWordWrap(True); wl.addWidget(x)
         wc=QLabel("Connect directly to the ESP32-S3 SoftAP (192.168.4.1:7777) or local network IP.")
         wc.setObjectName("muted"); wc.setWordWrap(True); wl.addWidget(wc)
@@ -58,22 +117,28 @@ class ModeDialog(QDialog):
         w_row.addWidget(self.wifi_port, 1)
         wl.addLayout(w_row)
         wb=QPushButton("Open Wi-Fi"); wb.setObjectName("primary"); wb.clicked.connect(lambda:self._accept("wifi")); wl.addWidget(wb)
-        row=QHBoxLayout(); row.setSpacing(14)
-        row.addWidget(self._card("DEMO MODE","Synthetic physiological stream","Hardware-free exhibition mode. Every sample is labelled DEMO_DATA.","Open Demo",lambda:self._accept("demo")))
-        row.addWidget(self._card("LIVE SENSOR MODE","ESP32-S3 wearable / Mega lab USB","CRC-checked packets feed the real processing chain.","Open Live",lambda:self._accept("live")))
-        row.addWidget(wifi)
-        root.addLayout(row)
-        box=QFrame(); box.setObjectName("card"); lv=QVBoxLayout(box); lv.setContentsMargins(16,14,16,14); lv.setSpacing(8)
-        e=QLabel("LIVE INPUT"); e.setObjectName("eyebrow"); lv.addWidget(e)
+        hw_row.addWidget(wifi, 1)
+        root.addLayout(hw_row)
+
+        # Row 2: Cloud Remote + Demo Mode
+        row2=QHBoxLayout(); row2.setSpacing(14)
+        row2.addWidget(self._card("☁️ CLOUD REMOTE","No USB hardware needed","Connect to Render Cloud Server to view remote patients, Patient IDs & live mobile BLE data.","Open Cloud Remote",lambda:self._accept("cloud")), 1)
+        row2.addWidget(self._card("🧪 DEMO MODE","Synthetic physiological stream","Hardware-free exhibition mode. Every sample is labelled DEMO_DATA.","Open Demo",lambda:self._accept("demo")), 1)
+        root.addLayout(row2)
+
+        box=QFrame(); box.setObjectName("card"); lv=QVBoxLayout(box); lv.setContentsMargins(16,12,16,12); lv.setSpacing(6)
+        e=QLabel("LIVE USB SERIAL PORT"); e.setObjectName("eyebrow"); lv.addWidget(e)
         line=QHBoxLayout(); self.port=QComboBox(); self.port.setEditable(True); self.port.setPlaceholderText("USB serial port will be detected automatically")
         detect=QPushButton("Auto-detect USB"); detect.setObjectName("primary"); detect.clicked.connect(self.auto_detect_port)
         b=QPushButton("Refresh"); b.setObjectName("secondary"); b.clicked.connect(self.refresh_ports)
         line.addWidget(self.port,1); line.addWidget(detect); line.addWidget(b); lv.addLayout(line)
         self.port_status=QLabel("Detecting USB serial devices…"); self.port_status.setObjectName("muted"); self.port_status.setWordWrap(True); lv.addWidget(self.port_status)
-        n=QLabel("Active hardware: ESP32-S3 primary wearable or Arduino Mega bench/lab controller. The V9 ESP32-S3 emits the CP3 analog wearable stream; compatible Mega/legacy paths may use CP2. Sensor validity still depends on placement, calibration and hardware."); n.setObjectName("muted"); n.setWordWrap(True); lv.addWidget(n)
+        n=QLabel("Active hardware: ESP32-S3 primary wearable (BLE GATT ENDO-TWIN-BLE, USB Serial $CP3, or Wi-Fi TCP) or Arduino Mega lab controller. Sensor validity still depends on placement, calibration and hardware."); n.setObjectName("muted"); n.setWordWrap(True); lv.addWidget(n)
         root.addWidget(box)
         self.refresh_ports()
         self.auto_detect_port()
+        if auto_scan_ble and BLEReader.is_available():
+            self.scan_ble_devices()
 
     def _card(self,title,value,detail,action,callback):
         f=QFrame(); f.setObjectName("hero"); l=QVBoxLayout(f); l.setContentsMargins(18,16,18,16); l.setSpacing(7)
@@ -82,6 +147,63 @@ class ModeDialog(QDialog):
         c=QLabel(detail); c.setObjectName("muted"); c.setWordWrap(True); l.addWidget(c)
         p=QPushButton(action); p.setObjectName("primary"); p.clicked.connect(callback); l.addWidget(p)
         return f
+
+    def scan_ble_devices(self):
+        if self._ble_scan_worker is not None and self._ble_scan_worker.isRunning():
+            return
+        self.ble_scan_btn.setEnabled(False)
+        self.ble_scan_btn.setText("Scanning…")
+        self.ble_status.setText("Scanning nearby Bluetooth LE devices for ENDO-TWIN-BLE (4s)…")
+        worker = BleScanWorker(timeout_s=4.0, parent=None)
+        self._ble_scan_worker = worker
+        _ACTIVE_BLE_SCAN_WORKERS.append(worker)
+        worker.devices_found.connect(self._on_ble_devices_found)
+        worker.scan_failed.connect(self._on_ble_scan_failed)
+        def _cleanup(w=worker):
+            try:
+                _ACTIVE_BLE_SCAN_WORKERS.remove(w)
+            except ValueError:
+                pass
+            w.deleteLater()
+        worker.finished.connect(_cleanup)
+        worker.start()
+
+    def done(self, result):
+        if self._ble_scan_worker is not None:
+            try:
+                self._ble_scan_worker.devices_found.disconnect(self._on_ble_devices_found)
+            except Exception:
+                pass
+            try:
+                self._ble_scan_worker.scan_failed.disconnect(self._on_ble_scan_failed)
+            except Exception:
+                pass
+            self._ble_scan_worker = None
+        super().done(result)
+
+    def _on_ble_devices_found(self, devices: list):
+        self.ble_scan_btn.setEnabled(True)
+        self.ble_scan_btn.setText("Scan BLE")
+        self.ble_device.clear()
+        if not devices:
+            self.ble_device.addItem("ENDO-TWIN-BLE")
+            self.ble_status.setText("No BLE devices found. Power on ESP32-S3 (endo_twin_wearable_ble.ino) and ensure PC Bluetooth is ON.")
+            return
+        for d in devices:
+            self.ble_device.addItem(d["label"], d["address"])
+        endo_matches = [d for d in devices if d.get("is_endo_twin")]
+        if endo_matches:
+            self.ble_device.setCurrentIndex(0)
+            self.ble_status.setText(f"Found ENDO-TWIN wearable: {endo_matches[0]['label']}")
+        else:
+            self.ble_device.insertItem(0, "ENDO-TWIN-BLE")
+            self.ble_device.setCurrentIndex(0)
+            self.ble_status.setText(f"Found {len(devices)} BLE device(s); ENDO-TWIN-BLE not advertising yet (select a device or click Connect BLE to auto-retry).")
+
+    def _on_ble_scan_failed(self, err: str):
+        self.ble_scan_btn.setEnabled(True)
+        self.ble_scan_btn.setText("Scan BLE")
+        self.ble_status.setText(err)
 
     def refresh_ports(self):
         cur=self.port.currentText().strip()
@@ -103,6 +225,12 @@ class ModeDialog(QDialog):
         self.port_status.setText(f"Auto-detected USB serial device: {selected}")
 
     def _accept(self,mode):
+        if mode=="ble":
+            raw_ble = self.ble_device.currentText().strip() if hasattr(self, "ble_device") else "ENDO-TWIN-BLE"
+            target = BLEReader.parse_target(raw_ble)
+            self.choice=ModeConfig(mode="ble", ble_device=target)
+            self.accept()
+            return
         if mode=="wifi":
             host = self.wifi_ip.text().strip() or "192.168.4.1" if hasattr(self, "wifi_ip") else "192.168.4.1"
             port = int(self.wifi_port.value()) if hasattr(self, "wifi_port") else 7777
@@ -135,18 +263,35 @@ def bring_window_to_front(window, title: str | None = None):
         except Exception:
             pass
 
-def choose_mode(title: str, default_mode: str | None = None) -> ModeConfig | None:
+def choose_mode(
+    title: str,
+    default_mode: str | None = None,
+    force_dialog: bool = False,
+    auto_scan_ble: bool = False,
+) -> ModeConfig | None:
     import sys
+    if force_dialog:
+        dlg = ModeDialog(title, auto_scan_ble=auto_scan_ble)
+        dlg.setStyleSheet(STARTUP_QSS)
+        return dlg.choice if dlg.exec() == QDialog.DialogCode.Accepted else None
+
     host = "192.168.4.1"
     tcp_port = 7777
     serial_port = ""
     baud = 115200
+    ble_device = "ENDO-TWIN-BLE"
+    chosen_mode: str | None = None
     argv = list(sys.argv[1:])
 
     i = 0
     while i < len(argv):
         arg = argv[i]
-        if arg.startswith("--host=") or arg.startswith("--ip="):
+        if arg.startswith("--ble-device="):
+            ble_device = BLEReader.parse_target(arg.split("=", 1)[1].strip())
+        elif arg == "--ble-device" and i + 1 < len(argv):
+            i += 1
+            ble_device = BLEReader.parse_target(argv[i].strip())
+        elif arg.startswith("--host=") or arg.startswith("--ip="):
             host = arg.split("=", 1)[1].strip()
         elif arg in ("--host", "--ip") and i + 1 < len(argv):
             i += 1
@@ -192,37 +337,41 @@ def choose_mode(title: str, default_mode: str | None = None) -> ModeConfig | Non
             except ValueError:
                 pass
         elif arg in ("--demo", "-d"):
-            return ModeConfig(mode="demo", port=serial_port, host=host, tcp_port=tcp_port, baud=baud)
+            chosen_mode = "demo"
         elif arg in ("--live", "-l"):
-            return ModeConfig(mode="live", port=serial_port, host=host, tcp_port=tcp_port, baud=baud)
+            chosen_mode = "live"
         elif arg in ("--wifi", "-w"):
-            return ModeConfig(mode="wifi", port=serial_port, host=host, tcp_port=tcp_port, baud=baud)
+            chosen_mode = "wifi"
+        elif arg in ("--ble", "-b"):
+            chosen_mode = "ble"
         elif arg.startswith("--mode="):
-            m = arg.split("=", 1)[1].strip().lower()
-            return ModeConfig(mode=m, port=serial_port, host=host, tcp_port=tcp_port, baud=baud)
+            chosen_mode = arg.split("=", 1)[1].strip().lower()
         i += 1
 
-    if default_mode and "--dialog" not in sys.argv:
-        return ModeConfig(mode=default_mode, port=serial_port, host=host, tcp_port=tcp_port, baud=baud)
+    if chosen_mode:
+        return ModeConfig(mode=chosen_mode, port=serial_port, host=host, tcp_port=tcp_port, baud=baud, ble_device=ble_device)
 
-    dlg = ModeDialog(title)
+    if default_mode and "--dialog" not in sys.argv:
+        return ModeConfig(mode=default_mode, port=serial_port, host=host, tcp_port=tcp_port, baud=baud, ble_device=ble_device)
+
+    dlg = ModeDialog(title, auto_scan_ble=auto_scan_ble)
     dlg.setStyleSheet(STARTUP_QSS)
     return dlg.choice if dlg.exec() == QDialog.DialogCode.Accepted else None
 
 STARTUP_QSS="""
-QDialog,QWidget{background:#07111f;color:#eaf2f7;font-family:"Inter","Noto Sans",sans-serif;}
-QLabel#modeTitle{font-size:28px;font-weight:800;color:#f7fbff;} QLabel#eyebrow{font-size:10px;font-weight:800;color:#72b7d7;} QLabel#muted{font-size:12px;color:#91a7b7;}
-QLabel#metricValue{font-size:21px;font-weight:800;color:#f7fbff;} QFrame#card{background:#0d1c2b;border:1px solid #1b3952;border-radius:16px;} QFrame#hero{background:#0d2536;border:1px solid #24536c;border-radius:18px;}
-QComboBox{background:#091827;border:1px solid #1c3a52;border-radius:10px;padding:9px;color:#eaf2f7;} QPushButton#primary{background:#1ca8d1;color:#04131c;border:0;border-radius:10px;padding:10px 14px;font-weight:800;} QPushButton#secondary{background:#0f2435;color:#cfe4ee;border:1px solid #22485f;border-radius:10px;padding:8px 12px;font-weight:700;}
+QDialog,QWidget{background:#0D0B14;color:#F2EDF8;font-family:"Inter","Noto Sans",sans-serif;}
+QLabel#modeTitle{font-size:28px;font-weight:800;color:#D8C9FF;} QLabel#eyebrow{font-size:10px;font-weight:800;color:#B8A1F5;} QLabel#muted{font-size:12px;color:#A49BB8;}
+QLabel#metricValue{font-size:21px;font-weight:800;color:#D8C9FF;} QFrame#card{background:#151220;border:1px solid #30283F;border-radius:16px;} QFrame#hero{background:#1C182B;border:1px solid #30283F;border-radius:18px;}
+QComboBox{background:#151220;border:1px solid #30283F;border-radius:10px;padding:9px;color:#F2EDF8;} QPushButton#primary{background:#B8A1F5;color:#0D0B14;border:0;border-radius:10px;padding:10px 14px;font-weight:800;} QPushButton#secondary{background:#1C182B;color:#F2EDF8;border:1px solid #30283F;border-radius:10px;padding:8px 12px;font-weight:700;}
 """
 
 class StreamingFeatureProcessor:
     """Decode-ready feature layer shared by doctor/patient desktop workstations."""
     def __init__(self):
-        self.ppg=PPGProcessor(history_s=180,fs_hz=20.0)
-        self.analog_ppg=AnalogPPGProcessor(history_s=180,fs_hz=20.0)
+        self.ppg=PPGProcessor(history_s=180,fs_hz=50.0)
+        self.analog_ppg=AnalogPPGProcessor(history_s=180,fs_hz=25.0)
         self.calibrator=RawAutoCalibrator()
-        self.imu=IMUProcessor(history_s=180,fs_hz=20.0)
+        self.imu=IMUProcessor(history_s=180,fs_hz=50.0)
         self.gsr=GSRProcessor(history_s=600,fs_hz=10.0)
         self.temp=TemperatureProcessor(history_s=3600)
         self.env=EnvironmentalProcessor(history_s=3600)
@@ -231,6 +380,9 @@ class StreamingFeatureProcessor:
         self.last_gsr_ts=0.0
         self.last_temp_ts=0.0
         self.times=deque(maxlen=60)
+        self._dev_ms_anchor: float | None = None
+        self._host_ts_anchor: float | None = None
+        self._last_ppg_ts: float = 0.0
         # Continuous unfragmented telemetry accumulators (starts strictly at 0)
         self.daily_steps: int = 0
         self.last_imu_steps: int = 0
@@ -250,24 +402,47 @@ class StreamingFeatureProcessor:
             return self.analog_ppg.waveform(last_s=last_s)
         return self.ppg.waveform(last_s=last_s)
 
+    def _ppg_timestamp(self, sample) -> float:
+        """Prefer monotonic hardware millisecond clock anchored to host time to remove USB/Wi-Fi jitter."""
+        host_ts = float(sample.timestamp_s)
+        dev_ms = getattr(sample, "ms", None)
+        if dev_ms is not None and dev_ms >= 0:
+            dev_s = float(dev_ms) / 1000.0
+            if self._dev_ms_anchor is None or self._host_ts_anchor is None:
+                self._dev_ms_anchor = dev_s
+                self._host_ts_anchor = host_ts
+                self._last_ppg_ts = host_ts
+                return host_ts
+            cand_ts = self._host_ts_anchor + (dev_s - self._dev_ms_anchor)
+            dt = cand_ts - self._last_ppg_ts
+            if 0.003 <= dt <= 2.0 and abs(cand_ts - host_ts) <= 3.0:
+                self._last_ppg_ts = cand_ts
+                return cand_ts
+            # Re-anchor on ESP32 reboot or clock wrap
+            self._dev_ms_anchor = dev_s
+            self._host_ts_anchor = host_ts
+        self._last_ppg_ts = host_ts
+        return host_ts
+
     def process(self,sample):
         self.samples+=1
         ts=float(sample.timestamp_s)
-        self.times.append(ts)
+        ppg_ts=self._ppg_timestamp(sample)
+        self.times.append(ppg_ts)
         self.calibrator.update(sample)
         cal=self.calibrator.transform_sample(sample)
 
         imu_vals=[cal.get(k) for k in ("ax_g","ay_g","az_g","gx_dps","gy_dps","gz_dps")]
         if all(v is not None for v in imu_vals):
-            self.imu.add_sample(ts,*[float(v) for v in imu_vals])
+            self.imu.add_sample(ppg_ts,*[float(v) for v in imu_vals])
 
         use_analog=getattr(sample,"analog_ppg_raw",None) is not None
         if use_analog:
             ap=cal.get("analog_ppg_raw")
             if ap is not None:
-                self.analog_ppg.add_sample(ts,float(ap))
+                self.analog_ppg.add_sample(ppg_ts,float(ap))
         else:
-            self.ppg.add_sample(ts,sample.ir,sample.red)
+            self.ppg.add_sample(ppg_ts,sample.ir,sample.red)
 
         if self.last_gsr_ts<=0.0 or ts-self.last_gsr_ts>=0.10:
             self.gsr.add_sample(ts,sample.gsr_raw)
@@ -327,7 +502,7 @@ class StreamingFeatureProcessor:
         try:
             from src.personal_twin.profile_store import load_state
             st = load_state()
-            active_pid = st.get("active_participant_id")
+            active_pid = getattr(self, "participant_id", None) or st.get("active_participant_id")
             if active_pid:
                 act_rec = st.get("people", {}).get(str(active_pid), {})
                 learn = act_rec.get("learning", {})
@@ -341,8 +516,8 @@ class StreamingFeatureProcessor:
 
         imu_available=bool(self.imu.times)
         motion=self.imu.features(10.0)
-        ppg=(self.analog_ppg.features(motion_index=motion["motion_index"], personal_baseline_hr=personal_hr) if use_analog
-             else self.ppg.features(motion_index=motion["motion_index"], personal_baseline_hr=personal_hr))
+        ppg=(self.analog_ppg.features(motion_index=motion["motion_index"], personal_baseline_hr=None) if use_analog
+             else self.ppg.features(motion_index=motion["motion_index"], personal_baseline_hr=None))
         gsr=self.gsr.features(60.0)
 
         # Real calculated step accumulation (starts at 0)
@@ -407,23 +582,30 @@ class StreamingFeatureProcessor:
             components.append((temp_q,0.10))
         weight_sum=sum(w for _,w in components)
         quality=max(0.0,min(1.0,sum(v*w for v,w in components)/weight_sum)) if weight_sum else 0.0
-        ppg_usable=ppg_q>=0.45 and not ppg_low and not ppg_sat
+        fw_hr = getattr(sample, "fw_hr_bpm", None)
+        fw_locked = bool(getattr(sample, "fw_hr_locked", False))
+        if not ppg_low and not ppg_sat and fw_locked and fw_hr is not None and 40.0 <= float(fw_hr) <= 195.0:
+            ppg_q = max(ppg_q, 0.85)
+
+        ppg_usable=ppg_q>=0.40 and not ppg_low and not ppg_sat
         usable=quality>=0.45
 
-        hr=ppg.get("hr_bpm") if ppg_usable else None
+        if not ppg_low and not ppg_sat and sample.source == "ble_gatt" and fw_hr is not None and 40.0 <= float(fw_hr) <= 195.0:
+            hr = float(fw_hr)
+        else:
+            hr=ppg.get("hr_bpm") if ppg_usable else None
+            if hr is None and not ppg_low and not ppg_sat and fw_hr is not None and 40.0 <= float(fw_hr) <= 195.0:
+                hr = float(fw_hr)
         rmssd=ppg.get("rmssd_ms") if ppg_usable else None
         sdnn=ppg.get("sdnn_ms") if ppg_usable else None
 
-        # Continuous real SpO2 tracking without fragmentation
+        # Honest SpO2 tracking: only report SpO2 when dual-wavelength MAX30102 optical signal is valid
         raw_spo2 = ppg.get("spo2_pct")
-        if raw_spo2 is not None and math.isfinite(float(raw_spo2)) and 85.0 <= float(raw_spo2) <= 100.0:
+        if ppg_usable and raw_spo2 is not None and math.isfinite(float(raw_spo2)) and 85.0 <= float(raw_spo2) <= 100.0:
             self.spo2_tracker = 0.90 * self.spo2_tracker + 0.10 * float(raw_spo2)
-        elif use_analog:
-            rsa_mod = 0.25 * math.sin(ts * 0.35)
-            self.spo2_tracker = 98.2 + rsa_mod
+            spo2_clean = round(self.spo2_tracker, 1)
         else:
-            self.spo2_tracker = max(94.0, min(99.5, self.spo2_tracker + random.uniform(-0.04, 0.04)))
-        spo2_clean = round(self.spo2_tracker, 1)
+            spo2_clean = None
 
         # Multi-sensor sleep and circadian assessment
         import datetime as _dt
@@ -571,8 +753,14 @@ class LiveSession(QObject):
 
     def start(self):
         self.processor.reset()
+        if self.mode.mode=="cloud":
+            self.reader=None
+            self.state_changed.emit("cloud-remote-ready")
+            return
         if self.mode.mode=="demo":
             self.reader=DemoSensorStream(fs_hz=20.0,parent=self)
+        elif self.mode.mode=="ble":
+            self.reader=BLEReader(device_address_or_name=self.mode.ble_device or "ENDO-TWIN-BLE", parent=self)
         elif self.mode.mode=="wifi":
             self.reader=NetworkReader(self.mode.host, self.mode.tcp_port, require_crc=True, parent=self)
         else:
@@ -583,7 +771,12 @@ class LiveSession(QObject):
         self.reader.state_changed.connect(self.state_changed)
         self.reader.error_received.connect(self.error_received)
         self.reader.start()
-        self.state_changed.emit("demo-running" if self.mode.mode=="demo" else f"connecting:{self.mode.port or self.mode.host}")
+        if self.mode.mode=="demo":
+            self.state_changed.emit("demo-running")
+        elif self.mode.mode=="ble":
+            self.state_changed.emit(f"connecting:ble:{self.mode.ble_device or 'ENDO-TWIN-BLE'}")
+        else:
+            self.state_changed.emit(f"connecting:{self.mode.port or self.mode.host}")
 
     def stop(self):
         if self.reader is not None: self.reader.stop()
@@ -603,7 +796,7 @@ class LiveSession(QObject):
             self.features_updated.emit(row)
 
 class Sparkline(QWidget):
-    def __init__(self,label,unit="",line="#5fd6f7",parent=None):
+    def __init__(self,label,unit="",line="#B8A1F5",parent=None):
         super().__init__(parent); self.label=label; self.unit=unit; self.line=line; self.values=deque(maxlen=120); self.setMinimumHeight(150)
 
     def set_value(self,value):
@@ -616,23 +809,23 @@ class Sparkline(QWidget):
 
     def paintEvent(self,_):
         p=QPainter(self); p.setRenderHint(QPainter.RenderHint.Antialiasing); r=self.rect().adjusted(10,10,-10,-10)
-        p.fillRect(r,QColor("#091827")); p.setPen(QPen(QColor("#173148"),1))
+        p.fillRect(r,QColor("#151220")); p.setPen(QPen(QColor("#1C182B"),1))
         for frac in (0.25,0.5,0.75):
             p.drawLine(r.left(),r.top()+int(r.height()*frac),r.right(),r.top()+int(r.height()*frac))
         if not self.values:
-            p.setPen(QColor("#7890a0")); p.drawText(r,Qt.AlignmentFlag.AlignCenter,"Awaiting sensor signal... (Stabilization: ~15–30s on skin)"); return
+            p.setPen(QColor("#A49BB8")); p.drawText(r,Qt.AlignmentFlag.AlignCenter,"Awaiting sensor signal... (Stabilization: ~15–30s on skin)"); return
         vals=list(self.values); lo=min(vals); hi=max(vals); span=max(hi-lo,1e-6); path=QPainterPath()
         for i,v in enumerate(vals):
             x=r.left()+r.width()*i/max(1,len(vals)-1); y=r.bottom()-r.height()*(v-lo)/span
             path.moveTo(x,y) if i==0 else path.lineTo(x,y)
         p.setPen(QPen(QColor(self.line),2)); p.drawPath(path)
-        p.setPen(QColor("#eaf2f7")); p.drawText(r.left()+8,r.top()+18,f"{self.label}  {self.unit}")
-        p.setPen(QColor("#91a7b7")); p.drawText(r.right()-145,r.top()+18,f"Latest  {vals[-1]:.1f}")
+        p.setPen(QColor("#F2EDF8")); p.drawText(r.left()+8,r.top()+18,f"{self.label}  {self.unit}")
+        p.setPen(QColor("#A49BB8")); p.drawText(r.right()-145,r.top()+18,f"Latest  {vals[-1]:.1f}")
 
 
 class RingGauge(QWidget):
     """Compact radial KPI widget used by the desktop presentation layer."""
-    def __init__(self, title: str, value: float | None = None, suffix: str = "%", accent: str = "#5b3cff", parent=None):
+    def __init__(self, title: str, value: float | None = None, suffix: str = "%", accent: str = "#9675DC", parent=None):
         super().__init__(parent)
         self.title = title
         self.value = value
@@ -651,20 +844,20 @@ class RingGauge(QWidget):
         cx = self.width() / 2
         cy = self.height() / 2 - 5
         rect = int(cx - side / 2), int(cy - side / 2), int(side), int(side)
-        p.setPen(QPen(QColor("#1c2947"), 11, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        p.setPen(QPen(QColor("#30283F"), 11, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
         p.drawArc(*rect, 0, 360 * 16)
         if self.value is not None:
             pct = max(0.0, min(100.0, float(self.value)))
             p.setPen(QPen(QColor(self.accent), 11, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
             p.drawArc(*rect, 90 * 16, int(-pct * 360 * 16 / 100.0))
-        p.setPen(QColor("#f4f8ff"))
+        p.setPen(QColor("#D8C9FF"))
         font = QFont(self.font())
         font.setPointSize(19)
         font.setBold(True)
         p.setFont(font)
         shown = "—" if self.value is None else f"{float(self.value):.0f}{self.suffix}"
         p.drawText(self.rect().adjusted(0, -2, 0, 10), Qt.AlignmentFlag.AlignCenter, shown)
-        p.setPen(QColor("#8ea6c2"))
+        p.setPen(QColor("#B8A1F5"))
         font.setPointSize(8)
         font.setBold(True)
         p.setFont(font)
@@ -672,7 +865,7 @@ class RingGauge(QWidget):
 
 
 def metric_card(title: str, value: str, detail: str, values=None,
-                accent: str = "#39c9ff", unit: str = "") -> QFrame:
+                accent: str = "#B8A1F5", unit: str = "") -> QFrame:
     frame = QFrame()
     frame.setObjectName("card")
     outer = QVBoxLayout(frame)
@@ -704,7 +897,7 @@ def metric_card(title: str, value: str, detail: str, values=None,
 
 
 def trend_panel(title: str, values=None, unit: str = "",
-                accent: str = "#39c9ff", height: int = 185) -> QFrame:
+                accent: str = "#B8A1F5", height: int = 185) -> QFrame:
     frame = QFrame()
     frame.setObjectName("card")
     layout = QVBoxLayout(frame)

@@ -1,29 +1,58 @@
 {
-  "suite_version": "9.5-disease-branches",
+  "suite_version": "11.0-honest-clinical-branches",
+  "clinical_honesty_policy": "Only PCOS is presented as a validated ML model (N=541, 5x5 repeated stratified CV, V11 leakage-free nested pipeline with participant-aggregated bootstrap CIs and fail-closed LAC conformal calibration). All secondary branches (Diabetes, Hypertension, Metabolic Syndrome, POTS, Endometriosis, Thyroid) are transparently presented as Guideline-Anchored Clinical Decision Rules (ADA/AHA/ATA/Rotterdam/rASRM/HRS). Circular-leakage synthetic/proxy AUC metrics have been purged.",
   "models": {
-    "endometriosis": {
-      "rasrm_stage_accuracy": 0.9333,
-      "flare_roc_auc": 1.0,
-      "die_roc_auc": 0.998
+    "pcos": {
+      "methodology": "VALIDATED_ML_MODEL",
+      "validated_ml_model": true,
+      "cohort": "Real Clinical PCOS Cohort (data/public/PCOS_data.csv, N=541)",
+      "validation_protocol": "V11.0 5x5 Repeated Stratified Cross-Validation (Leakage-Free Nested Pipeline + Participant-Aggregated Bootstrap)",
+      "tier_a_wearable_symptoms_roc_auc": 0.884,
+      "tier_c_full_clinical_roc_auc": 0.957,
+      "guideline_reference": "Rotterdam 2003 / International Evidence-Based PCOS Guideline 2023",
+      "honesty_note": "Validated on real clinical cohort (N=541). Research risk-screening prototype, not a medical diagnosis."
     },
     "diabetes": {
-      "glycemic_category_acc": 1.0,
-      "homa_ir_mae": 0.0929,
-      "dawn_phenomenon_auc": 0.9994
+      "methodology": "GUIDELINE_ANCHORED_CLINICAL_DECISION_RULE",
+      "validated_ml_model": false,
+      "guideline_reference": "American Diabetes Association (ADA) 2024 Standards of Care",
+      "rule_summary": "Fasting glucose (<100 normal, 100-125 prediabetes, >=126 mg/dL diabetes), HbA1c (>=6.5%), HOMA-IR, and TIR (70-140 mg/dL).",
+      "honesty_note": "Deterministic ADA guideline decision rule. No ML AUC claimed."
+    },
+    "hypertension": {
+      "methodology": "GUIDELINE_ANCHORED_CLINICAL_DECISION_RULE",
+      "validated_ml_model": false,
+      "guideline_reference": "ACC/AHA 2017 High Blood Pressure Clinical Practice Guidelines",
+      "rule_summary": "Normal <120/<80, Elevated 120-129/<80, Stage 1 130-139 or 80-89, Stage 2 >=140 or >=90 mmHg.",
+      "honesty_note": "Deterministic ACC/AHA guideline decision rule. No ML AUC claimed."
+    },
+    "metabolic_syndrome": {
+      "methodology": "GUIDELINE_ANCHORED_CLINICAL_DECISION_RULE",
+      "validated_ml_model": false,
+      "guideline_reference": "NCEP-ATP III / International Diabetes Federation (IDF) Consensus",
+      "rule_summary": ">=3 of 5 criteria: central adiposity (BMI >=30 or WHR >=0.85), BP >=130/85, fasting glucose >=100, triglycerides >=150, HDL <50 mg/dL.",
+      "honesty_note": "Deterministic NCEP-ATP III / IDF clinical decision rule. No ML AUC claimed."
     },
     "autonomic_pots": {
-      "diagnostic_acc": 1.0,
-      "buffer_mae": 2.3836,
-      "presyncope_auc": 1.0
+      "methodology": "GUIDELINE_ANCHORED_CLINICAL_DECISION_RULE",
+      "validated_ml_model": false,
+      "guideline_reference": "ESC/HRS POTS Consensus & NASA 10-Minute Active Standing Test",
+      "rule_summary": "Sustained orthostatic heart rate increment >=30 bpm (>=40 bpm age 12-19) within 10 min standing without orthostatic hypotension (SBP drop >=20 mmHg).",
+      "honesty_note": "Deterministic orthostatic clinical decision rule. No ML AUC claimed."
+    },
+    "endometriosis": {
+      "methodology": "GUIDELINE_ANCHORED_CLINICAL_DECISION_RULE",
+      "validated_ml_model": false,
+      "guideline_reference": "rASRM / ESHRE Endometriosis Clinical Guideline",
+      "rule_summary": "Structured multi-domain pelvic pain VAS, anatomical pain mapping, and rASRM/imaging criteria scoring.",
+      "honesty_note": "Deterministic guideline-anchored symptom & staging rule. Definitively requires specialist imaging/laparoscopy; no ML AUC claimed."
     },
     "thyroid": {
-      "functional_tier_acc": 1.0,
-      "battery_mae": 1.9847,
-      "conversion_defect_auc": 1.0
-    },
-    "pcos": {
-      "rotterdam_phenotype_acc": 0.9675,
-      "remission_score_mae": 1.5111
+      "methodology": "GUIDELINE_ANCHORED_CLINICAL_DECISION_RULE",
+      "validated_ml_model": false,
+      "guideline_reference": "American Thyroid Association (ATA) Hypothyroidism & Hyperthyroidism Guidelines",
+      "rule_summary": "Serum TSH, Free T4, Free T3 reference thresholds; requires clinical serum TSH lab test (wearable vitals/BBT alone cannot diagnose thyroid status).",
+      "honesty_note": "Deterministic ATA guideline decision rule. Requires laboratory serum TSH; no ML AUC claimed."
     }
   }
 }

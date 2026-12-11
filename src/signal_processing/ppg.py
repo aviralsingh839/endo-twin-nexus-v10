@@ -166,7 +166,7 @@ class PPGProcessor:
         hr = 60.0 * fs / lag
         return (float(hr) if MIN_HR_BPM <= hr <= MAX_HR_BPM else None), conf
 
-    def _detect_peaks(self, window_s: float = 12.0) -> list[float]:
+    def _detect_peaks(self, window_s: float = 12.0, expected_period_s: float | None = None) -> list[float]:
         if len(self.times) < 20:
             return []
         t = np.asarray(self.times, dtype=float)
@@ -195,6 +195,13 @@ class PPGProcessor:
             y_cardiac = y_u
 
         y_cardiac = y_cardiac - np.median(y_cardiac)
+        # Auto-polarity systolic alignment: reflective MAX30102 IR drops sharply on systole,
+        # whereas upright/demo PPG rises sharply on systole. Always lock onto the sharper systolic peak.
+        pos_ext = float(np.percentile(y_cardiac, 98))
+        neg_ext = float(-np.percentile(y_cardiac, 2))
+        if neg_ext > 1.15 * max(pos_ext, 1e-6):
+            y_cardiac = -y_cardiac
+
         std = float(np.std(y_cardiac))
         mad_sigma = float(np.median(np.abs(y_cardiac))) * 1.4826
         # Robust scale prevents a single motion spike from raising threshold above real beats
@@ -212,11 +219,21 @@ class PPGProcessor:
             return []
 
         min_distance_s = 60.0 / MAX_HR_BPM
+        if expected_period_s is not None and 0.30 <= expected_period_s <= 1.09:
+            # Cap refractory at 0.42 s so dicrotic notches (0.20-0.38 s) are blocked
+            # without ever masking a real 70-130 BPM beat if auto_hr locked onto slow drift.
+            min_distance_s = max(min_distance_s, min(0.42, 0.52 * float(expected_period_s)))
+
+        dt_u = float((t_u[-1] - t_u[0]) / max(1, t_u.size - 1))
         peaks: list[float] = []
         peak_vals: list[float] = []
         for idx in candidate_idx.tolist():
-            ti = float(t_u[idx])
-            vi = float(y_cardiac[idx])
+            a, b, c = float(y_cardiac[idx - 1]), float(y_cardiac[idx]), float(y_cardiac[idx + 1])
+            den = a - 2.0 * b + c
+            delta = (0.5 * (a - c) / den) if abs(den) > 1e-9 else 0.0
+            delta = max(-0.5, min(0.5, delta))
+            ti = float(t_u[idx]) + delta * dt_u
+            vi = b
             if not peaks or ti - peaks[-1] >= min_distance_s:
                 peaks.append(ti)
                 peak_vals.append(vi)
@@ -266,16 +283,21 @@ class PPGProcessor:
         fs_eff = self._effective_fs(t_all[-200:]) if t_all.size >= 4 else float(self.fs_hz)
         now_ts = float(t_all[-1]) if t_all.size else 0.0
 
-        peaks = self._detect_peaks(window_s=12.0)
-        self.last_peaks = peaks
-
-        # Extract uniformly-resampled waveform window for bandpassed autocorrelation cross-verification
+        # Extract uniformly-resampled waveform window for bandpassed autocorrelation cross-verification FIRST
         w_t, w_y = self.waveform(last_s=12.0)
         if w_t.size >= 20 and (w_t[-1] - w_t[0]) >= 4.0:
             _, w_y_u, w_fs = self._resample_uniform(w_t, w_y)
             auto_hr, auto_conf = self._autocorrelation_hr(w_y_u, fs_hz=w_fs)
         else:
             auto_hr, auto_conf = None, 0.0
+
+        expected_period = (
+            (60.0 / auto_hr)
+            if (auto_hr is not None and auto_hr >= 55.0 and auto_conf >= 0.45)
+            else None
+        )
+        peaks = self._detect_peaks(window_s=12.0, expected_period_s=expected_period)
+        self.last_peaks = peaks
 
         hr: float | None = None
         ibi = np.array([], dtype=float)
@@ -324,7 +346,12 @@ class PPGProcessor:
         n = max(10, int(12.0 * fs_eff))
         recent_ir = np.asarray(list(self.ir_raw)[-n:], dtype=float)
         recent_red = np.asarray(list(self.red_raw)[-n:], dtype=float)
-        spo2, spo2_q = estimate_spo2(recent_red, recent_ir)
+        has_distinct_red = (
+            recent_red.size == recent_ir.size
+            and recent_red.size >= 8
+            and not np.allclose(recent_red, recent_ir)
+        )
+        spo2, spo2_q = estimate_spo2(recent_red, recent_ir) if has_distinct_red else (None, 0.0)
 
         if recent_ir.size >= 10:
             ppg_amp = float(
@@ -340,7 +367,11 @@ class PPGProcessor:
             motion_index=motion_index,
             fs_hz=fs_eff,
         )
-        q = float(0.7 * q + 0.3 * spo2_q)
+        if q > 0.0 and has_distinct_red:
+            q = float(0.75 * q + 0.25 * spo2_q)
+        # Reward strong periodic cardiac waveform when finger is genuinely present and unsaturated
+        if q >= 0.35 and auto_conf >= 0.55:
+            q = float(max(q, min(0.95, 0.42 + 0.52 * auto_conf)))
 
         # Incorporate personal self-learnt baseline anchor for elevated accuracy
         if personal_baseline_hr is not None and 45.0 <= personal_baseline_hr <= 120.0:
@@ -365,28 +396,28 @@ class PPGProcessor:
         )
 
         # Engineering gates, not clinical thresholds.
-        if q < 0.50 and (personal_baseline_hr is None or q < 0.35):
+        if q < 0.45 and (personal_baseline_hr is None or q < 0.35):
             hr = None
         if hr is not None:
             hr = self._stabilize_hr(hr, now_ts)
         else:
             self._stabilize_hr(None, now_ts)
 
-        if q < 0.70 or len(self.last_ibi_s) < 10:
+        if q < 0.65 or len(self.last_ibi_s) < 10:
             hrv = {
                 "rmssd_ms": None,
                 "sdnn_ms": None,
                 "pnn50_pct": None,
-                "mean_hr_bpm": hrv.get("mean_hr_bpm") if q >= 0.50 else None,
+                "mean_hr_bpm": hrv.get("mean_hr_bpm") if q >= 0.45 else None,
             }
 
-        if spo2 is not None:
+        if spo2 is not None and q >= 0.35:
             self.last_spo2 = 0.85 * self.last_spo2 + 0.15 * float(spo2)
             final_spo2 = round(self.last_spo2, 1)
-        elif len(self.times) >= int(2 * fs_eff) and q >= 0.25:
+        elif has_distinct_red and len(self.times) >= int(2 * fs_eff) and q >= 0.25:
             final_spo2 = round(self.last_spo2, 1)
         else:
-            final_spo2 = round(self.last_spo2, 1) if q >= 0.15 else None
+            final_spo2 = None
 
         return {
             "hr_bpm": hr,

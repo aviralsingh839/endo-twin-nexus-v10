@@ -1,0 +1,2812 @@
+(kicad_sch (version 20231120) (generator "endo_twin_ring") (generator_version "10.0")
+  (uuid "41e6b368-5156-4533-a87d-3109120fe7db")
+  (paper "A3")
+  (title_block
+    (title "ENDO-TWIN Clinical Smart Ring V1.0 — Minimal-Cost Single-Sided JLCPCB FPC")
+    (date "2026-12-03")
+    (rev "1.0")
+    (company "ENDO-TWIN NEXUS")
+    (comment 1 "nRF52832 + MAX30101 (Green+Red+IR) + TMP117 (+-0.1C) + LIS2DH12 + 15mA Safe Charger")
+  )
+  (lib_symbols
+  (symbol "ring_parts:0402WGF4701TCE"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "R"
+      (id 0)
+      (at 0 5.08 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "0402WGF4701TCE"
+      (id 1)
+      (at 0 -5.08 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:R0402"
+      (id 2)
+      (at 0 -7.62 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount-UniOhm_4-7KR-4701-1_C25900.html"
+      (id 3)
+      (at 0 -10.16 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "UNI-ROYAL(厚声)"
+      (id 4)
+      (at 0 -12.70 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "0402WGF4701TCE"
+      (id 5)
+      (at 0 -15.24 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C25900"
+      (id 6)
+      (at 0 -17.78 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "Resistors"
+      (id 8)
+      (at 0 -20.32 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_description"
+      "4.7KΩ (4701) ±1%"
+      (id 9)
+      (at 0 -22.86 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "0402WGF4701TCE_0_1"
+      (rectangle
+        (start -2.54 1.02)
+        (end 2.54 -1.02)
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (pin passive line
+        (at 5.08 -0.00 180)
+        (length 2.54)
+        (name "2" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -5.08 -0.00 0)
+        (length 2.54)
+        (name "1" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:ANT3216LL00R2400A"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "U"
+      (id 0)
+      (at 0 5.08 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "ANT3216LL00R2400A"
+      (id 1)
+      (at 0 -5.08 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:ANT-SMD_L3.2-W1.6"
+      (id 2)
+      (at 0 -7.62 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://lcsc.com/product-detail/Others_YAGEO-ANT3216LL00R2400A_C293767.html"
+      (id 3)
+      (at 0 -10.16 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "YAGEO(国巨)"
+      (id 4)
+      (at 0 -12.70 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "ANT3216LL00R2400A"
+      (id 5)
+      (at 0 -15.24 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C293767"
+      (id 6)
+      (at 0 -17.78 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "Antennas"
+      (id 8)
+      (at 0 -20.32 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "ANT3216LL00R2400A_0_1"
+      (rectangle
+        (start -8.89 2.54)
+        (end 8.89 -2.54)
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (circle
+        (center -8.25 1.91)
+        (radius 0.38)
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (pin passive line
+        (at -11.43 -0.00 0)
+        (length 2.54)
+        (name "1" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 -0.00 180)
+        (length 2.54)
+        (name "2" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:AO3401A"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "Q"
+      (id 0)
+      (at 0 10.16 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "AO3401A"
+      (id 1)
+      (at 0 -10.16 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:SOT-23_L2.9-W1.3-P1.90-LS2.4-BR"
+      (id 2)
+      (at 0 -12.70 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://lcsc.com/product-detail/MOSFET_AOS_AO3401A_AO3401A_C15127.html"
+      (id 3)
+      (at 0 -15.24 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "AOS"
+      (id 4)
+      (at 0 -17.78 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "AO3401A"
+      (id 5)
+      (at 0 -20.32 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C15127"
+      (id 6)
+      (at 0 -22.86 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "MOSFETs"
+      (id 8)
+      (at 0 -25.40 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_description"
+      "AO3401A"
+      (id 9)
+      (at 0 -27.94 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "AO3401A_0_1"
+      (polyline
+        (pts
+          (xy 2.54 -2.54) (xy 5.08 -2.54) (xy 5.08 -0.51)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 2.54 1.78) (xy 2.54 2.54) (xy 5.08 2.54) (xy 5.08 0.76)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 2.54 1.78) (xy 0.00 1.78)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 0.00 -0.00) (xy 2.54 -0.00) (xy 2.54 -2.54)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 2.54 -1.78) (xy 0.00 -1.78)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy -0.51 2.29) (xy -0.51 -2.29)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 0.00 1.27) (xy 0.00 2.29)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 0.00 -0.51) (xy 0.00 0.51)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 0.00 -2.29) (xy 0.00 -1.27)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy -2.54 -0.00) (xy -0.51 -0.00)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 5.84 -0.51) (xy 5.59 -0.51) (xy 4.57 -0.51) (xy 4.32 -0.51)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 2.54 -0.00) (xy 1.02 0.51) (xy 1.02 -0.51) (xy 2.54 -0.00)
+        )
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (polyline
+        (pts
+          (xy 5.08 -0.51) (xy 5.84 0.76) (xy 4.32 0.76) (xy 5.08 -0.51)
+        )
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (pin passive line
+        (at 2.54 5.08 270)
+        (length 2.54)
+        (name "D" (effects (font (size 1.27 1.27))))
+        (number "3" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -5.08 -0.00 0)
+        (length 2.54)
+        (name "G" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 2.54 -5.08 90)
+        (length 2.54)
+        (name "S" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:CL05B104KO5NNNC"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "C"
+      (id 0)
+      (at 0 5.08 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "CL05B104KO5NNNC"
+      (id 1)
+      (at 0 -5.08 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:C0402"
+      (id 2)
+      (at 0 -7.62 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_SAMSUNG_CL05B104KO5NNNC_100nF-104-10-16V_C1525.html"
+      (id 3)
+      (at 0 -10.16 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "SAMSUNG(三星)"
+      (id 4)
+      (at 0 -12.70 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "CL05B104KO5NNNC"
+      (id 5)
+      (at 0 -15.24 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C1525"
+      (id 6)
+      (at 0 -17.78 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "Multilayer Ceramic Capacitors MLCC - SMD/SMT"
+      (id 8)
+      (at 0 -20.32 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_description"
+      "100nF (104) ±10% 16V"
+      (id 9)
+      (at 0 -22.86 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "CL05B104KO5NNNC_0_1"
+      (polyline
+        (pts
+          (xy -0.51 -0.00) (xy -2.54 -0.00)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 0.51 2.03) (xy 0.51 -2.03)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 2.54 -0.00) (xy 0.51 -0.00)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy -0.51 -2.03) (xy -0.51 2.03)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (pin passive line
+        (at 5.08 -0.00 180)
+        (length 2.54)
+        (name "2" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -5.08 -0.00 0)
+        (length 2.54)
+        (name "1" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:CL10A106KP8NNNC"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "C"
+      (id 0)
+      (at 0 5.08 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "CL10A106KP8NNNC"
+      (id 1)
+      (at 0 -5.08 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:C0603"
+      (id 2)
+      (at 0 -7.62 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_SAMSUNG_CL10A106KP8NNNC_10uF-106-10-10V_C19702.html"
+      (id 3)
+      (at 0 -10.16 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "SAMSUNG(三星)"
+      (id 4)
+      (at 0 -12.70 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "CL10A106KP8NNNC"
+      (id 5)
+      (at 0 -15.24 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C19702"
+      (id 6)
+      (at 0 -17.78 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "Multilayer Ceramic Capacitors MLCC - SMD/SMT"
+      (id 8)
+      (at 0 -20.32 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "CL10A106KP8NNNC_0_1"
+      (polyline
+        (pts
+          (xy -0.51 -2.03) (xy -0.51 2.03)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 2.54 -0.00) (xy 0.51 -0.00)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 0.51 2.03) (xy 0.51 -2.03)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy -0.51 -0.00) (xy -2.54 -0.00)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (pin passive line
+        (at -5.08 -0.00 0)
+        (length 2.54)
+        (name "1" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 5.08 -0.00 180)
+        (length 2.54)
+        (name "2" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:LIS2DH12TR"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "U"
+      (id 0)
+      (at 0 11.43 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "LIS2DH12TR"
+      (id 1)
+      (at 0 -11.43 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:LGA-12_L2.0-W2.0-P0.50-BL"
+      (id 2)
+      (at 0 -13.97 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://lcsc.com/product-detail/Motion-Sensors-Accelerometers_STMicroelectronics_LIS2DH12TR_STMicroelectronics-LIS2DH12TR_C110926.html"
+      (id 3)
+      (at 0 -16.51 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "ST(意法半导体)"
+      (id 4)
+      (at 0 -19.05 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "LIS2DH12TR"
+      (id 5)
+      (at 0 -21.59 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C110926"
+      (id 6)
+      (at 0 -24.13 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "Motion Sensors - Accelerometers"
+      (id 8)
+      (at 0 -26.67 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "LIS2DH12TR_0_1"
+      (rectangle
+        (start -22.86 8.89)
+        (end 22.86 -8.89)
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (circle
+        (center -21.59 7.62)
+        (radius 0.38)
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (pin passive line
+        (at -25.40 6.35 0)
+        (length 2.54)
+        (name "SCL/SPC" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -25.40 3.81 0)
+        (length 2.54)
+        (name "CS" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -25.40 1.27 0)
+        (length 2.54)
+        (name "SDO/SA0" (effects (font (size 1.27 1.27))))
+        (number "3" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -25.40 -1.27 0)
+        (length 2.54)
+        (name "SDA/SDI/SDO" (effects (font (size 1.27 1.27))))
+        (number "4" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -25.40 -3.81 0)
+        (length 2.54)
+        (name "RES" (effects (font (size 1.27 1.27))))
+        (number "5" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -25.40 -6.35 0)
+        (length 2.54)
+        (name "GND" (effects (font (size 1.27 1.27))))
+        (number "6" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 25.40 -6.35 180)
+        (length 2.54)
+        (name "GND" (effects (font (size 1.27 1.27))))
+        (number "7" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 25.40 -3.81 180)
+        (length 2.54)
+        (name "GND" (effects (font (size 1.27 1.27))))
+        (number "8" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 25.40 -1.27 180)
+        (length 2.54)
+        (name "VDD" (effects (font (size 1.27 1.27))))
+        (number "9" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 25.40 1.27 180)
+        (length 2.54)
+        (name "VDD_IO" (effects (font (size 1.27 1.27))))
+        (number "10" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 25.40 3.81 180)
+        (length 2.54)
+        (name "INT2" (effects (font (size 1.27 1.27))))
+        (number "11" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 25.40 6.35 180)
+        (length 2.54)
+        (name "INT1" (effects (font (size 1.27 1.27))))
+        (number "12" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:MAX30101EFD+T"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "U"
+      (id 0)
+      (at 0 12.70 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "MAX30101EFD+T"
+      (id 1)
+      (at 0 -12.70 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:OESIP-14_L5.6-W3.3-P0.80-TL"
+      (id 2)
+      (at 0 -15.24 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://www.lcsc.com/datasheet/C2859066.pdf"
+      (id 3)
+      (at 0 -17.78 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "ADI(亚德诺)/MAXIM(美信)"
+      (id 4)
+      (at 0 -20.32 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "MAX30101EFD+T"
+      (id 5)
+      (at 0 -22.86 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C2859066"
+      (id 6)
+      (at 0 -25.40 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "MAX30101EFD+T_0_1"
+      (rectangle
+        (start -8.89 10.16)
+        (end 8.89 -10.16)
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (circle
+        (center -7.62 8.89)
+        (radius 0.38)
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (pin passive line
+        (at -11.43 7.62 0)
+        (length 2.54)
+        (name "NC" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -11.43 5.08 0)
+        (length 2.54)
+        (name "SCL" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -11.43 2.54 0)
+        (length 2.54)
+        (name "SDA" (effects (font (size 1.27 1.27))))
+        (number "3" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -11.43 -0.00 0)
+        (length 2.54)
+        (name "PGND" (effects (font (size 1.27 1.27))))
+        (number "4" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -11.43 -2.54 0)
+        (length 2.54)
+        (name "NC" (effects (font (size 1.27 1.27))))
+        (number "5" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -11.43 -5.08 0)
+        (length 2.54)
+        (name "NC" (effects (font (size 1.27 1.27))))
+        (number "6" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -11.43 -7.62 0)
+        (length 2.54)
+        (name "NC" (effects (font (size 1.27 1.27))))
+        (number "7" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 -7.62 180)
+        (length 2.54)
+        (name "NC" (effects (font (size 1.27 1.27))))
+        (number "8" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 -5.08 180)
+        (length 2.54)
+        (name "VLED+" (effects (font (size 1.27 1.27))))
+        (number "9" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 -2.54 180)
+        (length 2.54)
+        (name "VLED+" (effects (font (size 1.27 1.27))))
+        (number "10" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 -0.00 180)
+        (length 2.54)
+        (name "VDD" (effects (font (size 1.27 1.27))))
+        (number "11" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 2.54 180)
+        (length 2.54)
+        (name "GND" (effects (font (size 1.27 1.27))))
+        (number "12" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 5.08 180)
+        (length 2.54)
+        (name "~{INT}" (effects (font (size 1.27 1.27))))
+        (number "13" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 7.62 180)
+        (length 2.54)
+        (name "NC" (effects (font (size 1.27 1.27))))
+        (number "14" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:MCP73832T-2ACI_OT"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "U"
+      (id 0)
+      (at 0 7.62 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "MCP73832T-2ACI/OT"
+      (id 1)
+      (at 0 -7.62 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR"
+      (id 2)
+      (at 0 -10.16 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://lcsc.com/product-detail/PMIC-Battery-Management_MICROCHIP_MCP73832T-2ACI-OT_MCP73832T-2ACI-OT_C38066.html"
+      (id 3)
+      (at 0 -12.70 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "MICROCHIP(美国微芯)"
+      (id 4)
+      (at 0 -15.24 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "MCP73832T-2ACI/OT"
+      (id 5)
+      (at 0 -17.78 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C38066"
+      (id 6)
+      (at 0 -20.32 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "Battery Management ICs"
+      (id 8)
+      (at 0 -22.86 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "MCP73832T-2ACI_OT_0_1"
+      (rectangle
+        (start -8.89 5.08)
+        (end 8.89 -5.08)
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (circle
+        (center -7.62 3.81)
+        (radius 0.38)
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (pin passive line
+        (at -11.43 2.54 0)
+        (length 2.54)
+        (name "STAT" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -11.43 -0.00 0)
+        (length 2.54)
+        (name "VSS" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -11.43 -2.54 0)
+        (length 2.54)
+        (name "VBAT" (effects (font (size 1.27 1.27))))
+        (number "3" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 -2.54 180)
+        (length 2.54)
+        (name "VDD" (effects (font (size 1.27 1.27))))
+        (number "4" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 2.54 180)
+        (length 2.54)
+        (name "PROG" (effects (font (size 1.27 1.27))))
+        (number "5" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:ME6211C18M5G-N"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "U"
+      (id 0)
+      (at 0 7.62 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "ME6211C18M5G-N"
+      (id 1)
+      (at 0 -7.62 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR"
+      (id 2)
+      (at 0 -10.16 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://lcsc.com/product-detail/Others_Nanjing-Micro-One-Elec-ME6211C18M5G-N_C236671.html"
+      (id 3)
+      (at 0 -12.70 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "MICRONE(南京微盟)"
+      (id 4)
+      (at 0 -15.24 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "ME6211C18M5G-N"
+      (id 5)
+      (at 0 -17.78 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C236671"
+      (id 6)
+      (at 0 -20.32 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "Linear Voltage Regulators (LDO)"
+      (id 8)
+      (at 0 -22.86 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "ME6211C18M5G-N_0_1"
+      (rectangle
+        (start -7.62 5.08)
+        (end 7.62 -5.08)
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (circle
+        (center -6.35 3.81)
+        (radius 0.38)
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (pin passive line
+        (at -10.16 2.54 0)
+        (length 2.54)
+        (name "VIN" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -10.16 -0.00 0)
+        (length 2.54)
+        (name "VSS" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -10.16 -2.54 0)
+        (length 2.54)
+        (name "CE" (effects (font (size 1.27 1.27))))
+        (number "3" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 10.16 -2.54 180)
+        (length 2.54)
+        (name "NC" (effects (font (size 1.27 1.27))))
+        (number "4" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 10.16 2.54 180)
+        (length 2.54)
+        (name "VOUT" (effects (font (size 1.27 1.27))))
+        (number "5" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:NRF52832-QFAA-R"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "U"
+      (id 0)
+      (at 0 35.56 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "NRF52832-QFAA-R"
+      (id 1)
+      (at 0 -35.56 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:QFN-48_L6.0-W6.0-P0.40-BL-EP3.8"
+      (id 2)
+      (at 0 -38.10 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://lcsc.com/product-detail/RF-Transceiver-ICs_NORDIC_NRF52832-QFAA-R_nRF52832-QFAA-R_C77540.html"
+      (id 3)
+      (at 0 -40.64 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "NORDIC"
+      (id 4)
+      (at 0 -43.18 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "NRF52832-QFAA-R"
+      (id 5)
+      (at 0 -45.72 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C77540"
+      (id 6)
+      (at 0 -48.26 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "RF Transceiver ICs"
+      (id 8)
+      (at 0 -50.80 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "NRF52832-QFAA-R_0_1"
+      (rectangle
+        (start -29.21 33.02)
+        (end 29.21 -33.02)
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (circle
+        (center -27.94 31.75)
+        (radius 0.38)
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (pin passive line
+        (at -31.75 27.94 0)
+        (length 2.54)
+        (name "DEC1" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 25.40 0)
+        (length 2.54)
+        (name "P0.00/XL1" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 22.86 0)
+        (length 2.54)
+        (name "P0.01/XL2" (effects (font (size 1.27 1.27))))
+        (number "3" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 20.32 0)
+        (length 2.54)
+        (name "P0.02/AIN0" (effects (font (size 1.27 1.27))))
+        (number "4" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 17.78 0)
+        (length 2.54)
+        (name "P0.03/AIN1" (effects (font (size 1.27 1.27))))
+        (number "5" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 15.24 0)
+        (length 2.54)
+        (name "P0.04/AIN2" (effects (font (size 1.27 1.27))))
+        (number "6" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 12.70 0)
+        (length 2.54)
+        (name "P0.05/AIN3" (effects (font (size 1.27 1.27))))
+        (number "7" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 10.16 0)
+        (length 2.54)
+        (name "P0.06" (effects (font (size 1.27 1.27))))
+        (number "8" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 7.62 0)
+        (length 2.54)
+        (name "P0.07" (effects (font (size 1.27 1.27))))
+        (number "9" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 5.08 0)
+        (length 2.54)
+        (name "P0.08" (effects (font (size 1.27 1.27))))
+        (number "10" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 2.54 0)
+        (length 2.54)
+        (name "P0.09/NFC1" (effects (font (size 1.27 1.27))))
+        (number "11" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -0.00 0)
+        (length 2.54)
+        (name "P0.10/NFC2" (effects (font (size 1.27 1.27))))
+        (number "12" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -2.54 0)
+        (length 2.54)
+        (name "VDD" (effects (font (size 1.27 1.27))))
+        (number "13" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -5.08 0)
+        (length 2.54)
+        (name "P0.11" (effects (font (size 1.27 1.27))))
+        (number "14" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -7.62 0)
+        (length 2.54)
+        (name "P0.12" (effects (font (size 1.27 1.27))))
+        (number "15" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -10.16 0)
+        (length 2.54)
+        (name "P0.13" (effects (font (size 1.27 1.27))))
+        (number "16" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -12.70 0)
+        (length 2.54)
+        (name "P0.14/TRACE3" (effects (font (size 1.27 1.27))))
+        (number "17" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -15.24 0)
+        (length 2.54)
+        (name "P0.15/TRACE2" (effects (font (size 1.27 1.27))))
+        (number "18" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -17.78 0)
+        (length 2.54)
+        (name "P0.16/TRACE1" (effects (font (size 1.27 1.27))))
+        (number "19" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -20.32 0)
+        (length 2.54)
+        (name "P0.17" (effects (font (size 1.27 1.27))))
+        (number "20" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -22.86 0)
+        (length 2.54)
+        (name "P0.18/TRACEDATA[0]/SWO" (effects (font (size 1.27 1.27))))
+        (number "21" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -25.40 0)
+        (length 2.54)
+        (name "P0.19" (effects (font (size 1.27 1.27))))
+        (number "22" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -27.94 0)
+        (length 2.54)
+        (name "P0.20/TRACECLK" (effects (font (size 1.27 1.27))))
+        (number "23" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -31.75 -30.48 0)
+        (length 2.54)
+        (name "P0.21/RESET" (effects (font (size 1.27 1.27))))
+        (number "24" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -30.48 180)
+        (length 2.54)
+        (name "SWDCLK" (effects (font (size 1.27 1.27))))
+        (number "25" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -27.94 180)
+        (length 2.54)
+        (name "SWDIO" (effects (font (size 1.27 1.27))))
+        (number "26" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -25.40 180)
+        (length 2.54)
+        (name "P0.22" (effects (font (size 1.27 1.27))))
+        (number "27" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -22.86 180)
+        (length 2.54)
+        (name "P0.23" (effects (font (size 1.27 1.27))))
+        (number "28" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -20.32 180)
+        (length 2.54)
+        (name "P0.24" (effects (font (size 1.27 1.27))))
+        (number "29" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -17.78 180)
+        (length 2.54)
+        (name "ANT" (effects (font (size 1.27 1.27))))
+        (number "30" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -15.24 180)
+        (length 2.54)
+        (name "VSS" (effects (font (size 1.27 1.27))))
+        (number "31" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -12.70 180)
+        (length 2.54)
+        (name "DEC2" (effects (font (size 1.27 1.27))))
+        (number "32" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -10.16 180)
+        (length 2.54)
+        (name "DEC3" (effects (font (size 1.27 1.27))))
+        (number "33" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -7.62 180)
+        (length 2.54)
+        (name "XC1" (effects (font (size 1.27 1.27))))
+        (number "34" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -5.08 180)
+        (length 2.54)
+        (name "XC2" (effects (font (size 1.27 1.27))))
+        (number "35" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -2.54 180)
+        (length 2.54)
+        (name "VDD" (effects (font (size 1.27 1.27))))
+        (number "36" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 -0.00 180)
+        (length 2.54)
+        (name "P0.25" (effects (font (size 1.27 1.27))))
+        (number "37" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 2.54 180)
+        (length 2.54)
+        (name "P0.26" (effects (font (size 1.27 1.27))))
+        (number "38" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 5.08 180)
+        (length 2.54)
+        (name "P0.27" (effects (font (size 1.27 1.27))))
+        (number "39" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 7.62 180)
+        (length 2.54)
+        (name "P0.28/AIN4" (effects (font (size 1.27 1.27))))
+        (number "40" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 10.16 180)
+        (length 2.54)
+        (name "P0.29/AIN5" (effects (font (size 1.27 1.27))))
+        (number "41" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 12.70 180)
+        (length 2.54)
+        (name "P0.30/AIN6" (effects (font (size 1.27 1.27))))
+        (number "42" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 15.24 180)
+        (length 2.54)
+        (name "P0.31/AIN7" (effects (font (size 1.27 1.27))))
+        (number "43" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 17.78 180)
+        (length 2.54)
+        (name "NC" (effects (font (size 1.27 1.27))))
+        (number "44" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 20.32 180)
+        (length 2.54)
+        (name "VSS" (effects (font (size 1.27 1.27))))
+        (number "45" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 22.86 180)
+        (length 2.54)
+        (name "DEC4" (effects (font (size 1.27 1.27))))
+        (number "46" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 25.40 180)
+        (length 2.54)
+        (name "DCC" (effects (font (size 1.27 1.27))))
+        (number "47" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 27.94 180)
+        (length 2.54)
+        (name "VDD" (effects (font (size 1.27 1.27))))
+        (number "48" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 31.75 30.48 180)
+        (length 2.54)
+        (name "EP" (effects (font (size 1.27 1.27))))
+        (number "49" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:Q13FC1350000400"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "X"
+      (id 0)
+      (at 0 5.08 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "Q13FC1350000400"
+      (id 1)
+      (at 0 -5.08 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:FC-135R_L3.2-W1.5"
+      (id 2)
+      (at 0 -7.62 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://lcsc.com/product-detail/SMD-Crystals_EPSON_Q13FC1350000400_32-768KHz-20ppm-12-5pF_C32346.html"
+      (id 3)
+      (at 0 -10.16 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "EPSON(爱普生)"
+      (id 4)
+      (at 0 -12.70 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "Q13FC13500004"
+      (id 5)
+      (at 0 -15.24 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C32346"
+      (id 6)
+      (at 0 -17.78 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "Crystals"
+      (id 8)
+      (at 0 -20.32 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_description"
+      "32.768KHz ±20ppm 12.5pF"
+      (id 9)
+      (at 0 -22.86 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "Q13FC1350000400_0_1"
+      (rectangle
+        (start -0.51 1.78)
+        (end 0.51 -1.78)
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (polyline
+        (pts
+          (xy -1.02 1.78) (xy -1.02 -1.78)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 1.02 1.78) (xy 1.02 -1.78)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy -2.54 -0.00) (xy -1.02 -0.00)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 1.02 -0.00) (xy 2.54 -0.00)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (pin passive line
+        (at -5.08 -0.00 0)
+        (length 2.54)
+        (name "1" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 5.08 -0.00 180)
+        (length 2.54)
+        (name "2" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:RingPads_2P" (in_bom no) (on_board yes)
+    (property "Reference" "J" (at 0 2.54 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "RingPads_2P" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:RingPads_2P" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (symbol "RingPads_2P_0_1"
+      (rectangle (start -1.27 2.54) (end 1.27 -2.54) (stroke (width 0.254) (type default)) (fill (type background))))
+    (symbol "RingPads_2P_1_1"
+      (pin passive line (at 3.81 1.27 180) (length 2.54) (name "1" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 3.81 -1.27 180) (length 2.54) (name "2" (effects (font (size 1.0 1.0)))) (number "2" (effects (font (size 1.0 1.0))))))
+  )
+  (symbol "ring_parts:RingPads_4P_SWD" (in_bom no) (on_board yes)
+    (property "Reference" "J" (at 0 5.08 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "SWD_4P" (at 0 -5.08 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:RingPads_4P_SWD" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (symbol "RingPads_4P_SWD_0_1"
+      (rectangle (start -1.27 5.08) (end 1.27 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
+    (symbol "RingPads_4P_SWD_1_1"
+      (pin passive line (at 3.81 3.81 180) (length 2.54) (name "SWDIO" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 3.81 1.27 180) (length 2.54) (name "SWDCLK" (effects (font (size 1.0 1.0)))) (number "2" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 3.81 -1.27 180) (length 2.54) (name "nRESET" (effects (font (size 1.0 1.0)))) (number "3" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 3.81 -3.81 180) (length 2.54) (name "GND" (effects (font (size 1.0 1.0)))) (number "4" (effects (font (size 1.0 1.0))))))
+  )
+  (symbol "ring_parts:SDCL1005C3N9STDF"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "L"
+      (id 0)
+      (at 0 5.08 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "SDCL1005C3N9STDF"
+      (id 1)
+      (at 0 -5.08 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:L0402"
+      (id 2)
+      (at 0 -7.62 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://lcsc.com/product-detail/HF-Inductors_3-9nH-3_C14033.html"
+      (id 3)
+      (at 0 -10.16 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "Sunlord(顺络)"
+      (id 4)
+      (at 0 -12.70 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "SDCL1005C3N9STDF"
+      (id 5)
+      (at 0 -15.24 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C14033"
+      (id 6)
+      (at 0 -17.78 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "Inductors/Coils/Transformers"
+      (id 8)
+      (at 0 -20.32 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_description"
+      "3.9nH ±3%"
+      (id 9)
+      (at 0 -22.86 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "SDCL1005C3N9STDF_0_1"
+      (arc
+        (start -2.27 0.02)
+        (mid -3.28 1.11)
+        (end -4.29 0.02)
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (arc
+        (start -0.11 0.02)
+        (mid -1.12 1.11)
+        (end -2.13 0.02)
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (arc
+        (start 2.04 0.02)
+        (mid 1.03 1.11)
+        (end 0.02 0.02)
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (arc
+        (start 4.23 0.02)
+        (mid 3.22 1.09)
+        (end 2.21 0.02)
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (pin passive line
+        (at 5.08 -0.00 180)
+        (length 1.27)
+        (name "2" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -5.08 -0.00 0)
+        (length 1.27)
+        (name "1" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:TMP117AIDRVR"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "U"
+      (id 0)
+      (at 0 8.89 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "TMP117AIDRVR"
+      (id 1)
+      (at 0 -8.89 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:WSON-6_L2.0-W2.0-P0.65-TL-EP"
+      (id 2)
+      (at 0 -11.43 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://www.lcsc.com/datasheet/C699536.pdf"
+      (id 3)
+      (at 0 -13.97 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "TI(德州仪器)"
+      (id 4)
+      (at 0 -16.51 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "TMP117AIDRVR"
+      (id 5)
+      (at 0 -19.05 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C699536"
+      (id 6)
+      (at 0 -21.59 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "Temperature Sensors"
+      (id 8)
+      (at 0 -24.13 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "TMP117AIDRVR_0_1"
+      (rectangle
+        (start -8.89 6.35)
+        (end 8.89 -6.35)
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (circle
+        (center -7.62 5.08)
+        (radius 0.38)
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (pin passive line
+        (at -11.43 1.27 0)
+        (length 2.54)
+        (name "SCL" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -11.43 -1.27 0)
+        (length 2.54)
+        (name "GND" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -11.43 -3.81 0)
+        (length 2.54)
+        (name "ALERT" (effects (font (size 1.27 1.27))))
+        (number "3" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 -3.81 180)
+        (length 2.54)
+        (name "ADD0" (effects (font (size 1.27 1.27))))
+        (number "4" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 -1.27 180)
+        (length 2.54)
+        (name "V+" (effects (font (size 1.27 1.27))))
+        (number "5" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 1.27 180)
+        (length 2.54)
+        (name "SDA" (effects (font (size 1.27 1.27))))
+        (number "6" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 11.43 3.81 180)
+        (length 2.54)
+        (name "EP" (effects (font (size 1.27 1.27))))
+        (number "7" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  (symbol "ring_parts:X201632MOB4SI"
+    (in_bom yes)
+    (on_board yes)
+    (property
+      "Reference"
+      "X"
+      (id 0)
+      (at 0 7.62 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Value"
+      "X201632MOB4SI"
+      (id 1)
+      (at 0 -7.62 0)
+      (effects (font (size 1.27 1.27) ) )
+    )
+    (property
+      "Footprint"
+      "ring_parts:CRYSTAL-SMD_4P-L2.0-W1.6-BL-2"
+      (id 2)
+      (at 0 -10.16 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Datasheet"
+      "https://www.lcsc.com/datasheet/C2682773.pdf"
+      (id 3)
+      (at 0 -12.70 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "Manufacturer"
+      "YXC(扬兴晶振)"
+      (id 4)
+      (at 0 -15.24 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "MPN"
+      "X201632MOB4SI"
+      (id 5)
+      (at 0 -17.78 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "LCSC Part"
+      "C2682773"
+      (id 6)
+      (at 0 -20.32 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (property
+      "ki_keywords"
+      "Crystals"
+      (id 8)
+      (at 0 -22.86 0)
+      (effects (font (size 1.27 1.27) ) hide)
+    )
+    (symbol "X201632MOB4SI_0_1"
+      (rectangle
+        (start -5.08 5.08)
+        (end 5.08 -5.08)
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (rectangle
+        (start -0.51 1.78)
+        (end 0.51 -1.78)
+        (stroke (width 0) (type default))
+        (fill (type background))
+      )
+      (circle
+        (center -3.81 -3.81)
+        (radius 0.38)
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy -1.27 -1.78) (xy -1.27 1.78)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 1.27 -1.78) (xy 1.27 1.78)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy -5.08 -2.54) (xy -2.54 -2.54) (xy -2.54 -0.00) (xy -1.27 -0.00)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (polyline
+        (pts
+          (xy 5.08 2.54) (xy 2.54 2.54) (xy 2.54 -0.00) (xy 1.27 -0.00)
+        )
+        (stroke (width 0) (type default))
+        (fill (type none))
+      )
+      (pin passive line
+        (at -7.62 -2.54 0)
+        (length 2.54)
+        (name "1" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 7.62 2.54 180)
+        (length 2.54)
+        (name "3" (effects (font (size 1.27 1.27))))
+        (number "3" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at -7.62 2.54 0)
+        (length 2.54)
+        (name "GND" (effects (font (size 1.27 1.27))))
+        (number "4" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line
+        (at 7.62 -2.54 180)
+        (length 2.54)
+        (name "GND" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
+  )
+  (text "=== Z1_PPG ===" (exclude_from_sim no) (at 26.10 29.72 0) (effects (font (size 2.54 2.54) bold)) (uuid "d06a4261-bc65-49f3-a2f2-793d033e5edb"))
+  (text "=== Z2_TEMP ===" (exclude_from_sim no) (at 26.10 161.80 0) (effects (font (size 2.54 2.54) bold)) (uuid "4ca5c3db-03b5-4e32-92c6-aa4360a342d6"))
+  (text "=== Z3_IMU ===" (exclude_from_sim no) (at 127.70 29.72 0) (effects (font (size 2.54 2.54) bold)) (uuid "463f1919-5af0-49d5-be1b-856503c338ba"))
+  (text "=== Z4_PWR ===" (exclude_from_sim no) (at 127.70 136.40 0) (effects (font (size 2.54 2.54) bold)) (uuid "1252f8ee-7adc-4d70-bb08-4dd36c8648e6"))
+  (text "=== Z5_MCU_RF ===" (exclude_from_sim no) (at 267.40 29.72 0) (effects (font (size 2.54 2.54) bold)) (uuid "22b9eb89-157f-455c-bcd3-aae9d7e04438"))
+  (symbol (lib_id "ring_parts:MAX30101EFD+T") (at 58.42 71.12 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "16a3dc8d-e22b-4d83-9a96-94dc6a3d6cc1")
+    (property "Reference" "U1" (at 58.42 64.77 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "MAX30101EFD+T" (at 58.42 77.47 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:OESIP-14_L5.6-W3.3-P0.80-TL" (at 58.42 71.12 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C2859066" (at 58.42 71.12 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "MAX30101EFD+T" (at 58.42 71.12 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "518f8c6b-464a-4436-9bb9-f7c4a6a10f80"))
+    (pin "2" (uuid "ae66017c-36a5-4106-ab2a-c40dd2dcef18"))
+    (pin "3" (uuid "f9d5d061-af63-4b40-9b9e-6e725f85b063"))
+    (pin "4" (uuid "91eaa3a0-65fa-4007-b9b5-3b130c0dfc6d"))
+    (pin "5" (uuid "31e0f467-fc44-4a8b-b0fb-a514e276b7d4"))
+    (pin "6" (uuid "4627adc5-4358-4415-8b9e-d018fd54c4fe"))
+    (pin "7" (uuid "a4ccd29e-1ffb-40af-ab88-6d6bef001087"))
+    (pin "8" (uuid "22f8cc9c-82d5-4d93-b07a-ef181e0916f1"))
+    (pin "9" (uuid "0238e76c-a59a-4cfc-a2d7-787cbd2afeef"))
+    (pin "10" (uuid "b96c3620-8ede-4982-aefb-c0896985f91e"))
+    (pin "11" (uuid "5b108dc3-d688-4b01-92b3-0cb9827c74ac"))
+    (pin "12" (uuid "99fdced4-047a-42dd-b76a-f4788579e794"))
+    (pin "13" (uuid "3a8dcc9e-6ade-4b4c-8ee0-2013cc714777"))
+    (pin "14" (uuid "847fbe34-0dd5-4e84-b4cb-aa3b5afcbebc"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "U1") (unit 1))))
+  )
+  (no_connect (at 46.99 63.50) (uuid "03d218bc-5805-4433-8288-bfc806e7329e"))
+  (wire (pts (xy 46.99 66.04) (xy 44.45 66.04)) (stroke (width 0) (type default)) (uuid "96982d81-c2b1-4194-8a5e-ce4be50fc631"))
+  (global_label "I2C_SCL" (shape bidirectional) (at 44.45 66.04 180) (effects (font (size 1.0 1.0))) (uuid "8ada6309-85a5-4783-ad6b-c13a31081c21") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 44.45 66.04 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 46.99 68.58) (xy 44.45 68.58)) (stroke (width 0) (type default)) (uuid "5c756287-ddfa-47ad-95ae-2d38017e4146"))
+  (global_label "I2C_SDA" (shape bidirectional) (at 44.45 68.58 180) (effects (font (size 1.0 1.0))) (uuid "c550e996-6b5e-42bf-9cc2-0f19cd821961") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 44.45 68.58 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 46.99 71.12) (xy 44.45 71.12)) (stroke (width 0) (type default)) (uuid "74f6c7d9-b81c-4d6a-9900-5c8e4219817e"))
+  (global_label "GND" (shape bidirectional) (at 44.45 71.12 180) (effects (font (size 1.0 1.0))) (uuid "565f1232-c528-4112-9c16-1296dc23f7f1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 44.45 71.12 0) (effects (font (size 1.0 1.0)) hide)))
+  (no_connect (at 46.99 73.66) (uuid "8252f305-1978-47d7-887d-b004c3ecdd57"))
+  (no_connect (at 46.99 76.20) (uuid "b4d022cb-9af1-407d-a257-d6ceb85b6924"))
+  (no_connect (at 46.99 78.74) (uuid "158e8906-6cc9-45ea-ab31-6c4ab2c912f5"))
+  (no_connect (at 69.85 78.74) (uuid "9ea9b745-ee57-43ee-a658-379b20ab09a7"))
+  (wire (pts (xy 69.85 76.20) (xy 72.39 76.20)) (stroke (width 0) (type default)) (uuid "94401d2c-b481-49f1-8b48-9f7f6a896166"))
+  (global_label "VLED_SW" (shape bidirectional) (at 72.39 76.20 0) (effects (font (size 1.0 1.0))) (uuid "bbb0b061-8e12-4b5e-8c9e-bcf9fb9d5378") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 72.39 76.20 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 69.85 73.66) (xy 72.39 73.66)) (stroke (width 0) (type default)) (uuid "4f68e1fd-5816-406f-b7dc-ddc47b5de1b5"))
+  (global_label "VLED_SW" (shape bidirectional) (at 72.39 73.66 0) (effects (font (size 1.0 1.0))) (uuid "e0f119aa-0e9e-4c80-a408-bdb503eac6cb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 72.39 73.66 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 69.85 71.12) (xy 72.39 71.12)) (stroke (width 0) (type default)) (uuid "e6b33a4f-b04a-44b0-a607-853e11219b2d"))
+  (global_label "+1V8" (shape bidirectional) (at 72.39 71.12 0) (effects (font (size 1.0 1.0))) (uuid "41dfe766-0a81-4800-90ef-5e6216259553") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 72.39 71.12 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 69.85 68.58) (xy 72.39 68.58)) (stroke (width 0) (type default)) (uuid "7e7c72e7-cb78-4cd3-b3f2-57d72a241beb"))
+  (global_label "GND" (shape bidirectional) (at 72.39 68.58 0) (effects (font (size 1.0 1.0))) (uuid "17cc982b-5623-4db8-a241-788ebd61eaf5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 72.39 68.58 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 69.85 66.04) (xy 72.39 66.04)) (stroke (width 0) (type default)) (uuid "2156cc31-6a5e-4a38-bd39-4f879a70e546"))
+  (global_label "INT_PPG" (shape bidirectional) (at 72.39 66.04 0) (effects (font (size 1.0 1.0))) (uuid "2952f147-43e2-4b0f-ad53-302d086289dd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 72.39 66.04 0) (effects (font (size 1.0 1.0)) hide)))
+  (no_connect (at 69.85 63.50) (uuid "63908d0f-4a6f-4d47-a643-deda70a9df95"))
+  (symbol (lib_id "ring_parts:CL10A106KP8NNNC") (at 83.82 58.42 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "11ce21f5-78a1-42af-9904-fc0fa30c15ee")
+    (property "Reference" "C1" (at 83.82 52.07 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "10uF" (at 83.82 64.77 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0603" (at 83.82 58.42 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C19702" (at 83.82 58.42 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL10A106KP8NNNC" (at 83.82 58.42 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "52de1896-92b4-4ad5-b06a-9c6b9c15bdd8"))
+    (pin "2" (uuid "0f677784-f174-44c2-a716-2bc78928b48e"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C1") (unit 1))))
+  )
+  (wire (pts (xy 78.74 58.42) (xy 76.20 58.42)) (stroke (width 0) (type default)) (uuid "57694ccf-546a-4aab-8a94-9111f620dea8"))
+  (global_label "VLED_SW" (shape bidirectional) (at 76.20 58.42 180) (effects (font (size 1.0 1.0))) (uuid "ef5fbc7b-9ea8-4bca-a3d3-95b48f357724") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 76.20 58.42 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 88.90 58.42) (xy 91.44 58.42)) (stroke (width 0) (type default)) (uuid "65c95592-9287-470f-920f-2231c758fe00"))
+  (global_label "GND" (shape bidirectional) (at 91.44 58.42 0) (effects (font (size 1.0 1.0))) (uuid "3279dfbb-dbb5-4a92-9dbb-b2fa9fd27cff") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 91.44 58.42 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 38.10 81.28 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "2526fe5a-44d5-4ef9-b8b6-679265bbd3af")
+    (property "Reference" "C2" (at 38.10 74.93 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "100nF" (at 38.10 87.63 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 38.10 81.28 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C1525" (at 38.10 81.28 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL05B104KO5NNNC" (at 38.10 81.28 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "555934e4-5e33-47d6-b734-adce71e22ab9"))
+    (pin "1" (uuid "6bcbcde7-8694-45c4-a17d-672567d3cf58"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C2") (unit 1))))
+  )
+  (wire (pts (xy 43.18 81.28) (xy 45.72 81.28)) (stroke (width 0) (type default)) (uuid "656d2517-df22-4878-b7b0-85290c8d5478"))
+  (global_label "GND" (shape bidirectional) (at 45.72 81.28 0) (effects (font (size 1.0 1.0))) (uuid "cd4b5ffe-b50c-42c6-9ae2-972ad557d903") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 45.72 81.28 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 33.02 81.28) (xy 30.48 81.28)) (stroke (width 0) (type default)) (uuid "03d4fdc7-b729-4cb3-aedb-a4965d795835"))
+  (global_label "VLED_SW" (shape bidirectional) (at 30.48 81.28 180) (effects (font (size 1.0 1.0))) (uuid "6238e559-d763-4afb-9072-564cf1fb9854") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 30.48 81.28 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 83.82 81.28 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "58930a13-9eef-47d1-9552-d7f1682631b7")
+    (property "Reference" "C3" (at 83.82 74.93 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "100nF" (at 83.82 87.63 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 83.82 81.28 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C1525" (at 83.82 81.28 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL05B104KO5NNNC" (at 83.82 81.28 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "5928e4c3-d28a-4ad7-b8c4-d7c1eae8621f"))
+    (pin "1" (uuid "dc6634d5-ffd8-4c0f-aa27-69a8caafc09c"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C3") (unit 1))))
+  )
+  (wire (pts (xy 88.90 81.28) (xy 91.44 81.28)) (stroke (width 0) (type default)) (uuid "1fbfeb67-73e8-4c9f-bf77-a0d06192325b"))
+  (global_label "GND" (shape bidirectional) (at 91.44 81.28 0) (effects (font (size 1.0 1.0))) (uuid "6a18bbf3-ff59-400c-932e-17e4b7366015") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 91.44 81.28 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 78.74 81.28) (xy 76.20 81.28)) (stroke (width 0) (type default)) (uuid "c9a2d687-61fb-4ba0-9b00-66f599b32078"))
+  (global_label "+1V8" (shape bidirectional) (at 76.20 81.28 180) (effects (font (size 1.0 1.0))) (uuid "6f690c0a-9983-44b3-80ef-4b85bec9709a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 76.20 81.28 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:TMP117AIDRVR") (at 58.42 203.20 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "d9b67ebf-1d78-4b54-b436-cbb4541c565c")
+    (property "Reference" "U2" (at 58.42 196.85 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "TMP117AIDRVR" (at 58.42 209.55 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:WSON-6_L2.0-W2.0-P0.65-TL-EP" (at 58.42 203.20 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C699536" (at 58.42 203.20 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "TMP117AIDRVR" (at 58.42 203.20 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "ed15b3f7-ae0d-4a6a-8eca-2817e155fba6"))
+    (pin "2" (uuid "30cfe5f7-b76e-42b2-b0b2-b48d955bd4f4"))
+    (pin "3" (uuid "221a709c-86ee-4955-a8f5-294ce20c43a7"))
+    (pin "4" (uuid "5a2866cc-eb15-4b31-9644-283d02affee6"))
+    (pin "5" (uuid "cb7551f7-6811-40be-9a1f-ab5f215f7e8e"))
+    (pin "6" (uuid "09563150-29a0-4435-b663-2fbd9d14f838"))
+    (pin "7" (uuid "9b2774a0-a289-49d5-b75e-a64e86db6fae"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "U2") (unit 1))))
+  )
+  (wire (pts (xy 46.99 201.93) (xy 44.45 201.93)) (stroke (width 0) (type default)) (uuid "461e0a36-bdba-41b8-9805-832cd10fa092"))
+  (global_label "I2C_SCL" (shape bidirectional) (at 44.45 201.93 180) (effects (font (size 1.0 1.0))) (uuid "efe5360d-ab25-4ff5-8544-45cfacb77faa") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 44.45 201.93 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 46.99 204.47) (xy 44.45 204.47)) (stroke (width 0) (type default)) (uuid "2d904cac-79cc-457c-aaf9-3bc021219fdc"))
+  (global_label "GND" (shape bidirectional) (at 44.45 204.47 180) (effects (font (size 1.0 1.0))) (uuid "a5e16920-671b-4b2b-ba63-b903e34f6f10") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 44.45 204.47 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 46.99 207.01) (xy 44.45 207.01)) (stroke (width 0) (type default)) (uuid "433245c2-00de-4331-8091-800c00da2750"))
+  (global_label "INT_TEMP" (shape bidirectional) (at 44.45 207.01 180) (effects (font (size 1.0 1.0))) (uuid "999eb4d4-f5a9-411a-a552-2f30c8aba982") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 44.45 207.01 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 69.85 207.01) (xy 72.39 207.01)) (stroke (width 0) (type default)) (uuid "9af60464-ecfe-4eb7-bf47-5fcc6f4f753d"))
+  (global_label "GND" (shape bidirectional) (at 72.39 207.01 0) (effects (font (size 1.0 1.0))) (uuid "5161e57f-bafb-4af9-ac43-a3472069e8c3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 72.39 207.01 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 69.85 204.47) (xy 72.39 204.47)) (stroke (width 0) (type default)) (uuid "11c84584-699b-4061-a00a-6e177924e513"))
+  (global_label "+1V8" (shape bidirectional) (at 72.39 204.47 0) (effects (font (size 1.0 1.0))) (uuid "61ba8233-38dc-4fff-b9c4-d18d0bba8664") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 72.39 204.47 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 69.85 201.93) (xy 72.39 201.93)) (stroke (width 0) (type default)) (uuid "5c8010df-256f-4d8d-950a-31e9327f7238"))
+  (global_label "I2C_SDA" (shape bidirectional) (at 72.39 201.93 0) (effects (font (size 1.0 1.0))) (uuid "2fdcbf68-152e-484c-b2ff-04f4e9151bdb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 72.39 201.93 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 69.85 199.39) (xy 72.39 199.39)) (stroke (width 0) (type default)) (uuid "9e4ab11e-eba4-4f9e-9181-a7497284a6ca"))
+  (global_label "GND" (shape bidirectional) (at 72.39 199.39 0) (effects (font (size 1.0 1.0))) (uuid "199cc4f9-948b-41f2-9eaa-7e4b9eabe10b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 72.39 199.39 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 83.82 190.50 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "cfa6dec2-03b8-4e50-b862-c431ae84d902")
+    (property "Reference" "C4" (at 83.82 184.15 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "100nF" (at 83.82 196.85 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 83.82 190.50 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C1525" (at 83.82 190.50 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL05B104KO5NNNC" (at 83.82 190.50 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "6ff08088-e2ff-495d-9993-959402213fa6"))
+    (pin "1" (uuid "799eafa0-a924-4d9c-b2b5-902580f9af60"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C4") (unit 1))))
+  )
+  (wire (pts (xy 88.90 190.50) (xy 91.44 190.50)) (stroke (width 0) (type default)) (uuid "1d71cf1f-8353-4b80-9ae9-f76cdfbe29d3"))
+  (global_label "GND" (shape bidirectional) (at 91.44 190.50 0) (effects (font (size 1.0 1.0))) (uuid "0e814342-5b84-4b0e-a694-c2fef244c19b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 91.44 190.50 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 78.74 190.50) (xy 76.20 190.50)) (stroke (width 0) (type default)) (uuid "5550a1af-5711-4359-9479-7b45fcf11922"))
+  (global_label "+1V8" (shape bidirectional) (at 76.20 190.50 180) (effects (font (size 1.0 1.0))) (uuid "f2889f42-73c6-49b2-a833-3f1a13e118d6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 76.20 190.50 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:LIS2DH12TR") (at 160.02 71.12 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "5c91ecbf-6bb1-4d56-a843-032b645f7bf4")
+    (property "Reference" "U3" (at 160.02 64.77 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "LIS2DH12TR" (at 160.02 77.47 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:LGA-12_L2.0-W2.0-P0.50-BL" (at 160.02 71.12 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C110926" (at 160.02 71.12 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "LIS2DH12TR" (at 160.02 71.12 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "116aaa22-be4a-47d3-894e-ad51a1027edb"))
+    (pin "2" (uuid "6bb3b0f7-cb36-4d32-a565-1976199e3ab0"))
+    (pin "3" (uuid "9afab5a9-ed38-404c-98c1-904a85f727e4"))
+    (pin "4" (uuid "692ef55f-b125-43ed-9a7d-281f9a58fc36"))
+    (pin "5" (uuid "d072c2a7-00f6-46b8-a5f1-a5962da0f9e2"))
+    (pin "6" (uuid "2b0df74c-00e1-478e-a4e2-25fdf7632a89"))
+    (pin "7" (uuid "aa1e6905-d4f8-4a2b-830f-56a728fed15c"))
+    (pin "8" (uuid "a779bce4-6abb-45c5-a89a-76cf6ff6d323"))
+    (pin "9" (uuid "cdb45c6c-6209-47a1-9205-3b2085e13882"))
+    (pin "10" (uuid "5ea45976-a8f5-4a5b-887d-8e37c67dd558"))
+    (pin "11" (uuid "15b54264-fcb9-42ac-b49b-83643665e252"))
+    (pin "12" (uuid "35acef73-1638-44fa-93ab-eb1c49ae200f"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "U3") (unit 1))))
+  )
+  (wire (pts (xy 134.62 64.77) (xy 132.08 64.77)) (stroke (width 0) (type default)) (uuid "b65e7284-40e2-46ed-aa54-ebc08bfff8f1"))
+  (global_label "I2C_SCL" (shape bidirectional) (at 132.08 64.77 180) (effects (font (size 1.0 1.0))) (uuid "01423166-5126-4410-8c50-665c22eabdcf") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 64.77 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 134.62 67.31) (xy 132.08 67.31)) (stroke (width 0) (type default)) (uuid "19019e6c-3c6b-4538-b0f6-f1e8bf19632f"))
+  (global_label "+1V8" (shape bidirectional) (at 132.08 67.31 180) (effects (font (size 1.0 1.0))) (uuid "099293af-b9c9-4b6b-934f-949df314b75c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 67.31 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 134.62 69.85) (xy 132.08 69.85)) (stroke (width 0) (type default)) (uuid "4f220ce4-083b-472e-ac59-e9756766969d"))
+  (global_label "GND" (shape bidirectional) (at 132.08 69.85 180) (effects (font (size 1.0 1.0))) (uuid "ed330aef-a1ee-494b-92df-585f790b32b3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 69.85 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 134.62 72.39) (xy 132.08 72.39)) (stroke (width 0) (type default)) (uuid "c7064c02-cc4a-4ef5-861d-b8ffed59b243"))
+  (global_label "I2C_SDA" (shape bidirectional) (at 132.08 72.39 180) (effects (font (size 1.0 1.0))) (uuid "fd8c32e2-479a-4ede-a317-59eed69fbd99") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 72.39 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 134.62 74.93) (xy 132.08 74.93)) (stroke (width 0) (type default)) (uuid "46385f58-ef6f-4b08-b90e-c6a02fd4199e"))
+  (global_label "GND" (shape bidirectional) (at 132.08 74.93 180) (effects (font (size 1.0 1.0))) (uuid "83189dd3-7528-4937-9424-cc63ce48ec42") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 74.93 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 134.62 77.47) (xy 132.08 77.47)) (stroke (width 0) (type default)) (uuid "acbdc5a7-d3d9-4fa4-82f0-81fdbfc3ba19"))
+  (global_label "GND" (shape bidirectional) (at 132.08 77.47 180) (effects (font (size 1.0 1.0))) (uuid "bc702e60-c55e-42d7-972a-cc300699bc0a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 77.47 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 185.42 77.47) (xy 187.96 77.47)) (stroke (width 0) (type default)) (uuid "7eea3f23-6490-4884-8d6d-2323a5d9cc5b"))
+  (global_label "GND" (shape bidirectional) (at 187.96 77.47 0) (effects (font (size 1.0 1.0))) (uuid "ec701d59-3c1c-4a8c-abd0-40e11ae74549") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 187.96 77.47 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 185.42 74.93) (xy 187.96 74.93)) (stroke (width 0) (type default)) (uuid "2579ee52-1ede-4329-bdf2-eab1acfefd4c"))
+  (global_label "GND" (shape bidirectional) (at 187.96 74.93 0) (effects (font (size 1.0 1.0))) (uuid "a216256c-698f-4084-8775-3732299b2ad6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 187.96 74.93 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 185.42 72.39) (xy 187.96 72.39)) (stroke (width 0) (type default)) (uuid "1d51c98d-531a-48f7-ae42-14938ab3867d"))
+  (global_label "+1V8" (shape bidirectional) (at 187.96 72.39 0) (effects (font (size 1.0 1.0))) (uuid "d687bfd5-b5e9-4d54-878d-bf0fc5a1c810") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 187.96 72.39 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 185.42 69.85) (xy 187.96 69.85)) (stroke (width 0) (type default)) (uuid "97cdedb4-a29b-4d7b-952a-159b5a1d3a4e"))
+  (global_label "+1V8" (shape bidirectional) (at 187.96 69.85 0) (effects (font (size 1.0 1.0))) (uuid "fd1748e4-1bd2-447d-8ac8-b15c2be92b7f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 187.96 69.85 0) (effects (font (size 1.0 1.0)) hide)))
+  (no_connect (at 185.42 67.31) (uuid "56f54f02-a20c-4ba2-a953-6d44e9c21e34"))
+  (wire (pts (xy 185.42 64.77) (xy 187.96 64.77)) (stroke (width 0) (type default)) (uuid "73ba1b29-c215-40c3-84b0-42e800c1ffd6"))
+  (global_label "INT_IMU" (shape bidirectional) (at 187.96 64.77 0) (effects (font (size 1.0 1.0))) (uuid "b1b79a8f-2fce-471b-91a3-d0e02b519d10") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 187.96 64.77 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 185.42 58.42 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "9142f2c6-8b1e-4c63-a7b8-3de459fdd3b1")
+    (property "Reference" "C5" (at 185.42 52.07 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "100nF" (at 185.42 64.77 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 185.42 58.42 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C1525" (at 185.42 58.42 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL05B104KO5NNNC" (at 185.42 58.42 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "56acfe07-bc48-4252-be2f-234335a35138"))
+    (pin "1" (uuid "4e72b390-66e0-4f52-a6cf-00c7e45ca23f"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C5") (unit 1))))
+  )
+  (wire (pts (xy 190.50 58.42) (xy 193.04 58.42)) (stroke (width 0) (type default)) (uuid "7eb0d0f9-f611-4b98-937b-83721c339bd9"))
+  (global_label "GND" (shape bidirectional) (at 193.04 58.42 0) (effects (font (size 1.0 1.0))) (uuid "57eee60a-9853-4367-a161-eb151a74ea91") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 193.04 58.42 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 180.34 58.42) (xy 177.80 58.42)) (stroke (width 0) (type default)) (uuid "70584ad5-a9e8-4252-8c9b-ed2354d21d2d"))
+  (global_label "+1V8" (shape bidirectional) (at 177.80 58.42 180) (effects (font (size 1.0 1.0))) (uuid "0bd9f8c5-9194-4b59-a15c-70e9a1fd185a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 177.80 58.42 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:0402WGF4701TCE") (at 139.70 81.28 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "1821745a-6f1d-4d2f-89a2-2f5de8b451eb")
+    (property "Reference" "R1" (at 139.70 74.93 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "4.7k" (at 139.70 87.63 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:R0402" (at 139.70 81.28 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C25900" (at 139.70 81.28 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402WGF4701TCE" (at 139.70 81.28 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "b9e8db7b-7b37-4e9b-9a9e-609ee95cc913"))
+    (pin "1" (uuid "e6c0a639-a526-431d-82a7-2f241d1dcdcf"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "R1") (unit 1))))
+  )
+  (wire (pts (xy 144.78 81.28) (xy 147.32 81.28)) (stroke (width 0) (type default)) (uuid "e8a11924-85a2-4eb7-98ad-ed3a229c7dfa"))
+  (global_label "I2C_SCL" (shape bidirectional) (at 147.32 81.28 0) (effects (font (size 1.0 1.0))) (uuid "d77cffff-ad93-4b7e-9492-0e455b5a2e59") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 147.32 81.28 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 134.62 81.28) (xy 132.08 81.28)) (stroke (width 0) (type default)) (uuid "899cc427-b002-4ab6-9bfc-594ba88eaff2"))
+  (global_label "+1V8" (shape bidirectional) (at 132.08 81.28 180) (effects (font (size 1.0 1.0))) (uuid "7e47e658-6acd-4d46-9b96-0f580c41c468") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 81.28 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:0402WGF4701TCE") (at 185.42 81.28 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "c5b9756e-8110-416c-94ab-5c6f63814008")
+    (property "Reference" "R2" (at 185.42 74.93 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "4.7k" (at 185.42 87.63 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:R0402" (at 185.42 81.28 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C25900" (at 185.42 81.28 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402WGF4701TCE" (at 185.42 81.28 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "141e1e4d-1d16-4e07-8443-80ef8404927b"))
+    (pin "1" (uuid "c5a60496-549e-44dc-b4e2-c72704c076ab"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "R2") (unit 1))))
+  )
+  (wire (pts (xy 190.50 81.28) (xy 193.04 81.28)) (stroke (width 0) (type default)) (uuid "d26add45-913e-4a53-a34b-03cebc37cd1f"))
+  (global_label "I2C_SDA" (shape bidirectional) (at 193.04 81.28 0) (effects (font (size 1.0 1.0))) (uuid "b94717ed-6834-4f69-81b6-945d2e3054ce") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 193.04 81.28 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 180.34 81.28) (xy 177.80 81.28)) (stroke (width 0) (type default)) (uuid "13e6816c-2831-4d79-8095-805f6062c739"))
+  (global_label "+1V8" (shape bidirectional) (at 177.80 81.28 180) (effects (font (size 1.0 1.0))) (uuid "b3e9e9b0-5e36-408b-a276-37dc7f0b0cb0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 177.80 81.28 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:RingPads_2P") (at 139.70 165.10 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "2f08b336-cea9-4027-a48d-c41556ac0336")
+    (property "Reference" "J_CHG" (at 139.70 158.75 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "CHG_5V_PADS" (at 139.70 171.45 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:RingPads_2P" (at 139.70 165.10 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "DNP" (at 139.70 165.10 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "SMD_PADS_2P" (at 139.70 165.10 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "5af67b39-a56f-4f06-90a3-f98cbc1e0485"))
+    (pin "2" (uuid "ee0a89b5-f4f2-462a-9a2a-5b0dfb1a4bb4"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "J_CHG") (unit 1))))
+  )
+  (wire (pts (xy 143.51 163.83) (xy 146.05 163.83)) (stroke (width 0) (type default)) (uuid "6289c0f8-8534-4b39-a69b-996040eb0292"))
+  (global_label "CHG_5V" (shape bidirectional) (at 146.05 163.83 0) (effects (font (size 1.0 1.0))) (uuid "9abced1c-c2eb-4ffd-a89b-f1e43fc13a6e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 146.05 163.83 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 143.51 166.37) (xy 146.05 166.37)) (stroke (width 0) (type default)) (uuid "52ba1392-d13d-4d3d-99db-6f2843d87799"))
+  (global_label "GND" (shape bidirectional) (at 146.05 166.37 0) (effects (font (size 1.0 1.0))) (uuid "8e557854-ba62-4f37-b8a3-02f1ac66c7c4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 146.05 166.37 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:RingPads_2P") (at 185.42 165.10 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "ab88aba0-88fb-49ab-82b4-ac54d4e7ff82")
+    (property "Reference" "J_BAT" (at 185.42 158.75 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "LIPO_301012" (at 185.42 171.45 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:RingPads_2P" (at 185.42 165.10 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "DNP" (at 185.42 165.10 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "SMD_PADS_2P" (at 185.42 165.10 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "6bf22ab6-631a-4dcb-b4fd-b3e6e724a54e"))
+    (pin "2" (uuid "6384af57-5f4a-4433-b15b-79f9161099c0"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "J_BAT") (unit 1))))
+  )
+  (wire (pts (xy 189.23 163.83) (xy 191.77 163.83)) (stroke (width 0) (type default)) (uuid "c0c2ff13-3398-4547-8c3a-4fa7e4634183"))
+  (global_label "VBAT" (shape bidirectional) (at 191.77 163.83 0) (effects (font (size 1.0 1.0))) (uuid "886ac595-7218-4845-8c77-eeb0ae1412f0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 191.77 163.83 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 189.23 166.37) (xy 191.77 166.37)) (stroke (width 0) (type default)) (uuid "53f50d91-cdd9-469c-8f99-3f6548e91dc2"))
+  (global_label "GND" (shape bidirectional) (at 191.77 166.37 0) (effects (font (size 1.0 1.0))) (uuid "2134af08-6631-4377-9010-98495bf949cf") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 191.77 166.37 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:MCP73832T-2ACI_OT") (at 139.70 200.66 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "6ef390e1-ce6e-4aa5-b768-e15dc6737b93")
+    (property "Reference" "U5" (at 139.70 194.31 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "MCP73832T-2ACI/OT" (at 139.70 207.01 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR" (at 139.70 200.66 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C38066" (at 139.70 200.66 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "MCP73832T-2ACI/OT" (at 139.70 200.66 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "ee3868d7-f159-4b22-a105-ebbee6c81bf4"))
+    (pin "2" (uuid "68753159-7645-44e7-9a85-aef7efb263d8"))
+    (pin "3" (uuid "ba70c284-778d-4fd3-8051-1bd1958d04e1"))
+    (pin "4" (uuid "11a04506-259e-4470-8341-f35078fe6a0a"))
+    (pin "5" (uuid "297ff669-70be-41d7-a9cd-bf77ece73c4d"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "U5") (unit 1))))
+  )
+  (wire (pts (xy 128.27 198.12) (xy 125.73 198.12)) (stroke (width 0) (type default)) (uuid "23b68059-76bd-4c0f-a005-63677dc359d9"))
+  (global_label "CHG_STAT" (shape bidirectional) (at 125.73 198.12 180) (effects (font (size 1.0 1.0))) (uuid "3d63e2b7-1ce6-4723-9afa-64bd8472576a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 125.73 198.12 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 128.27 200.66) (xy 125.73 200.66)) (stroke (width 0) (type default)) (uuid "01744438-043e-40ca-97f1-539ad2f686bc"))
+  (global_label "GND" (shape bidirectional) (at 125.73 200.66 180) (effects (font (size 1.0 1.0))) (uuid "210e164d-5b1b-4aae-8a72-02e6cfc4c0c2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 125.73 200.66 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 128.27 203.20) (xy 125.73 203.20)) (stroke (width 0) (type default)) (uuid "b39add31-9089-4008-a343-2de08a4fa38c"))
+  (global_label "VBAT" (shape bidirectional) (at 125.73 203.20 180) (effects (font (size 1.0 1.0))) (uuid "21ee9243-19a9-4dd8-a787-4554a964102d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 125.73 203.20 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 151.13 203.20) (xy 153.67 203.20)) (stroke (width 0) (type default)) (uuid "2428c73d-5584-4b12-abf7-d3037ed9979d"))
+  (global_label "CHG_5V" (shape bidirectional) (at 153.67 203.20 0) (effects (font (size 1.0 1.0))) (uuid "c8f749e2-8df2-474e-8edc-666a5b5cf361") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 153.67 203.20 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 151.13 198.12) (xy 153.67 198.12)) (stroke (width 0) (type default)) (uuid "d8a7ad43-dbb1-4dda-a632-93b0d2fe088d"))
+  (global_label "CHG_PROG" (shape bidirectional) (at 153.67 198.12 0) (effects (font (size 1.0 1.0))) (uuid "af82043c-ff0a-4377-800e-84122515f0cf") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 153.67 198.12 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:ME6211C18M5G-N") (at 187.96 200.66 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "487922df-8d65-4b5f-b4d7-f89b05e887d5")
+    (property "Reference" "U6" (at 187.96 194.31 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "ME6211C18M5G-N" (at 187.96 207.01 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR" (at 187.96 200.66 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C236671" (at 187.96 200.66 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "ME6211C18M5G-N" (at 187.96 200.66 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "84eadce0-be5b-4f7d-917e-e7facfd1532d"))
+    (pin "2" (uuid "6eea01ed-40f7-47b6-b35f-b02cf726270f"))
+    (pin "3" (uuid "4f91e747-74c2-45f7-8369-e794048fe42e"))
+    (pin "4" (uuid "7ff8599f-5960-4bda-870b-48edb0fd3c8c"))
+    (pin "5" (uuid "b8dc5ea4-5960-4050-8b07-12cf752ba8d7"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "U6") (unit 1))))
+  )
+  (wire (pts (xy 177.80 198.12) (xy 175.26 198.12)) (stroke (width 0) (type default)) (uuid "78e2ac60-eb88-441e-9a90-96bcdb2583fc"))
+  (global_label "VBAT" (shape bidirectional) (at 175.26 198.12 180) (effects (font (size 1.0 1.0))) (uuid "4aa98eba-f3b0-414e-9267-d1dc587f978a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 175.26 198.12 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 177.80 200.66) (xy 175.26 200.66)) (stroke (width 0) (type default)) (uuid "5cd32286-df9d-4fdd-ad62-c7d63726378b"))
+  (global_label "GND" (shape bidirectional) (at 175.26 200.66 180) (effects (font (size 1.0 1.0))) (uuid "7fb1d7e9-be71-4f65-a7ef-031cebaaa897") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 175.26 200.66 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 177.80 203.20) (xy 175.26 203.20)) (stroke (width 0) (type default)) (uuid "e9a8bd4a-ea80-469c-92a4-14479e5643ea"))
+  (global_label "VBAT" (shape bidirectional) (at 175.26 203.20 180) (effects (font (size 1.0 1.0))) (uuid "a1764856-1382-4231-a617-f9da4ec69b65") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 175.26 203.20 0) (effects (font (size 1.0 1.0)) hide)))
+  (no_connect (at 198.12 203.20) (uuid "64192590-8785-45fb-ae21-ad27e898d92f"))
+  (wire (pts (xy 198.12 198.12) (xy 200.66 198.12)) (stroke (width 0) (type default)) (uuid "0a4e2529-7f14-4da8-a68d-b50febd90447"))
+  (global_label "+1V8" (shape bidirectional) (at 200.66 198.12 0) (effects (font (size 1.0 1.0))) (uuid "c3fc0fbd-5faf-4f21-a1a9-0575e839112f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 198.12 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:0402WGF4701TCE") (at 139.70 210.82 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "53540412-62fa-4034-a1fd-25d5cfb6571e")
+    (property "Reference" "R3" (at 139.70 204.47 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "68k" (at 139.70 217.17 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:R0402" (at 139.70 210.82 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C36871" (at 139.70 210.82 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402WGF6802TCE" (at 139.70 210.82 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "2a49cc84-fa7c-4872-8257-42afd84ca879"))
+    (pin "1" (uuid "f1d4767c-564e-4a19-9a9d-484384b862c0"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "R3") (unit 1))))
+  )
+  (wire (pts (xy 144.78 210.82) (xy 147.32 210.82)) (stroke (width 0) (type default)) (uuid "097a4651-3f3d-4880-8c2e-e0a4eae6cf67"))
+  (global_label "GND" (shape bidirectional) (at 147.32 210.82 0) (effects (font (size 1.0 1.0))) (uuid "9cf819c4-64ec-4c44-9975-00754ba80361") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 147.32 210.82 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 134.62 210.82) (xy 132.08 210.82)) (stroke (width 0) (type default)) (uuid "e4f4bde9-9a99-48b4-9c76-0273f01ce185"))
+  (global_label "CHG_PROG" (shape bidirectional) (at 132.08 210.82 180) (effects (font (size 1.0 1.0))) (uuid "6e60a9bc-c2e2-41f5-b276-8f3b580525a3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 210.82 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 185.42 210.82 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "7da26da4-8563-4a61-9405-0e3ed542c986")
+    (property "Reference" "C15" (at 185.42 204.47 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "1uF" (at 185.42 217.17 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 185.42 210.82 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C52923" (at 185.42 210.82 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL05A105KA5NQNC" (at 185.42 210.82 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "716206bc-3ec7-4822-9b0c-d85eb4bae721"))
+    (pin "1" (uuid "5dad0218-1490-41a7-9731-b4999dd04b51"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C15") (unit 1))))
+  )
+  (wire (pts (xy 190.50 210.82) (xy 193.04 210.82)) (stroke (width 0) (type default)) (uuid "63e8dbd2-6fc2-48ae-9fd8-ffa8ed6ff6c3"))
+  (global_label "GND" (shape bidirectional) (at 193.04 210.82 0) (effects (font (size 1.0 1.0))) (uuid "5c272417-20e2-49b8-8041-ba40a0b26132") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 193.04 210.82 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 180.34 210.82) (xy 177.80 210.82)) (stroke (width 0) (type default)) (uuid "8199af2a-b067-46d4-b500-7dffa174e9f3"))
+  (global_label "CHG_5V" (shape bidirectional) (at 177.80 210.82 180) (effects (font (size 1.0 1.0))) (uuid "270821a6-999d-4426-b34f-3d5a389be1b1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 177.80 210.82 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 139.70 233.68 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "f854ff7e-d4e1-4a9f-9739-dc8e272a2265")
+    (property "Reference" "C16" (at 139.70 227.33 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "1uF" (at 139.70 240.03 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 139.70 233.68 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C52923" (at 139.70 233.68 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL05A105KA5NQNC" (at 139.70 233.68 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "de47349c-4bf4-4c64-89ff-1690f57c71e4"))
+    (pin "1" (uuid "e14469c7-f975-4532-bb60-cd7566bdf378"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C16") (unit 1))))
+  )
+  (wire (pts (xy 144.78 233.68) (xy 147.32 233.68)) (stroke (width 0) (type default)) (uuid "45c03272-9e4f-4395-8f0f-ba5cb00d4af5"))
+  (global_label "GND" (shape bidirectional) (at 147.32 233.68 0) (effects (font (size 1.0 1.0))) (uuid "adf43af8-df01-4e3f-a448-a08be1c5706e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 147.32 233.68 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 134.62 233.68) (xy 132.08 233.68)) (stroke (width 0) (type default)) (uuid "175935f3-8488-48ed-8752-b275c3cbdf1a"))
+  (global_label "VBAT" (shape bidirectional) (at 132.08 233.68 180) (effects (font (size 1.0 1.0))) (uuid "e99e0f26-e656-4dd4-b60f-033e6f7aec43") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 233.68 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 185.42 233.68 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "be5cb37d-bd3b-4e5c-8251-80ffbe0e147a")
+    (property "Reference" "C17" (at 185.42 227.33 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "1uF" (at 185.42 240.03 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 185.42 233.68 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C52923" (at 185.42 233.68 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL05A105KA5NQNC" (at 185.42 233.68 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "ab491857-6f12-4c43-97df-a3f277d4b9b6"))
+    (pin "1" (uuid "848244bb-325d-4ff4-b5c6-2295cd61a32a"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C17") (unit 1))))
+  )
+  (wire (pts (xy 190.50 233.68) (xy 193.04 233.68)) (stroke (width 0) (type default)) (uuid "46c27b94-0fee-40ec-b7cb-a45783870b85"))
+  (global_label "GND" (shape bidirectional) (at 193.04 233.68 0) (effects (font (size 1.0 1.0))) (uuid "e8185957-6dfc-431c-97d9-441e52355f42") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 193.04 233.68 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 180.34 233.68) (xy 177.80 233.68)) (stroke (width 0) (type default)) (uuid "445604ee-e0f2-413c-85cf-56903a315317"))
+  (global_label "+1V8" (shape bidirectional) (at 177.80 233.68 180) (effects (font (size 1.0 1.0))) (uuid "1396ef3d-8dac-4e99-8ca5-b206817ff966") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 177.80 233.68 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:0402WGF4701TCE") (at 139.70 256.54 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "0e31d167-b26d-4eba-8efe-32dc0eb9f2c5")
+    (property "Reference" "R4" (at 139.70 250.19 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "100k" (at 139.70 262.89 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:R0402" (at 139.70 256.54 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C25741" (at 139.70 256.54 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402WGF1003TCE" (at 139.70 256.54 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "6d422620-e355-46da-8cdb-1f17a16cf333"))
+    (pin "1" (uuid "1ad0a056-345f-4fc9-8b11-fbf607445e1f"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "R4") (unit 1))))
+  )
+  (wire (pts (xy 144.78 256.54) (xy 147.32 256.54)) (stroke (width 0) (type default)) (uuid "2100f27e-19d6-4ed4-a8c8-29a0cef6d3b3"))
+  (global_label "CHG_STAT" (shape bidirectional) (at 147.32 256.54 0) (effects (font (size 1.0 1.0))) (uuid "0eb46182-edf5-433e-826e-fd94740e87ac") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 147.32 256.54 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 134.62 256.54) (xy 132.08 256.54)) (stroke (width 0) (type default)) (uuid "3f89ef95-6d51-45bc-a24c-67467542e4a4"))
+  (global_label "+1V8" (shape bidirectional) (at 132.08 256.54 180) (effects (font (size 1.0 1.0))) (uuid "7fd54c86-811d-44e5-81f0-1c1acd196ac0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 256.54 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:AO3401A") (at 185.42 256.54 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "f058916a-a254-4240-8b80-13bee77b6914")
+    (property "Reference" "Q1" (at 185.42 250.19 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "AO3401A" (at 185.42 262.89 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:SOT-23_L2.9-W1.3-P1.90-LS2.4-BR" (at 185.42 256.54 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C15127" (at 185.42 256.54 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "AO3401A" (at 185.42 256.54 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "3" (uuid "e4fb9423-5006-49f0-b36b-e2860e3067de"))
+    (pin "1" (uuid "d1003520-464e-4cce-9f4e-3403a51ae717"))
+    (pin "2" (uuid "4f253dc1-d8fc-474f-8998-e4b7bb191f2f"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "Q1") (unit 1))))
+  )
+  (wire (pts (xy 187.96 251.46) (xy 187.96 248.92)) (stroke (width 0) (type default)) (uuid "71578fa8-3dac-46bd-8530-2357248dbabb"))
+  (global_label "VLED_SW" (shape bidirectional) (at 187.96 248.92 0) (effects (font (size 1.0 1.0))) (uuid "5e3fefe1-8e3d-413e-9b4b-7335fca2d63a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 187.96 248.92 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 180.34 256.54) (xy 177.80 256.54)) (stroke (width 0) (type default)) (uuid "686eb99a-6a3d-4284-ac8c-41c1455d8eec"))
+  (global_label "VLED_GATE" (shape bidirectional) (at 177.80 256.54 180) (effects (font (size 1.0 1.0))) (uuid "0fb350d9-d637-4544-88ca-ff5e64052f14") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 177.80 256.54 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 187.96 261.62) (xy 187.96 264.16)) (stroke (width 0) (type default)) (uuid "f8ab1666-75cb-4572-90af-21b0699f1801"))
+  (global_label "VBAT" (shape bidirectional) (at 187.96 264.16 0) (effects (font (size 1.0 1.0))) (uuid "3caf6994-4adc-4a6d-8ca2-79254747d4e4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 187.96 264.16 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:AO3401A") (at 139.70 279.40 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "00a9b42e-4eff-4470-904b-5788e57822c8")
+    (property "Reference" "Q2" (at 139.70 273.05 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "AO3400A" (at 139.70 285.75 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:SOT-23_L2.9-W1.3-P1.90-LS2.4-BR" (at 139.70 279.40 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C20917" (at 139.70 279.40 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "AO3400A" (at 139.70 279.40 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "3" (uuid "113f266b-2476-4cac-a100-025c53b4e200"))
+    (pin "1" (uuid "68052ce8-9821-4dac-a53a-70f723aafe12"))
+    (pin "2" (uuid "d0b58db3-a5cd-4da5-b8aa-86cf202e2c85"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "Q2") (unit 1))))
+  )
+  (wire (pts (xy 142.24 274.32) (xy 142.24 271.78)) (stroke (width 0) (type default)) (uuid "5ecef366-4b15-4518-a3fd-f5d9d95518ee"))
+  (global_label "VLED_GATE" (shape bidirectional) (at 142.24 271.78 0) (effects (font (size 1.0 1.0))) (uuid "c0ac819a-88f4-4709-9e86-86499adf84cd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 142.24 271.78 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 134.62 279.40) (xy 132.08 279.40)) (stroke (width 0) (type default)) (uuid "cc62afbb-d7a9-4b05-9238-47b9ef396984"))
+  (global_label "LED_PWR_EN" (shape bidirectional) (at 132.08 279.40 180) (effects (font (size 1.0 1.0))) (uuid "f67938a3-b19b-4795-955c-273b593385ad") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 279.40 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 142.24 284.48) (xy 142.24 287.02)) (stroke (width 0) (type default)) (uuid "79bd2201-23c1-48e4-aff1-176d6e5702a9"))
+  (global_label "GND" (shape bidirectional) (at 142.24 287.02 0) (effects (font (size 1.0 1.0))) (uuid "4b5260e1-ca7b-4ef8-9113-6f90b3de67fc") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 142.24 287.02 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:0402WGF4701TCE") (at 185.42 279.40 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "fafcd483-014c-442f-ad68-fbb8371a6932")
+    (property "Reference" "R5" (at 185.42 273.05 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "100k" (at 185.42 285.75 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:R0402" (at 185.42 279.40 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C25741" (at 185.42 279.40 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402WGF1003TCE" (at 185.42 279.40 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "cc8f60a8-2bdd-4536-8c41-03ec0465c1e4"))
+    (pin "1" (uuid "2f0faef2-a6d1-4976-96b9-e176338423fb"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "R5") (unit 1))))
+  )
+  (wire (pts (xy 190.50 279.40) (xy 193.04 279.40)) (stroke (width 0) (type default)) (uuid "e4aefd79-f3a0-4c1b-b006-50416076ae9d"))
+  (global_label "VLED_GATE" (shape bidirectional) (at 193.04 279.40 0) (effects (font (size 1.0 1.0))) (uuid "0ab58ce9-938a-4d35-9269-3d42fe549280") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 193.04 279.40 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 180.34 279.40) (xy 177.80 279.40)) (stroke (width 0) (type default)) (uuid "e8b313b2-7679-44d0-a915-fe0efa36b34e"))
+  (global_label "VBAT" (shape bidirectional) (at 177.80 279.40 180) (effects (font (size 1.0 1.0))) (uuid "0f56ae28-4b60-4e72-b8ff-94d3299a94b6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 177.80 279.40 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:0402WGF4701TCE") (at 139.70 302.26 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "79ff5741-e0ae-4ab3-bfb7-07d6b7d6c7c0")
+    (property "Reference" "R6" (at 139.70 295.91 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "1M" (at 139.70 308.61 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:R0402" (at 139.70 302.26 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C26083" (at 139.70 302.26 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402WGF1004TCE" (at 139.70 302.26 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "71da6375-7c93-4c89-9194-84d10370a33f"))
+    (pin "1" (uuid "1d057a5d-3a01-47ea-a63c-0d8e0aa655c9"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "R6") (unit 1))))
+  )
+  (wire (pts (xy 144.78 302.26) (xy 147.32 302.26)) (stroke (width 0) (type default)) (uuid "d9e22121-e1ad-471f-b450-fa7b38849b5f"))
+  (global_label "VBAT_ADC" (shape bidirectional) (at 147.32 302.26 0) (effects (font (size 1.0 1.0))) (uuid "5cf93302-5108-47c3-b972-f18718d8790e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 147.32 302.26 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 134.62 302.26) (xy 132.08 302.26)) (stroke (width 0) (type default)) (uuid "446e2931-815a-40d4-9e2f-64a4ab2a4356"))
+  (global_label "VBAT" (shape bidirectional) (at 132.08 302.26 180) (effects (font (size 1.0 1.0))) (uuid "f7157768-21e7-48b1-b13a-038a7de203d3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 302.26 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:0402WGF4701TCE") (at 185.42 302.26 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "e7823fc3-3cdf-4592-87b4-ae1b064ea9e1")
+    (property "Reference" "R7" (at 185.42 295.91 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "1M" (at 185.42 308.61 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:R0402" (at 185.42 302.26 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C26083" (at 185.42 302.26 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402WGF1004TCE" (at 185.42 302.26 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "c30c687b-0ce4-4bed-ad60-6646aea5bc63"))
+    (pin "1" (uuid "87a2a61c-1bd1-4abb-adad-bcac20cca758"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "R7") (unit 1))))
+  )
+  (wire (pts (xy 190.50 302.26) (xy 193.04 302.26)) (stroke (width 0) (type default)) (uuid "7859d9b1-5510-4059-bad4-6bd3fa082b42"))
+  (global_label "GND" (shape bidirectional) (at 193.04 302.26 0) (effects (font (size 1.0 1.0))) (uuid "70363d96-9ea1-4faa-8448-c0d1fb5628d1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 193.04 302.26 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 180.34 302.26) (xy 177.80 302.26)) (stroke (width 0) (type default)) (uuid "be82c40a-c345-4bdc-a7c7-99370c4fe144"))
+  (global_label "VBAT_ADC" (shape bidirectional) (at 177.80 302.26 180) (effects (font (size 1.0 1.0))) (uuid "97c74a48-d8e9-42fe-8bcc-b19ac4f61e9b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 177.80 302.26 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 139.70 325.12 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "3ad03f22-e335-4153-8e3d-1128326eb2fc")
+    (property "Reference" "C18" (at 139.70 318.77 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "100nF" (at 139.70 331.47 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 139.70 325.12 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C1525" (at 139.70 325.12 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL05B104KO5NNNC" (at 139.70 325.12 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "da88feaa-5183-4a59-99f9-7f8de0f4337f"))
+    (pin "1" (uuid "8d05cdf7-1d63-4408-befc-6e299996dd95"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C18") (unit 1))))
+  )
+  (wire (pts (xy 144.78 325.12) (xy 147.32 325.12)) (stroke (width 0) (type default)) (uuid "6efeb2a6-304b-4519-96b3-bb02d42dff27"))
+  (global_label "GND" (shape bidirectional) (at 147.32 325.12 0) (effects (font (size 1.0 1.0))) (uuid "bd718727-de9f-4c6b-a789-5459740b964d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 147.32 325.12 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 134.62 325.12) (xy 132.08 325.12)) (stroke (width 0) (type default)) (uuid "0a481115-4ce1-4a76-8d4a-90c76a2afc5d"))
+  (global_label "VBAT_ADC" (shape bidirectional) (at 132.08 325.12 180) (effects (font (size 1.0 1.0))) (uuid "f142ddac-866a-4196-bc5e-f4b00655f2f4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 325.12 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 279.40 45.72 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "0ce99188-6e69-4632-be4e-f199913188f6")
+    (property "Reference" "C8" (at 279.40 39.37 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "100nF" (at 279.40 52.07 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 279.40 45.72 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C1525" (at 279.40 45.72 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL05B104KO5NNNC" (at 279.40 45.72 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "93bcd62e-d699-4119-9ed7-500699620cc2"))
+    (pin "1" (uuid "30547f43-e2d0-4db8-994d-f52940e75dd7"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C8") (unit 1))))
+  )
+  (wire (pts (xy 284.48 45.72) (xy 287.02 45.72)) (stroke (width 0) (type default)) (uuid "dcc4cda4-4152-477c-bf7a-e2f467a06070"))
+  (global_label "GND" (shape bidirectional) (at 287.02 45.72 0) (effects (font (size 1.0 1.0))) (uuid "e1011ecb-8561-46d0-83c8-8753b095736b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 287.02 45.72 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 274.32 45.72) (xy 271.78 45.72)) (stroke (width 0) (type default)) (uuid "b97f2dcf-076c-48e5-9b89-55d2891e5459"))
+  (global_label "DEC1" (shape bidirectional) (at 271.78 45.72 180) (effects (font (size 1.0 1.0))) (uuid "0f9155c6-aafb-4da4-90d5-0ff815f5841e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 271.78 45.72 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:Q13FC1350000400") (at 378.46 45.72 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "9299bafd-3741-4885-976c-6c831cae01b4")
+    (property "Reference" "Y2" (at 378.46 39.37 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "32.768kHz" (at 378.46 52.07 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:FC-135R_L3.2-W1.5" (at 378.46 45.72 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C32346" (at 378.46 45.72 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "Q13FC13500004" (at 378.46 45.72 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "ff07803b-a022-48d6-8f25-e1453ee3a284"))
+    (pin "2" (uuid "33c5c194-1b9d-47d9-9c96-e648afd44661"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "Y2") (unit 1))))
+  )
+  (wire (pts (xy 373.38 45.72) (xy 370.84 45.72)) (stroke (width 0) (type default)) (uuid "8ef8d367-ad7d-4920-b9b0-2b18d231d5e5"))
+  (global_label "XL1" (shape bidirectional) (at 370.84 45.72 180) (effects (font (size 1.0 1.0))) (uuid "f5ccb961-7ba0-46f4-89d0-cb46fda094ba") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 370.84 45.72 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 383.54 45.72) (xy 386.08 45.72)) (stroke (width 0) (type default)) (uuid "daf7586d-b716-486b-9b88-695ce28aaefd"))
+  (global_label "XL2" (shape bidirectional) (at 386.08 45.72 0) (effects (font (size 1.0 1.0))) (uuid "42555301-4dfe-46f8-b729-c17d4dffde91") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 386.08 45.72 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 279.40 68.58 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "70eab16a-bbee-457a-ad4b-cfc752e246a8")
+    (property "Reference" "C6" (at 279.40 62.23 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "12pF" (at 279.40 74.93 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 279.40 68.58 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C1547" (at 279.40 68.58 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402CG120J500NT" (at 279.40 68.58 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "fb742253-a10a-4c23-9334-92e26c6ad99b"))
+    (pin "1" (uuid "652834f2-a0ce-4910-b38a-5ecdec2294f5"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C6") (unit 1))))
+  )
+  (wire (pts (xy 284.48 68.58) (xy 287.02 68.58)) (stroke (width 0) (type default)) (uuid "825ffdb1-7146-437e-b211-89327c8629bf"))
+  (global_label "GND" (shape bidirectional) (at 287.02 68.58 0) (effects (font (size 1.0 1.0))) (uuid "6ada4c4e-b512-4112-aad2-c0438d61d742") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 287.02 68.58 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 274.32 68.58) (xy 271.78 68.58)) (stroke (width 0) (type default)) (uuid "bc81a5e5-08d1-4f2d-9530-036e873caf63"))
+  (global_label "XL1" (shape bidirectional) (at 271.78 68.58 180) (effects (font (size 1.0 1.0))) (uuid "c6fd7496-476b-4661-95cf-a9e0d845a863") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 271.78 68.58 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 378.46 68.58 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "5cd471fb-6210-491c-a1c2-34c856bc88e0")
+    (property "Reference" "C7" (at 378.46 62.23 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "12pF" (at 378.46 74.93 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 378.46 68.58 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C1547" (at 378.46 68.58 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402CG120J500NT" (at 378.46 68.58 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "0ff4b4b0-b16c-49ed-b0eb-e6bf0323dc4b"))
+    (pin "1" (uuid "bced7fb2-b8bc-4677-a544-bad42bc006a3"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C7") (unit 1))))
+  )
+  (wire (pts (xy 383.54 68.58) (xy 386.08 68.58)) (stroke (width 0) (type default)) (uuid "a8bb7775-7a0c-4cd0-9b09-c2c40937a436"))
+  (global_label "GND" (shape bidirectional) (at 386.08 68.58 0) (effects (font (size 1.0 1.0))) (uuid "b370e2f7-46a2-4c5d-b223-fed84b638007") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 386.08 68.58 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 373.38 68.58) (xy 370.84 68.58)) (stroke (width 0) (type default)) (uuid "48b1ce86-bb5b-48ba-93ec-217cc23c93c3"))
+  (global_label "XL2" (shape bidirectional) (at 370.84 68.58 180) (effects (font (size 1.0 1.0))) (uuid "7fb82639-4abf-4dca-9bb3-951dd20d0806") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 370.84 68.58 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:NRF52832-QFAA-R") (at 330.20 139.70 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "baddb811-897b-44c1-924f-4ef5c50bc964")
+    (property "Reference" "U4" (at 330.20 133.35 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "NRF52832-QFAA-R" (at 330.20 146.05 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:QFN-48_L6.0-W6.0-P0.40-BL-EP3.8" (at 330.20 139.70 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C77540" (at 330.20 139.70 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "NRF52832-QFAA-R" (at 330.20 139.70 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "919399cf-7e19-42a9-b663-b60e146054f2"))
+    (pin "2" (uuid "9be4089f-3e7d-48f4-a26d-7a9ae8e76fab"))
+    (pin "3" (uuid "6c720b65-5470-4ebd-9cf0-28b758dd9839"))
+    (pin "4" (uuid "98470ddf-c7aa-4456-a698-9ae2f789050a"))
+    (pin "5" (uuid "141de531-f941-450b-9325-9b22ccd9a46a"))
+    (pin "6" (uuid "e4f9cf0e-ba80-4dbf-9a23-fa9953a11cbe"))
+    (pin "7" (uuid "fcd8cf55-c8bb-4c9d-abb4-fb71020008c2"))
+    (pin "8" (uuid "336fff6f-00fd-4e73-80df-faee2f976f12"))
+    (pin "9" (uuid "e4b7fddf-6cfe-4049-871d-dac4f88769cb"))
+    (pin "10" (uuid "2f4858cd-37bb-4f14-b13f-fba607dd02fb"))
+    (pin "11" (uuid "045364d6-76ef-42d1-b7bb-4950bae55f7e"))
+    (pin "12" (uuid "6afd0790-29a2-429e-a175-ac89c9707835"))
+    (pin "13" (uuid "6515d9a8-a199-4579-a43a-74aec6e82e82"))
+    (pin "14" (uuid "2cc604d2-8d5f-40e4-8ad6-c3db8bf68a5c"))
+    (pin "15" (uuid "e4afaa8d-a5c9-4cc1-b440-725671b2eb43"))
+    (pin "16" (uuid "5d065ac8-15ca-41b5-8d37-ee35be87cc39"))
+    (pin "17" (uuid "074e4ce4-9824-4609-9b21-2fc75900496a"))
+    (pin "18" (uuid "777da098-c0bc-4aea-965f-6eab3c5bc471"))
+    (pin "19" (uuid "80069380-0218-42c7-8e9c-877175240f7c"))
+    (pin "20" (uuid "f3f3bf9e-de7a-43da-8d02-9affbe1fd629"))
+    (pin "21" (uuid "dd72f67e-be7b-41e2-b964-6f790d591aec"))
+    (pin "22" (uuid "e5653fca-af6a-49e0-b036-1cb50da40874"))
+    (pin "23" (uuid "e06fa1e0-3f1a-4bd6-8647-f7f0d8c6b32d"))
+    (pin "24" (uuid "dcb35719-dac2-446d-8432-df896d661cff"))
+    (pin "25" (uuid "f9254d2e-fd59-4071-8894-1abc8ad5ae89"))
+    (pin "26" (uuid "5a53e2bd-52d2-4a3a-892b-e755e7f47e27"))
+    (pin "27" (uuid "2f8b279d-b2d7-4a16-b56b-c1b89b2f3695"))
+    (pin "28" (uuid "585901f7-cc40-4af6-8f09-1b64c944aad9"))
+    (pin "29" (uuid "aa6a3a2c-4f3e-4fae-8cca-69cd8c987bf3"))
+    (pin "30" (uuid "e52aebcc-15b3-4e51-8256-a9097986a114"))
+    (pin "31" (uuid "338a1e04-af9d-46b5-9173-b40f3e1796ad"))
+    (pin "32" (uuid "bc2d424a-77f7-4c24-81e2-c67459b67ea3"))
+    (pin "33" (uuid "7f948fdb-c89f-4e85-bc85-e600ab159f40"))
+    (pin "34" (uuid "839b3639-eebc-408d-b4dd-f3c2350433e5"))
+    (pin "35" (uuid "c881adb7-ce7b-47ee-9b9a-3f767dbf472b"))
+    (pin "36" (uuid "826fdb35-c57c-48f1-b834-d28af00604c3"))
+    (pin "37" (uuid "61657f71-f464-44a9-845d-3c25f963196f"))
+    (pin "38" (uuid "605cf44a-5db6-4ad2-aff9-1ebe56a4b12e"))
+    (pin "39" (uuid "3bf2548a-9b19-428f-81fa-44f4c0746e63"))
+    (pin "40" (uuid "d1f1c6b7-a9c9-4102-a002-167a5def291a"))
+    (pin "41" (uuid "c69336f9-a42e-4248-9949-5af059a56c01"))
+    (pin "42" (uuid "96f32a4c-fb72-4879-9c20-2eb31e09146d"))
+    (pin "43" (uuid "b9cd29be-53de-4a0e-8bd7-29047704cd02"))
+    (pin "44" (uuid "a5966226-a662-4b91-bd32-39be6a26e90e"))
+    (pin "45" (uuid "9897d81c-e6e8-4078-9645-23ea5a2758aa"))
+    (pin "46" (uuid "a79ba029-8483-49fb-802f-bf55fcfaa935"))
+    (pin "47" (uuid "728fcc96-4861-49d0-8a47-e8b1121ee4d4"))
+    (pin "48" (uuid "68defd9b-4f29-463f-a8bb-c566136cef43"))
+    (pin "49" (uuid "273a7bfa-5b1c-428c-a7d6-62067359ff52"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "U4") (unit 1))))
+  )
+  (wire (pts (xy 298.45 111.76) (xy 295.91 111.76)) (stroke (width 0) (type default)) (uuid "5ae2b68d-d485-4421-af90-d451e8e867ee"))
+  (global_label "DEC1" (shape bidirectional) (at 295.91 111.76 180) (effects (font (size 1.0 1.0))) (uuid "fd324319-e565-466d-8363-ef71b372f389") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 111.76 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 298.45 114.30) (xy 295.91 114.30)) (stroke (width 0) (type default)) (uuid "56c3233f-983e-4b49-94fb-eaaa10df1251"))
+  (global_label "XL1" (shape bidirectional) (at 295.91 114.30 180) (effects (font (size 1.0 1.0))) (uuid "9451f550-4d1b-4b23-a219-e88d01c533ba") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 114.30 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 298.45 116.84) (xy 295.91 116.84)) (stroke (width 0) (type default)) (uuid "87dce91b-7011-40d0-9ace-9b5ab6297e75"))
+  (global_label "XL2" (shape bidirectional) (at 295.91 116.84 180) (effects (font (size 1.0 1.0))) (uuid "904d7908-6029-4e81-8049-091de8e0a35c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 116.84 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 298.45 119.38) (xy 295.91 119.38)) (stroke (width 0) (type default)) (uuid "b609715b-0cd3-4612-82d6-a86306608d93"))
+  (global_label "VBAT_ADC" (shape bidirectional) (at 295.91 119.38 180) (effects (font (size 1.0 1.0))) (uuid "73262628-1299-4e00-a050-a463a87de997") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 119.38 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 298.45 121.92) (xy 295.91 121.92)) (stroke (width 0) (type default)) (uuid "3ece0ac0-bdb5-4a3e-a3fd-87a4ad34210a"))
+  (global_label "INT_PPG" (shape bidirectional) (at 295.91 121.92 180) (effects (font (size 1.0 1.0))) (uuid "7f9a521b-6e0b-4f71-86a1-6153f01081a3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 121.92 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 298.45 124.46) (xy 295.91 124.46)) (stroke (width 0) (type default)) (uuid "47528710-9ada-4f52-9486-1e890f1c5b02"))
+  (global_label "INT_TEMP" (shape bidirectional) (at 295.91 124.46 180) (effects (font (size 1.0 1.0))) (uuid "156ea7d3-6794-4cc6-9b5b-f3be34f1e433") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 124.46 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 298.45 127.00) (xy 295.91 127.00)) (stroke (width 0) (type default)) (uuid "19866937-fb70-44f9-b268-6aa2702046aa"))
+  (global_label "INT_IMU" (shape bidirectional) (at 295.91 127.00 180) (effects (font (size 1.0 1.0))) (uuid "c61f5dba-57cd-4a04-9569-db44c2dca731") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 127.00 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 298.45 129.54) (xy 295.91 129.54)) (stroke (width 0) (type default)) (uuid "37c7cde5-28a1-48fe-bb20-300ed241ccb3"))
+  (global_label "I2C_SCL" (shape bidirectional) (at 295.91 129.54 180) (effects (font (size 1.0 1.0))) (uuid "d1318ddd-b9ae-47d7-b11e-586b5f2b7282") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 129.54 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 298.45 132.08) (xy 295.91 132.08)) (stroke (width 0) (type default)) (uuid "684d0e5b-dffc-48db-aea5-9e09f6f0e41d"))
+  (global_label "I2C_SDA" (shape bidirectional) (at 295.91 132.08 180) (effects (font (size 1.0 1.0))) (uuid "20ca29b4-2060-4b5a-b9b4-a0d5bf27df69") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 132.08 0) (effects (font (size 1.0 1.0)) hide)))
+  (no_connect (at 298.45 134.62) (uuid "9d63622d-60d2-43c7-b12d-8c84ed96e229"))
+  (no_connect (at 298.45 137.16) (uuid "c96021c9-76fc-4492-9c57-17727578d838"))
+  (no_connect (at 298.45 139.70) (uuid "7a0aad84-2c5d-4641-84d4-84963ed551dc"))
+  (wire (pts (xy 298.45 142.24) (xy 295.91 142.24)) (stroke (width 0) (type default)) (uuid "a7a80a8c-a343-4ee7-95b7-d61273449f88"))
+  (global_label "+1V8" (shape bidirectional) (at 295.91 142.24 180) (effects (font (size 1.0 1.0))) (uuid "0c08c98a-37a3-4551-93aa-a85b38c8d5f0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 142.24 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 298.45 144.78) (xy 295.91 144.78)) (stroke (width 0) (type default)) (uuid "af037308-7ad9-4e35-9feb-fa3a1ab94bbf"))
+  (global_label "LED_PWR_EN" (shape bidirectional) (at 295.91 144.78 180) (effects (font (size 1.0 1.0))) (uuid "46bdd25e-2e35-4a96-9699-67d019de4d43") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 144.78 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 298.45 147.32) (xy 295.91 147.32)) (stroke (width 0) (type default)) (uuid "3765d86b-b8a9-4d17-87cd-d3afdea47897"))
+  (global_label "CHG_STAT" (shape bidirectional) (at 295.91 147.32 180) (effects (font (size 1.0 1.0))) (uuid "0394c396-cfa5-4e87-a132-6c206e4122f7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 147.32 0) (effects (font (size 1.0 1.0)) hide)))
+  (no_connect (at 298.45 149.86) (uuid "b0f4d64e-5ca4-4bf6-a33e-f4f7341fcacb"))
+  (no_connect (at 298.45 152.40) (uuid "dd2547d4-4fdc-4a80-ac2d-d8a05bec7705"))
+  (no_connect (at 298.45 154.94) (uuid "72fec286-2bbd-44c7-b89c-5d76b9b9a719"))
+  (no_connect (at 298.45 157.48) (uuid "7a45b04d-75a6-437a-a6be-afb73125a26e"))
+  (no_connect (at 298.45 160.02) (uuid "52864497-015a-4a90-b8c5-ffd9db3a4df4"))
+  (no_connect (at 298.45 162.56) (uuid "d8b90b19-9e5c-4291-b806-f96e87be466d"))
+  (no_connect (at 298.45 165.10) (uuid "b905c872-11d8-4af1-ab31-fd20ebaccc3e"))
+  (no_connect (at 298.45 167.64) (uuid "4b92dfb7-314b-4f6d-af24-d545f8fd6f31"))
+  (wire (pts (xy 298.45 170.18) (xy 295.91 170.18)) (stroke (width 0) (type default)) (uuid "81d51d4e-6cbd-4277-a9b3-4a7ff288e6f3"))
+  (global_label "nRESET" (shape bidirectional) (at 295.91 170.18 180) (effects (font (size 1.0 1.0))) (uuid "7c4803b0-98b6-479a-bde2-b54384f05f87") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 295.91 170.18 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 361.95 170.18) (xy 364.49 170.18)) (stroke (width 0) (type default)) (uuid "45d49495-0a71-45a3-9907-1d8b608af256"))
+  (global_label "SWDCLK" (shape bidirectional) (at 364.49 170.18 0) (effects (font (size 1.0 1.0))) (uuid "1e000de6-289f-4107-bad8-93f19f5d3343") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 170.18 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 361.95 167.64) (xy 364.49 167.64)) (stroke (width 0) (type default)) (uuid "233043a7-de7a-4294-bf60-f375111899ab"))
+  (global_label "SWDIO" (shape bidirectional) (at 364.49 167.64 0) (effects (font (size 1.0 1.0))) (uuid "c4bb0673-f190-4ecf-9fb7-8b7bfad8211e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 167.64 0) (effects (font (size 1.0 1.0)) hide)))
+  (no_connect (at 361.95 165.10) (uuid "4bc834f6-313e-4722-a4f3-c7c8b2bde028"))
+  (no_connect (at 361.95 162.56) (uuid "99454d4c-0b2a-45ca-9731-9637a6b6a7aa"))
+  (no_connect (at 361.95 160.02) (uuid "54a233e9-5966-49ea-ac5e-1072fd76da20"))
+  (wire (pts (xy 361.95 157.48) (xy 364.49 157.48)) (stroke (width 0) (type default)) (uuid "2caf5708-8be4-4585-a349-6f02f4f3da99"))
+  (global_label "RF_ANT_RAW" (shape bidirectional) (at 364.49 157.48 0) (effects (font (size 1.0 1.0))) (uuid "0891c024-a93d-4323-adce-0d4babe34cfe") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 157.48 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 361.95 154.94) (xy 364.49 154.94)) (stroke (width 0) (type default)) (uuid "72826bc3-a3d7-4bfc-9481-12684e1318d5"))
+  (global_label "GND" (shape bidirectional) (at 364.49 154.94 0) (effects (font (size 1.0 1.0))) (uuid "95a363f0-a374-4354-adf6-7a2328334b70") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 154.94 0) (effects (font (size 1.0 1.0)) hide)))
+  (no_connect (at 361.95 152.40) (uuid "784478cc-c562-40c1-b1b4-412553b767d3"))
+  (wire (pts (xy 361.95 149.86) (xy 364.49 149.86)) (stroke (width 0) (type default)) (uuid "1172b2c9-eb8a-413e-9ade-dedce06daeb0"))
+  (global_label "DEC3" (shape bidirectional) (at 364.49 149.86 0) (effects (font (size 1.0 1.0))) (uuid "23785cc8-a4d8-45b3-b534-916a275cf4f0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 149.86 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 361.95 147.32) (xy 364.49 147.32)) (stroke (width 0) (type default)) (uuid "bb57d4db-55fe-4730-87c2-f7c568166655"))
+  (global_label "XC1" (shape bidirectional) (at 364.49 147.32 0) (effects (font (size 1.0 1.0))) (uuid "2265471b-a45c-4fb2-8248-35a93999cc42") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 147.32 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 361.95 144.78) (xy 364.49 144.78)) (stroke (width 0) (type default)) (uuid "fa31ce0f-991a-4c6d-a703-0911389eb74e"))
+  (global_label "XC2" (shape bidirectional) (at 364.49 144.78 0) (effects (font (size 1.0 1.0))) (uuid "d21c9e16-21a7-418d-a902-9187c0af644c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 144.78 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 361.95 142.24) (xy 364.49 142.24)) (stroke (width 0) (type default)) (uuid "6ef5a710-0028-4f5a-9d6c-a05292ed5b1a"))
+  (global_label "+1V8" (shape bidirectional) (at 364.49 142.24 0) (effects (font (size 1.0 1.0))) (uuid "a606cc2d-9058-4eca-90f1-ab8a7b7edb35") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 142.24 0) (effects (font (size 1.0 1.0)) hide)))
+  (no_connect (at 361.95 139.70) (uuid "d6c92f6c-eb00-4053-acd2-c2a287b30c21"))
+  (no_connect (at 361.95 137.16) (uuid "399dd565-dcf3-45b6-86a8-7627f4b47196"))
+  (no_connect (at 361.95 134.62) (uuid "0d6c7707-3d81-451b-8693-76c7a0846794"))
+  (no_connect (at 361.95 132.08) (uuid "586ae12e-327f-4684-946d-dc3425ec5705"))
+  (no_connect (at 361.95 129.54) (uuid "fd65c8b9-2f02-444e-b9d4-5ead15da27af"))
+  (no_connect (at 361.95 127.00) (uuid "d3627352-1af2-4e94-b683-aeda893bc648"))
+  (no_connect (at 361.95 124.46) (uuid "df5d56e4-97fb-4f19-b2e3-ec2a4bf9b4a7"))
+  (no_connect (at 361.95 121.92) (uuid "8216986b-aab0-43f7-8037-3fb8d30b942d"))
+  (wire (pts (xy 361.95 119.38) (xy 364.49 119.38)) (stroke (width 0) (type default)) (uuid "c55b37e4-031f-4d52-b7e6-d21706bc3c65"))
+  (global_label "GND" (shape bidirectional) (at 364.49 119.38 0) (effects (font (size 1.0 1.0))) (uuid "53b66304-b867-44b0-ac33-165948ef6ab9") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 119.38 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 361.95 116.84) (xy 364.49 116.84)) (stroke (width 0) (type default)) (uuid "0cc33183-cd36-4d26-94d1-78d97046aff6"))
+  (global_label "DEC4" (shape bidirectional) (at 364.49 116.84 0) (effects (font (size 1.0 1.0))) (uuid "f446b6c7-8c91-44a3-bb26-c6dea5be1e46") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 116.84 0) (effects (font (size 1.0 1.0)) hide)))
+  (no_connect (at 361.95 114.30) (uuid "5bf66695-eda9-422e-b945-bef12ef98088"))
+  (wire (pts (xy 361.95 111.76) (xy 364.49 111.76)) (stroke (width 0) (type default)) (uuid "b690beae-bdef-4c19-b8d9-33f9bd75a2db"))
+  (global_label "+1V8" (shape bidirectional) (at 364.49 111.76 0) (effects (font (size 1.0 1.0))) (uuid "16990772-4687-46d7-a901-d56634d135a6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 111.76 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 361.95 109.22) (xy 364.49 109.22)) (stroke (width 0) (type default)) (uuid "9cb24e89-71b9-4801-a959-dd75c2ee73a9"))
+  (global_label "GND" (shape bidirectional) (at 364.49 109.22 0) (effects (font (size 1.0 1.0))) (uuid "40d8dda2-e864-4272-8be6-588045903328") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 109.22 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 378.46 91.44 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "8a86bb25-6ec8-46e9-98e2-8e15831d7a4e")
+    (property "Reference" "C9" (at 378.46 85.09 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "1uF" (at 378.46 97.79 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 378.46 91.44 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C52923" (at 378.46 91.44 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL05A105KA5NQNC" (at 378.46 91.44 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "207b6a91-eca2-4cb3-bac0-88aee0fdcd89"))
+    (pin "1" (uuid "3242b151-ef3c-4944-b5d8-19b7f8ea5646"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C9") (unit 1))))
+  )
+  (wire (pts (xy 383.54 91.44) (xy 386.08 91.44)) (stroke (width 0) (type default)) (uuid "d256c0f7-f6c8-46c7-b718-2ca161f3d867"))
+  (global_label "GND" (shape bidirectional) (at 386.08 91.44 0) (effects (font (size 1.0 1.0))) (uuid "ee2fcef9-4464-400f-a08c-96dc7b468f46") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 386.08 91.44 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 373.38 91.44) (xy 370.84 91.44)) (stroke (width 0) (type default)) (uuid "60271dbb-839f-4d02-8113-14898b3e13f5"))
+  (global_label "DEC4" (shape bidirectional) (at 370.84 91.44 180) (effects (font (size 1.0 1.0))) (uuid "fb2d7f26-d1f7-49ba-a65a-184e4714db7e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 370.84 91.44 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 279.40 114.30 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "b8e74687-c4ca-42e1-846d-e1bf2830d1ee")
+    (property "Reference" "C11" (at 279.40 107.95 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "100nF" (at 279.40 120.65 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 279.40 114.30 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C1525" (at 279.40 114.30 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL05B104KO5NNNC" (at 279.40 114.30 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "9af3197d-90fe-4705-8efa-049d2fcc91a5"))
+    (pin "1" (uuid "6a576a85-6b96-47c5-a47d-6c1099c22415"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C11") (unit 1))))
+  )
+  (wire (pts (xy 284.48 114.30) (xy 287.02 114.30)) (stroke (width 0) (type default)) (uuid "ccd2e3f2-09cf-4a23-9042-e2aaffb811c4"))
+  (global_label "GND" (shape bidirectional) (at 287.02 114.30 0) (effects (font (size 1.0 1.0))) (uuid "633aa92f-b476-49b3-847c-da41b026b378") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 287.02 114.30 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 274.32 114.30) (xy 271.78 114.30)) (stroke (width 0) (type default)) (uuid "fb5cb210-80cc-4731-9bda-881e324ce336"))
+  (global_label "+1V8" (shape bidirectional) (at 271.78 114.30 180) (effects (font (size 1.0 1.0))) (uuid "176e65a9-fa2d-47d6-83e9-d038d4dda564") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 271.78 114.30 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 378.46 114.30 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "69a82e02-a5e6-4d1f-8151-4213ecf7f323")
+    (property "Reference" "C13" (at 378.46 107.95 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "12pF" (at 378.46 120.65 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 378.46 114.30 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C1547" (at 378.46 114.30 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402CG120J500NT" (at 378.46 114.30 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "028fd278-0af4-45a4-a7d0-e44dd76f37cb"))
+    (pin "1" (uuid "7554d7e0-6cd7-43e6-8250-e89d2aa00301"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C13") (unit 1))))
+  )
+  (wire (pts (xy 383.54 114.30) (xy 386.08 114.30)) (stroke (width 0) (type default)) (uuid "a50620c5-df1b-4302-967d-c7f927cd3386"))
+  (global_label "GND" (shape bidirectional) (at 386.08 114.30 0) (effects (font (size 1.0 1.0))) (uuid "65199756-6ce3-43c2-9285-7c5d5acd771f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 386.08 114.30 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 373.38 114.30) (xy 370.84 114.30)) (stroke (width 0) (type default)) (uuid "ecd97ac4-8a0b-4d17-95cd-c8a76185a965"))
+  (global_label "XC1" (shape bidirectional) (at 370.84 114.30 180) (effects (font (size 1.0 1.0))) (uuid "6e5a3e16-2f8b-4e3c-925b-f8634bd45d84") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 370.84 114.30 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 279.40 137.16 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "5a5f2d88-0608-4129-900e-cef0b6a23707")
+    (property "Reference" "C14" (at 279.40 130.81 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "12pF" (at 279.40 143.51 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 279.40 137.16 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C1547" (at 279.40 137.16 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402CG120J500NT" (at 279.40 137.16 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "b2f0f4fa-e28d-430b-b637-07405ede272d"))
+    (pin "1" (uuid "87430de4-482d-4b11-b414-33a7e3b8b557"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C14") (unit 1))))
+  )
+  (wire (pts (xy 284.48 137.16) (xy 287.02 137.16)) (stroke (width 0) (type default)) (uuid "d5b17204-6850-483b-95f2-6187db7213bd"))
+  (global_label "GND" (shape bidirectional) (at 287.02 137.16 0) (effects (font (size 1.0 1.0))) (uuid "e071d365-ed39-4bb5-8a28-3cdbd75fb1f4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 287.02 137.16 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 274.32 137.16) (xy 271.78 137.16)) (stroke (width 0) (type default)) (uuid "6fd3dd51-d382-4dd5-81a8-2eb074142f56"))
+  (global_label "XC2" (shape bidirectional) (at 271.78 137.16 180) (effects (font (size 1.0 1.0))) (uuid "dba4840f-8c52-46e1-b7d0-a8ee2741fd42") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 271.78 137.16 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:X201632MOB4SI") (at 378.46 137.16 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "1bf56cb8-4c2e-4651-8d83-25e687eb6832")
+    (property "Reference" "Y1" (at 378.46 130.81 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "32MHz" (at 378.46 143.51 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:CRYSTAL-SMD_4P-L2.0-W1.6-BL-2" (at 378.46 137.16 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C2682773" (at 378.46 137.16 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "X201632MOB4SI" (at 378.46 137.16 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "b36dc515-bb55-45d4-96f6-24a57f6b06ac"))
+    (pin "3" (uuid "c849fc91-6925-4007-978a-18222130f03b"))
+    (pin "4" (uuid "887fec69-6904-4fe1-a67a-ff95dde0adbb"))
+    (pin "2" (uuid "82dee99c-26c5-4786-9dad-4a074a0829ac"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "Y1") (unit 1))))
+  )
+  (wire (pts (xy 370.84 139.70) (xy 368.30 139.70)) (stroke (width 0) (type default)) (uuid "21f5d7d9-a113-4b00-9635-a8850ebcd40c"))
+  (global_label "XC1" (shape bidirectional) (at 368.30 139.70 180) (effects (font (size 1.0 1.0))) (uuid "ec69239c-2c3e-4ce6-b540-6c3f9f1db84a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 368.30 139.70 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 386.08 134.62) (xy 388.62 134.62)) (stroke (width 0) (type default)) (uuid "08be970d-4ebc-4713-a0ef-7fafb402a5db"))
+  (global_label "XC2" (shape bidirectional) (at 388.62 134.62 0) (effects (font (size 1.0 1.0))) (uuid "64f1f705-0809-4d2e-a228-fa182b6f0cda") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 388.62 134.62 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 370.84 134.62) (xy 368.30 134.62)) (stroke (width 0) (type default)) (uuid "7122c29b-0a73-40a7-ae8a-6e9890d82dbc"))
+  (global_label "GND" (shape bidirectional) (at 368.30 134.62 180) (effects (font (size 1.0 1.0))) (uuid "ea5b19ab-add9-4d3a-9c1a-f1a1c312c844") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 368.30 134.62 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 386.08 139.70) (xy 388.62 139.70)) (stroke (width 0) (type default)) (uuid "bd152d2c-23ca-4660-87a8-46dab40b61c2"))
+  (global_label "GND" (shape bidirectional) (at 388.62 139.70 0) (effects (font (size 1.0 1.0))) (uuid "767d6fc5-9ec1-403d-917c-fe4ec5b3ae69") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 388.62 139.70 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 279.40 160.02 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "e3a3106b-b665-499f-adc3-ca59383618d3")
+    (property "Reference" "C10" (at 279.40 153.67 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "100pF" (at 279.40 166.37 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 279.40 160.02 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C1546" (at 279.40 160.02 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402CG101J500NT" (at 279.40 160.02 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "b3847ef1-5f59-4173-a5fe-86137527d615"))
+    (pin "1" (uuid "2411f21a-0b1f-44c0-be51-30ce3f908c9b"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C10") (unit 1))))
+  )
+  (wire (pts (xy 284.48 160.02) (xy 287.02 160.02)) (stroke (width 0) (type default)) (uuid "8843e359-5c99-4be3-b946-b9ab915425ec"))
+  (global_label "GND" (shape bidirectional) (at 287.02 160.02 0) (effects (font (size 1.0 1.0))) (uuid "58dababf-80e2-4a23-a5b4-7e84b72083af") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 287.02 160.02 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 274.32 160.02) (xy 271.78 160.02)) (stroke (width 0) (type default)) (uuid "254af9eb-fe2d-418f-8eb7-cb2ae778deda"))
+  (global_label "DEC3" (shape bidirectional) (at 271.78 160.02 180) (effects (font (size 1.0 1.0))) (uuid "03dee6d0-388f-4e62-a267-2886ab8574c5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 271.78 160.02 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:SDCL1005C3N9STDF") (at 378.46 160.02 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "ace3ffa5-6aab-497a-80dd-12464c832ea6")
+    (property "Reference" "L1" (at 378.46 153.67 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "3.9nH" (at 378.46 166.37 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:L0402" (at 378.46 160.02 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C14033" (at 378.46 160.02 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "SDCL1005C3N9STDF" (at 378.46 160.02 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "662467ed-6418-4070-9dc4-b3c4378cefa0"))
+    (pin "1" (uuid "f4a109db-1ae5-481c-a9eb-47863495d697"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "L1") (unit 1))))
+  )
+  (wire (pts (xy 383.54 160.02) (xy 386.08 160.02)) (stroke (width 0) (type default)) (uuid "44bdb9d6-1b60-4976-83a1-814c5adde6c6"))
+  (global_label "RF_ANT_FEED" (shape bidirectional) (at 386.08 160.02 0) (effects (font (size 1.0 1.0))) (uuid "3d707931-9aae-4c8a-b517-4b87638a534b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 386.08 160.02 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 373.38 160.02) (xy 370.84 160.02)) (stroke (width 0) (type default)) (uuid "c4eb7c9c-1476-447f-bd8e-00f7714310b6"))
+  (global_label "RF_ANT_RAW" (shape bidirectional) (at 370.84 160.02 180) (effects (font (size 1.0 1.0))) (uuid "c428ecea-818c-4bb4-b30c-5ef2fec3c7be") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 370.84 160.02 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:CL05B104KO5NNNC") (at 279.40 182.88 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "b8f47892-7cd0-4fb4-b969-9b68e292d237")
+    (property "Reference" "C12" (at 279.40 176.53 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "0.8pF" (at 279.40 189.23 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:C0402" (at 279.40 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C40459" (at 279.40 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0402CG0R8C500NT" (at 279.40 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "2" (uuid "7abe1250-8ad1-43e8-a9b0-b24351a5808c"))
+    (pin "1" (uuid "f6d15c24-ad03-41a1-83af-970509b460e6"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "C12") (unit 1))))
+  )
+  (wire (pts (xy 284.48 182.88) (xy 287.02 182.88)) (stroke (width 0) (type default)) (uuid "8c3f60c4-1379-42fc-bb46-c9964c2591be"))
+  (global_label "GND" (shape bidirectional) (at 287.02 182.88 0) (effects (font (size 1.0 1.0))) (uuid "015af72c-67c2-4006-963c-777683f0ae08") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 287.02 182.88 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 274.32 182.88) (xy 271.78 182.88)) (stroke (width 0) (type default)) (uuid "b1617418-4066-4e43-80fe-b00a039a0492"))
+  (global_label "RF_ANT_FEED" (shape bidirectional) (at 271.78 182.88 180) (effects (font (size 1.0 1.0))) (uuid "bf1f6bf2-06c5-46b3-83b1-d0d71d047424") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 271.78 182.88 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:RingPads_4P_SWD") (at 378.46 182.88 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "7cff48a1-a1fd-48ea-af3e-7ae41815bd70")
+    (property "Reference" "J_SWD" (at 378.46 176.53 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "SWD_4P" (at 378.46 189.23 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:RingPads_4P_SWD" (at 378.46 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "DNP" (at 378.46 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "SMD_PADS_4P" (at 378.46 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "a24ef6ff-01f6-4b5d-82c9-ea1060b0ccc4"))
+    (pin "2" (uuid "d65e8223-fad7-4a17-b4a6-8119b176f5ea"))
+    (pin "3" (uuid "6c1329c9-6c73-4b44-9ad7-1313fbcb7916"))
+    (pin "4" (uuid "74303eda-bc3d-43b6-8d38-ab7f36cd5488"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "J_SWD") (unit 1))))
+  )
+  (wire (pts (xy 382.27 179.07) (xy 384.81 179.07)) (stroke (width 0) (type default)) (uuid "cb8a1405-7420-4141-9089-2c13ee2b866d"))
+  (global_label "SWDIO" (shape bidirectional) (at 384.81 179.07 0) (effects (font (size 1.0 1.0))) (uuid "0cb5076b-d64d-495b-883b-c72706386b42") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 384.81 179.07 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 382.27 181.61) (xy 384.81 181.61)) (stroke (width 0) (type default)) (uuid "1dfca782-d9eb-4bde-9687-1e18a02c999c"))
+  (global_label "SWDCLK" (shape bidirectional) (at 384.81 181.61 0) (effects (font (size 1.0 1.0))) (uuid "308cd957-1d91-4583-a209-695bce104d18") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 384.81 181.61 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 382.27 184.15) (xy 384.81 184.15)) (stroke (width 0) (type default)) (uuid "12067d69-e7e1-41fe-8059-ada64f0abb31"))
+  (global_label "nRESET" (shape bidirectional) (at 384.81 184.15 0) (effects (font (size 1.0 1.0))) (uuid "02d4a738-3f3c-4454-a1b0-db125eb73bf1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 384.81 184.15 0) (effects (font (size 1.0 1.0)) hide)))
+  (wire (pts (xy 382.27 186.69) (xy 384.81 186.69)) (stroke (width 0) (type default)) (uuid "d2c088c1-33d6-4cd7-90d2-19da4c222413"))
+  (global_label "GND" (shape bidirectional) (at 384.81 186.69 0) (effects (font (size 1.0 1.0))) (uuid "49cc6389-4b86-4f92-aa45-6cca79ff3c51") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 384.81 186.69 0) (effects (font (size 1.0 1.0)) hide)))
+  (symbol (lib_id "ring_parts:ANT3216LL00R2400A") (at 279.40 205.74 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "6c33e6c4-f0b5-493e-8506-57772973ebf3")
+    (property "Reference" "ANT1" (at 279.40 199.39 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "ANT3216LL00R2400A" (at 279.40 212.09 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ring_parts:ANT-SMD_L3.2-W1.6" (at 279.40 205.74 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C293767" (at 279.40 205.74 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "ANT3216LL00R2400A" (at 279.40 205.74 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid "7f4a889c-f95b-4d54-bc12-050e8f7adb7f"))
+    (pin "2" (uuid "18335533-0310-4c6a-bdf7-77361676b8c1"))
+    (instances (project "endo_twin_ring" (path "/41e6b368-5156-4533-a87d-3109120fe7db" (reference "ANT1") (unit 1))))
+  )
+  (wire (pts (xy 267.97 205.74) (xy 265.43 205.74)) (stroke (width 0) (type default)) (uuid "36b50e84-4e13-4a77-826b-b613e4b0ca48"))
+  (global_label "RF_ANT_FEED" (shape bidirectional) (at 265.43 205.74 180) (effects (font (size 1.0 1.0))) (uuid "9c2904a1-fb53-47db-b473-52111e246ed0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 265.43 205.74 0) (effects (font (size 1.0 1.0)) hide)))
+  (no_connect (at 290.83 205.74) (uuid "9380d395-bebe-4ac5-9b31-30dd96b85b53"))
+)

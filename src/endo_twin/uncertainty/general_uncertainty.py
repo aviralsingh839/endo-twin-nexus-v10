@@ -32,12 +32,12 @@ except ImportError:
 
 @dataclass
 class ConformalPredictionResult:
-    """Statistically guaranteed conformal prediction interval and clinical abstain decision."""
+    """Conformal prediction set and clinical abstain decision (V11 honest uncertainty)."""
     calibrated_probability: float
-    confidence_level: float
+    confidence_level: Optional[float]
     prediction_set: List[int]
-    prediction_interval: Tuple[float, float]
-    conformal_q_hat: float
+    prediction_interval: Optional[Tuple[float, float]]
+    conformal_q_hat: Optional[float]
     abstain_triggered: bool
     abstain_reason: str
     clinical_action: str  # "SCREEN_POSITIVE", "SCREEN_NEGATIVE", or "ABSTAIN_REFER_TO_CLINICIAN"
@@ -46,10 +46,14 @@ class ConformalPredictionResult:
     def to_dict(self) -> Dict[str, Any]:
         return {
             "calibrated_probability": round(self.calibrated_probability, 4),
-            "confidence_level": round(self.confidence_level, 2),
+            "confidence_level": round(self.confidence_level, 2) if self.confidence_level is not None else None,
             "prediction_set": self.prediction_set,
-            "prediction_interval": [round(self.prediction_interval[0], 4), round(self.prediction_interval[1], 4)],
-            "conformal_q_hat": round(self.conformal_q_hat, 4),
+            "prediction_interval": (
+                [round(self.prediction_interval[0], 4), round(self.prediction_interval[1], 4)]
+                if self.prediction_interval is not None
+                else None
+            ),
+            "conformal_q_hat": round(self.conformal_q_hat, 4) if self.conformal_q_hat is not None else None,
             "abstain_triggered": self.abstain_triggered,
             "abstain_reason": self.abstain_reason,
             "clinical_action": self.clinical_action,
@@ -85,23 +89,23 @@ class ConformalClinicalClassifier(BaseEstimator, ClassifierMixin):
         self.q_hat_: float = 0.15
         self.classes_: np.ndarray = np.array([0, 1])
 
-    def fit(self, X: np.ndarray, y: np.ndarray) -> "ConformalClinicalClassifier":
+    def fit(self, X: Union[pd.DataFrame, np.ndarray], y: np.ndarray) -> "ConformalClinicalClassifier":
         """Fit Platt/Isotonic calibrated classifier and conformalize on an internal calibration split."""
-        X_arr = np.asarray(X, dtype=float)
+        X_in: Union[pd.DataFrame, np.ndarray] = X.copy() if isinstance(X, pd.DataFrame) else np.asarray(X, dtype=float)
         y_arr = np.asarray(y, dtype=int)
         self.classes_ = np.unique(y_arr)
 
         # Split training fold into proper train (75%) and conformal calibration (25%)
         if len(y_arr) >= 40 and len(np.unique(y_arr)) >= 2:
             X_tr, X_cal, y_tr, y_cal = train_test_split(
-                X_arr,
+                X_in,
                 y_arr,
                 test_size=0.25,
                 stratify=y_arr,
                 random_state=self.random_state,
             )
         else:
-            X_tr, X_cal, y_tr, y_cal = X_arr, X_arr, y_arr, y_arr
+            raise ValueError("Insufficient independent calibration observations")
 
         # 1. Fit Platt/Isotonic CalibratedClassifierCV strictly on training portion
         self.calibrated_clf_ = CalibratedClassifierCV(
@@ -111,80 +115,58 @@ class ConformalClinicalClassifier(BaseEstimator, ClassifierMixin):
         )
         self.calibrated_clf_.fit(X_tr, y_tr)
 
-        # 2. Fit MAPIE SplitConformalClassifier on calibration portion
-        if MAPIE_AVAILABLE:
-            try:
-                self.mapie_clf_ = SplitConformalClassifier(
-                    estimator=self.calibrated_clf_,
-                    confidence_level=self.confidence_level,
-                    conformity_score=self.conformity_score,
-                    prefit=True,
-                    random_state=self.random_state,
-                )
-                self.mapie_clf_.conformalize(X_cal, y_cal)
-            except Exception:
-                self.mapie_clf_ = None
-
-        # 3. Compute empirical non-conformity quantile q_hat on calibration set
-        probs_cal = self.calibrated_clf_.predict_proba(X_cal)
-        true_class_probs = probs_cal[np.arange(len(y_cal)), y_cal]
-        non_conformity_scores = 1.0 - true_class_probs
-        alpha = 1.0 - self.confidence_level
-        n_cal = len(y_cal)
-        q_level = min(1.0, np.ceil((n_cal + 1) * (1.0 - alpha)) / n_cal)
-        self.q_hat_ = float(np.quantile(non_conformity_scores, q_level))
+        # 2. Use one auditable V11 LAC conformal threshold; no synthetic probability interval
+        from src.research_dynamics.modeling_validation import conformal_threshold
+        self.q_hat_ = conformal_threshold(
+            self.calibrated_clf_.predict_proba(X_cal)[:, 1],
+            y_cal,
+            1.0 - self.confidence_level,
+        )
+        self.mapie_clf_ = None
         return self
 
-    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+    def predict_proba(self, X: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
         if self.calibrated_clf_ is None:
             raise RuntimeError("ConformalClinicalClassifier is not fitted yet.")
-        return self.calibrated_clf_.predict_proba(np.asarray(X, dtype=float))
+        X_in: Union[pd.DataFrame, np.ndarray] = X if isinstance(X, pd.DataFrame) else np.asarray(X, dtype=float)
+        return self.calibrated_clf_.predict_proba(X_in)
 
-    def predict(self, X: np.ndarray) -> np.ndarray:
+    def predict(self, X: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
         probs = self.predict_proba(X)[:, 1]
         return (probs >= 0.50).astype(int)
 
     def predict_conformal(
         self,
-        X: np.ndarray,
+        X: Union[pd.DataFrame, np.ndarray],
         missing_feature_ratio: float = 0.0,
         signal_quality_index: float = 1.0,
     ) -> List[ConformalPredictionResult]:
-        """Produce conformal prediction sets, intervals, and Abstain / Refer to Clinician decisions."""
-        X_arr = np.asarray(X, dtype=float)
-        if X_arr.ndim == 1:
-            X_arr = X_arr.reshape(1, -1)
+        """Produce conformal prediction sets and Abstain / Refer to Clinician decisions."""
+        if isinstance(X, pd.DataFrame):
+            X_in: Union[pd.DataFrame, np.ndarray] = X
+        else:
+            X_arr = np.asarray(X, dtype=float)
+            if X_arr.ndim == 1:
+                X_arr = X_arr.reshape(1, -1)
+            X_in = X_arr
 
-        probs = self.predict_proba(X_arr)[:, 1]
+        probs = self.predict_proba(X_in)[:, 1]
         n_samples = len(probs)
-
-        mapie_sets = None
-        if self.mapie_clf_ is not None:
-            try:
-                _, y_ps = self.mapie_clf_.predict_set(X_arr)
-                mapie_sets = y_ps[:, :, 0]  # shape (n_samples, 2)
-            except Exception:
-                mapie_sets = None
+        if self.q_hat_ is None:
+            raise RuntimeError("Conformal calibration not fitted")
 
         results: List[ConformalPredictionResult] = []
-        half_width = min(0.35, max(0.04, 0.5 * self.q_hat_))
+        threshold = 1.0 - self.q_hat_
 
         for i in range(n_samples):
             p1 = float(probs[i])
             p0 = 1.0 - p1
 
-            if mapie_sets is not None:
-                pred_set = [int(c) for c in (0, 1) if bool(mapie_sets[i, c])]
-            else:
-                threshold = 1.0 - self.q_hat_
-                pred_set = []
-                if p0 >= threshold:
-                    pred_set.append(0)
-                if p1 >= threshold:
-                    pred_set.append(1)
-
-            ci_low = float(np.clip(p1 - half_width, 0.0, 1.0))
-            ci_high = float(np.clip(p1 + half_width, 0.0, 1.0))
+            pred_set: List[int] = []
+            if p0 >= threshold:
+                pred_set.append(0)
+            if p1 >= threshold:
+                pred_set.append(1)
 
             # Evaluate Abstain / Refer to Clinician rules
             abstain = False
@@ -203,31 +185,29 @@ class ConformalClinicalClassifier(BaseEstimator, ClassifierMixin):
                 if len(pred_set) == 2:
                     reasons.append(
                         f"Conformal prediction set is ambiguous {{0, 1}} at {self.confidence_level:.0%} coverage "
-                        f"(p={p1:.3f}, interval=[{ci_low:.3f}, {ci_high:.3f}])"
+                        f"(p={p1:.3f})"
                     )
                 else:
                     reasons.append(
                         f"Out-of-distribution / empty conformal set {{}} at {self.confidence_level:.0%} coverage"
                     )
-            elif self.abstain_band[0] <= p1 <= self.abstain_band[1] and (ci_low < 0.50 < ci_high):
-                abstain = True
-                reasons.append(
-                    f"Prediction interval [{ci_low:.3f}, {ci_high:.3f}] straddles decision boundary 0.50"
-                )
 
             if abstain:
                 clinical_action = "ABSTAIN_REFER_TO_CLINICIAN"
                 reason_str = "ABSTAIN / REFER TO CLINICIAN: " + "; ".join(reasons)
             else:
-                clinical_action = "SCREEN_POSITIVE" if p1 >= 0.50 else "SCREEN_NEGATIVE"
-                reason_str = f"Confident {clinical_action} at {self.confidence_level:.0%} conformal guarantee."
+                clinical_action = "SCREEN_POSITIVE" if pred_set == [1] else "SCREEN_NEGATIVE"
+                reason_str = (
+                    f"Research prediction set {pred_set}; nominal marginal coverage "
+                    f"{self.confidence_level:.0%} under exchangeability, not individual certainty."
+                )
 
             results.append(
                 ConformalPredictionResult(
                     calibrated_probability=p1,
                     confidence_level=self.confidence_level,
                     prediction_set=pred_set,
-                    prediction_interval=(ci_low, ci_high),
+                    prediction_interval=None,
                     conformal_q_hat=self.q_hat_,
                     abstain_triggered=abstain,
                     abstain_reason=reason_str,

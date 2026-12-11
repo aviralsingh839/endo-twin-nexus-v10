@@ -73,11 +73,11 @@ class ClinicalSimulatorWidget(QWidget):
         title_box = QVBoxLayout()
         t = QLabel("🔬 Clinical Test Subject Simulator & Explainable AI")
         t.setObjectName("title")
-        t.setStyleSheet("font-size: 20px; font-weight: 900; color: #f8fafc;")
+        t.setStyleSheet("font-size: 20px; font-weight: 900; color: #F2EDF8;")
         st = QLabel(
             "Interactive in-silico physiological modeling conforming to the 2003 Rotterdam Consensus & 2023 International PCOS Guidelines."
         )
-        st.setStyleSheet("font-size: 11px; color: #94a3b8;")
+        st.setStyleSheet("font-size: 11px; color: #A49BB8;")
         title_box.addWidget(t)
         title_box.addWidget(st)
         head.addLayout(title_box)
@@ -85,17 +85,17 @@ class ClinicalSimulatorWidget(QWidget):
 
         # Preset Selector
         preset_lbl = QLabel("Clinical Preset:")
-        preset_lbl.setStyleSheet("font-size: 11px; font-weight: bold; color: #cbd5e1;")
+        preset_lbl.setStyleSheet("font-size: 11px; font-weight: bold; color: #F2EDF8;")
         head.addWidget(preset_lbl)
 
         self.preset_combo = QComboBox()
         self.preset_combo.setStyleSheet("""
             QComboBox {
-                background: #1e293b; color: #f8fafc; border: 1px solid #3b82f6;
+                background: #282039; color: #F2EDF8; border: 1px solid #B8A1F5;
                 border-radius: 6px; padding: 6px 12px; font-size: 11px; font-weight: bold; min-width: 260px;
             }
             QComboBox QAbstractItemView {
-                background: #0f172a; color: #f8fafc; selection-background-color: #3b82f6;
+                background: #1C182B; color: #F2EDF8; selection-background-color: #B8A1F5;
             }
         """)
         self.preset_combo.addItems([
@@ -126,10 +126,10 @@ class ClinicalSimulatorWidget(QWidget):
         # Biometric Sliders Box
         bio_box = QFrame()
         bio_box.setObjectName("card")
-        bio_box.setStyleSheet("background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px;")
+        bio_box.setStyleSheet("background: #1C182B; border: 1px solid #30283F; border-radius: 10px; padding: 10px;")
         bio_v = QVBoxLayout(bio_box)
         b_title = QLabel("Physiological Biomarkers")
-        b_title.setStyleSheet("font-size: 12px; font-weight: bold; color: #38bdf8; margin-bottom: 4px;")
+        b_title.setStyleSheet("font-size: 12px; font-weight: bold; color: #B8A1F5; margin-bottom: 4px;")
         bio_v.addWidget(b_title)
 
         # Sliders
@@ -148,10 +148,10 @@ class ClinicalSimulatorWidget(QWidget):
         # Clinical Signs & Symptoms Checkboxes
         signs_box = QFrame()
         signs_box.setObjectName("card")
-        signs_box.setStyleSheet("background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px;")
+        signs_box.setStyleSheet("background: #1C182B; border: 1px solid #30283F; border-radius: 10px; padding: 10px;")
         signs_v = QVBoxLayout(signs_box)
         s_title = QLabel("Clinical Phenotypic Markers")
-        s_title.setStyleSheet("font-size: 12px; font-weight: bold; color: #a78bfa; margin-bottom: 4px;")
+        s_title.setStyleSheet("font-size: 12px; font-weight: bold; color: #9675DC; margin-bottom: 4px;")
         signs_v.addWidget(s_title)
 
         self.cb_irregular = self._create_checkbox(signs_v, "Irregular / Oligomenorrheic Cycles", True)
@@ -180,23 +180,23 @@ class ClinicalSimulatorWidget(QWidget):
         self.banner_frame = QFrame()
         self.banner_frame.setStyleSheet("""
             QFrame {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #450a0a, stop:0.6 #7f1d1d, stop:1 #1e1b4b);
-                border: 2px solid #ef4444; border-radius: 12px; padding: 14px;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1C182B, stop:0.6 #EF737F, stop:1 #30283F);
+                border: 2px solid #B8A1F5; border-radius: 12px; padding: 14px;
             }
         """)
         banner_v = QVBoxLayout(self.banner_frame)
 
         self.verdict_title = QLabel("POSITIVE — PCOD / PCOS PATTERN DETECTED")
-        self.verdict_title.setStyleSheet("font-size: 18px; font-weight: 900; color: #fecaca;")
+        self.verdict_title.setStyleSheet("font-size: 18px; font-weight: 900; color: #EF737F;")
         banner_v.addWidget(self.verdict_title)
 
         banner_metrics = QHBoxLayout()
         self.prob_label = QLabel("Probability: 76.2%")
-        self.prob_label.setStyleSheet("font-size: 13px; font-weight: 800; color: #ffffff;")
+        self.prob_label.setStyleSheet("font-size: 13px; font-weight: 800; color: #F2EDF8;")
         self.conf_label = QLabel("Confidence: 76.2%")
-        self.conf_label.setStyleSheet("font-size: 13px; font-weight: 700; color: #cbd5e1;")
+        self.conf_label.setStyleSheet("font-size: 13px; font-weight: 700; color: #F2EDF8;")
         self.tier_label = QLabel("Risk Tier: MODERATE")
-        self.tier_label.setStyleSheet("font-size: 13px; font-weight: 800; color: #fca5a5;")
+        self.tier_label.setStyleSheet("font-size: 13px; font-weight: 800; color: #EF737F;")
 
         banner_metrics.addWidget(self.prob_label)
         banner_metrics.addWidget(self.conf_label)
@@ -210,10 +210,10 @@ class ClinicalSimulatorWidget(QWidget):
         self.risk_bar.setTextVisible(False)
         self.risk_bar.setStyleSheet("""
             QProgressBar {
-                background: #1e293b; border: 1px solid #334155; border-radius: 5px; height: 10px;
+                background: #282039; border: 1px solid #30283F; border-radius: 5px; height: 10px;
             }
             QProgressBar::chunk {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #3b82f6, stop:0.5 #f59e0b, stop:1 #ef4444);
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #B8A1F5, stop:0.5 #F2C078, stop:1 #EF737F);
                 border-radius: 4px;
             }
         """)
@@ -222,15 +222,15 @@ class ClinicalSimulatorWidget(QWidget):
 
         # 2. Rotterdam 2023 Guideline Checklist Frame
         rot_frame = QFrame()
-        rot_frame.setStyleSheet("background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 12px;")
+        rot_frame.setStyleSheet("background: #1C182B; border: 1px solid #30283F; border-radius: 10px; padding: 12px;")
         rot_v = QVBoxLayout(rot_frame)
 
         rot_head = QHBoxLayout()
         rot_t = QLabel("Rotterdam Consensus Guideline Evaluation")
-        rot_t.setStyleSheet("font-size: 13px; font-weight: bold; color: #38bdf8;")
+        rot_t.setStyleSheet("font-size: 13px; font-weight: bold; color: #B8A1F5;")
         self.rot_badge = QLabel("Phenotype A (Classic / Full)")
         self.rot_badge.setStyleSheet("""
-            background: #1e1b4b; color: #a78bfa; border: 1px solid #6366f1;
+            background: #30283F; color: #9675DC; border: 1px solid #B8A1F5;
             border-radius: 6px; padding: 3px 8px; font-weight: bold; font-size: 11px;
         """)
         rot_head.addWidget(rot_t)
@@ -239,17 +239,17 @@ class ClinicalSimulatorWidget(QWidget):
         rot_v.addLayout(rot_head)
 
         self.rot_desc = QLabel("Features all 3 cardinal criteria: Ovulatory Dysfunction, Hyperandrogenism, and Polycystic Morphology.")
-        self.rot_desc.setStyleSheet("font-size: 10.5px; color: #94a3b8; margin-bottom: 6px;")
+        self.rot_desc.setStyleSheet("font-size: 10.5px; color: #A49BB8; margin-bottom: 6px;")
         rot_v.addWidget(self.rot_desc)
 
         # 3 Criteria Badges
         crit_grid = QGridLayout()
         self.c1_badge = QLabel("• Ovulatory Dysfunction: [✓] MET")
-        self.c1_badge.setStyleSheet("color: #4ade80; font-weight: bold; font-size: 11px;")
+        self.c1_badge.setStyleSheet("color: #6DD6A0; font-weight: bold; font-size: 11px;")
         self.c2_badge = QLabel("• Hyperandrogenism: [✓] MET")
-        self.c2_badge.setStyleSheet("color: #4ade80; font-weight: bold; font-size: 11px;")
+        self.c2_badge.setStyleSheet("color: #6DD6A0; font-weight: bold; font-size: 11px;")
         self.c3_badge = QLabel("• Polycystic Ovary Morphology: [✓] MET")
-        self.c3_badge.setStyleSheet("color: #4ade80; font-weight: bold; font-size: 11px;")
+        self.c3_badge.setStyleSheet("color: #6DD6A0; font-weight: bold; font-size: 11px;")
 
         crit_grid.addWidget(self.c1_badge, 0, 0)
         crit_grid.addWidget(self.c2_badge, 0, 1)
@@ -259,10 +259,10 @@ class ClinicalSimulatorWidget(QWidget):
 
         # 3. 5-Domain Multi-System Complication Risk Card
         comp_frame = QFrame()
-        comp_frame.setStyleSheet("background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 12px;")
+        comp_frame.setStyleSheet("background: #1C182B; border: 1px solid #30283F; border-radius: 10px; padding: 12px;")
         comp_v = QVBoxLayout(comp_frame)
         comp_t = QLabel("Five-Domain Multi-Organ Complication Risk")
-        comp_t.setStyleSheet("font-size: 13px; font-weight: bold; color: #f59e0b;")
+        comp_t.setStyleSheet("font-size: 13px; font-weight: bold; color: #F2C078;")
         comp_v.addWidget(comp_t)
 
         self.comp_meters = {}
@@ -275,18 +275,18 @@ class ClinicalSimulatorWidget(QWidget):
         ]:
             row = QHBoxLayout()
             nl = QLabel(cname)
-            nl.setStyleSheet("font-size: 10.5px; color: #cbd5e1; font-weight: 600; min-width: 210px;")
+            nl.setStyleSheet("font-size: 10.5px; color: #F2EDF8; font-weight: 600; min-width: 210px;")
             pbar = QProgressBar()
             pbar.setRange(0, 100)
             pbar.setValue(50)
             pbar.setFixedHeight(8)
             pbar.setTextVisible(False)
             pbar.setStyleSheet("""
-                QProgressBar { background: #1e293b; border-radius: 4px; }
-                QProgressBar::chunk { background: #3b82f6; border-radius: 3px; }
+                QProgressBar { background: #282039; border-radius: 4px; }
+                QProgressBar::chunk { background: #B8A1F5; border-radius: 3px; }
             """)
             vl = QLabel("50.0%")
-            vl.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #f8fafc; min-width: 45px;")
+            vl.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #F2EDF8; min-width: 45px;")
             row.addWidget(nl)
             row.addWidget(pbar, 1)
             row.addWidget(vl)
@@ -297,19 +297,19 @@ class ClinicalSimulatorWidget(QWidget):
 
         # 4. Explainable AI (XAI) Biomarker Attribution Frame
         xai_frame = QFrame()
-        xai_frame.setStyleSheet("background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 12px;")
+        xai_frame.setStyleSheet("background: #1C182B; border: 1px solid #30283F; border-radius: 10px; padding: 12px;")
         xai_v = QVBoxLayout(xai_frame)
         xai_t = QLabel("Explainable AI (XAI) Biomarker Attribution")
-        xai_t.setStyleSheet("font-size: 13px; font-weight: bold; color: #34d399;")
+        xai_t.setStyleSheet("font-size: 13px; font-weight: bold; color: #6DD6A0;")
         xai_v.addWidget(xai_t)
 
         self.xai_narrative = QLabel("Computing transparent biomarker attribution...")
-        self.xai_narrative.setStyleSheet("font-size: 10.5px; color: #cbd5e1;")
+        self.xai_narrative.setStyleSheet("font-size: 10.5px; color: #F2EDF8;")
         self.xai_narrative.setWordWrap(True)
         xai_v.addWidget(self.xai_narrative)
 
         self.xai_drivers_lbl = QLabel("")
-        self.xai_drivers_lbl.setStyleSheet("font-size: 10px; color: #94a3b8; font-family: monospace;")
+        self.xai_drivers_lbl.setStyleSheet("font-size: 10px; color: #A49BB8; font-family: monospace;")
         self.xai_drivers_lbl.setWordWrap(True)
         xai_v.addWidget(self.xai_drivers_lbl)
         right_layout.addWidget(xai_frame)
@@ -320,11 +320,11 @@ class ClinicalSimulatorWidget(QWidget):
         self.pdf_btn = QPushButton("📄 Export Clinical Dossier (PDF)")
         self.pdf_btn.setStyleSheet("""
             QPushButton {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #4f46e5, stop:1 #3b82f6);
-                color: #ffffff; font-weight: bold; font-size: 11px; padding: 8px 14px;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #B8A1F5, stop:1 #B8A1F5);
+                color: #F2EDF8; font-weight: bold; font-size: 11px; padding: 8px 14px;
                 border-radius: 6px; border: none;
             }
-            QPushButton:hover { background: #4338ca; }
+            QPushButton:hover { background: #B8A1F5; }
         """)
         self.pdf_btn.clicked.connect(self._export_pdf)
         btn_row.addWidget(self.pdf_btn)
@@ -332,10 +332,10 @@ class ClinicalSimulatorWidget(QWidget):
         self.cv_btn = QPushButton("📷 Ultrasound CV Analysis")
         self.cv_btn.setStyleSheet("""
             QPushButton {
-                background: #1e293b; color: #38bdf8; font-weight: bold; font-size: 11px;
-                padding: 8px 14px; border-radius: 6px; border: 1px solid #38bdf8;
+                background: #282039; color: #B8A1F5; font-weight: bold; font-size: 11px;
+                padding: 8px 14px; border-radius: 6px; border: 1px solid #B8A1F5;
             }
-            QPushButton:hover { background: #334155; }
+            QPushButton:hover { background: #30283F; }
         """)
         self.cv_btn.clicked.connect(self._run_ultrasound_simulation)
         btn_row.addWidget(self.cv_btn)
@@ -343,10 +343,10 @@ class ClinicalSimulatorWidget(QWidget):
         self.ov_btn = QPushButton("📅 Ovulation Forecasting")
         self.ov_btn.setStyleSheet("""
             QPushButton {
-                background: #1e293b; color: #a78bfa; font-weight: bold; font-size: 11px;
-                padding: 8px 14px; border-radius: 6px; border: 1px solid #a78bfa;
+                background: #282039; color: #9675DC; font-weight: bold; font-size: 11px;
+                padding: 8px 14px; border-radius: 6px; border: 1px solid #B8A1F5;
             }
-            QPushButton:hover { background: #334155; }
+            QPushButton:hover { background: #30283F; }
         """)
         self.ov_btn.clicked.connect(self._run_ovulation_forecast)
         btn_row.addWidget(self.ov_btn)
@@ -366,9 +366,9 @@ class ClinicalSimulatorWidget(QWidget):
     ) -> tuple[QSlider, QLabel]:
         row = QHBoxLayout()
         name_l = QLabel(label)
-        name_l.setStyleSheet("font-size: 11px; color: #cbd5e1; font-weight: 600;")
+        name_l.setStyleSheet("font-size: 11px; color: #F2EDF8; font-weight: 600;")
         val_l = QLabel(f"{default_val / scale:.1f} {unit}" if scale > 1.0 else f"{default_val} {unit}")
-        val_l.setStyleSheet("font-size: 11px; font-weight: bold; color: #38bdf8;")
+        val_l.setStyleSheet("font-size: 11px; font-weight: bold; color: #B8A1F5;")
         row.addWidget(name_l)
         row.addStretch()
         row.addWidget(val_l)
@@ -378,10 +378,10 @@ class ClinicalSimulatorWidget(QWidget):
         s.setRange(min_val, max_val)
         s.setValue(default_val)
         s.setStyleSheet("""
-            QSlider::groove:horizontal { height: 4px; background: #334155; border-radius: 2px; }
-            QSlider::sub-page:horizontal { background: #3b82f6; border-radius: 2px; }
+            QSlider::groove:horizontal { height: 4px; background: #30283F; border-radius: 2px; }
+            QSlider::sub-page:horizontal { background: #B8A1F5; border-radius: 2px; }
             QSlider::handle:horizontal {
-                background: #60a5fa; border: 1px solid #93c5fd; width: 14px; margin: -5px 0; border-radius: 7px;
+                background: #B8A1F5; border: 1px solid #B8A1F5; width: 14px; margin: -5px 0; border-radius: 7px;
             }
         """)
 
@@ -399,9 +399,9 @@ class ClinicalSimulatorWidget(QWidget):
         cb = QCheckBox(label)
         cb.setChecked(default_val)
         cb.setStyleSheet("""
-            QCheckBox { font-size: 11px; color: #cbd5e1; font-weight: 500; spacing: 8px; }
-            QCheckBox::indicator { width: 15px; height: 15px; border-radius: 3px; border: 1px solid #475569; background: #1e293b; }
-            QCheckBox::indicator:checked { background: #3b82f6; border: 1px solid #60a5fa; }
+            QCheckBox { font-size: 11px; color: #F2EDF8; font-weight: 500; spacing: 8px; }
+            QCheckBox::indicator { width: 15px; height: 15px; border-radius: 3px; border: 1px solid #30283F; background: #282039; }
+            QCheckBox::indicator:checked { background: #B8A1F5; border: 1px solid #B8A1F5; }
         """)
         cb.toggled.connect(lambda _: self.recalc_timer.start() if not self._updating else None)
         parent_layout.addWidget(cb)
@@ -528,20 +528,20 @@ class ClinicalSimulatorWidget(QWidget):
             self.verdict_title.setText(f"POSITIVE — {pcos['status_label']}{time_str}")
             self.banner_frame.setStyleSheet("""
                 QFrame {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #450a0a, stop:0.6 #7f1d1d, stop:1 #1e1b4b);
-                    border: 2px solid #ef4444; border-radius: 12px; padding: 14px;
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1C182B, stop:0.6 #EF737F, stop:1 #30283F);
+                    border: 2px solid #B8A1F5; border-radius: 12px; padding: 14px;
                 }
             """)
-            self.verdict_title.setStyleSheet("font-size: 16px; font-weight: 900; color: #fecaca;")
+            self.verdict_title.setStyleSheet("font-size: 16px; font-weight: 900; color: #EF737F;")
         else:
             self.verdict_title.setText("NEGATIVE — NORMAL PHYSIOLOGICAL PATTERN")
             self.banner_frame.setStyleSheet("""
                 QFrame {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #064e3b, stop:0.6 #065f46, stop:1 #0f172a);
-                    border: 2px solid #10b981; border-radius: 12px; padding: 14px;
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1C182B, stop:0.6 #30283F, stop:1 #1C182B);
+                    border: 2px solid #B8A1F5; border-radius: 12px; padding: 14px;
                 }
             """)
-            self.verdict_title.setStyleSheet("font-size: 16px; font-weight: 900; color: #a7f3d0;")
+            self.verdict_title.setStyleSheet("font-size: 16px; font-weight: 900; color: #6DD6A0;")
 
         # 2. Update Rotterdam Badges
         self.rot_badge.setText(rot["phenotype"])
@@ -553,13 +553,13 @@ class ClinicalSimulatorWidget(QWidget):
         c3 = crit_break.get("polycystic_ovary_morphology", {})
 
         self.c1_badge.setText(f"• Ovulatory Dysfunction: {'[✓] MET' if c1.get('met') else '[✗] NOT MET'}")
-        self.c1_badge.setStyleSheet(f"color: {'#4ade80' if c1.get('met') else '#94a3b8'}; font-weight: bold; font-size: 11px;")
+        self.c1_badge.setStyleSheet(f"color: {'#6DD6A0' if c1.get('met') else '#A49BB8'}; font-weight: bold; font-size: 11px;")
 
         self.c2_badge.setText(f"• Hyperandrogenism: {'[✓] MET' if c2.get('met') else '[✗] NOT MET'}")
-        self.c2_badge.setStyleSheet(f"color: {'#4ade80' if c2.get('met') else '#94a3b8'}; font-weight: bold; font-size: 11px;")
+        self.c2_badge.setStyleSheet(f"color: {'#6DD6A0' if c2.get('met') else '#A49BB8'}; font-weight: bold; font-size: 11px;")
 
         self.c3_badge.setText(f"• Polycystic Morphology: {'[✓] MET' if c3.get('met') else '[✗] NOT MET'}")
-        self.c3_badge.setStyleSheet(f"color: {'#4ade80' if c3.get('met') else '#94a3b8'}; font-weight: bold; font-size: 11px;")
+        self.c3_badge.setStyleSheet(f"color: {'#6DD6A0' if c3.get('met') else '#A49BB8'}; font-weight: bold; font-size: 11px;")
 
         # 3. Update Complication Meters
         domains = comp["domains"]
@@ -572,28 +572,38 @@ class ClinicalSimulatorWidget(QWidget):
         }
         for short_id, full_id in mapping.items():
             cdat = domains.get(full_id, {})
-            cprob = cdat.get("probability_pct", 0.0)
+            cprob = cdat.get("probability_pct")
             pbar, vlbl = self.comp_meters[short_id]
+            if cprob is None:
+                pbar.setValue(0)
+                vlbl.setText("Data Needed")
+                pbar.setStyleSheet("""
+                    QProgressBar { background: #282039; border-radius: 4px; }
+                    QProgressBar::chunk { background: #5A5270; border-radius: 3px; }
+                """)
+                vlbl.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #A49BB8;")
+                continue
+            cprob = float(cprob)
             pbar.setValue(int(cprob))
             vlbl.setText(f"{cprob:.1f}%")
             if cprob >= 80.0:
                 pbar.setStyleSheet("""
-                    QProgressBar { background: #1e293b; border-radius: 4px; }
-                    QProgressBar::chunk { background: #ef4444; border-radius: 3px; }
+                    QProgressBar { background: #282039; border-radius: 4px; }
+                    QProgressBar::chunk { background: #EF737F; border-radius: 3px; }
                 """)
-                vlbl.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #f87171;")
+                vlbl.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #EF737F;")
             elif cprob >= 50.0:
                 pbar.setStyleSheet("""
-                    QProgressBar { background: #1e293b; border-radius: 4px; }
-                    QProgressBar::chunk { background: #f59e0b; border-radius: 3px; }
+                    QProgressBar { background: #282039; border-radius: 4px; }
+                    QProgressBar::chunk { background: #F2C078; border-radius: 3px; }
                 """)
-                vlbl.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #fbbf24;")
+                vlbl.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #F2C078;")
             else:
                 pbar.setStyleSheet("""
-                    QProgressBar { background: #1e293b; border-radius: 4px; }
-                    QProgressBar::chunk { background: #10b981; border-radius: 3px; }
+                    QProgressBar { background: #282039; border-radius: 4px; }
+                    QProgressBar::chunk { background: #6DD6A0; border-radius: 3px; }
                 """)
-                vlbl.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #34d399;")
+                vlbl.setStyleSheet("font-size: 10.5px; font-weight: bold; color: #6DD6A0;")
 
         # 4. Update XAI Attribution
         if xai:
@@ -651,7 +661,7 @@ class ClinicalSimulatorWidget(QWidget):
         us_res = self.ultrasound_analyzer.analyze_image(img)
 
         msg = (
-            f"B-Mode Ultrasound AI Analysis Summary:\n\n"
+            f"Classical Morphological Ultrasound Prototype (Unvalidated):\n\n"
             f"• Antral Follicles Detected: {us_res.total_follicles_detected}\n"
             f"• 2-9 mm Antral Pool: {us_res.follicles_2_to_9mm_count}\n"
             f"• Mean Follicle Diameter: {us_res.mean_follicle_diameter_mm:.1f} mm\n"
@@ -660,7 +670,7 @@ class ClinicalSimulatorWidget(QWidget):
             f"• PCOM Classification: {'POSITIVE' if us_res.is_pcom else 'NEGATIVE'}\n\n"
             f"Clinical Evidence:\n" + "\n".join(f" - {ev}" for ev in us_res.pcom_evidence)
         )
-        QMessageBox.information(self, "Ultrasound CV Follicle AI", msg)
+        QMessageBox.information(self, "Classical Morphological Ultrasound Prototype (Unvalidated)", msg)
 
     def _run_ovulation_forecast(self):
         cycle_len = self.cycle_slider.value()

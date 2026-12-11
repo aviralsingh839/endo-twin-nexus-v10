@@ -1,21 +1,35 @@
-"""PCOS / PCOD AI Inference Engine & Test Subject Diagnostic Evaluator.
+"""PCOS / PCOD Tier-Routed Calibrated & Split-Conformal AI Inference Engine (V12.0).
 
-Provides production-ready inference for:
-1. Core PCOS / PCOD Condition Detection (Voting Ensemble: HistGradientBoosting + Random Forest + Logistic Regression).
-2. 5 Complication Detection Models (Glycemic/Insulin Resistance, Cardiovascular, Metabolic/Adiposity, Endometrial, Autonomic).
-3. 2023 International Evidence-Based Guideline & Rotterdam Consensus cross-validation.
-4. Flexible input dictionary handling with automatic feature normalization and imputer fallback.
-5. Interactive CLI, batch benchmarking, and Python API.
+Research / risk-screening prototype ONLY — NOT a clinical diagnostic device.
+
+Key V12.0 Scientific Honesty Upgrades:
+1. Fixed `Cycle(R/I)` encoding aligned with `data/public/PCOS_data.csv`:
+   - `4` (or `5`) = Irregular (`cycle_irregular=True`)
+   - `2` = Regular (`cycle_irregular=False`)
+   (Converted inside fold-isolated `ClinicalPCOSPreprocessor` to clean binary `cycle_irregular_bin`.)
+2. Separated `bleeding_duration_days` (`"Cycle length(days)"` in `PCOS_data.csv`, median 5d, max 12d)
+   from `cycle_interval_days` (inter-menstrual interval 28–58d) so passing `cycle_length=48` NEVER
+   injects an out-of-distribution spike into the scaler.
+3. Automatic Tier Routing across 3 separate calibrated + Split-Conformal LAC models:
+   - Tier A: Non-invasive screening (Symptoms + BMI/WHR + Pulse/BP — zero labs, zero ultrasound)
+   - Tier B: Tier A + Cleaned Blood Hormone Panel (AMH, LH, FSH, TSH, PRL, RBS, Vit D3)
+   - Tier C: Tier B + Pelvic Ultrasound Morphology (Follicle counts L/R, Endometrium)
+4. Outputs BOTH:
+   - `calibrated_probability_clinic` (at cohort prevalence ~32.7%)
+   - `calibrated_probability_population` (Bayes prior-odds adjusted to ~10% general population)
+   - `prediction_set` (`[0]`, `[1]`, or `[0, 1]`) and honest conformal verdict:
+     `CONFIDENT_LOW_RISK`, `CONFIDENT_HIGH_RISK`, or `UNCERTAIN_ABSTAIN_NEEDS_TEST`.
+5. Honest guideline-anchored complication checks (zero fabricated percentages on missing labs).
 """
 from __future__ import annotations
 
 import argparse
 import json
-import math
+import re
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -25,70 +39,73 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from src.evaluation.clinical_preprocessor import (
+    TIER_A_FEATURES,
+    TIER_B_LABS,
+    TIER_C_ULTRASOUND,
+    TIER_SPECS,
+    bayes_prior_odds_adjust,
+)
+
 MODEL_PATH = ROOT / "models" / "trained" / "pcos_ensemble_v9.joblib"
 MANIFEST_PATH = ROOT / "models" / "trained" / "model_manifest.json"
 
-# Feature Aliases Mapping to standard 41 training column names
+# Clean Clinical Feature Aliases (medically irrelevant confounders & phantom wearable cols removed).
+# CRITICAL: "Cycle length(days)" in PCOS_data.csv is menstrual BLEEDING DURATION (median 5d, max 12d),
+# NOT inter-menstrual cycle interval (28-58d). Keep them strictly separated!
 FEATURE_ALIASES: Dict[str, List[str]] = {
     "Age (yrs)": ["age", "age_years", "age_yrs", "patient_age"],
-    "Weight (Kg)": ["weight", "weight_kg", "body_weight", "wt"],
-    "Height(Cm)": ["height", "height_cm", "ht"],
     "BMI": ["bmi", "body_mass_index"],
-    "Blood Group": ["blood_group", "blood_type", "bg"],
-    "Pulse rate(bpm)": ["pulse", "pulse_rate", "pulse_rate_bpm", "heart_rate", "hr", "hr_bpm"],
-    "RR (breaths/min)": ["rr", "respiratory_rate", "respiration_rate", "breaths_min"],
-    "Hb(g/dl)": ["hb", "hemoglobin", "haemoglobin", "hb_g_dl"],
-    "Cycle(R/I)": ["cycle", "cycle_type", "cycle_regularity", "cycle_irregular"],
-    "Cycle length(days)": ["cycle_length", "cycle_length_days", "length_days", "usual_cycle_length_days"],
-    "Marraige Status (Yrs)": ["marriage_years", "marriage_duration", "years_married"],
-    "Pregnant(Y/N)": ["pregnant", "is_pregnant", "pregnancy"],
-    "No. of abortions": ["abortions", "num_abortions", "miscarriages"],
-    "I beta-HCG(mIU/mL)": ["beta_hcg_1", "hcg_1", "beta_hcg"],
-    "II beta-HCG(mIU/mL)": ["beta_hcg_2", "hcg_2"],
-    "FSH(mIU/mL)": ["fsh", "fsh_level", "fsh_miu_ml"],
-    "LH(mIU/mL)": ["lh", "lh_level", "lh_miu_ml"],
-    "FSH/LH": ["fsh_lh_ratio", "fsh_to_lh", "fsh_lh"],
-    "Hip(inch)": ["hip", "hip_inch", "hip_circumference"],
-    "Waist(inch)": ["waist", "waist_inch", "waist_circumference"],
-    "Waist:Hip Ratio": ["whr", "waist_hip_ratio", "waist_to_hip"],
-    "TSH (mIU/L)": ["tsh", "tsh_level", "thyroid_stimulating_hormone"],
-    "AMH(ng/mL)": ["amh", "amh_level", "anti_mullerian_hormone"],
-    "PRL(ng/mL)": ["prl", "prolactin"],
-    "Vit D3 (ng/mL)": ["vit_d", "vit_d3", "vitamin_d", "vitamin_d3"],
-    "PRG(ng/mL)": ["prg", "progesterone"],
-    "RBS(mg/dl)": ["rbs", "glucose", "fasting_glucose", "blood_glucose", "blood_sugar", "glucose_mg_dl"],
-    "Weight gain(Y/N)": ["weight_gain", "unexplained_weight_gain", "weight_increase"],
-    "hair growth(Y/N)": ["hair_growth", "hirsutism", "excess_hair", "facial_hair"],
-    "Skin darkening (Y/N)": ["skin_darkening", "acanthosis_nigricans", "dark_patches", "neck_darkening"],
+    "Pulse rate(bpm)": ["pulse", "pulse_rate", "pulse_rate_bpm", "heart_rate", "hr", "hr_bpm", "resting_hr_bpm"],
+    "BP _Systolic (mmHg)": ["sbp", "systolic_bp", "systolic", "bp_sys", "bp_systolic"],
+    "BP _Diastolic (mmHg)": ["dbp", "diastolic_bp", "diastolic", "bp_dia", "bp_diastolic"],
+    "Waist:Hip Ratio": ["whr", "waist_hip_ratio", "waist_to_hip", "waist_to_hip_ratio"],
+    "Cycle(R/I)": ["cycle_irregular", "cycle_type", "cycle_regularity", "cycle", "menstrual_irregularity"],
+    "Cycle length(days)": [
+        "bleeding_duration_days",
+        "bleeding_days",
+        "menses_duration_days",
+        "period_duration_days",
+    ],
+    "hair growth(Y/N)": ["hair_growth", "hirsutism", "hirsutism_present", "has_hirsutism", "excess_hair", "facial_hair"],
+    "Pimples(Y/N)": ["pimples", "acne", "acne_present", "has_acne", "severe_acne"],
     "Hair loss(Y/N)": ["hair_loss", "alopecia", "thinning_hair", "scalp_hair_loss"],
-    "Pimples(Y/N)": ["pimples", "acne", "severe_acne"],
-    "Fast food (Y/N)": ["fast_food", "junk_food", "processed_food"],
+    "Skin darkening (Y/N)": ["skin_darkening", "acanthosis_nigricans", "dark_patches", "neck_darkening"],
+    "Weight gain(Y/N)": ["weight_gain", "unexplained_weight_gain", "weight_increase"],
     "Reg.Exercise(Y/N)": ["exercise", "regular_exercise", "active_lifestyle", "physical_activity"],
-    "BP _Systolic (mmHg)": ["sbp", "systolic_bp", "systolic", "bp_sys"],
-    "BP _Diastolic (mmHg)": ["dbp", "diastolic_bp", "diastolic", "bp_dia"],
+    "Fast food (Y/N)": ["fast_food", "junk_food", "processed_food"],
+    "AMH(ng/mL)": ["amh", "amh_level", "amh_ng_ml", "anti_mullerian_hormone"],
+    "LH(mIU/mL)": ["lh", "lh_level", "lh_miu_ml", "lh_mIU_ml"],
+    "FSH(mIU/mL)": ["fsh", "fsh_level", "fsh_miu_ml", "fsh_mIU_ml"],
+    "TSH (mIU/L)": ["tsh", "tsh_level", "tsh_uiu_ml", "thyroid_stimulating_hormone"],
+    "PRL(ng/mL)": ["prl", "prolactin", "prolactin_ng_ml"],
+    "RBS(mg/dl)": ["rbs", "glucose", "fasting_glucose", "fasting_glucose_mg_dl", "blood_glucose", "blood_sugar", "glucose_mg_dl"],
+    "Vit D3 (ng/mL)": ["vit_d", "vit_d3", "vitamin_d", "vitamin_d3", "vit_d3_ng_ml"],
     "Follicle No. (L)": ["follicles_l", "follicles_left", "follicle_count_left"],
     "Follicle No. (R)": ["follicles_r", "follicles_right", "follicle_count_right"],
-    "Avg. F size (L) (mm)": ["follicle_size_l", "avg_f_size_l"],
-    "Avg. F size (R) (mm)": ["follicle_size_r", "avg_f_size_r"],
     "Endometrium (mm)": ["endometrium", "endometrial_thickness", "endometrium_mm"],
-    "hrv_rmssd_ms": ["hrv", "rmssd", "rmssd_ms", "hrv_rmssd"],
-    "skin_temp_c": ["temp", "skin_temp", "temperature", "temp_c"],
-    "gsr_tonic": ["gsr", "gsr_tonic", "gsr_tonic_us", "galvanic_skin_response"],
-    "activity_level": ["activity", "motion", "steps", "activity_level"],
-    "spo2_pct": ["spo2", "blood_oxygen", "oxygen_saturation", "spo2_pct"],
 }
+
+CYCLE_INTERVAL_ALIASES = (
+    "cycle_interval_days",
+    "usual_cycle_length_days",
+    "cycle_length",
+    "cycle_length_days",
+    "intermenstrual_interval_days",
+)
 
 # Standard Benchmark Test Cases
 BENCHMARK_SUBJECTS: Dict[str, Dict[str, Any]] = {
     "PCOS_Phenotype_A_Severe": {
-        "description": "24-year-old with classic severe PCOS: irregular cycle (48d), hirsutism, acne, high AMH (7.8 ng/mL), 15 follicles per ovary, elevated glucose (116 mg/dL), and BMI 28.4 kg/m².",
+        "description": "24-year-old with classic severe PCOS: irregular cycle (48d interval), hirsutism, acne, high AMH (7.8 ng/mL), 15 follicles per ovary, elevated glucose (116 mg/dL), and BMI 28.4 kg/m².",
         "data": {
             "age": 24,
             "weight": 72.0,
             "height": 159.0,
             "bmi": 28.4,
             "cycle_irregular": True,
-            "cycle_length": 48,
+            "cycle_interval_days": 48,
+            "bleeding_duration_days": 5,
             "hirsutism": True,
             "acne": True,
             "skin_darkening": True,
@@ -106,14 +123,15 @@ BENCHMARK_SUBJECTS: Dict[str, Dict[str, Any]] = {
         "expected": {"has_pcod": True, "phenotype": "Phenotype A (Classic / Full)", "glycemic_risk": True},
     },
     "Healthy_Control_Normal": {
-        "description": "25-year-old healthy subject with regular 28-day cycle, normal BMI (20.5), no hirsutism, 5 follicles per ovary, normal fasting glucose (84 mg/dL), and normal vitals.",
+        "description": "25-year-old healthy subject with regular 28-day cycle interval, normal BMI (20.5), no hirsutism, 5 follicles per ovary, normal fasting glucose (84 mg/dL), and normal vitals.",
         "data": {
             "age": 25,
             "weight": 54.0,
             "height": 162.0,
             "bmi": 20.5,
             "cycle_irregular": False,
-            "cycle_length": 28,
+            "cycle_interval_days": 28,
+            "bleeding_duration_days": 5,
             "hirsutism": False,
             "acne": False,
             "skin_darkening": False,
@@ -131,14 +149,15 @@ BENCHMARK_SUBJECTS: Dict[str, Dict[str, Any]] = {
         "expected": {"has_pcod": False, "phenotype": "No PCOS (Normal Physiology)", "glycemic_risk": False},
     },
     "Lean_PCOS_Phenotype_C": {
-        "description": "22-year-old lean subject (BMI 20.2) with ovulatory PCOS: regular cycle (29d) but severe hirsutism, acne, elevated AMH (6.5 ng/mL), and polycystic ovaries (14 follicles).",
+        "description": "22-year-old lean subject (BMI 20.2) with ovulatory PCOS: regular cycle (29d interval) but severe hirsutism, acne, elevated AMH (6.5 ng/mL), and polycystic ovaries (14 follicles).",
         "data": {
             "age": 22,
             "weight": 51.0,
             "height": 159.0,
             "bmi": 20.2,
             "cycle_irregular": False,
-            "cycle_length": 29,
+            "cycle_interval_days": 29,
+            "bleeding_duration_days": 5,
             "hirsutism": True,
             "acne": True,
             "skin_darkening": False,
@@ -156,14 +175,15 @@ BENCHMARK_SUBJECTS: Dict[str, Dict[str, Any]] = {
         "expected": {"has_pcod": True, "phenotype": "Phenotype C (Ovulatory PCOS)", "glycemic_risk": False},
     },
     "Metabolic_PCOS_Insulin_Resistant": {
-        "description": "27-year-old with metabolic PCOS: amenorrhea (cycle 58d), acanthosis nigricans, BMI 31.2 kg/m², elevated fasting blood sugar (128 mg/dL), and resting heart rate 86 bpm.",
+        "description": "27-year-old with metabolic PCOS: amenorrhea (58d interval), acanthosis nigricans, BMI 31.2 kg/m², elevated fasting blood sugar (128 mg/dL), and resting heart rate 86 bpm.",
         "data": {
             "age": 27,
             "weight": 83.0,
             "height": 163.0,
             "bmi": 31.2,
             "cycle_irregular": True,
-            "cycle_length": 58,
+            "cycle_interval_days": 58,
+            "bleeding_duration_days": 4,
             "hirsutism": True,
             "acne": False,
             "skin_darkening": True,
@@ -181,219 +201,607 @@ BENCHMARK_SUBJECTS: Dict[str, Dict[str, Any]] = {
 }
 
 
+def _parse_cycle_ri_value(val: Any, is_raw_csv_col: bool = False) -> float:
+    """Encode Cycle(R/I) consistently with PCOS_data.csv: 4.0 = Irregular, 2.0 = Regular.
+
+    In `data/public/PCOS_data.csv`:
+      - `2` = Regular (308 healthy / 82 PCOS)
+      - `4` = Irregular (56 healthy / 94 PCOS)
+      - `5` = Irregular typo (0 healthy / 1 PCOS)
+    """
+    if val is None or (isinstance(val, float) and np.isnan(val)):
+        return np.nan
+    if isinstance(val, bool):
+        return 4.0 if val else 2.0
+
+    s = str(val).strip().lower()
+    if s in ("", "none", "nan", "null", "na"):
+        return np.nan
+    if s in ("i", "irregular", "irreg", "true", "yes", "y"):
+        return 4.0
+    if s in ("r", "regular", "reg", "false", "no", "n"):
+        return 2.0
+
+    try:
+        num = float(s)
+    except ValueError:
+        return np.nan
+
+    if is_raw_csv_col:
+        # Raw PCOS_data.csv convention: >= 4 is Irregular, 2 is Regular; binary 1 -> Irregular, 0 -> Regular
+        if num >= 4.0 or num == 1.0:
+            return 4.0
+        if num in (0.0, 2.0):
+            return 2.0
+        return np.nan
+
+    # Alias like cycle_irregular / cycle_regularity:
+    # 1 or >=4 means Irregular; 0 or 2 means Regular
+    if num >= 4.0 or num == 1.0:
+        return 4.0
+    if num in (0.0, 2.0):
+        return 2.0
+    return np.nan
+
+
+def _parse_binary_yn(val: Any) -> float:
+    if val is None or (isinstance(val, float) and np.isnan(val)):
+        return np.nan
+    if isinstance(val, bool):
+        return 1.0 if val else 0.0
+    s = str(val).strip().lower()
+    if s in ("", "none", "nan", "null", "na"):
+        return np.nan
+    if s in ("yes", "y", "true", "1", "1.0"):
+        return 1.0
+    if s in ("no", "n", "false", "0", "0.0"):
+        return 0.0
+    try:
+        return 1.0 if float(s) >= 0.5 else 0.0
+    except ValueError:
+        return np.nan
+
+
+def extract_cycle_interval_days(raw_input: Dict[str, Any]) -> Optional[float]:
+    """Extract inter-menstrual cycle interval (typically 21–90+ days), distinct from bleeding duration."""
+    flat = {str(k).strip().lower(): v for k, v in raw_input.items()}
+    for key in CYCLE_INTERVAL_ALIASES:
+        if key in flat and flat[key] is not None:
+            try:
+                val = float(flat[key])
+                if not np.isnan(val) and val > 0:
+                    # Only treat values >= 15 as inter-menstrual interval (unless explicitly named cycle_interval_days)
+                    if key in ("cycle_interval_days", "intermenstrual_interval_days") or val >= 15.0:
+                        return val
+            except (TypeError, ValueError):
+                pass
+
+    # If user erroneously put inter-menstrual interval (>14d) into raw "Cycle length(days)"
+    raw_cl = raw_input.get("Cycle length(days)")
+    if raw_cl is not None:
+        try:
+            val = float(raw_cl)
+            if not np.isnan(val) and val > 14.0:
+                return val
+        except (TypeError, ValueError):
+            pass
+    return None
+
+
+def extract_bleeding_duration_days(raw_input: Dict[str, Any]) -> Optional[float]:
+    """Extract menstrual bleeding duration in days (median 5d, max 12d in PCOS_data.csv)."""
+    flat = {str(k).strip().lower(): v for k, v in raw_input.items()}
+    for key in ("bleeding_duration_days", "bleeding_days", "menses_duration_days", "period_duration_days"):
+        if key in flat and flat[key] is not None:
+            try:
+                val = float(flat[key])
+                if not np.isnan(val) and 0.0 <= val <= 14.0:
+                    return val
+            except (TypeError, ValueError):
+                pass
+
+    # Accept raw CSV "Cycle length(days)" ONLY when within realistic bleeding duration (<= 14 days)
+    raw_cl = raw_input.get("Cycle length(days)")
+    if raw_cl is not None:
+        try:
+            val = float(raw_cl)
+            if not np.isnan(val) and 0.0 <= val <= 14.0:
+                return val
+        except (TypeError, ValueError):
+            pass
+    return None
+
+
 class PCOSAIPredictor:
-    """Production predictor loading the trained ensemble model bundle."""
+    """Tier-Routed Calibrated + Split-Conformal LAC Predictor for PCOS Risk Screening."""
 
     def __init__(self, model_file: Optional[Path] = None):
         self.model_path = Path(model_file) if model_file else MODEL_PATH
         self._bundle: Optional[Dict[str, Any]] = None
+        self.tier_models: Dict[str, Dict[str, Any]] = {}
+        self.cohort_prevalence: float = 177.0 / 541.0
+        self.population_prevalence: float = 0.10
         self._load_model()
 
     def _load_model(self):
         if not self.model_path.exists():
             raise FileNotFoundError(
-                f"Trained model not found at {self.model_path}. Run 'python src/train_models.py' first."
+                f"Trained model not found at {self.model_path}. Run '.venv/bin/python src/train_models.py' first."
             )
         self._bundle = joblib.load(self.model_path)
         self.detection_pipeline = self._bundle["detection_pipeline"]
-        self.complication_pipelines = self._bundle["complication_pipelines"]
-        self.feature_cols = self._bundle["feature_cols"]
+        self.complication_pipelines = self._bundle.get("complication_pipelines", {})
+        self.feature_cols = list(self._bundle["feature_cols"])
         self.metrics = self._bundle.get("metrics", {})
+        self.cohort_prevalence = float(self._bundle.get("cohort_prevalence", 177.0 / 541.0))
+        self.population_prevalence = float(self._bundle.get("population_prevalence", 0.10))
 
-    def normalize_input(self, raw_input: Dict[str, Any]) -> pd.DataFrame:
-        """Map user-supplied input dictionary to the exact 41 feature DataFrame."""
-        flat_input: Dict[str, Any] = {}
-        for k, v in raw_input.items():
-            flat_input[str(k).strip().lower()] = v
+        # Load Tier A / B / C conformal models from bundle or sibling standalone files
+        self.tier_models = dict(self._bundle.get("tier_models", {}))
+        if not self.tier_models:
+            parent = self.model_path.parent
+            for tk in ("tier_a", "tier_b", "tier_c"):
+                tp = parent / f"pcos_{tk}.joblib"
+                if tp.exists():
+                    self.tier_models[tk] = joblib.load(tp)
 
-        mapped_record: Dict[str, Any] = {}
+    def normalize_input(
+        self,
+        raw_input: Dict[str, Any],
+        target_features: Optional[Sequence[str]] = None,
+    ) -> pd.DataFrame:
+        """Map user-supplied input dictionary to clean canonical raw clinical features.
 
-        # 1. Handle composite helper fields
-        # Direct follicle count splitting
-        if "follicles" in flat_input or "follicle_count" in flat_input:
-            f_total = flat_input.get("follicles", flat_input.get("follicle_count"))
-            try:
-                val = float(f_total)
-                mapped_record["Follicle No. (L)"] = val
-                mapped_record["Follicle No. (R)"] = val
-            except Exception:
-                pass
+        - Maps `cycle_irregular=True` -> `4.0`, `False` -> `2.0` (matching PCOS_data.csv).
+        - Strictly separates `bleeding_duration_days` (`Cycle length(days)`) from `cycle_interval_days`
+          so passing `cycle_length=48` NEVER injects an out-of-distribution spike.
+        - Never fabricates defaults for unprovided labs or ultrasound values (leaves them `NaN`).
+        """
+        cols = list(target_features) if target_features is not None else list(self.feature_cols)
+        flat_input: Dict[str, Any] = {str(k).strip().lower(): v for k, v in raw_input.items()}
+        mapped: Dict[str, Any] = {}
 
-        # Calculate BMI if height and weight provided but BMI missing
-        if "bmi" not in flat_input:
-            w = flat_input.get("weight") or flat_input.get("weight_kg")
-            h = flat_input.get("height") or flat_input.get("height_cm")
-            if w and h:
+        # 1. Bilateral follicle splitting ONLY when follicle_count / follicles is actually provided
+        for fk in ("follicles", "follicle_count", "ultrasound_follicle_count"):
+            if fk in flat_input and flat_input[fk] is not None:
                 try:
-                    h_m = float(h) / 100.0 if float(h) > 3.0 else float(h)
-                    mapped_record["BMI"] = float(w) / (h_m * h_m)
-                except Exception:
+                    val = float(flat_input[fk])
+                    if not np.isnan(val):
+                        if "follicles_l" not in flat_input and "Follicle No. (L)" not in raw_input:
+                            mapped["Follicle No. (L)"] = val
+                        if "follicles_r" not in flat_input and "Follicle No. (R)" not in raw_input:
+                            mapped["Follicle No. (R)"] = val
+                        break
+                except (TypeError, ValueError):
                     pass
 
-        # 2. Iterate each standard training feature
-        for target_col in self.feature_cols:
-            if target_col in mapped_record:
+        # 2. Derive BMI ONLY when real height & weight are provided and BMI is absent
+        if "bmi" not in flat_input and "BMI" not in raw_input:
+            w = flat_input.get("weight", flat_input.get("weight_kg"))
+            h = flat_input.get("height", flat_input.get("height_cm"))
+            if w is not None and h is not None:
+                try:
+                    w_f, h_f = float(w), float(h)
+                    h_m = h_f / 100.0 if h_f > 3.0 else h_f
+                    if w_f > 0 and h_m > 0.5:
+                        mapped["BMI"] = w_f / (h_m * h_m)
+                except (TypeError, ValueError):
+                    pass
+
+        # 3. Derive Waist:Hip Ratio ONLY when real waist & hip are provided and WHR is absent
+        if not any(k in flat_input for k in ("whr", "waist_hip_ratio", "waist_to_hip", "waist_to_hip_ratio")) and "Waist:Hip Ratio" not in raw_input:
+            w_in = flat_input.get("waist", flat_input.get("waist_inch", flat_input.get("waist_cm")))
+            h_in = flat_input.get("hip", flat_input.get("hip_inch", flat_input.get("hip_cm")))
+            if w_in is not None and h_in is not None:
+                try:
+                    wf, hf = float(w_in), float(h_in)
+                    if wf > 0 and hf > 0:
+                        mapped["Waist:Hip Ratio"] = wf / hf
+                except (TypeError, ValueError):
+                    pass
+
+        # 4. Separate bleeding duration vs inter-menstrual cycle interval
+        bleed_days = extract_bleeding_duration_days(raw_input)
+        interval_days = extract_cycle_interval_days(raw_input)
+
+        # 5. Map each target column cleanly
+        for target_col in cols:
+            if target_col in mapped:
                 continue
 
-            # Check direct match
+            # Special handling for bleeding duration column "Cycle length(days)"
+            if target_col == "Cycle length(days)":
+                mapped[target_col] = bleed_days if bleed_days is not None else np.nan
+                continue
+
+            # Special handling for Cycle(R/I)
+            if target_col == "Cycle(R/I)":
+                val_found = np.nan
+                if "Cycle(R/I)" in raw_input:
+                    val_found = _parse_cycle_ri_value(raw_input["Cycle(R/I)"], is_raw_csv_col=True)
+                elif "cycle(r/i)" in flat_input:
+                    val_found = _parse_cycle_ri_value(flat_input["cycle(r/i)"], is_raw_csv_col=True)
+                else:
+                    for alias in FEATURE_ALIASES["Cycle(R/I)"]:
+                        if alias in flat_input and flat_input[alias] is not None:
+                            val_found = _parse_cycle_ri_value(flat_input[alias], is_raw_csv_col=False)
+                            if not np.isnan(val_found):
+                                break
+                # If Cycle(R/I) wasn't explicitly supplied, infer from real cycle_interval_days
+                if np.isnan(val_found) and interval_days is not None:
+                    if interval_days > 35.0 or (15.0 <= interval_days < 21.0):
+                        val_found = 4.0
+                    elif 21.0 <= interval_days <= 35.0:
+                        val_found = 2.0
+                mapped[target_col] = val_found
+                continue
+
+            # Direct match
+            raw_val = None
+            has_val = False
             if target_col in raw_input:
-                mapped_record[target_col] = raw_input[target_col]
-                continue
-            if target_col.lower() in flat_input:
-                mapped_record[target_col] = flat_input[target_col.lower()]
-                continue
+                raw_val = raw_input[target_col]
+                has_val = True
+            elif target_col.lower() in flat_input:
+                raw_val = flat_input[target_col.lower()]
+                has_val = True
+            else:
+                for alias in FEATURE_ALIASES.get(target_col, []):
+                    a_low = alias.lower()
+                    if a_low in flat_input:
+                        raw_val = flat_input[a_low]
+                        has_val = True
+                        break
 
-            # Check known aliases
-            aliases = FEATURE_ALIASES.get(target_col, [])
-            matched = False
-            for alias in aliases:
-                a_lower = alias.lower()
-                if a_lower in flat_input:
-                    val = flat_input[a_lower]
-                    # Format conversions
-                    if target_col == "Cycle(R/I)":
-                        # Irregular is 2, Regular is 4 or 1 in dataset
-                        if isinstance(val, bool):
-                            val = 2 if val else 4
-                        elif str(val).lower() in ("i", "irregular", "true", "yes", "2"):
-                            val = 2
-                        elif str(val).lower() in ("r", "regular", "false", "no", "4", "1"):
-                            val = 4
-                    elif target_col.endswith("(Y/N)"):
-                        if isinstance(val, bool):
-                            val = 1 if val else 0
-                        elif str(val).lower() in ("yes", "y", "true", "1"):
-                            val = 1
-                        elif str(val).lower() in ("no", "n", "false", "0"):
-                            val = 0
+            if not has_val or raw_val is None:
+                mapped[target_col] = np.nan
+            elif target_col.endswith("(Y/N)"):
+                mapped[target_col] = _parse_binary_yn(raw_val)
+            else:
+                try:
+                    mapped[target_col] = float(raw_val)
+                except (TypeError, ValueError):
+                    mapped[target_col] = np.nan
 
-                    mapped_record[target_col] = val
-                    matched = True
-                    break
+        return pd.DataFrame([mapped], columns=cols)
 
-            if not matched:
-                mapped_record[target_col] = np.nan
+    def select_tier(self, raw_input: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
+        """Route patient automatically to the highest tier whose required inputs are actually present.
 
-        # 3. Derive interaction features if components are available
-        f_l = mapped_record.get("Follicle No. (L)")
-        f_r = mapped_record.get("Follicle No. (R)")
-        if pd.notna(f_l) or pd.notna(f_r):
-            mapped_record["follicle_sum"] = (0.0 if pd.isna(f_l) else float(f_l)) + (0.0 if pd.isna(f_r) else float(f_r))
+        Never routes to a tier that would fabricate missing ultrasound or missing blood labs:
+        - Tier C requires: blood hormone lab(s) present AND bilateral/unilateral follicle count present.
+        - Tier B requires: blood hormone lab(s) present (zero ultrasound required).
+        - Tier A requires: non-invasive screening features only (zero labs, zero ultrasound).
+        """
+        full_df = self.normalize_input(raw_input, target_features=TIER_SPECS["tier_c"]["features"])
+        row = full_df.iloc[0]
 
-        lh = mapped_record.get("LH(mIU/mL)")
-        fsh = mapped_record.get("FSH(mIU/mL)")
-        if pd.notna(lh) and pd.notna(fsh) and float(fsh) > 0.05:
-            mapped_record["lh_fsh_ratio"] = float(lh) / float(fsh)
+        present_a = [c for c in TIER_A_FEATURES if pd.notna(row[c])]
+        present_b = [c for c in TIER_B_LABS if pd.notna(row[c])]
+        present_c = [c for c in TIER_C_ULTRASOUND if pd.notna(row[c])]
 
-        waist = mapped_record.get("Waist(inch)")
-        hip = mapped_record.get("Hip(inch)")
-        if pd.notna(waist) and pd.notna(hip) and float(hip) > 1.0:
-            mapped_record["waist_hip_ratio_derived"] = float(waist) / float(hip)
+        has_ultrasound_follicles = any(
+            pd.notna(row[c]) for c in ("Follicle No. (L)", "Follicle No. (R)")
+        )
+        has_blood_labs = len(present_b) >= 1
 
-        sbp = mapped_record.get("BP _Systolic (mmHg)")
-        dbp = mapped_record.get("BP _Diastolic (mmHg)")
-        if pd.notna(sbp) and pd.notna(dbp):
-            mapped_record["mean_arterial_pressure"] = float(dbp) + (float(sbp) - float(dbp)) / 3.0
-            mapped_record["pulse_pressure"] = float(sbp) - float(dbp)
+        if has_ultrasound_follicles and has_blood_labs and "tier_c" in self.tier_models:
+            selected_tier = "tier_c"
+        elif has_blood_labs and "tier_b" in self.tier_models:
+            selected_tier = "tier_b"
+        elif "tier_a" in self.tier_models:
+            selected_tier = "tier_a"
+        else:
+            selected_tier = "tier_c"
 
-        pulse = mapped_record.get("Pulse rate(bpm)")
-        hrv = mapped_record.get("hrv_rmssd_ms")
-        if pd.notna(pulse) and pd.notna(hrv) and float(hrv) > 1.0:
-            mapped_record["autonomic_sympathetic_ratio"] = float(pulse) / float(hrv)
+        tier_feats = TIER_SPECS[selected_tier]["features"]
+        present_in_tier = [c for c in tier_feats if pd.notna(row[c])]
+        missing_in_tier = [c for c in tier_feats if pd.isna(row[c])]
+        missing_ratio = len(missing_in_tier) / max(1, len(tier_feats))
 
-        bmi = mapped_record.get("BMI")
-        if pd.notna(bmi):
-            mapped_record["bmi_derived"] = float(bmi)
+        # Flag insufficient data when user provided almost nothing
+        total_present = len(present_a) + len(present_b) + len(present_c)
+        insufficient_data = (total_present < 3) or (len(present_a) < 2 and not has_blood_labs and not has_ultrasound_follicles)
 
-        return pd.DataFrame([mapped_record], columns=self.feature_cols)
+        routing_info = {
+            "selected_tier": selected_tier,
+            "tier_name": TIER_SPECS[selected_tier]["tier_name"],
+            "tier_a_present_count": len(present_a),
+            "tier_b_labs_present_count": len(present_b),
+            "tier_c_ultrasound_present_count": len(present_c),
+            "present_features": present_in_tier,
+            "missing_features": missing_in_tier,
+            "missing_ratio": round(missing_ratio, 4),
+            "insufficient_data": insufficient_data,
+            "labs_available": has_blood_labs,
+            "ultrasound_available": has_ultrasound_follicles,
+        }
+        return selected_tier, routing_info
+
+    def _evaluate_honest_guideline_complications(self, subject: Dict[str, Any]) -> Dict[str, Any]:
+        """Evaluate PCOS complication risk strictly from real entered values (zero fake percentages)."""
+        flat = {str(k).strip().lower(): v for k, v in subject.items()}
+
+        def _num(*keys: str) -> Optional[float]:
+            for k in keys:
+                if k in flat and flat[k] is not None:
+                    try:
+                        v = float(flat[k])
+                        if not np.isnan(v):
+                            return v
+                    except (TypeError, ValueError):
+                        pass
+            return None
+
+        glucose = _num("fasting_glucose", "fasting_glucose_mg_dl", "glucose", "glucose_mg_dl", "rbs", "rbs(mg/dl)")
+        insulin = _num("fasting_insulin", "fasting_insulin_uiu_ml", "insulin", "insulin_uiu_ml")
+        hba1c = _num("hba1c", "hba1c_pct")
+        sbp = _num("sbp", "systolic_bp", "bp _systolic (mmhg)", "bp_sys")
+        dbp = _num("dbp", "diastolic_bp", "bp _diastolic (mmhg)", "bp_dia")
+        bmi = _num("bmi", "body_mass_index")
+        whr = _num("whr", "waist_hip_ratio", "waist_to_hip_ratio", "waist:hip ratio")
+        days_since = _num("days_since_last_period")
+        interval_days = extract_cycle_interval_days(subject)
+        cycle_irr_raw = flat.get("cycle_irregular")
+        cycle_irr = bool(cycle_irr_raw) if cycle_irr_raw is not None else None
+
+        domains: Dict[str, Any] = {}
+        flagged: List[str] = []
+
+        # 1. Glycemic / Insulin Resistance (ADA 2024)
+        homa_ir = round((glucose * insulin) / 405.0, 2) if (glucose is not None and insulin is not None) else None
+        if glucose is None and hba1c is None:
+            domains["glycemic_complication"] = {
+                "name": "Glycemic & Insulin Resistance Risk (ADA 2024)",
+                "status": "CLINICAL_DATA_NEEDED",
+                "detected": False,
+                "probability_pct": None,
+                "risk_score_pct": None,
+                "severity_tier": "CLINICAL_DATA_NEEDED",
+                "description": "Missing fasting glucose and HbA1c. Order Fasting Plasma Glucose, HbA1c, and Fasting Insulin (or 75g OGTT).",
+                "tests_needed": ["Fasting Plasma Glucose", "HbA1c", "Fasting Insulin (for true HOMA-IR)"],
+            }
+        else:
+            is_high = bool(
+                (glucose is not None and glucose >= 126.0)
+                or (hba1c is not None and hba1c >= 6.5)
+                or (homa_ir is not None and homa_ir >= 3.8)
+            )
+            is_mod = bool(
+                (glucose is not None and glucose >= 100.0)
+                or (hba1c is not None and hba1c >= 5.7)
+                or (homa_ir is not None and homa_ir >= 2.5)
+            )
+            tier = "HIGH" if is_high else ("MODERATE" if is_mod else "LOW")
+            det_flag = is_high or is_mod
+            if det_flag:
+                flagged.append("Glycemic & Insulin Resistance Risk (ADA 2024)")
+            notes = []
+            if glucose is not None:
+                notes.append(f"Glucose={glucose:.1f} mg/dL")
+            if hba1c is not None:
+                notes.append(f"HbA1c={hba1c:.1f}%")
+            if homa_ir is not None:
+                notes.append(f"HOMA-IR={homa_ir:.2f}")
+            domains["glycemic_complication"] = {
+                "name": "Glycemic & Insulin Resistance Risk (ADA 2024)",
+                "status": "EVALUATED_GUIDELINE",
+                "detected": det_flag,
+                "probability_pct": None,  # Deterministic guideline tier, not a fabricated ML %
+                "risk_score_pct": None,
+                "severity_tier": tier,
+                "description": f"ADA 2024 assessment from entered labs ({', '.join(notes)}).",
+                "homa_ir": homa_ir,
+            }
+
+        # 2. Cardiovascular / Hypertension (ACC/AHA)
+        if sbp is None and dbp is None:
+            domains["cardiovascular_complication"] = {
+                "name": "Cardiovascular & Hypertension Risk (ACC/AHA)",
+                "status": "CLINICAL_DATA_NEEDED",
+                "detected": False,
+                "probability_pct": None,
+                "risk_score_pct": None,
+                "severity_tier": "CLINICAL_DATA_NEEDED",
+                "description": "No blood pressure entered. Measure standardized seated BP and fasting lipid profile.",
+                "tests_needed": ["Standardized Seated Blood Pressure", "Fasting Lipid Panel"],
+            }
+        else:
+            s_v = sbp if sbp is not None else 0.0
+            d_v = dbp if dbp is not None else 0.0
+            if s_v >= 140.0 or d_v >= 90.0:
+                c_tier, det_flag = "HIGH", True
+            elif s_v >= 130.0 or d_v >= 80.0:
+                c_tier, det_flag = "MODERATE", True
+            elif s_v >= 120.0:
+                c_tier, det_flag = "ELEVATED", False
+            else:
+                c_tier, det_flag = "LOW", False
+            if det_flag:
+                flagged.append("Cardiovascular & Hypertension Risk (ACC/AHA)")
+            domains["cardiovascular_complication"] = {
+                "name": "Cardiovascular & Hypertension Risk (ACC/AHA)",
+                "status": "EVALUATED_GUIDELINE",
+                "detected": det_flag,
+                "probability_pct": None,
+                "risk_score_pct": None,
+                "severity_tier": c_tier,
+                "description": f"ACC/AHA BP classification from entered BP ({sbp or '—'}/{dbp or '—'} mmHg).",
+            }
+
+        # 3. Metabolic & Central Adiposity (South Asian / WHO cutoffs)
+        if bmi is None and whr is None:
+            domains["metabolic_complication"] = {
+                "name": "Metabolic Adiposity Risk (South Asian / WHO Cutoffs)",
+                "status": "CLINICAL_DATA_NEEDED",
+                "detected": False,
+                "probability_pct": None,
+                "risk_score_pct": None,
+                "severity_tier": "CLINICAL_DATA_NEEDED",
+                "description": "BMI and Waist-to-Hip Ratio not entered.",
+                "tests_needed": ["Height & Weight (BMI)", "Waist & Hip Circumference"],
+            }
+        else:
+            is_high = bool((bmi is not None and bmi >= 27.5) or (whr is not None and whr >= 0.85))
+            is_mod = bool((bmi is not None and bmi >= 23.0) or (whr is not None and whr >= 0.80))
+            m_tier = "HIGH" if is_high else ("MODERATE" if is_mod else "LOW")
+            det_flag = is_high or is_mod
+            if det_flag:
+                flagged.append("Metabolic Adiposity Risk (South Asian / WHO Cutoffs)")
+            domains["metabolic_complication"] = {
+                "name": "Metabolic Adiposity Risk (South Asian / WHO Cutoffs)",
+                "status": "EVALUATED_GUIDELINE",
+                "detected": det_flag,
+                "probability_pct": None,
+                "risk_score_pct": None,
+                "severity_tier": m_tier,
+                "description": f"Anthropometric assessment (BMI={bmi if bmi is not None else '—'}, WHR={whr if whr is not None else '—'}).",
+            }
+
+        # 4. Endometrial Hyperplasia Safety Alert (ACOG / 2023 PCOS Guideline)
+        if days_since is None and interval_days is None and cycle_irr is None:
+            domains["cycle_complication"] = {
+                "name": "Endometrial Hyperplasia Safety (ACOG / 2023 Guideline)",
+                "status": "CLINICAL_DATA_NEEDED",
+                "detected": False,
+                "probability_pct": None,
+                "risk_score_pct": None,
+                "severity_tier": "CLINICAL_DATA_NEEDED",
+                "description": "Menstrual interval and days since last period not entered.",
+                "tests_needed": ["Days since last period", "Typical inter-menstrual interval (days)"],
+            }
+        else:
+            if days_since is not None and days_since >= 90.0:
+                e_tier, det_flag = "HIGH", True
+                e_desc = f"SAFETY ALERT: {days_since:.0f} days since last period (>=90d). Prompt gynecologist evaluation recommended for endometrial protection."
+            elif (days_since is not None and days_since >= 45.0) or (interval_days is not None and interval_days > 35.0) or (cycle_irr is True):
+                e_tier, det_flag = "MODERATE", True
+                e_desc = "Oligomenorrhea / irregular cycle pattern detected; track cycle intervals and discuss endometrial surveillance with clinician."
+            else:
+                e_tier, det_flag = "LOW", False
+                e_desc = "Entered cycle history within normal 21–35 day frequency."
+            if det_flag:
+                flagged.append("Endometrial Hyperplasia Safety (ACOG / 2023 Guideline)")
+            domains["cycle_complication"] = {
+                "name": "Endometrial Hyperplasia Safety (ACOG / 2023 Guideline)",
+                "status": "EVALUATED_GUIDELINE",
+                "detected": det_flag,
+                "probability_pct": None,
+                "risk_score_pct": None,
+                "severity_tier": e_tier,
+                "description": e_desc,
+            }
+
+        return {
+            "domains": domains,
+            "detected_complications_count": len(flagged),
+            "detected_complications_list": flagged,
+            "overall_complication_burden": (
+                "HIGH BURDEN (3+ guideline alerts)"
+                if len(flagged) >= 3
+                else ("MODERATE BURDEN (1–2 guideline alerts)" if len(flagged) > 0 else "LOW / NO GUIDELINE ALERTS ON ENTERED DATA")
+            ),
+        }
 
     def predict(
         self,
         subject: Dict[str, Any],
         ground_truth: Optional[Dict[str, Any]] = None,
+        population_prevalence: Optional[float] = None,
     ) -> Dict[str, Any]:
-        """Perform comprehensive PCOS and Complication detection on a test subject."""
+        """Perform Tier-Routed Calibrated + Split-Conformal PCOS screening inference."""
         start_t = time.perf_counter()
-        row_df = self.normalize_input(subject)
+        pop_prev = float(population_prevalence) if population_prevalence is not None else self.population_prevalence
 
-        # 1. Primary Condition Detection (PCOS/PCOD)
-        pcos_pred = int(self.detection_pipeline.predict(row_df)[0])
-        try:
-            pcos_proba = float(self.detection_pipeline.predict_proba(row_df)[0, 1])
-        except Exception:
-            pcos_proba = float(pcos_pred)
+        selected_tier, routing_info = self.select_tier(subject)
+        tier_bundle = self.tier_models.get(selected_tier)
 
-        has_pcod = (pcos_pred == 1)
+        if tier_bundle is not None:
+            tier_feats = list(tier_bundle["features"])
+            tier_df = self.normalize_input(subject, target_features=tier_feats)
+            conf_clf = tier_bundle["conformal_classifier"]
+            conf_res = conf_clf.predict_conformal(
+                tier_df,
+                missing_feature_ratio=0.0,  # Missingness handled explicitly via tier routing & insufficient_data gate
+            )[0]
+            p_clinic = float(conf_res.calibrated_probability)
+            pred_set = list(conf_res.prediction_set)
+            q_hat = float(conf_res.conformal_q_hat) if conf_res.conformal_q_hat is not None else float(tier_bundle.get("q_hat", 0.15))
+            conf_level = float(conf_res.confidence_level or tier_bundle.get("confidence_level", 0.90))
+        else:
+            # Fallback to legacy single pipeline if tier_models missing in older joblib artifact
+            tier_df = self.normalize_input(subject)
+            p_clinic = float(self.detection_pipeline.predict_proba(tier_df)[0, 1])
+            q_hat = 0.15
+            conf_level = 0.90
+            pred_set = [c for c, pc in ((0, 1.0 - p_clinic), (1, p_clinic)) if pc >= (1.0 - q_hat)]
 
-        # Confidence level
-        confidence_pct = pcos_proba * 100.0 if has_pcod else (1.0 - pcos_proba) * 100.0
+        p_pop = float(bayes_prior_odds_adjust(p_clinic, self.cohort_prevalence, pop_prev))
 
-        if pcos_proba >= 0.80:
+        if routing_info["insufficient_data"]:
+            pred_set = [0, 1]
+            conformal_verdict = "UNCERTAIN_ABSTAIN_NEEDS_TEST"
+            abstain_triggered = True
+            abstain_reason = (
+                "CLINICAL_DATA_NEEDED: Insufficient symptoms/vitals entered for reliable screening. "
+                "Please record menstrual regularity, BMI/WHR, and hyperandrogenic symptoms first."
+            )
+        elif pred_set == [1]:
+            conformal_verdict = "CONFIDENT_HIGH_RISK"
+            abstain_triggered = False
+            abstain_reason = f"Singleton high-risk conformal set {{1}} at {conf_level:.0%} nominal marginal coverage."
+        elif pred_set == [0]:
+            conformal_verdict = "CONFIDENT_LOW_RISK"
+            abstain_triggered = False
+            abstain_reason = f"Singleton low-risk conformal set {{0}} at {conf_level:.0%} nominal marginal coverage."
+        else:
+            conformal_verdict = "UNCERTAIN_ABSTAIN_NEEDS_TEST"
+            abstain_triggered = True
+            next_test_hint = (
+                "Consider targeted blood hormone tests (AMH / LH+FSH) or pelvic ultrasound with a clinician."
+                if selected_tier == "tier_a"
+                else ("Consider pelvic ultrasound morphology evaluation with a clinician." if selected_tier == "tier_b" else "Borderline case — defer to specialist endocrinologist/gynecologist review.")
+            )
+            abstain_reason = (
+                f"Ambiguous conformal set {pred_set} at {conf_level:.0%} coverage "
+                f"(clinic p={p_clinic:.3f}, population p={p_pop:.3f}). {next_test_hint}"
+            )
+
+        has_pcod = bool(p_clinic >= 0.50)
+        confidence_pct = p_clinic * 100.0 if has_pcod else (1.0 - p_clinic) * 100.0
+
+        if abstain_triggered:
+            risk_tier = "UNCERTAIN / ABSTAIN"
+        elif p_clinic >= 0.80:
             risk_tier = "HIGH"
-        elif pcos_proba >= 0.50:
+        elif p_clinic >= 0.50:
             risk_tier = "MODERATE"
-        elif pcos_proba >= 0.25:
+        elif p_clinic >= 0.25:
             risk_tier = "MILD / BORDERLINE"
         else:
             risk_tier = "LOW / NORMAL"
 
-        # 2. Complication Detection Models
-        complications: Dict[str, Any] = {}
-        comp_summary_flags: List[str] = []
+        status_label = (
+            "UNCERTAIN — ABSTAIN / NEEDS CLINICAL WORKUP"
+            if abstain_triggered
+            else (
+                "ELEVATED SCREENING SIGNAL (PCOS Risk)"
+                if has_pcod
+                else "LOW SCREENING SIGNAL (Normal Pattern)"
+            )
+        )
 
-        domain_names = {
-            "glycemic_complication": "Glycemic & Insulin Resistance Risk",
-            "cardiovascular_complication": "Cardiovascular & Hypertension Risk",
-            "metabolic_complication": "Metabolic Adiposity & Weight Dysregulation Risk",
-            "cycle_complication": "Endometrial & Menstrual Dysfunction Risk",
-            "autonomic_complication": "Autonomic & Sympathetic Strain Risk",
-        }
-
-        domain_descriptions = {
-            "glycemic_complication": "Impaired fasting glucose regulation or insulin resistance indicators.",
-            "cardiovascular_complication": "Resting tachycardia or elevated blood pressure strain.",
-            "metabolic_complication": "Clinical central adiposity, elevated BMI (>= 25 kg/m²), or weight gain.",
-            "cycle_complication": "Prolonged oligomenorrhea / amenorrhea with hyperandrogenic endometrial exposure.",
-            "autonomic_complication": "Sympathovagal imbalance, elevated stress index, or suppressed HRV recovery.",
-        }
-
-        for cid, pipe in self.complication_pipelines.items():
-            c_pred = int(pipe.predict(row_df)[0])
-            try:
-                c_proba = float(pipe.predict_proba(row_df)[0, 1])
-            except Exception:
-                c_proba = float(c_pred)
-
-            has_risk = (c_pred == 1)
-            name = domain_names.get(cid, cid)
-            desc = domain_descriptions.get(cid, "")
-
-            if c_proba >= 0.80:
-                c_tier = "HIGH"
-            elif c_proba >= 0.50:
-                c_tier = "MODERATE"
-            else:
-                c_tier = "LOW"
-
-            if has_risk:
-                comp_summary_flags.append(name)
-
-            complications[cid] = {
-                "name": name,
-                "detected": has_risk,
-                "probability_pct": round(c_proba * 100.0, 1),
-                "risk_score_pct": round(c_proba * 100.0, 1),
-                "severity_tier": c_tier,
-                "description": desc,
-            }
+        # 2. Honest Guideline-Anchored Complication Assessment (zero fake percentages)
+        complication_block = self._evaluate_honest_guideline_complications(subject)
 
         # 3. Rotterdam 2023 Guideline Criteria Cross-Evaluation
-        rotterdam = self._evaluate_rotterdam_criteria(subject, row_df)
+        full_norm_df = self.normalize_input(subject, target_features=TIER_SPECS["tier_c"]["features"])
+        rotterdam = self._evaluate_rotterdam_criteria(subject, full_norm_df)
 
-        # 4. Synthesize Clinical Recommendations
-        recommendations = self._generate_recommendations(has_pcod, complications, rotterdam)
+        # 4. Recommendations
+        recommendations = self._generate_recommendations(has_pcod, abstain_triggered, selected_tier, complication_block, rotterdam)
 
-        # 5. Check Ground Truth Concordance if provided
+        # 5. Ground truth concordance (if evaluating benchmark subjects)
         concordance = None
         if ground_truth:
             gt_has_pcod = ground_truth.get("has_pcod", ground_truth.get("pcos_detected"))
@@ -403,93 +811,89 @@ class PCOSAIPredictor:
                 "ground_truth_label": "Positive" if gt_has_pcod else "Negative",
             }
 
-        # 5. Explainable AI (XAI) Feature Attribution
+        # 6. Explainable AI (XAI) Feature Attribution
         xai_data = None
         try:
             from src.disease_modules.xai_explainer import XAIExplainer
             explainer = XAIExplainer(self)
-            xai_res = explainer.explain(subject, pcos_proba=pcos_proba)
+            xai_res = explainer.explain(subject, pcos_proba=p_clinic)
             xai_data = xai_res.to_dict()
         except Exception:
             pass
 
         inference_time_ms = (time.perf_counter() - start_t) * 1000.0
+        interval_days = extract_cycle_interval_days(subject)
+        bleed_days = extract_bleeding_duration_days(subject)
 
         return {
             "subject_summary": {
                 "age": subject.get("age", subject.get("age_years", "N/A")),
-                "bmi": round(float(subject.get("bmi")), 1) if subject.get("bmi") else "N/A",
-                "cycle_length": subject.get("cycle_length", "N/A"),
+                "bmi": round(float(full_norm_df["BMI"].iloc[0]), 1) if pd.notna(full_norm_df["BMI"].iloc[0]) else "N/A",
+                "cycle_interval_days": interval_days if interval_days is not None else "N/A",
+                "bleeding_duration_days": bleed_days if bleed_days is not None else "N/A",
+                "cycle_length": interval_days if interval_days is not None else "N/A",
                 "glucose": subject.get("glucose", subject.get("fasting_glucose", "N/A")),
             },
+            "tier_routing": routing_info,
             "pcos_detection": {
                 "has_pcod": has_pcod,
-                "status_label": "POSITIVE (PCOD / PCOS Detected)" if has_pcod else "NEGATIVE (Normal Physiological Pattern)",
-                "probability_pct": round(pcos_proba * 100.0, 1),
+                "selected_tier": selected_tier,
+                "status_label": status_label,
+                "probability_pct": round(p_clinic * 100.0, 1),
+                "calibrated_probability_clinic": round(p_clinic, 4),
+                "calibrated_probability_population": round(p_pop, 4),
+                "cohort_prevalence": round(self.cohort_prevalence, 4),
+                "population_prevalence": round(pop_prev, 4),
+                "prediction_set": pred_set,
+                "conformal_q_hat": round(q_hat, 4),
+                "conformal_confidence_level": round(conf_level, 2),
+                "conformal_verdict": conformal_verdict,
+                "abstain_triggered": abstain_triggered,
+                "abstain_reason": abstain_reason,
                 "confidence_pct": round(confidence_pct, 1),
                 "risk_tier": risk_tier,
-                "model_verdict": "CONDITION DETECTED" if has_pcod else "NO CONDITION DETECTED",
+                "model_verdict": conformal_verdict,
                 "inference_time_ms": round(inference_time_ms, 2),
             },
-            "complication_detection": {
-                "domains": complications,
-                "detected_complications_count": len(comp_summary_flags),
-                "detected_complications_list": comp_summary_flags,
-                "overall_complication_burden": (
-                    "HIGH BURDEN (3+ domains flagged)"
-                    if len(comp_summary_flags) >= 3
-                    else ("MODERATE BURDEN (1-2 domains flagged)" if len(comp_summary_flags) > 0 else "LOW / NO CURRENT COMPLICATIONS")
-                ),
-            },
+            "complication_detection": complication_block,
             "rotterdam_guideline_evaluation": rotterdam,
             "xai_attribution": xai_data,
             "clinical_recommendations": recommendations,
             "ground_truth_concordance": concordance,
             "disclaimer": (
-                "ENDO-TWIN NEXUS AI is an investigational risk screening and physiological modeling system "
-                "conforming to the 2003 Rotterdam Consensus & 2023 International Guidelines. Final medical diagnosis "
-                "and therapeutic management must be established by a qualified healthcare professional."
+                "RESEARCH / RISK-SCREENING PROTOTYPE ONLY — NOT A MEDICAL DEVICE. "
+                "Clinic probabilities reflect the 32.7% referral-clinic training prevalence; "
+                "population probabilities apply Bayes prior-odds adjustment for ~10% general prevalence. "
+                "Clinical diagnosis and treatment must be established by a qualified physician."
             ),
         }
 
     def _evaluate_rotterdam_criteria(self, subject: Dict[str, Any], row_df: pd.DataFrame) -> Dict[str, Any]:
-        """Verify Rotterdam consensus criteria (requires >= 2 of 3 features)."""
+        """Verify Rotterdam consensus criteria (requires >= 2 of 3 features) strictly on entered inputs."""
         # Criterion 1: Ovulatory Dysfunction (OD)
         cycle_irr = subject.get("cycle_irregular")
         if cycle_irr is None and "menstrual_irregularity" in subject:
             cycle_irr = bool(subject.get("menstrual_irregularity"))
         if cycle_irr is None and row_df is not None and "Cycle(R/I)" in row_df.columns:
-            try:
-                cycle_irr = (float(row_df["Cycle(R/I)"].iloc[0]) == 2.0)
-            except Exception:
-                pass
+            val_ri = row_df["Cycle(R/I)"].iloc[0]
+            if pd.notna(val_ri):
+                # FIXED: 4/5 = Irregular, 2 = Regular in PCOS_data.csv!
+                cycle_irr = (float(val_ri) >= 4.0)
 
-        cycle_len = subject.get("cycle_length", subject.get("cycle_length_days", subject.get("usual_cycle_length_days")))
-        if cycle_len is None and row_df is not None and "Cycle length(days)" in row_df.columns:
-            try:
-                cycle_len = float(row_df["Cycle length(days)"].iloc[0])
-            except Exception:
-                pass
+        cycle_interval = extract_cycle_interval_days(subject)
 
         od_met = False
         od_evidence = []
         if cycle_irr is True:
             od_met = True
             od_evidence.append("Irregular / unpredictable menstrual cycles")
-        if cycle_len:
-            try:
-                cl = float(cycle_len)
-                if cl > 35:
-                    od_met = True
-                    od_evidence.append(f"Oligomenorrhea (cycle length {cl:.0f} days > 35 days)")
-                elif 15 <= cl < 21:
-                    od_met = True
-                    od_evidence.append(f"Polymenorrhea (cycle length {cl:.0f} days < 21 days)")
-                elif cl < 15 and cycle_irr is True:
-                    od_met = True
-                    od_evidence.append(f"Markedly shortened menstrual cycle pattern ({cl:.0f} days < 15 days)")
-            except Exception:
-                pass
+        if cycle_interval is not None:
+            if cycle_interval > 35.0:
+                od_met = True
+                od_evidence.append(f"Oligomenorrhea (cycle interval {cycle_interval:.0f} days > 35 days)")
+            elif 15.0 <= cycle_interval < 21.0:
+                od_met = True
+                od_evidence.append(f"Polymenorrhea (cycle interval {cycle_interval:.0f} days < 21 days)")
 
         # Criterion 2: Hyperandrogenism (HA)
         ha_met = False
@@ -497,37 +901,31 @@ class PCOSAIPredictor:
         if subject.get("hirsutism") or subject.get("hirsutism_present") or subject.get("hair_growth"):
             ha_met = True
             ha_evidence.append("Clinical hirsutism (excessive terminal hair growth)")
-        elif row_df is not None and "hair growth(Y/N)" in row_df.columns:
-            try:
-                if float(row_df["hair growth(Y/N)"].iloc[0]) == 1.0:
-                    ha_met = True
-                    ha_evidence.append("Clinical hirsutism (excessive hair growth noted)")
-            except Exception:
-                pass
+        elif row_df is not None and "hair growth(Y/N)" in row_df.columns and pd.notna(row_df["hair growth(Y/N)"].iloc[0]):
+            if float(row_df["hair growth(Y/N)"].iloc[0]) >= 0.5:
+                ha_met = True
+                ha_evidence.append("Clinical hirsutism (excessive hair growth noted)")
 
         if subject.get("acne") or subject.get("acne_present") or subject.get("pimples"):
             ha_met = True
             ha_evidence.append("Persistent / treatment-resistant acne")
-        elif row_df is not None and "Pimples(Y/N)" in row_df.columns:
-            try:
-                if float(row_df["Pimples(Y/N)"].iloc[0]) == 1.0:
-                    ha_met = True
-                    ha_evidence.append("Persistent acne vulgaris noted")
-            except Exception:
-                pass
+        elif row_df is not None and "Pimples(Y/N)" in row_df.columns and pd.notna(row_df["Pimples(Y/N)"].iloc[0]):
+            if float(row_df["Pimples(Y/N)"].iloc[0]) >= 0.5:
+                ha_met = True
+                ha_evidence.append("Persistent acne vulgaris noted")
 
         if subject.get("alopecia") or subject.get("hair_loss"):
             ha_met = True
             ha_evidence.append("Female-pattern androgenic alopecia")
 
-        tot_test = subject.get("total_testosterone", subject.get("total_testosterone_ng_dl", subject.get("testosterone")))
+        tot_test = subject.get("total_testosterone", subject.get("total_testosterone_ng_dl", subject.get("serum_testosterone_ng_dl", subject.get("testosterone"))))
         if tot_test is not None:
             try:
                 tt = float(tot_test)
                 if tt >= 55.0:
                     ha_met = True
                     ha_evidence.append(f"Biochemical hyperandrogenemia (Total Testosterone {tt:.1f} ng/dL >= 55 ng/dL)")
-            except Exception:
+            except (TypeError, ValueError):
                 pass
 
         free_test = subject.get("free_testosterone", subject.get("free_testosterone_pg_ml"))
@@ -537,99 +935,89 @@ class PCOSAIPredictor:
                 if ft >= 4.5:
                     ha_met = True
                     ha_evidence.append(f"Elevated Free Testosterone ({ft:.1f} pg/mL >= 4.5 pg/mL)")
-            except Exception:
+            except (TypeError, ValueError):
                 pass
 
-        dheas = subject.get("dheas", subject.get("dhea_s", subject.get("dheas_ug_dl")))
+        dheas = subject.get("dheas", subject.get("dhea_s", subject.get("dhea_s_ug_dl", subject.get("dheas_ug_dl"))))
         if dheas is not None:
             try:
                 dh = float(dheas)
                 if dh >= 350.0:
                     ha_met = True
                     ha_evidence.append(f"Elevated Adrenal Androgen DHEA-S ({dh:.0f} µg/dL >= 350 µg/dL)")
-            except Exception:
+            except (TypeError, ValueError):
                 pass
 
-        lh = subject.get("lh", subject.get("lh_miu_ml"))
-        fsh = subject.get("fsh", subject.get("fsh_miu_ml"))
-        if lh and fsh:
+        lh = subject.get("lh", subject.get("lh_miu_ml", subject.get("lh_mIU_ml")))
+        fsh = subject.get("fsh", subject.get("fsh_miu_ml", subject.get("fsh_mIU_ml")))
+        if lh is not None and fsh is not None:
             try:
-                if float(lh) / max(0.1, float(fsh)) >= 2.0:
+                lh_f, fsh_f = float(lh), float(fsh)
+                if fsh_f > 0.1 and (lh_f / fsh_f) >= 2.0:
                     ha_met = True
-                    ha_evidence.append(f"Biochemical androgenic/neuroendocrine shift (LH:FSH = {float(lh)/float(fsh):.1f}:1)")
-            except Exception:
+                    ha_evidence.append(f"Elevated LH:FSH ratio ({lh_f / fsh_f:.1f}:1)")
+            except (TypeError, ValueError):
                 pass
 
         # Criterion 3: Polycystic Ovarian Morphology (PCOM)
         pcom_met = False
         pcom_evidence = []
-        fl = subject.get("follicles_l", subject.get("follicles_left", 0))
-        fr = subject.get("follicles_r", subject.get("follicles_right", 0))
-        f_count = subject.get("follicle_count", subject.get("ultrasound_follicle_count", 0))
-        try:
-            max_f = max(float(fl or 0), float(fr or 0), float(f_count or 0))
-            if max_f >= 12:
+        fl = subject.get("follicles_l", subject.get("follicles_left"))
+        fr = subject.get("follicles_r", subject.get("follicles_right"))
+        f_count = subject.get("follicle_count", subject.get("ultrasound_follicle_count"))
+        f_vals = []
+        for fv in (fl, fr, f_count):
+            if fv is not None:
+                try:
+                    f_vals.append(float(fv))
+                except (TypeError, ValueError):
+                    pass
+        if not f_vals and row_df is not None:
+            for col_f in ("Follicle No. (L)", "Follicle No. (R)"):
+                if col_f in row_df.columns and pd.notna(row_df[col_f].iloc[0]):
+                    f_vals.append(float(row_df[col_f].iloc[0]))
+        if f_vals and max(f_vals) >= 12.0:
+            pcom_met = True
+            pcom_evidence.append(f"Ultrasonographic follicle density: {max(f_vals):.0f} follicles in single ovary (>= 12–20 threshold)")
+
+        ov_vol = subject.get("ovarian_volume", subject.get("ovarian_volume_cm3"))
+        if ov_vol is not None:
+            m = re.search(r"(\d+(\.\d+)?)", str(ov_vol))
+            if m and float(m.group(1)) >= 10.0:
                 pcom_met = True
-                pcom_evidence.append(f"Ultrasonographic follicle density: {max_f:.0f} follicles in single ovary (>= 12-20 threshold)")
-        except Exception:
-            pass
-
-        if not pcom_met and row_df is not None:
-            try:
-                if "follicle_sum" in row_df.columns and float(row_df["follicle_sum"].iloc[0]) >= 20:
-                    pcom_met = True
-                    pcom_evidence.append(f"Ultrasonographic follicle density: {float(row_df['follicle_sum'].iloc[0]):.0f} total bilateral follicles (>= 20 threshold)")
-                elif "Follicle No. (L)" in row_df.columns and float(row_df["Follicle No. (L)"].iloc[0]) >= 12:
-                    pcom_met = True
-                    pcom_evidence.append(f"Ultrasonographic follicle density: {float(row_df['Follicle No. (L)'].iloc[0]):.0f} follicles in left ovary (>= 12 threshold)")
-                elif "Follicle No. (R)" in row_df.columns and float(row_df["Follicle No. (R)"].iloc[0]) >= 12:
-                    pcom_met = True
-                    pcom_evidence.append(f"Ultrasonographic follicle density: {float(row_df['Follicle No. (R)'].iloc[0]):.0f} follicles in right ovary (>= 12 threshold)")
-            except Exception:
-                pass
-
-        ov_vol = subject.get("ovarian_volume")
-        if ov_vol:
-            try:
-                import re
-                m = re.search(r"(\d+(\.\d+)?)", str(ov_vol))
-                if m and float(m.group(1)) >= 10.0:
-                    pcom_met = True
-                    pcom_evidence.append(f"Ovarian volume {float(m.group(1)):.1f} cm³ >= 10.0 cm³ threshold for PCOM")
-            except Exception:
-                pass
+                pcom_evidence.append(f"Ovarian volume {float(m.group(1)):.1f} cm³ >= 10.0 cm³ PCOM threshold")
 
         amh = subject.get("amh", subject.get("amh_ng_ml"))
-        if amh:
+        if amh is not None:
             try:
-                if float(amh) >= 5.0:
+                amh_f = float(amh)
+                if amh_f >= 5.0:
                     pcom_met = True
-                    pcom_evidence.append(f"Elevated Anti-Müllerian Hormone (AMH {float(amh):.1f} ng/mL >= 5.0 ng/mL proxy for PCOM)")
-            except Exception:
+                    pcom_evidence.append(f"Elevated AMH ({amh_f:.1f} ng/mL >= 5.0 ng/mL PCOM surrogate in adults per 2023 Guideline)")
+            except (TypeError, ValueError):
                 pass
 
         criteria_count = int(od_met) + int(ha_met) + int(pcom_met)
         guideline_confirmed = (criteria_count >= 2)
 
-        # Phenotype Mapping
         if od_met and ha_met and pcom_met:
             phenotype = "Phenotype A (Classic / Full)"
-            desc = "Features all three cardinal criteria: Ovulatory Dysfunction, Hyperandrogenism, and Polycystic Ovarian Morphology. Carries the highest metabolic and cardiometabolic complication risk."
+            desc = "All three Rotterdam criteria present: Ovulatory Dysfunction, Hyperandrogenism, and PCOM."
         elif od_met and ha_met and not pcom_met:
             phenotype = "Phenotype B (Classic Non-PCOM)"
-            desc = "Ovulatory dysfunction and hyperandrogenism with normal ovarian morphology. High risk of insulin resistance and metabolic dysfunction."
+            desc = "Ovulatory dysfunction and hyperandrogenism without documented PCOM."
         elif not od_met and ha_met and pcom_met:
             phenotype = "Phenotype C (Ovulatory PCOS)"
-            desc = "Hyperandrogenism and polycystic ovarian morphology with preserved regular menses. Milder metabolic risk profile."
+            desc = "Hyperandrogenism and PCOM with preserved regular cycles."
         elif od_met and not ha_met and pcom_met:
             phenotype = "Phenotype D (Non-Hyperandrogenic)"
-            desc = "Ovulatory dysfunction and polycystic morphology without clinical or biochemical androgen excess. Often linked to hypothalamic or post-pill adjustments."
+            desc = "Ovulatory dysfunction and PCOM without clinical/biochemical hyperandrogenism."
         elif criteria_count == 1:
             phenotype = "Incomplete / Subclinical Criteria (1/3 Features Met)"
-            desc = "1 cardinal Rotterdam feature detected. Findings represent subclinical endocrine or ovarian morphological activity requiring longitudinal monitoring."
+            desc = "1 Rotterdam feature noted; insufficient alone for Rotterdam threshold."
         else:
             phenotype = "Normal Physiological Homeostasis"
-            desc = "0/3 Rotterdam criteria met. Findings are consistent with normal physiological homeostasis."
+            desc = "0/3 Rotterdam criteria met on currently entered data."
 
         return {
             "rotterdam_criteria_met_count": f"{criteria_count}/3",
@@ -638,204 +1026,104 @@ class PCOSAIPredictor:
             "phenotype": phenotype,
             "phenotype_description": desc,
             "criteria_breakdown": {
-                "ovulatory_dysfunction": {"met": od_met, "evidence": od_evidence or ["Normal cycle frequency & regularity"]},
-                "hyperandrogenism": {"met": ha_met, "evidence": ha_evidence or ["No overt clinical or biochemical androgen excess"]},
-                "polycystic_ovary_morphology": {"met": pcom_met, "evidence": pcom_evidence or ["Normal follicle count and normal AMH"]},
+                "ovulatory_dysfunction": {"met": od_met, "evidence": od_evidence or ["Not met / no ovulatory dysfunction entered"]},
+                "hyperandrogenism": {"met": ha_met, "evidence": ha_evidence or ["Not met / no hyperandrogenism entered"]},
+                "polycystic_ovary_morphology": {"met": pcom_met, "evidence": pcom_evidence or ["Not met / no PCOM imaging or elevated AMH entered"]},
             },
         }
 
     def _generate_recommendations(
         self,
         has_pcod: bool,
-        complications: Dict[str, Any],
+        abstain_triggered: bool,
+        selected_tier: str,
+        complication_block: Dict[str, Any],
         rotterdam: Dict[str, Any],
     ) -> List[str]:
         recs = []
-        if not has_pcod:
-            recs.append("Maintain consistent sleep architecture and regular physical activity to sustain healthy hormonal homeostasis.")
-            recs.append("Continue periodic baseline tracking using the ENDO-TWIN wearable sensor to monitor longitudinal stability.")
-            return recs
+        if abstain_triggered:
+            if selected_tier == "tier_a":
+                recs.append(
+                    "Screening result is UNCERTAIN at Tier A (non-invasive). Discuss targeted follow-up blood tests "
+                    "(AMH, LH/FSH, TSH, Prolactin) or pelvic ultrasound with a gynecologist/endocrinologist."
+                )
+            elif selected_tier == "tier_b":
+                recs.append(
+                    "Screening result remains UNCERTAIN after blood hormone labs (Tier B). Discuss pelvic ultrasound "
+                    "morphology assessment with a gynecologist."
+                )
+            else:
+                recs.append("Borderline Tier C screening profile — defer diagnostic interpretation to a qualified physician.")
 
-        # Specific recommendations based on detected risks
-        if complications.get("glycemic_complication", {}).get("detected"):
-            recs.append("Consider an oral glucose tolerance test (75g OGTT) with fasting insulin to assess insulin sensitivity and HOMA-IR.")
-            recs.append("Implement a low-glycemic, anti-inflammatory dietary pattern (Mediterranean or high-fiber low-GI).")
+        domains = complication_block.get("domains", {})
+        if domains.get("cycle_complication", {}).get("severity_tier") == "HIGH":
+            recs.append("PROMPT SAFETY REVIEW: Prolonged amenorrhea (>= 90 days) requires gynecological evaluation for endometrial protection (ACOG / 2023 PCOS Guideline).")
+        if domains.get("glycemic_complication", {}).get("detected"):
+            recs.append("Glycemic elevation noted on entered labs: discuss fasting HbA1c, fasting insulin / HOMA-IR, or 75g OGTT with your physician.")
+        if domains.get("cardiovascular_complication", {}).get("detected"):
+            recs.append("Elevated blood pressure noted: confirm with standardized repeat readings and discuss fasting lipid screening.")
 
-        if complications.get("cycle_complication", {}).get("detected"):
-            recs.append("For cycles longer than 90 days, clinical evaluation is advised to safeguard endometrial health.")
-            recs.append("Supplementation with Myo-Inositol + D-Chiro-Inositol (40:1 ratio) has clinical evidence supporting ovulatory resumption.")
-
-        if complications.get("cardiovascular_complication", {}).get("detected"):
-            recs.append("Schedule periodic blood pressure screening and a comprehensive lipid profile (ApoB, Triglyceride/HDL ratio).")
-
-        if complications.get("autonomic_complication", {}).get("detected"):
-            recs.append("Incorporate daily autonomic recovery practices (diaphragmatic breathing, sleep hygiene, parasympathetic rest).")
-
-        recs.append("Consult an endocrinologist or reproductive specialist with the exported ENDO-TWIN digital report for comprehensive clinical care.")
+        if not has_pcod and not abstain_triggered:
+            recs.append("Low screening probability on currently entered data. Maintain routine preventive care and track any future cycle or symptom changes.")
+        else:
+            recs.append("Bring entered labs and cycle logs to an endocrinologist or gynecologist for formal diagnostic evaluation.")
         return recs
 
 
 def print_formatted_result(result: Dict[str, Any]):
-    """Print high-fidelity clinical diagnostic evaluation to terminal."""
+    """Print transparent clinical screening evaluation to terminal."""
     pcos = result["pcos_detection"]
     comp = result["complication_detection"]
     rot = result["rotterdam_guideline_evaluation"]
     subj = result["subject_summary"]
 
     print("\n" + "=" * 80)
-    print("               ENDO-TWIN NEXUS — AI DIAGNOSTIC REPORT               ")
+    print("         ENDO-TWIN NEXUS V12.0 — CALIBRATED RISK SCREENING REPORT         ")
     print("=" * 80)
-
-    print(f"\n[SUBJECT SUMMARY] Age: {subj['age']} yrs | BMI: {subj['bmi']} kg/m² | Cycle: {subj['cycle_length']} days | Glucose: {subj['glucose']} mg/dL")
-
-    # 1. Condition Detection Header
-    print("\n" + "─" * 80)
-    if pcos["has_pcod"]:
-        print(f" ► CONDITION DETECTION:   \033[1;31m{pcos['status_label']}\033[0m")
-    else:
-        print(f" ► CONDITION DETECTION:   \033[1;32m{pcos['status_label']}\033[0m")
-    print(f"   Probability:           {pcos['probability_pct']}%  (Confidence: {pcos['confidence_pct']}%)")
-    print(f"   Risk Tier:             {pcos['risk_tier']}")
-    print(f"   Ensemble Verdict:      {pcos['model_verdict']}")
-
-    # 2. Rotterdam Consensus
-    print("\n" + "─" * 80)
-    print(f" ► ROTTERDAM GUIDELINE:   {rot['phenotype']}")
-    print(f"   Criteria Met:          {rot['rotterdam_criteria_met_count']} (>= 2 required for clinical diagnosis)")
-    print(f"   Phenotype Details:     {rot['phenotype_description']}")
-    for crit_name, crit_data in rot["criteria_breakdown"].items():
-        status = "[✓] MET" if crit_data["met"] else "[✗] NOT MET"
-        ev = "; ".join(crit_data["evidence"])
-        print(f"     • {crit_name.replace('_', ' ').title():<26} {status:<10} ({ev})")
-
-    # 3. Complication Detection
-    print("\n" + "─" * 80)
-    print(f" ► COMPLICATION DETECTION: {comp['overall_complication_burden']}")
+    print(
+        f"\n[SUBJECT] Age: {subj['age']} | BMI: {subj['bmi']} | "
+        f"Cycle Interval: {subj['cycle_interval_days']}d | Bleeding: {subj['bleeding_duration_days']}d | Glucose: {subj['glucose']}"
+    )
+    print(f"[TIER ROUTED] {pcos['selected_tier'].upper()} | Conformal Verdict: {pcos['conformal_verdict']} | Prediction Set: {pcos['prediction_set']}")
+    print(
+        f"  Clinic Calibrated Risk (32.7% prev):     {pcos['calibrated_probability_clinic']*100:.1f}%\n"
+        f"  Population Calibrated Risk (10.0% prev): {pcos['calibrated_probability_population']*100:.1f}%"
+    )
+    print(f"  Rotterdam Criteria: {rot['rotterdam_criteria_met_count']} — {rot['phenotype']}")
+    print(f"  Complications: {comp['overall_complication_burden']}")
     for cid, c_data in comp["domains"].items():
-        flag = "\033[1;33m[!] DETECTED\033[0m" if c_data["detected"] else "\033[1;32m[✓] NORMAL\033[0m"
-        print(f"   • {c_data['name']:<42} {flag:<15} ({c_data['probability_pct']}% prob | {c_data['severity_tier']})")
-        print(f"     Context: {c_data['description']}")
-
-    # 4. Explainable AI (XAI) Feature Attribution
-    if result.get("xai_attribution"):
-        xai = result["xai_attribution"]
-        print("\n" + "─" * 80)
-        print(" ► EXPLAINABLE AI (XAI) BIOMARKER ATTRIBUTION:")
-        if xai.get("waterfall_ascii_chart"):
-            print(xai["waterfall_ascii_chart"])
-        if xai.get("narrative_explanation"):
-            print(f"\n   Clinical Rationale: {xai['narrative_explanation']}")
-
-    # 4. Ground Truth Concordance (if available)
-    if result.get("ground_truth_concordance"):
-        gt = result["ground_truth_concordance"]
-        match_str = "\033[1;32mCONCORDANT (100% Correct)\033[0m" if gt["detection_matches_ground_truth"] else "\033[1;31mDISCORDANT\033[0m"
-        print("\n" + "─" * 80)
-        print(f" ► VALIDATION AUDIT:      Ground Truth = {gt['ground_truth_label']} | Result = {match_str}")
-
-    # 5. Recommendations
-    print("\n" + "─" * 80)
-    print(" ► CLINICAL & LIFESTYLE GUIDANCE:")
-    for i, r in enumerate(result["clinical_recommendations"], 1):
-        print(f"   {i}. {r}")
-
-    print("\n" + "=" * 80 + "\n")
-
-
-def run_benchmark_cases():
-    """Run evaluation across all standardized test subjects."""
-    print("\n================================================================================")
-    print("      RUNNING BENCHMARK TEST CASES ON TRAINED ENSEMBLE MODEL                    ")
-    print("================================================================================")
-    predictor = PCOSAIPredictor()
-
-    total_cases = len(BENCHMARK_SUBJECTS)
-    correct_cases = 0
-
-    for case_id, case_info in BENCHMARK_SUBJECTS.items():
-        print(f"\n>>> EVALUATING TEST SUBJECT: {case_id}")
-        print(f"    Scenario: {case_info['description']}")
-
-        res = predictor.predict(case_info["data"], ground_truth=case_info["expected"])
-        print_formatted_result(res)
-
-        gt = res.get("ground_truth_concordance", {})
-        if gt.get("detection_matches_ground_truth") is True:
-            correct_cases += 1
-
-    print("=" * 80)
-    print(f" BENCHMARK RESULTS: {correct_cases}/{total_cases} CASES PERFECTLY CONCORDANT ({(correct_cases/total_cases)*100:.1f}%)")
+        print(f"    • {c_data['name']}: {c_data['severity_tier']} ({c_data['description']})")
     print("=" * 80 + "\n")
 
 
-def run_interactive():
-    """Prompt user for test subject values in terminal."""
-    print("\n" + "=" * 60)
-    print("      ENDO-TWIN NEXUS — INTERACTIVE TEST SUBJECT EVALUATOR      ")
-    print("=" * 60)
+def run_benchmark_cases():
     predictor = PCOSAIPredictor()
-
-    def get_num(prompt: str, default: float) -> float:
-        val = input(f"{prompt} [default: {default}]: ").strip()
-        if not val:
-            return default
-        try:
-            return float(val)
-        except ValueError:
-            return default
-
-    def get_bool(prompt: str, default: bool) -> bool:
-        val = input(f"{prompt} (y/n) [default: {'y' if default else 'n'}]: ").strip().lower()
-        if not val:
-            return default
-        return val in ("y", "yes", "true", "1")
-
-    subj: Dict[str, Any] = {}
-    subj["age"] = get_num("Age (years)", 24.0)
-    subj["weight"] = get_num("Weight (kg)", 65.0)
-    subj["height"] = get_num("Height (cm)", 162.0)
-    subj["cycle_irregular"] = get_bool("Are menstrual cycles irregular / variable?", True)
-    subj["cycle_length"] = get_num("Typical cycle length in days", 42.0)
-    subj["hirsutism"] = get_bool("Any clinical hirsutism (excess facial/body hair)?", True)
-    subj["acne"] = get_bool("Persistent acne / pimples?", True)
-    subj["skin_darkening"] = get_bool("Skin darkening / Acanthosis nigricans?", False)
-    subj["weight_gain"] = get_bool("Unexplained or rapid weight gain?", True)
-    subj["glucose"] = get_num("Fasting blood glucose (mg/dL)", 105.0)
-    subj["follicles"] = get_num("Ultrasound follicle count per ovary (or 0 if not scanned)", 14.0)
-    subj["pulse"] = get_num("Resting heart rate / pulse (bpm)", 78.0)
-    subj["sbp"] = get_num("Systolic Blood Pressure (mmHg)", 122.0)
-    subj["dbp"] = get_num("Diastolic Blood Pressure (mmHg)", 80.0)
-
-    result = predictor.predict(subj)
-    print_formatted_result(result)
+    total_cases = len(BENCHMARK_SUBJECTS)
+    correct_cases = 0
+    for case_id, case_info in BENCHMARK_SUBJECTS.items():
+        print(f"\n>>> EVALUATING TEST SUBJECT: {case_id}")
+        res = predictor.predict(case_info["data"], ground_truth=case_info["expected"])
+        print_formatted_result(res)
+        if res.get("ground_truth_concordance", {}).get("detection_matches_ground_truth") is True:
+            correct_cases += 1
+    print(f"BENCHMARK RESULTS: {correct_cases}/{total_cases} CONCORDANT")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="ENDO-TWIN NEXUS — PCOS & Complication AI Inference")
+    parser = argparse.ArgumentParser(description="ENDO-TWIN NEXUS V12.0 — Tier-Routed PCOS Screening Inference")
     parser.add_argument("--benchmark", action="store_true", help="Run standard benchmark test subjects")
-    parser.add_argument("--interactive", action="store_true", help="Interactively enter test subject parameters")
     parser.add_argument("--subject", type=str, help="JSON string representing test subject features")
     parser.add_argument("--file", type=str, help="Path to JSON file with test subject features")
-
     args = parser.parse_args()
 
-    if args.benchmark:
-        run_benchmark_cases()
-    elif args.interactive:
-        run_interactive()
-    elif args.subject:
+    if args.subject:
         predictor = PCOSAIPredictor()
-        data = json.loads(args.subject)
-        result = predictor.predict(data)
-        print_formatted_result(result)
+        print_formatted_result(predictor.predict(json.loads(args.subject)))
     elif args.file:
         predictor = PCOSAIPredictor()
         with open(args.file, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        result = predictor.predict(data)
-        print_formatted_result(result)
+            print_formatted_result(predictor.predict(json.load(f)))
     else:
-        # Default: run benchmarks
         run_benchmark_cases()
 
 

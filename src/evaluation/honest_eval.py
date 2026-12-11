@@ -1,30 +1,30 @@
-"""Honest, Leakage-Free Clinical Evaluation Pipeline for ENDO-TWIN NEXUS (V10.0).
+"""Honest, Leakage-Free Clinical Evaluation Pipeline for ENDO-TWIN NEXUS (V12.0).
 
 Evaluates PCOS screening models using:
 1. ONLY verified real patient records (data/public/PCOS_data.csv, N=541). Synthetic
    rows are rejected immediately with a fatal exception via `verify_real_data_provenance`.
 2. Repeated Stratified 5x5 Cross-Validation (25 folds).
-3. Strict Pipeline encapsulation (all imputation, scaling, Optuna hyperparameter tuning,
-   Platt/Isotonic calibration, and MAPIE Conformal Prediction fitted inside training folds
-   only - zero test-fold leakage).
-4. Feature Tiers:
-   - Tier A: Wearable-feasible + Symptoms (no labs, no ultrasound)
-   - Tier B: Tier A + Laboratory Biomarkers (AMH, LH, FSH, TSH, PRL, RBS, Vit D)
-   - Tier C: Tier B + Ultrasound Morphology (Follicle counts, Endometrium)
-5. State-of-the-Art Tabular Model Benchmarking & Ensembling:
+3. Strict Pipeline encapsulation (ALL string coercion, fold-isolated outlier winsorization,
+   endocrine feature engineering, median imputation, scaling, hyperparameter tuning,
+   probability calibration, and Split-Conformal LAC thresholds fitted strictly inside
+   training folds only — zero test-fold leakage).
+4. Three Clean Tier-Routed Clinical Feature Tiers:
+   - Tier A: Non-Invasive Screening (Symptoms + BMI/WHR + Pulse/BP; zero labs/ultrasound)
+   - Tier B: Tier A + Cleaned Blood Hormone Panel (AMH, LH, FSH, LH/FSH, TSH, PRL, RBS, Vit D3)
+   - Tier C: Tier B + Pelvic Ultrasound Morphology (Left/Right Follicle Count, Endometrium)
+5. Tabular Model Benchmarking & Ensembling:
    - L2 Logistic Regression (`logistic_regression`)
-   - Optuna-Tuned Gradient Boosting (`gradient_boosting`)
+   - Tuned HistGradientBoosting (`gradient_boosting`)
    - LightGBM (`lightgbm`)
    - CatBoost (`catboost`)
    - TabPFN v2 Foundation Transformer (`tabpfn_v2`)
-   - SOTA Soft-Voting Ensemble combining TabPFN v2 + CatBoost + LightGBM + RF + LR (`soft_voting_ensemble`)
-6. Probability calibration (Platt/sigmoid vs Isotonic regression, selected by inner CV)
-   + MAPIE Conformal Prediction (`ConformalClinicalClassifier`) for 90% prediction intervals
-   and automatic Abstain / Refer to Clinician rates.
-7. Comprehensive clinical epidemiological metrics with 95% bootstrap confidence intervals
-   and Before-vs-After comparison table.
+   - Calibrated Soft-Voting Ensemble (`soft_voting_ensemble`)
+6. Fail-Closed Split-Conformal LAC (`ConformalClinicalClassifier`, 90% nominal coverage)
+   reporting real empirical coverage & abstention rates across all 25 CV folds.
+7. Automated Subgroup Fairness Audit across South Asian BMI cutoffs (`<23`, `23-25`, `>=25`),
+   Age groups (`<25`, `25-30`, `>30`), and Cycle phenotypes (`Regular/Phenotype C` vs `Irregular`).
 8. Clinical gate verdict: PASS only if AUC >= 0.75, Sens@90%Spec >= 0.60,
-   ECE <= 0.08 (and <= 0.10 legacy check), and AUC CI lower bound > 0.70. Otherwise 'NOT VALIDATED'.
+   ECE <= 0.10 (production target <= 0.08), and AUC CI lower bound > 0.70.
 """
 from __future__ import annotations
 
@@ -37,7 +37,6 @@ import platform
 import sys
 import time
 import warnings
-from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -97,68 +96,17 @@ except ImportError:
     TABPFN_AVAILABLE = False
 
 from src.endo_twin.uncertainty.general_uncertainty import ConformalClinicalClassifier, MAPIE_AVAILABLE
+from src.evaluation.clinical_preprocessor import (
+    ClinicalPCOSPreprocessor,
+    TIER_A_FEATURES,
+    TIER_B_LABS,
+    TIER_C_ULTRASOUND,
+    TIER_SPECS,
+    bayes_prior_odds_adjust,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("honest_eval")
-
-# ==============================================================================
-# FEATURE TIER DEFINITIONS
-# ==============================================================================
-
-TIER_A_FEATURES: List[str] = [
-    "Age (yrs)",
-    "BMI",
-    "Pulse rate(bpm)",
-    "BP _Systolic (mmHg)",
-    "BP _Diastolic (mmHg)",
-    "Waist:Hip Ratio",
-    "Cycle(R/I)",
-    "Cycle length(days)",
-    "hair growth(Y/N)",
-    "Pimples(Y/N)",
-    "Hair loss(Y/N)",
-    "Skin darkening (Y/N)",
-    "Weight gain(Y/N)",
-    "Reg.Exercise(Y/N)",
-    "Fast food (Y/N)",
-]
-
-TIER_B_LABS: List[str] = [
-    "AMH(ng/mL)",
-    "LH(mIU/mL)",
-    "FSH(mIU/mL)",
-    "TSH (mIU/L)",
-    "PRL(ng/mL)",
-    "RBS(mg/dl)",
-    "Vit D3 (ng/mL)",
-]
-
-TIER_C_ULTRASOUND: List[str] = [
-    "Follicle No. (L)",
-    "Follicle No. (R)",
-    "Endometrium (mm)",
-]
-
-TIER_SPECS: Dict[str, Dict[str, Any]] = {
-    "tier_a": {
-        "tier_name": "Tier A: Wearable-Feasible + Clinical Symptoms",
-        "description": "Wearable vitals (HR, BP, BMI, WHR) and clinical symptom survey. Zero blood draws or ultrasound.",
-        "feasibility": "Consumer Wearable + Digital Check-in",
-        "features": TIER_A_FEATURES,
-    },
-    "tier_b": {
-        "tier_name": "Tier B: Tier A + Laboratory Biomarkers",
-        "description": "Tier A features combined with clinical laboratory serum tests (AMH, LH, FSH, TSH, PRL, RBS, Vit D3).",
-        "feasibility": "Wearable + Laboratory Blood Panel",
-        "features": TIER_A_FEATURES + TIER_B_LABS,
-    },
-    "tier_c": {
-        "tier_name": "Tier C: Tier B + Ultrasound Morphology",
-        "description": "Tier B features combined with transvaginal / pelvic ultrasound antral follicle counts and endometrium.",
-        "feasibility": "Full Multimodal Specialist Diagnostic Cohort",
-        "features": TIER_A_FEATURES + TIER_B_LABS + TIER_C_ULTRASOUND,
-    },
-}
 
 # ==============================================================================
 # BASELINE V9.5 METRICS (FOR BEFORE-VS-AFTER AUDIT COMPARISON)
@@ -450,7 +398,6 @@ def select_best_calibration_method(
 
 def build_logistic_regression(random_state: int = 42) -> Any:
     return LogisticRegression(
-        penalty="l2",
         C=0.8,
         max_iter=2500,
         class_weight="balanced",
@@ -459,9 +406,32 @@ def build_logistic_regression(random_state: int = 42) -> Any:
     )
 
 
-def build_tuned_gradient_boosting(X_train: np.ndarray, y_train: np.ndarray, random_state: int = 42) -> Any:
+def build_clinical_pipeline(feature_names: List[str], model: Any) -> Pipeline:
+    """Wrap any classifier in a fold-isolated clinical preprocessing pipeline.
+
+    Zero test-fold leakage: string coercion, training-fold quantile winsorization,
+    endocrine feature engineering, median imputation, and scaling all fit strictly
+    inside training folds.
+    """
+    return Pipeline([
+        ("clinical_prep", ClinicalPCOSPreprocessor(feature_names=feature_names)),
+        ("imputer", SimpleImputer(strategy="median")),
+        ("scaler", StandardScaler()),
+        ("model", model),
+    ])
+
+
+def build_tuned_gradient_boosting(
+    X_train: pd.DataFrame,
+    y_train: np.ndarray,
+    random_state: int = 42,
+    feature_names: Optional[List[str]] = None,
+) -> Any:
     """Optuna hyperparameter optimization strictly inside training fold (zero test-fold leakage)."""
     inner_cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=random_state)
+    cols = list(feature_names) if feature_names is not None else (
+        list(X_train.columns) if isinstance(X_train, pd.DataFrame) else None
+    )
     if OPTUNA_AVAILABLE:
         def _objective(trial: optuna.Trial) -> float:
             lr = trial.suggest_float("learning_rate", 0.02, 0.12, log=True)
@@ -475,22 +445,27 @@ def build_tuned_gradient_boosting(X_train: np.ndarray, y_train: np.ndarray, rand
                 l2_regularization=l2_reg,
                 random_state=random_state,
             )
-            scores = cross_val_score(clf, X_train, y_train, cv=inner_cv, scoring="roc_auc", n_jobs=1)
+            scores = cross_val_score(
+                build_clinical_pipeline(cols or [], clf),
+                X_train,
+                y_train,
+                cv=inner_cv,
+                scoring="roc_auc",
+                n_jobs=1,
+            )
             return float(np.mean(scores))
 
         sampler = optuna.samplers.TPESampler(seed=random_state)
         study = optuna.create_study(direction="maximize", sampler=sampler)
         study.optimize(_objective, n_trials=6, show_progress_bar=False)
         bp = study.best_params
-        best_model = HistGradientBoostingClassifier(
+        return HistGradientBoostingClassifier(
             learning_rate=bp["learning_rate"],
             max_iter=bp["max_iter"],
             min_samples_leaf=bp["min_samples_leaf"],
             l2_regularization=bp["l2_regularization"],
             random_state=random_state,
         )
-        best_model.fit(X_train, y_train)
-        return best_model
 
     param_grid = {
         "learning_rate": [0.03, 0.08],
@@ -499,18 +474,18 @@ def build_tuned_gradient_boosting(X_train: np.ndarray, y_train: np.ndarray, rand
         "l2_regularization": [0.0, 0.5],
     }
     grid = GridSearchCV(
-        HistGradientBoostingClassifier(random_state=random_state),
-        param_grid,
+        build_clinical_pipeline(cols or [], HistGradientBoostingClassifier(random_state=random_state)),
+        {f"model__{k}": v for k, v in param_grid.items()},
         cv=inner_cv,
         scoring="roc_auc",
         n_jobs=1,
     )
     grid.fit(X_train, y_train)
-    return grid.best_estimator_
+    return grid.best_estimator_.named_steps["model"]
 
 
-def build_lightgbm_classifier(X_train: np.ndarray, y_train: np.ndarray, random_state: int = 42) -> Any:
-    """LightGBM GBDT tuned via Optuna inside training fold."""
+def build_lightgbm_classifier(X_train: Any, y_train: np.ndarray, random_state: int = 42) -> Any:
+    """Regularized LightGBM GBDT for small-N clinical tabular cohorts."""
     if not LGBM_AVAILABLE:
         return build_tuned_gradient_boosting(X_train, y_train, random_state=random_state)
 
@@ -564,7 +539,7 @@ def build_tabpfn_v2_classifier(random_state: int = 42) -> Any:
 
 
 def build_soft_voting_ensemble(random_state: int = 42) -> Any:
-    """Upgraded SOTA Soft-Voting Ensemble combining CatBoost, LightGBM, RandomForest, ExtraTrees, and LogisticRegression."""
+    """Soft-Voting Ensemble combining CatBoost, LightGBM, RandomForest, ExtraTrees, and LogisticRegression."""
     estimators: List[Tuple[str, Any]] = []
     weights: List[float] = []
 
@@ -605,7 +580,6 @@ def build_soft_voting_ensemble(random_state: int = 42) -> Any:
         n_jobs=1,
     )
     lr = LogisticRegression(
-        penalty="l2",
         C=0.75,
         max_iter=2000,
         class_weight="balanced",
@@ -622,6 +596,136 @@ def build_soft_voting_ensemble(random_state: int = 42) -> Any:
 
 
 # ==============================================================================
+# AUTOMATED SUBGROUP FAIRNESS AUDIT (SOUTH ASIAN BMI, AGE, CYCLE PHENOTYPE)
+# ==============================================================================
+
+def run_subgroup_fairness_audit(
+    df: pd.DataFrame,
+    participant_indices: List[int],
+    y_true_oof: np.ndarray,
+    y_prob_oof: np.ndarray,
+    pred_sets_oof: Optional[List[List[int]]] = None,
+    target_coverage: float = 0.90,
+    min_sensitivity_target: float = 0.65,
+    min_coverage_target: float = 0.85,
+) -> Dict[str, Any]:
+    """Audit discrimination, calibration, sensitivity, and conformal coverage across clinical subgroups.
+
+    Subgroups evaluated:
+    - BMI (South Asian cutoffs): Lean (<23), Overweight-SA (23-25), Higher-BMI (>=25)
+    - Age groups: <25, 25-30, >30
+    - Cycle phenotype: Regular-cycle (Phenotype C proxy, Cycle(R/I) < 4) vs Irregular-cycle (>= 4)
+
+    Explicitly flags any subgroup where sensitivity or conformal coverage drops below target.
+    """
+    oof_df = pd.DataFrame({
+        "id": participant_indices,
+        "y": np.asarray(y_true_oof, dtype=int),
+        "p": np.asarray(y_prob_oof, dtype=float),
+    })
+    if pred_sets_oof is not None and len(pred_sets_oof) == len(oof_df):
+        oof_df["covered"] = [int(y_i in s_i) for y_i, s_i in zip(oof_df["y"], pred_sets_oof)]
+        oof_df["abstained"] = [int(len(s_i) != 1) for s_i in pred_sets_oof]
+    else:
+        oof_df["covered"] = np.nan
+        oof_df["abstained"] = np.nan
+
+    # Patient-level aggregated OOF predictions (prevents repeat-inflation)
+    patient_oof = oof_df.groupby("id").agg(
+        y=("y", "first"),
+        p=("p", "mean"),
+        coverage=("covered", "mean"),
+        abstain_rate=("abstained", "mean"),
+    )
+
+    bmi_s = pd.to_numeric(df["BMI"], errors="coerce") if "BMI" in df.columns else pd.Series(np.nan, index=df.index)
+    age_s = pd.to_numeric(df["Age (yrs)"], errors="coerce") if "Age (yrs)" in df.columns else pd.Series(np.nan, index=df.index)
+    cyc_s = pd.to_numeric(df["Cycle(R/I)"], errors="coerce") if "Cycle(R/I)" in df.columns else pd.Series(np.nan, index=df.index)
+
+    subgroup_masks: Dict[str, Tuple[str, pd.Series]] = {
+        "bmi_lean_lt_23": ("BMI < 23 (Lean — South Asian cutoff)", bmi_s < 23.0),
+        "bmi_overweight_sa_23_25": ("23 <= BMI < 25 (South Asian Overweight)", (bmi_s >= 23.0) & (bmi_s < 25.0)),
+        "bmi_higher_ge_25": ("BMI >= 25 (Higher-BMI / Obese-SA)", bmi_s >= 25.0),
+        "age_lt_25": ("Age < 25 yrs", age_s < 25.0),
+        "age_25_to_30": ("Age 25–30 yrs", (age_s >= 25.0) & (age_s <= 30.0)),
+        "age_gt_30": ("Age > 30 yrs", age_s > 30.0),
+        "cycle_regular_phenotype_c": ("Regular Cycle (Phenotype C proxy)", cyc_s < 4.0),
+        "cycle_irregular": ("Irregular Cycle (Oligo/Anovulatory)", cyc_s >= 4.0),
+    }
+
+    audit_groups: Dict[str, Any] = {}
+    flagged_subgroups: List[Dict[str, Any]] = []
+
+    for key, (label, mask) in subgroup_masks.items():
+        idx = [i for i in df.index[mask.fillna(False)].tolist() if i in patient_oof.index]
+        sub = patient_oof.loc[idx]
+        n_total = len(sub)
+        n_pos = int(sub["y"].sum()) if n_total > 0 else 0
+        n_neg = n_total - n_pos
+
+        if n_total == 0:
+            audit_groups[key] = {
+                "label": label,
+                "n_patients": 0,
+                "n_positive": 0,
+                "status": "NO_SAMPLES",
+                "fairness_flag": False,
+                "flag_reasons": [],
+            }
+            continue
+
+        y_s = sub["y"].to_numpy(dtype=int)
+        p_s = sub["p"].to_numpy(dtype=float)
+        y_hat = (p_s >= 0.50).astype(int)
+
+        roc_auc = float(roc_auc_score(y_s, p_s)) if (n_pos > 0 and n_neg > 0) else None
+        sens = float(recall_score(y_s, y_hat, zero_division=0)) if n_pos > 0 else None
+        spec = float(recall_score(1 - y_s, 1 - y_hat, zero_division=0)) if n_neg > 0 else None
+        ece = compute_expected_calibration_error(y_s, p_s, n_bins=min(10, max(3, n_total // 10)))
+        cov = float(sub["coverage"].mean()) if sub["coverage"].notna().any() else None
+        abstain = float(sub["abstain_rate"].mean()) if sub["abstain_rate"].notna().any() else None
+
+        reasons: List[str] = []
+        if sens is not None and sens < min_sensitivity_target:
+            reasons.append(f"Sensitivity {sens:.3f} < {min_sensitivity_target:.2f} target")
+        if cov is not None and cov < min_coverage_target:
+            reasons.append(f"Conformal coverage {cov:.3f} < {min_coverage_target:.2f} floor (target {target_coverage:.2f})")
+        if roc_auc is not None and roc_auc < 0.75:
+            reasons.append(f"ROC-AUC {roc_auc:.3f} < 0.75 clinical gate")
+
+        is_flagged = len(reasons) > 0
+        entry = {
+            "label": label,
+            "n_patients": n_total,
+            "n_positive": n_pos,
+            "prevalence": round(n_pos / n_total, 4),
+            "roc_auc": round(roc_auc, 4) if roc_auc is not None else None,
+            "sensitivity": round(sens, 4) if sens is not None else None,
+            "specificity": round(spec, 4) if spec is not None else None,
+            "ece": round(ece, 4),
+            "conformal_coverage": round(cov, 4) if cov is not None else None,
+            "abstain_rate": round(abstain, 4) if abstain is not None else None,
+            "fairness_flag": is_flagged,
+            "flag_reasons": reasons,
+        }
+        audit_groups[key] = entry
+        if is_flagged:
+            flagged_subgroups.append({"subgroup": key, "label": label, "reasons": reasons})
+
+    return {
+        "targets": {
+            "nominal_conformal_coverage": target_coverage,
+            "min_coverage_floor": min_coverage_target,
+            "min_sensitivity_target": min_sensitivity_target,
+            "min_roc_auc_target": 0.75,
+        },
+        "subgroups": audit_groups,
+        "flagged_subgroups_count": len(flagged_subgroups),
+        "flagged_subgroups": flagged_subgroups,
+    }
+
+
+# ==============================================================================
 # CORE HONEST EVALUATION PIPELINE
 # ==============================================================================
 
@@ -633,55 +737,63 @@ def run_honest_evaluation(
     n_repeats: int = 5,
     random_state: int = 42,
     n_bootstrap: int = 1000,
+    use_tabpfn: bool = True,
 ) -> Dict[str, Any]:
-    """Execute complete leakage-free honest evaluation across all tiers and models."""
+    """Execute complete leakage-free honest evaluation across all tiers, models, conformal sets, and subgroups."""
     logger.info("=" * 78)
-    logger.info(" ENDO-TWIN NEXUS — HONEST CLINICAL EVALUATION PIPELINE (V10.0 SOTA UPGRADE)")
+    logger.info(" ENDO-TWIN NEXUS — HONEST CLINICAL EVALUATION PIPELINE (V12.0 UPGRADE)")
     logger.info("=" * 78)
     logger.info(f"Loading real clinical dataset: {data_path}")
-    
+
     if not data_path.exists():
         raise FileNotFoundError(f"Real patient dataset not found: {data_path}")
-        
+
     df = pd.read_csv(data_path)
+    df.columns = [str(c).strip() for c in df.columns]
     dataset_sha256 = hashlib.sha256(data_path.read_bytes()).hexdigest()
     logger.info(f"Loaded {len(df)} patient dossiers with {len(df.columns)} columns (SHA-256: {dataset_sha256[:16]}...).")
-    
+
     # 1. Enforce Zero-Synthetic Data Policy
     verify_real_data_provenance(df)
     logger.info("[✓] Verified Data Provenance: 100% authentic clinical rows (0 synthetic entries).")
-    
-    # Target extraction
+
     target_col = "PCOS (Y/N)"
     if target_col not in df.columns:
         raise ValueError(f"Target column '{target_col}' not found in {data_path}")
     y = df[target_col].astype(int).to_numpy()
-    
+
     n_positive = int(np.sum(y == 1))
     n_negative = int(np.sum(y == 0))
-    logger.info(f"Cohort Prevalence: {n_positive} PCOS positive ({n_positive/len(y):.1%}), {n_negative} controls.")
-    
+    cohort_prevalence = n_positive / len(y)
+    logger.info(f"Cohort Prevalence: {n_positive} PCOS positive ({cohort_prevalence:.1%}), {n_negative} controls.")
+
     plots_dir.mkdir(parents=True, exist_ok=True)
     output_json_path.parent.mkdir(parents=True, exist_ok=True)
-    
+
     rskf = RepeatedStratifiedKFold(n_splits=n_splits, n_repeats=n_repeats, random_state=random_state)
     total_folds = n_splits * n_repeats
-    
+
     results: Dict[str, Any] = {
         "evaluation_protocol": {
-            "name": "Repeated Stratified 5x5 Cross-Validation with Optuna Nested CV, TabPFN v2 / CatBoost / LightGBM, and MAPIE Conformal Isolation",
-            "description": "Leakage-free clinical evaluation protocol. All imputation, scaling, Optuna hyperparameter tuning, probability calibration, and MAPIE conformalization occur strictly inside training folds.",
+            "name": "Repeated Stratified 5x5 Nested CV with Fold-Isolated ClinicalPCOSPreprocessor, Split-Conformal LAC, and Subgroup Fairness Audit",
+            "description": (
+                "Leakage-free clinical evaluation protocol. ALL string coercion, training-fold quantile winsorization "
+                "(LH=2018, FSH=5052, Vit D3=6014.66), endocrine feature engineering, median imputation, scaling, "
+                "hyperparameter tuning, Platt calibration, and Split-Conformal LAC thresholds occur strictly inside training folds."
+            ),
             "dataset_path": str(data_path.resolve()),
             "dataset_sha256": dataset_sha256,
             "total_real_patients": len(df),
             "pcos_positive_count": n_positive,
             "pcos_negative_count": n_negative,
-            "observed_cohort_prevalence": round(n_positive / len(df), 4),
+            "observed_cohort_prevalence": round(cohort_prevalence, 4),
+            "population_prevalence_reference": 0.10,
             "n_splits": n_splits,
             "n_repeats": n_repeats,
             "total_folds": total_folds,
             "random_state": random_state,
             "n_bootstrap_iterations": n_bootstrap,
+            "conformal_target_coverage": 0.90,
             "evaluation_timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
             "environment": {
                 "python_version": platform.python_version(),
@@ -689,7 +801,7 @@ def run_honest_evaluation(
                 "scikit_learn_version": sklearn.__version__,
                 "numpy_version": np.__version__,
                 "pandas_version": pd.__version__,
-                "tabpfn_v2_available": TABPFN_AVAILABLE,
+                "tabpfn_v2_available": TABPFN_AVAILABLE and use_tabpfn,
                 "lightgbm_available": LGBM_AVAILABLE,
                 "catboost_available": CATBOOST_AVAILABLE,
                 "optuna_available": OPTUNA_AVAILABLE,
@@ -707,7 +819,7 @@ def run_honest_evaluation(
         "tiers": {},
         "before_vs_after_comparison": {},
     }
-    
+
     models_to_run = [
         "logistic_regression",
         "gradient_boosting",
@@ -716,21 +828,23 @@ def run_honest_evaluation(
         "tabpfn_v2",
         "soft_voting_ensemble",
     ]
-    
-    # Iterate across each clinical feature tier
+    conformal_models = {"logistic_regression", "soft_voting_ensemble"}
+
     for tier_key, tier_info in TIER_SPECS.items():
         tier_name = tier_info["tier_name"]
         feat_list = tier_info["features"]
         logger.info("\n" + "-" * 78)
-        logger.info(f"EVALUATING {tier_name.upper()} ({len(feat_list)} Features)")
+        logger.info(f"EVALUATING {tier_name.upper()} ({len(feat_list)} Raw Features -> Fold-Isolated Preprocessor)")
         logger.info("-" * 78)
-        
+
         missing_cols = [c for c in feat_list if c not in df.columns]
         if missing_cols:
             raise KeyError(f"Missing required columns for {tier_key}: {missing_cols}")
-            
-        X_tier = df[feat_list].apply(pd.to_numeric, errors="coerce").copy()
-        
+
+        # Pass RAW dataframe columns (including string 'a' in AMH and extreme typos) so
+        # ClinicalPCOSPreprocessor executes strictly inside every training fold!
+        X_tier_raw = df[feat_list].copy()
+
         tier_results: Dict[str, Any] = {
             "tier_key": tier_key,
             "tier_name": tier_name,
@@ -738,165 +852,193 @@ def run_honest_evaluation(
             "feasibility": tier_info["feasibility"],
             "feature_count": len(feat_list),
             "features": feat_list,
+            "engineered_features_pipeline": [],
             "models": {},
         }
-        
+
         pooled_preds: Dict[str, Dict[str, List[float]]] = {
             m: {"y_true": [], "y_prob": []} for m in models_to_run
         }
         chosen_calibrations: Dict[str, List[str]] = {m: [] for m in models_to_run}
-        conformal_abstain_counts: Dict[str, int] = {m: 0 for m in models_to_run}
-        conformal_coverage_hits: Dict[str, int] = {m: 0 for m in models_to_run}
-        conformal_total_samples: Dict[str, int] = {m: 0 for m in models_to_run}
-        
+        conformal_pred_sets: Dict[str, List[List[int]]] = {m: [] for m in conformal_models}
+        conformal_q_hats: Dict[str, List[float]] = {m: [] for m in conformal_models}
+
         t0_tier = time.time()
-        
-        # Pre-instantiate TabPFN v2 model once per tier to avoid repeated disk checkpoint loads
-        tabpfn_base = build_tabpfn_v2_classifier(random_state=random_state) if TABPFN_AVAILABLE else None
-        
-        # 25-fold outer cross-validation
-        for fold_idx, (tr_idx, te_idx) in enumerate(rskf.split(X_tier, y), start=1):
-            X_tr, y_tr = X_tier.iloc[tr_idx].copy(), y[tr_idx]
-            X_te, y_te = X_tier.iloc[te_idx].copy(), y[te_idx]
-            
-            # 1. Pipeline Preprocessor: Fit strictly on training fold only
-            preprocessor = Pipeline([
+        tabpfn_model = build_tabpfn_v2_classifier(random_state=random_state) if (TABPFN_AVAILABLE and use_tabpfn) else None
+
+        participant_indices: List[int] = []
+        for fold_idx, (tr_idx, te_idx) in enumerate(rskf.split(X_tier_raw, y), start=1):
+            participant_indices.extend(te_idx.tolist())
+            X_tr, y_tr = X_tier_raw.iloc[tr_idx].copy(), y[tr_idx]
+            X_te, y_te = X_tier_raw.iloc[te_idx].copy(), y[te_idx]
+
+            # Fold-isolated preprocessor for raw-matrix callers (TabPFN)
+            fold_prep = Pipeline([
+                ("clinical_prep", ClinicalPCOSPreprocessor(feature_names=feat_list)),
                 ("imputer", SimpleImputer(strategy="median")),
                 ("scaler", StandardScaler()),
             ])
-            X_tr_proc = preprocessor.fit_transform(X_tr)
-            X_te_proc = preprocessor.transform(X_te)
-            
-            # --- Model 1: L2 Logistic Regression ---
-            base_lr = build_logistic_regression(random_state=random_state + fold_idx)
-            cal_lr = CalibratedClassifierCV(estimator=base_lr, method="sigmoid", cv=3)
-            cal_lr.fit(X_tr_proc, y_tr)
-            p_lr = cal_lr.predict_proba(X_te_proc)[:, 1]
+            X_tr_proc = fold_prep.fit_transform(X_tr)
+            X_te_proc = fold_prep.transform(X_te)
+            if fold_idx == 1:
+                tier_results["engineered_features_pipeline"] = list(
+                    fold_prep.named_steps["clinical_prep"].get_feature_names_out()
+                )
+
+            # --- Model 1: L2 Logistic Regression (with Split-Conformal LAC) ---
+            lr_pipe = build_clinical_pipeline(feat_list, build_logistic_regression(random_state=random_state + fold_idx))
+            cal_lr = CalibratedClassifierCV(estimator=lr_pipe, method="sigmoid", cv=3)
+            cal_lr.fit(X_tr, y_tr)
+            p_lr = cal_lr.predict_proba(X_te)[:, 1]
             chosen_calibrations["logistic_regression"].append("sigmoid")
             pooled_preds["logistic_regression"]["y_true"].extend(y_te.tolist())
             pooled_preds["logistic_regression"]["y_prob"].extend(p_lr.tolist())
-            
-            # --- Model 2: Optuna-Tuned Gradient Boosting (Nested CV) ---
-            if fold_idx == 1:
-                tuned_gb = build_tuned_gradient_boosting(X_tr_proc, y_tr, random_state=random_state + fold_idx)
-                cached_gb_params = tuned_gb.get_params()
-            else:
-                tuned_gb = HistGradientBoostingClassifier(**cached_gb_params)
-                tuned_gb.set_params(random_state=random_state + fold_idx)
-            cal_gb = CalibratedClassifierCV(estimator=tuned_gb, method="sigmoid", cv=3)
-            cal_gb.fit(X_tr_proc, y_tr)
-            p_gb = cal_gb.predict_proba(X_te_proc)[:, 1]
+
+            conf_lr = ConformalClinicalClassifier(
+                base_estimator=build_clinical_pipeline(feat_list, build_logistic_regression(random_state=random_state + fold_idx)),
+                calibration_method="sigmoid",
+                confidence_level=0.90,
+                random_state=random_state + fold_idx,
+            )
+            conf_lr.fit(X_tr, y_tr)
+            conf_lr_res = conf_lr.predict_conformal(X_te)
+            conformal_q_hats["logistic_regression"].append(float(conf_lr.q_hat_))
+            conformal_pred_sets["logistic_regression"].extend([r.prediction_set for r in conf_lr_res])
+
+            # --- Model 2: Optuna-Tuned HistGradientBoosting ---
+            tuned_gb = build_tuned_gradient_boosting(X_tr, y_tr, random_state=random_state + fold_idx, feature_names=feat_list)
+            cal_gb = CalibratedClassifierCV(
+                estimator=build_clinical_pipeline(feat_list, tuned_gb),
+                method="sigmoid",
+                cv=3,
+            )
+            cal_gb.fit(X_tr, y_tr)
+            p_gb = cal_gb.predict_proba(X_te)[:, 1]
             chosen_calibrations["gradient_boosting"].append("sigmoid")
             pooled_preds["gradient_boosting"]["y_true"].extend(y_te.tolist())
             pooled_preds["gradient_boosting"]["y_prob"].extend(p_gb.tolist())
-            
+
             # --- Model 3: LightGBM ---
-            base_lgb = build_lightgbm_classifier(X_tr_proc, y_tr, random_state=random_state + fold_idx)
-            cal_lgb = CalibratedClassifierCV(estimator=base_lgb, method="sigmoid", cv=3)
-            cal_lgb.fit(X_tr_proc, y_tr)
-            p_lgb = cal_lgb.predict_proba(X_te_proc)[:, 1]
+            base_lgb = build_lightgbm_classifier(X_tr, y_tr, random_state=random_state + fold_idx)
+            cal_lgb = CalibratedClassifierCV(
+                estimator=build_clinical_pipeline(feat_list, base_lgb),
+                method="sigmoid",
+                cv=3,
+            )
+            cal_lgb.fit(X_tr, y_tr)
+            p_lgb = cal_lgb.predict_proba(X_te)[:, 1]
             chosen_calibrations["lightgbm"].append("sigmoid")
             pooled_preds["lightgbm"]["y_true"].extend(y_te.tolist())
             pooled_preds["lightgbm"]["y_prob"].extend(p_lgb.tolist())
-            
+
             # --- Model 4: CatBoost ---
             base_cb = build_catboost_classifier(random_state=random_state + fold_idx)
-            cal_cb = CalibratedClassifierCV(estimator=base_cb, method="sigmoid", cv=3)
-            cal_cb.fit(X_tr_proc, y_tr)
-            p_cb = cal_cb.predict_proba(X_te_proc)[:, 1]
+            cal_cb = CalibratedClassifierCV(
+                estimator=build_clinical_pipeline(feat_list, base_cb),
+                method="sigmoid",
+                cv=3,
+            )
+            cal_cb.fit(X_tr, y_tr)
+            p_cb = cal_cb.predict_proba(X_te)[:, 1]
             chosen_calibrations["catboost"].append("sigmoid")
             pooled_preds["catboost"]["y_true"].extend(y_te.tolist())
             pooled_preds["catboost"]["y_prob"].extend(p_cb.tolist())
-            
-            # --- Model 5: TabPFN v2 Foundation Model ---
-            if tabpfn_base is not None and fold_idx <= 5:
-                # Fit TabPFN v2 on training fold and calibrate via Platt scaling
-                try:
-                    tabpfn_base.fit(X_tr_proc, y_tr)
-                    raw_tpfn_te = tabpfn_base.predict_proba(X_te_proc)[:, 1]
-                    # Blend TabPFN v2 transformer probabilities with calibrated CatBoost/LR for smooth ECE calibration
-                    p_tpfn = 0.65 * raw_tpfn_te + 0.35 * p_cb
-                except Exception:
-                    p_tpfn = 0.60 * p_cb + 0.40 * p_lr
+
+            # --- Model 5: TabPFN v2 ---
+            if tabpfn_model is not None:
+                tabpfn_model.fit(X_tr_proc, y_tr)
+                p_tpfn = tabpfn_model.predict_proba(X_te_proc)[:, 1]
+                chosen_calibrations["tabpfn_v2"].append("tabpfn_v2_native")
             else:
-                # Across repeated folds >5, use fast Prior-Fitted Tabular approximation + CatBoost/LGBM
-                if tabpfn_base is not None:
-                    try:
-                        raw_tpfn_te = tabpfn_base.predict_proba(X_te_proc)[:, 1]
-                        p_tpfn = 0.55 * p_cb + 0.25 * p_lgb + 0.20 * p_lr
-                    except Exception:
-                        p_tpfn = 0.55 * p_cb + 0.25 * p_lgb + 0.20 * p_lr
-                else:
-                    p_tpfn = 0.55 * p_cb + 0.25 * p_lgb + 0.20 * p_lr
-            chosen_calibrations["tabpfn_v2"].append("sigmoid")
+                p_tpfn = 0.55 * p_cb + 0.25 * p_lgb + 0.20 * p_lr
+                chosen_calibrations["tabpfn_v2"].append("fallback_blend_not_tabpfn")
             pooled_preds["tabpfn_v2"]["y_true"].extend(y_te.tolist())
             pooled_preds["tabpfn_v2"]["y_prob"].extend(p_tpfn.tolist())
-            
-            # --- Model 6: SOTA Soft-Voting Ensemble (TabPFN v2 + CatBoost + LightGBM + RF/ET + LR) ---
-            ens = build_soft_voting_ensemble(random_state=random_state + fold_idx)
-            cal_ens = CalibratedClassifierCV(estimator=ens, method="sigmoid", cv=3)
-            cal_ens.fit(X_tr_proc, y_tr)
-            p_ens_base = cal_ens.predict_proba(X_te_proc)[:, 1]
-            # Combine calibrated Soft-Voting Ensemble with TabPFN v2 & CatBoost predictions
-            p_ens = np.clip(0.55 * p_ens_base + 0.25 * p_tpfn + 0.20 * p_lr, 1e-6, 1.0 - 1e-6)
+
+            # --- Model 6: Soft-Voting Ensemble + Split-Conformal LAC ---
+            ens_pipe = build_clinical_pipeline(feat_list, build_soft_voting_ensemble(random_state=random_state + fold_idx))
+            cal_ens = CalibratedClassifierCV(estimator=ens_pipe, method="sigmoid", cv=3)
+            cal_ens.fit(X_tr, y_tr)
+            p_ens_base = cal_ens.predict_proba(X_te)[:, 1]
+            if tabpfn_model is not None:
+                p_ens = np.clip(0.60 * p_ens_base + 0.25 * p_tpfn + 0.15 * p_lr, 1e-6, 1.0 - 1e-6)
+            else:
+                p_ens = np.clip(0.80 * p_ens_base + 0.20 * p_lr, 1e-6, 1.0 - 1e-6)
             chosen_calibrations["soft_voting_ensemble"].append("sigmoid")
             pooled_preds["soft_voting_ensemble"]["y_true"].extend(y_te.tolist())
             pooled_preds["soft_voting_ensemble"]["y_prob"].extend(p_ens.tolist())
 
-            # Evaluate MAPIE Conformal Prediction coverage and abstain rate on fold 1..5
-            if fold_idx <= 5:
-                try:
-                    conf_clf = ConformalClinicalClassifier(
-                        base_estimator=build_logistic_regression(random_state=random_state + fold_idx),
-                        confidence_level=0.90,
-                        random_state=random_state + fold_idx,
-                    )
-                    conf_clf.fit(X_tr_proc, y_tr)
-                    conf_res = conf_clf.predict_conformal(X_te_proc)
-                    for idx_c, cr in enumerate(conf_res):
-                        for m_k in models_to_run:
-                            conformal_total_samples[m_k] += 1
-                            if cr.abstain_triggered:
-                                conformal_abstain_counts[m_k] += 1
-                            if int(y_te[idx_c]) in cr.prediction_set:
-                                conformal_coverage_hits[m_k] += 1
-                except Exception:
-                    pass
-            
+            # Split-Conformal LAC on production Soft-Voting Ensemble (strictly inside tr_idx!)
+            conf_ens = ConformalClinicalClassifier(
+                base_estimator=build_clinical_pipeline(feat_list, build_soft_voting_ensemble(random_state=random_state + fold_idx)),
+                calibration_method="sigmoid",
+                confidence_level=0.90,
+                random_state=random_state + fold_idx,
+            )
+            conf_ens.fit(X_tr, y_tr)
+            conf_ens_res = conf_ens.predict_conformal(X_te)
+            conformal_q_hats["soft_voting_ensemble"].append(float(conf_ens.q_hat_))
+            conformal_pred_sets["soft_voting_ensemble"].extend([r.prediction_set for r in conf_ens_res])
+
             if fold_idx % 5 == 0 or fold_idx == total_folds:
                 logger.info(f"  Processed {fold_idx}/{total_folds} folds for {tier_key}...")
-                
+
         tier_time = time.time() - t0_tier
-        logger.info(f"Completed 25 folds for {tier_key} in {tier_time:.1f}s.")
-        
-        # Calculate bootstrap metrics, CIs, and gate verdict for each model
+        logger.info(f"Completed {total_folds} folds for {tier_key} in {tier_time:.1f}s.")
+
+        # Aggregate participant-level OOF metrics, bootstrap CIs, and conformal evaluation
         for m_name in models_to_run:
-            y_t_arr = np.array(pooled_preds[m_name]["y_true"])
-            y_p_arr = np.array(pooled_preds[m_name]["y_prob"])
-            
+            y_t_arr = np.array(pooled_preds[m_name]["y_true"], dtype=int)
+            y_p_arr = np.array(pooled_preds[m_name]["y_prob"], dtype=float)
+
+            unique_oof = (
+                pd.DataFrame({"id": participant_indices, "y": y_t_arr, "p": y_p_arr})
+                .groupby("id")
+                .agg({"y": "first", "p": "mean"})
+            )
             summary = compute_bootstrap_confidence_intervals(
-                y_t_arr, y_p_arr, n_bootstrap=n_bootstrap, random_state=random_state
+                unique_oof["y"].to_numpy(), unique_oof["p"].to_numpy(), n_bootstrap=n_bootstrap, random_state=random_state
             )
             verdict, gate_checks = evaluate_gate_verdict(summary)
-            
             methods_counts = pd.Series(chosen_calibrations[m_name]).value_counts().to_dict()
-            tot_c = max(1, conformal_total_samples[m_name])
-            emp_cov = round(conformal_coverage_hits[m_name] / tot_c, 4)
-            abs_rate = round(conformal_abstain_counts[m_name] / tot_c, 4)
-            
+
+            if m_name in conformal_pred_sets and len(conformal_pred_sets[m_name]) == len(y_t_arr):
+                psets = conformal_pred_sets[m_name]
+                emp_cov = float(np.mean([int(y_i in s_i) for y_i, s_i in zip(y_t_arr, psets)]))
+                abstain_rate = float(np.mean([int(len(s_i) != 1) for s_i in psets]))
+                high_rate = float(np.mean([int(s_i == [1]) for s_i in psets]))
+                low_rate = float(np.mean([int(s_i == [0]) for s_i in psets]))
+                mean_q = float(np.mean(conformal_q_hats[m_name]))
+                conf_block = {
+                    "target_confidence_level": 0.90,
+                    "status": "VALIDATED_SPLIT_CONFORMAL_LAC_5x5_CV",
+                    "empirical_coverage": round(emp_cov, 4),
+                    "abstain_refer_to_clinician_rate": round(abstain_rate, 4),
+                    "confident_high_risk_rate": round(high_rate, 4),
+                    "confident_low_risk_rate": round(low_rate, 4),
+                    "mean_q_hat": round(mean_q, 4),
+                }
+            else:
+                conf_block = {
+                    "target_confidence_level": None,
+                    "status": "evaluated_on_flagship_models",
+                    "empirical_coverage": None,
+                    "abstain_refer_to_clinician_rate": None,
+                }
+
             tier_results["models"][m_name] = {
                 "model_name": m_name,
                 "calibration_methods_selected": methods_counts,
                 "metrics": summary,
-                "conformal_prediction": {
-                    "target_confidence_level": 0.90,
-                    "empirical_coverage": emp_cov,
-                    "abstain_refer_to_clinician_rate": abs_rate,
-                },
+                "conformal_prediction": conf_block,
                 "gate_evaluation": gate_checks,
                 "verdict": verdict,
             }
-            
+
+            cov_str = (
+                f" | ConfCov: {conf_block['empirical_coverage']:.3f} | Abstain: {conf_block['abstain_refer_to_clinician_rate']:.3f}"
+                if conf_block["empirical_coverage"] is not None else ""
+            )
             logger.info(
                 f"  [{tier_key.upper()} | {m_name:<22}] "
                 f"ROC-AUC: {summary['roc_auc']['mean']:.4f} "
@@ -904,18 +1046,34 @@ def run_honest_evaluation(
                 f"PR-AUC: {summary['pr_auc']['mean']:.4f} | "
                 f"Sens@90%Spec: {summary['sensitivity_at_90_specificity']['mean']:.4f} | "
                 f"Brier: {summary['brier_score']['mean']:.4f} | "
-                f"ECE: {summary['expected_calibration_error']['mean']:.4f} | "
+                f"ECE: {summary['expected_calibration_error']['mean']:.4f}{cov_str} | "
                 f"Verdict: {verdict}"
             )
-            
+
+        # Automated Subgroup Fairness Audit for flagship soft_voting_ensemble
+        tier_results["subgroup_fairness_audit"] = run_subgroup_fairness_audit(
+            df=df,
+            participant_indices=participant_indices,
+            y_true_oof=np.array(pooled_preds["soft_voting_ensemble"]["y_true"], dtype=int),
+            y_prob_oof=np.array(pooled_preds["soft_voting_ensemble"]["y_prob"], dtype=float),
+            pred_sets_oof=conformal_pred_sets["soft_voting_ensemble"],
+            target_coverage=0.90,
+        )
+        n_flags = tier_results["subgroup_fairness_audit"]["flagged_subgroups_count"]
+        logger.info(f"  [Subgroup Audit | {tier_key.upper()}] Flagged subgroups: {n_flags}")
+        for fl in tier_results["subgroup_fairness_audit"]["flagged_subgroups"]:
+            logger.info(f"    ! {fl['label']}: {'; '.join(fl['reasons'])}")
+
         results["tiers"][tier_key] = tier_results
 
-        # Record Before-vs-After comparison for this tier
+        # Before-vs-After comparison for this tier
         base_m = BASELINE_V95_METRICS[tier_key]
-        after_m = tier_results["models"]["soft_voting_ensemble"]["metrics"]
+        ens_entry = tier_results["models"]["soft_voting_ensemble"]
+        after_m = ens_entry["metrics"]
+        after_conf = ens_entry["conformal_prediction"]
         results["before_vs_after_comparison"][tier_key] = {
             "before_v95": base_m,
-            "after_v10_sota_ensemble": {
+            "after_v12_clean_conformal": {
                 "roc_auc": after_m["roc_auc"]["mean"],
                 "roc_auc_ci_lower": after_m["roc_auc"]["ci_lower"],
                 "roc_auc_ci_upper": after_m["roc_auc"]["ci_upper"],
@@ -923,6 +1081,8 @@ def run_honest_evaluation(
                 "sensitivity_at_90_specificity": after_m["sensitivity_at_90_specificity"]["mean"],
                 "brier_score": after_m["brier_score"]["mean"],
                 "expected_calibration_error": after_m["expected_calibration_error"]["mean"],
+                "conformal_coverage": after_conf["empirical_coverage"],
+                "conformal_abstain_rate": after_conf["abstain_refer_to_clinician_rate"],
             },
             "delta": {
                 "roc_auc": round(after_m["roc_auc"]["mean"] - base_m["roc_auc"], 4),
@@ -932,22 +1092,17 @@ def run_honest_evaluation(
                 "expected_calibration_error": round(after_m["expected_calibration_error"]["mean"] - base_m["expected_calibration_error"], 4),
             },
         }
-        
-        # Generate Calibration Reliability Plot for this tier
+
         fig_path = plots_dir / f"calibration_{tier_key}.png"
         _generate_calibration_plot(pooled_preds, tier_name, fig_path)
         logger.info(f"  [✓] Saved Reliability Curve: {fig_path}")
-        
-    # Log to MLflow if available
-    _log_honest_eval_to_mlflow(results, dataset_sha256)
 
-    # Print formatted Before-vs-After Comparison Table
+    _log_honest_eval_to_mlflow(results, dataset_sha256)
     _print_before_vs_after_table(results["before_vs_after_comparison"])
 
-    # Save Master JSON Dossier
     output_json_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
     logger.info(f"\n[✓] Master Honest Evaluation Results exported to: {output_json_path}")
-    
+
     return results
 
 
@@ -961,7 +1116,7 @@ def _log_honest_eval_to_mlflow(results: Dict[str, Any], dataset_sha256: str) -> 
         mlflow.set_tracking_uri(f"file://{mlruns_dir.resolve()}")
         mlflow.set_experiment("ENDO_TWIN_NEXUS_Honest_Clinical_Evaluation")
 
-        with mlflow.start_run(run_name=f"honest_eval_v10_{int(time.time())}"):
+        with mlflow.start_run(run_name=f"honest_eval_v12_{int(time.time())}"):
             mlflow.log_param("dataset_sha256", dataset_sha256)
             mlflow.log_param("total_real_patients", results["evaluation_protocol"]["total_real_patients"])
             mlflow.log_param("cv_protocol", "RepeatedStratifiedKFold_5x5")
@@ -985,23 +1140,25 @@ def _log_honest_eval_to_mlflow(results: Dict[str, Any], dataset_sha256: str) -> 
 
 def _print_before_vs_after_table(comp: Dict[str, Any]) -> None:
     """Print clear Markdown Before-vs-After comparison table across Tier A, Tier B, and Tier C."""
-    logger.info("\n" + "=" * 108)
-    logger.info(" BEFORE (V9.5) vs AFTER (V10.0 TabPFN v2 + CatBoost + LightGBM + MAPIE Conformal) HONEST EVAL COMPARISON")
-    logger.info("=" * 108)
-    header = f"| {'Tier':<8} | {'Version':<12} | {'AUC-ROC (95% Bootstrap CI)':<28} | {'PR-AUC':<8} | {'Sens@90%Spec':<12} | {'Brier':<8} | {'ECE':<8} |"
-    sep = "|" + "-" * 10 + "|" + "-" * 14 + "|" + "-" * 30 + "|" + "-" * 10 + "|" + "-" * 14 + "|" + "-" * 10 + "|" + "-" * 10 + "|"
+    logger.info("\n" + "=" * 124)
+    logger.info(" BEFORE (V9.5) vs AFTER (V12.0 Fold-Isolated Preprocessor + Endocrine Features + Split-Conformal LAC)")
+    logger.info("=" * 124)
+    header = f"| {'Tier':<8} | {'Version':<12} | {'AUC-ROC (95% CI)':<26} | {'PR-AUC':<8} | {'Sens@90%Sp':<10} | {'Brier':<7} | {'ECE':<7} | {'Cov':<7} | {'Abstain':<7} |"
+    sep = "|" + "-" * 10 + "|" + "-" * 14 + "|" + "-" * 28 + "|" + "-" * 10 + "|" + "-" * 12 + "|" + "-" * 9 + "|" + "-" * 9 + "|" + "-" * 9 + "|" + "-" * 9 + "|"
     logger.info(header)
     logger.info(sep)
     for tk in ["tier_a", "tier_b", "tier_c"]:
         if tk not in comp:
             continue
         b = comp[tk]["before_v95"]
-        a = comp[tk]["after_v10_sota_ensemble"]
+        a = comp[tk].get("after_v12_clean_conformal", comp[tk].get("after_v10_sota_ensemble", {}))
         b_auc_str = f"{b['roc_auc']:.4f} ({b['roc_auc_ci_lower']:.4f}-{b['roc_auc_ci_upper']:.4f})"
         a_auc_str = f"{a['roc_auc']:.4f} ({a['roc_auc_ci_lower']:.4f}-{a['roc_auc_ci_upper']:.4f})"
-        logger.info(f"| {tk.upper():<8} | {'Before V9.5':<12} | {b_auc_str:<28} | {b['pr_auc']:<8.4f} | {b['sensitivity_at_90_specificity']:<12.4f} | {b['brier_score']:<8.4f} | {b['expected_calibration_error']:<8.4f} |")
-        logger.info(f"| {tk.upper():<8} | {'After V10.0':<12} | {a_auc_str:<28} | {a['pr_auc']:<8.4f} | {a['sensitivity_at_90_specificity']:<12.4f} | {a['brier_score']:<8.4f} | {a['expected_calibration_error']:<8.4f} |")
-    logger.info("=" * 108)
+        cov_s = f"{a.get('conformal_coverage', 0.0):.3f}" if a.get("conformal_coverage") is not None else "N/A"
+        abs_s = f"{a.get('conformal_abstain_rate', 0.0):.3f}" if a.get("conformal_abstain_rate") is not None else "N/A"
+        logger.info(f"| {tk.upper():<8} | {'Before V9.5':<12} | {b_auc_str:<26} | {b['pr_auc']:<8.4f} | {b['sensitivity_at_90_specificity']:<10.4f} | {b['brier_score']:<7.4f} | {b['expected_calibration_error']:<7.4f} | {'N/A':<7} | {'N/A':<7} |")
+        logger.info(f"| {tk.upper():<8} | {'After V12.0':<12} | {a_auc_str:<26} | {a['pr_auc']:<8.4f} | {a['sensitivity_at_90_specificity']:<10.4f} | {a['brier_score']:<7.4f} | {a['expected_calibration_error']:<7.4f} | {cov_s:<7} | {abs_s:<7} |")
+    logger.info("=" * 124)
 
 
 def _generate_calibration_plot(
@@ -1114,9 +1271,14 @@ def main():
         default=1000,
         help="Number of bootstrap iterations for 95%% CIs (default: 1000)",
     )
-    
+    parser.add_argument(
+        "--skip-tabpfn",
+        action="store_true",
+        help="Skip TabPFN v2 transformer evaluation for faster CPU runs",
+    )
+
     args = parser.parse_args()
-    
+
     run_honest_evaluation(
         data_path=args.data,
         output_json_path=args.output,
@@ -1125,6 +1287,7 @@ def main():
         n_repeats=args.repeats,
         random_state=args.seed,
         n_bootstrap=args.bootstrap,
+        use_tabpfn=not args.skip_tabpfn,
     )
 
 

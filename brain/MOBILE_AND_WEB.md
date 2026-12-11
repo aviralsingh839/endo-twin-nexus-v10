@@ -10,14 +10,23 @@ Stack: Kotlin, Jetpack Compose, Room DB, BLE GATT, Wi-Fi TCP.
 
 | File | Purpose |
 | :--- | :--- |
-| `android/patient/app/src/main/java/org/chronopcos/patient/MainActivity.kt` | App entry point |
-| `android/patient/app/src/main/java/org/chronopcos/patient/ui/navigation/PatientNavigation.kt` | Compose navigation graph |
-| `android/patient/app/src/main/java/org/chronopcos/patient/ui/screens/PatientHomeScreen.kt` | Primary patient dashboard screen |
-| `android/patient/app/src/main/java/org/chronopcos/patient/ui/theme/EndoTwinTheme.kt` | Material/Compose theme |
-| `android/patient/app/src/main/java/org/chronopcos/patient/ble/EndoTwinBleClient.kt` | BLE GATT client for ESP32-S3 wearable |
+| `android/patient/app/src/main/java/org/chronopcos/patient/MainActivity.kt` | V10.0 Lavender & Pastel dashboard entry point, 5-tab nav, Dark/Light toggle |
+| `android/patient/app/src/main/java/org/chronopcos/patient/ui/navigation/PatientNavigation.kt` | Compose navigation routes |
+| `android/patient/app/src/main/java/org/chronopcos/patient/ui/screens/PatientHomeScreen.kt` | Legacy patient dashboard screen |
+| `android/patient/app/src/main/java/org/chronopcos/patient/ui/screens/SharedUiComponents.kt` | Lavender RingGauge, LiveWaveformCanvas, ShapDriverBar, HonestDisclaimerCard |
+| `android/patient/app/src/main/java/org/chronopcos/patient/ui/screens/DiseaseBranchesScreen.kt` | All 5 disease branches (PCOS, Endometriosis, Thyroid, Diabetes, POTS) + SHAP + 28-day ODE simulator |
+| `android/patient/app/src/main/java/org/chronopcos/patient/ui/screens/TrackAndReportsScreen.kt` | 28-day cycle wheel, symptom logger, ultrasound/lab entry, FHIR R4 & summary export |
+| `android/patient/app/src/main/java/org/chronopcos/patient/ui/screens/WearableAndStudyScreen.kt` | Real ESP32-S3 BLE GATT scanner + Wi-Fi TCP + 3-day study + labeled demo waveform |
+| `android/patient/app/src/main/java/org/chronopcos/patient/ui/screens/GeminiChatScreen.kt` | Live Gemini AI chat connected to Vercel `/api/chat` with offline fallback & URL settings |
+| `android/patient/app/src/main/java/org/chronopcos/patient/ui/screens/CloudAccountDialog.kt` | Username/Password cloud login dialog syncing PC self-learned baselines via Render server |
+| `android/patient/app/src/main/java/org/chronopcos/patient/ui/theme/EndoTwinTheme.kt` | Velvet Lavender Dark ↔ Pastel Light Material 3 theme + 5 branch accents |
+| `android/patient/app/src/main/java/org/chronopcos/patient/ble/EndoTwinBleClient.kt` | Real ESP32-S3 BLE GATT client & binary `NexusPacket` decoder |
 | `android/patient/app/src/main/java/org/chronopcos/patient/ble/PatientBleRecorder.kt` | BLE session recorder |
 | `android/patient/app/src/main/java/org/chronopcos/patient/wifi/EndoTwinTcpClient.kt` | Wi-Fi TCP client for wearable / bridge |
-| `android/patient/app/src/main/java/org/chronopcos/patient/data/database/PatientDatabase.kt` | Room local SQLite database |
+| `android/patient/app/src/main/java/org/chronopcos/patient/network/GeminiChatClient.kt` | HTTP client for Vercel `/api/chat` Gemini proxy + offline fallback |
+| `android/patient/app/src/main/java/org/chronopcos/patient/network/CloudSyncClient.kt` | HTTP client for `https://endo-twin-nexus-v10.onrender.com` (auth, baseline sync, server-side 5-branch compute) |
+| `android/patient/app/src/main/java/org/chronopcos/patient/export/FhirExportBuilder.kt` | Local-first FHIR R4 JSON Bundle & clinician summary builder |
+| `android/patient/app/src/main/java/org/chronopcos/patient/data/database/PatientDatabase.kt` | Room local SQLite v4 (`symptom_logs`, `cycle_entries`, `branch_assessments` + existing tables) |
 | `android/patient/app/src/main/java/org/chronopcos/patient/data/model/PatientModels.kt` | Data entities & models |
 | `android/patient/app/src/main/java/org/chronopcos/patient/data/repository/PatientRepository.kt` | Data repository |
 | `android/patient/app/src/main/java/org/chronopcos/patient/study/PublicStudyService.kt` | 3-day public wearable study service |
@@ -67,3 +76,5 @@ Editorial-engineering interactive project website (zero external runtime depende
 - Launch: `./LAUNCH/SHOWCASE.sh` (runs `showcase/server.py`)
 - Test: `.venv/bin/pytest tests/test_showcase_website.py`
 
+| `android/patient/.../extensions/ResearchExtensionsScreen.kt` | ENDO_EXT research screen (ExtFlag const), QualityGate port, linked from Home |
+| ExtBuffer in ResearchExtensionsScreen.kt fed from EndoTwinBleClient sample tap → live signal-quality card |

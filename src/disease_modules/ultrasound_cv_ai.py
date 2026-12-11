@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Computer Vision Ultrasound Follicle Analysis AI for ENDO-TWIN NEXUS.
+"""Classical Morphological Ultrasound Prototype (Unvalidated) for ENDO-TWIN NEXUS.
 
-Implements automated B-mode ultrasound follicle detection, Antral Follicle Count (AFC),
-3D ovarian volume estimation (prolate ellipsoid), and PCOM classification conforming to
-the 2018/2023 International Evidence-Based Guidelines for PCOS.
+Implements classical scipy.ndimage morphological thresholding, connected-component
+blob detection, and prolate ellipsoid ovarian volume calculation on B-mode ultrasound
+images.
+
+HONESTY NOTICE: This is an unvalidated classical morphological computer-vision prototype,
+not a clinically validated deep-learning radiology diagnostic tool.
 """
 from __future__ import annotations
 
@@ -32,7 +35,7 @@ class DetectedFollicle:
 
 @dataclass
 class UltrasoundAnalysisResult:
-    """Diagnostic outcome of ultrasound ovarian image processing."""
+    """Output of classical morphological ultrasound prototype processing (unvalidated)."""
     total_follicles_detected: int
     follicles_2_to_9mm_count: int
     mean_follicle_diameter_mm: float
@@ -72,14 +75,17 @@ class UltrasoundAnalysisResult:
         }
 
 
-class UltrasoundFollicleAnalyzer:
-    """Computer vision engine analyzing ovarian B-mode ultrasound imagery.
+class ClassicalMorphologicalUltrasoundPrototype:
+    """Classical Morphological Ultrasound Prototype (Unvalidated).
 
-    Utilizes multi-scale Hessian-based blob detection, adaptive morphological
-    segmentation, and radial distribution profiling using scipy.ndimage and numpy.
+    Uses classical scipy.ndimage morphological thresholding, blob labeling, and
+    radial distribution heuristics. Not clinically validated for diagnosis.
     """
 
-    # 2018/2023 International Guidelines Thresholds
+    DISPLAY_NAME = "Classical Morphological Ultrasound Prototype (Unvalidated)"
+    VALIDATED = False
+
+    # 2018/2023 International Guidelines Reference Thresholds
     PCOM_FOLLICLE_COUNT_THRESHOLD_MODERN = 20  # >= 8 MHz transvaginal probe
     PCOM_FOLLICLE_COUNT_THRESHOLD_LEGACY = 12  # Standard Rotterdam threshold
     PCOM_OVARIAN_VOLUME_THRESHOLD_CM3 = 10.0   # >= 10.0 cm³ in absence of dominant cyst
@@ -393,12 +399,16 @@ class UltrasoundFollicleAnalyzer:
         return np.clip(ultrasound, 0.0, 1.0)
 
 
+# Backwards-compatible alias for legacy imports
+UltrasoundFollicleAnalyzer = ClassicalMorphologicalUltrasoundPrototype
+
+
 def main():
-    """Demo CLI runner for Ultrasound Follicle Analysis AI."""
+    """Demo CLI runner for Classical Morphological Ultrasound Prototype (Unvalidated)."""
     print("================================================================================")
-    print("      ENDO-TWIN NEXUS — COMPUTER VISION ULTRASOUND FOLLICLE AI                 ")
+    print("  ENDO-TWIN NEXUS — CLASSICAL MORPHOLOGICAL ULTRASOUND PROTOTYPE (UNVALIDATED) ")
     print("================================================================================")
-    analyzer = UltrasoundFollicleAnalyzer()
+    analyzer = ClassicalMorphologicalUltrasoundPrototype()
 
     # 1. Synthesize Classic PCOS Ovary
     print("\n[CASE 1] Synthesizing Classic PCOS Ovarian Ultrasound (PCOM positive)...")
@@ -427,7 +437,7 @@ def main():
         print(f"     • {ev}")
 
     print("\n================================================================================")
-    print(" COMPUTER VISION ULTRASOUND AI VALIDATION: COMPLETE")
+    print(" CLASSICAL MORPHOLOGICAL ULTRASOUND PROTOTYPE DEMO COMPLETE (UNVALIDATED)")
     print("================================================================================")
 
 

@@ -64,31 +64,48 @@ docs/cbse_exhibition_2026_2027/
 
 | Document Title & File | Target Audience | Primary Purpose & Contents |
 | :--- | :--- | :--- |
-| [**00. Creator's Mastery Handbook**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/00_CREATOR_MASTERY_HANDBOOK_HOW_IT_WORKS.md) | The Lead Presenter & Creator | **The Ultimate Insider Guide:** First-person creator perspective, deep biology of HPO axis & insulin loop, circuit-by-circuit hardware walkthrough, Welford math, AI ensemble breakdown, and the Master Presenter's Q&A Defense. |
-| [**01. CBSE Project Synopsis**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/01_CBSE_EXHIBITION_PROJECT_SYNOPSIS.md) | CBSE Organizers & Registrars | Official project entry proforma: Theme classification, Abstract, Scientific Principle, Working Mechanism, Bill of Materials, and USP. |
-| [**02. Investigatory Project Report**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/02_CBSE_INVESTIGATORY_PROJECT_REPORT.md) | Senior Evaluation Panel & CBSE Observers | The definitive 13-chapter bound project file containing Bonafide Certificate, Hypothesis, Hardware Specs, Math Derivations, Data Tables, and Bibliography. |
-| [**03. Scientific Research Paper**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/03_RESEARCH_PAPER_ENDO_TWIN_NEXUS.md) | Medical Doctors, Professors & IEEE Forum | Publication-grade academic paper formatted in IEEE style detailing the Welford Algorithm, 53-feature ML Ensemble (97.92% Acc), and Complication Models. |
-| [**04. Complete Development History**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/04_DEVELOPMENT_PROGRESS_HISTORY_COMPLETE.md) | Technical Evaluators & System Auditors | Exhaustive chronological journey from V1.0 (Arduino breadboard) to V9.5 (ESP32-S3 + 5 Autonomous Disease Branches + 152 automated tests). |
-| [**05. Showcase & Presenter Guide**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/05_SHOWCASE_AND_PRESENTER_GUIDE.md) | Student Presenter & Peer Exhibitor | "How Everything Works in Easy Language": Plain-English analogies, step-by-step live demonstration commands, and battlecard answers for 15+ tricky questions. |
-| [**06. Tri-Fold Display Board Plan**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/06_CBSE_EXHIBITION_TRIFOLD_DISPLAY_BOARD_PLAN.md) | Graphic Designers & Printers | 4ft × 3ft three-panel visual design, font size guides, color palette, diagrams, and physical table layout with alcohol sanitation protocols. |
-| [**07. Teacher Guide & Scoring Rubric**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/07_CBSE_TEACHER_AND_JUDGING_RUBRIC_GUIDE.md) | Mentoring Teachers & External Examiners | 100-mark CBSE scoring rubric breakdown, NCERT Senior Secondary curriculum cross-linkages (Biology, Physics, CS, Math), and pre-exhibition audit. |
-| [**08. Presentation Slides & Script**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/08_PRESENTATION_SLIDES_AND_SPEAKER_SCRIPT.md) | Oral Presenter & Slide Operator | 15-Slide Master Deck with visual slide designs, key bullet points, and word-for-word speaker notes with timing markers (8 to 10 minutes total). |
-| [**09. Presentation Opening Scripts**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/09_ENGAGING_PRESENTATION_OPENING_SCRIPTS.md) | The Lead Exhibitor & Pitcher | **The Showstopper Openers:** 5 tailored hooks (Shocking Contrast, Live Watchdog Unplug, Biomedical Doctor, Deep Tech/Math, Emotional Story) + transition bridges & emergency recovery playbook. |
-| [**10. Master Data & Red-Team Defense**](file:///home/aviralsingh/Pictures/endo-twin-nexus-v8.3/docs/cbse_exhibition_2026_2027/10_MASTER_DATA_AND_PROJECT_DEFENSE_DOSSIER.md) | Technical Jurors, Red-Team Critics & Defense Lead | **The Ultimate Defense Shield:** Complete data dictionary, BOM, 53-feature catalog, 288-test confusion matrix, multi-disease specs, and the 16 hardest trap questions (melanin bias, 100% AUC defense, SaMD vs diagnosis, ICMR ethics, SQLite tampering) with bulletproof answers. |
+| [**00. Creator's Mastery Handbook**](00_CREATOR_MASTERY_HANDBOOK_HOW_IT_WORKS.md) | The Lead Presenter & Creator | **The Ultimate Insider Guide:** First-person creator perspective, deep biology of HPO axis & insulin loop, circuit-by-circuit hardware walkthrough, Welford math, AI ensemble breakdown, and the Master Presenter's Q&A Defense. |
+| [**01. CBSE Project Synopsis**](01_CBSE_EXHIBITION_PROJECT_SYNOPSIS.md) | CBSE Organizers & Registrars | Official project entry proforma: Theme classification, Abstract, Scientific Principle, Working Mechanism, Bill of Materials, and USP. |
+| [**02. Investigatory Project Report**](02_CBSE_INVESTIGATORY_PROJECT_REPORT.md) | Senior Evaluation Panel & CBSE Observers | The definitive 13-chapter bound project file containing Bonafide Certificate, Hypothesis, Hardware Specs, Math Derivations, Data Tables, and Bibliography. |
+| [**03. Scientific Research Paper**](03_RESEARCH_PAPER_ENDO_TWIN_NEXUS.md) | Medical Doctors, Professors & IEEE Forum | Publication-grade academic paper formatted in IEEE style detailing the Welford Algorithm, leakage-free clinical evaluation, and digital twin modeling. |
+| [**04. Complete Development History**](04_DEVELOPMENT_PROGRESS_HISTORY_COMPLETE.md) | Technical Evaluators & System Auditors | Exhaustive chronological journey from V1.0 to **V11.0 Final Engineering Hybrid** (ESP32-S3 40 Hz BLE + 5 Isolated Branches + `src/research_dynamics/` + 42 automated test suites). |
+| [**05. Showcase & Presenter Guide**](05_SHOWCASE_AND_PRESENTER_GUIDE.md) | Student Presenter & Peer Exhibitor | "How Everything Works in Easy Language": Plain-English analogies, step-by-step live demonstration commands, and battlecard answers for 15+ tricky questions. |
+| [**06. Tri-Fold Display Board Plan**](06_CBSE_EXHIBITION_TRIFOLD_DISPLAY_BOARD_PLAN.md) | Graphic Designers & Printers | 4ft × 3ft three-panel visual design, font size guides, color palette, diagrams, and physical table layout with alcohol sanitation protocols. |
+| [**07. Teacher Guide & Scoring Rubric**](07_CBSE_TEACHER_AND_JUDGING_RUBRIC_GUIDE.md) | Mentoring Teachers & External Examiners | 100-mark CBSE scoring rubric breakdown, NCERT Senior Secondary curriculum cross-linkages (Biology, Physics, CS, Math), and pre-exhibition audit. |
+| [**08. Presentation Slides & Script**](08_PRESENTATION_SLIDES_AND_SPEAKER_SCRIPT.md) | Oral Presenter & Slide Operator | Master exhibition presentation outline with visual descriptions and speaker notes. |
+| [**09. Two-Speaker Script (V11.0 — 22 Slides)**](09_TWO_SPEAKER_SCRIPT_AVIRAL_AND_SWAPNIL_V11.md) | Aviral & Swapnil (Live Keynote) | **V11.0 Flagship 22-Slide 50/50 Split Script** synchronized word-for-word with `ENDO_TWIN_NEXUS_V11_Presentation.pptx` & `.html`. |
+| [**09B. Opening Hooks & Stage Playbook**](09_ENGAGING_PRESENTATION_OPENING_SCRIPTS.md) | The Lead Exhibitor & Pitcher | **The Showstopper Openers:** 5 tailored hooks, stage directions, prop handoffs, and emergency recovery playbook. |
+| [**10. Master Data & Red-Team Defense**](10_MASTER_DATA_AND_PROJECT_DEFENSE_DOSSIER.md) | Technical Jurors, Red-Team Critics & Defense Lead | **The Ultimate Defense Shield:** Complete data dictionary, BOM, CP3/BLE specs, honest evaluation audit, and adversarial trap-question defenses. |
+| [**V11 Technical Reference**](../V11_TECHNICAL_REFERENCE.md) | Engineers & Technical Evaluators | Consolidated 4-module `src/research_dynamics/` reference, leakage-free CV, fail-closed LAC conformal, Stitch offline UI, PCB V2.0, and CLI commands. |
 
 ---
 
-### CORE SCIENTIFIC & TECHNICAL HIGHLIGHTS
+### CORE SCIENTIFIC & TECHNICAL HIGHLIGHTS (V11.0 FINAL ENGINEERING HYBRID)
 
-* **Cyber-Physical Hardware:** ESP32-S3 Dual-Core MCU (240 MHz, BLE 5.0) streaming Analog PPG (GPIO4), GSR (GPIO5), DS18B20 1-Wire Temp (GPIO6), and MPU6050 6-DoF Motion (I2C) at 20 Hz with CRC-16-IBM verification.
-* **"Zero Fake Data" Watchdog:** Enforces absolute scientific honesty—flatlines to an isoelectric baseline within 1.5s if hardware is detached; never fabricates dummy vitals.
-* **Adaptive Baseline Engine:** Online Welford recurrence algorithm calculates personal homeostatic mean and variance in O(1) constant constant memory complexity.
-* **High-Accuracy ML Ensemble:** Soft-Voting Ensemble (Random Forest + HistGradientBoosting + L2 Logistic Regression) trained on 1,437 validated patient records with 53 features:
-  * **Holdout Accuracy:** **`97.92%`**
-  * **Balanced Accuracy:** **`96.99%`**
-  * **ROC-AUC:** **`0.9989`**
-  * **Sensitivity:** **`94.94%`** | **Specificity:** **`99.04%`**
-* **5 Secondary Complication Classifiers:** Forecasts Glycemic Insulin Resistance, Cardiovascular Strain, Central Adiposity/MASLD, Endometrial Dysfunction, and Autonomic Strain with **`99.93%` mean holdout accuracy**.
-* **Rotterdam Consensus:** Automatically subtyping into international Phenotypes A, B, C, or D.
-* **Quality Assurance:** **`152 / 152 Automated Unit & Integration Tests Passing (100% Green)`** in under 85 seconds.
-* **Economic Viability:** Total hardware cost under **₹1,800 INR (~$21.70 USD)**, ready for rural Ayushman Bharat Health & Wellness Centre deployment.
+* **Cyber-Physical Hardware & Reconciled PCB V2.0:** ESP32-S3 Dual-Core MCU (240 MHz, BLE 5.0) + JLCPCB/LCSC V2.0 PCB (16-pin USB-C `C165948` + 5.1 kΩ CC1/CC2, MAX30102 `C181449` + 1.8 V LDO, DS18B20 1.2 mm thermal moat & `J3` flex-tail FPC) streaming `$CP3` USB/Wi-Fi TCP and **40 Hz 29-byte BLE GATT (`ENDO-TWIN-BLE`)**.
+* **"Zero Fake Data" Hardware Honesty:** Immediately zeroes HR to `—` on finger-off, sets unmeasured ambient `lux` to `NaN` (never hardcoded `250.0`), disables PPG personal-baseline feedback blending (`personal_baseline_hr=None`), and guards Welford updates with `math.isfinite()`.
+* **V11 Leakage-Free Honest ML Evaluation (`src/evaluation/honest_eval.py`, N=541, 5×5 Nested CV):**
+  * **Tier A (Wearable + Symptoms, 15 features, zero labs/ultrasound):** ROC-AUC **`0.8842`** (95% CI `[0.8706, 0.8982]`), PR-AUC **`0.7890`**, Sens@90%Spec **`69.9%`**, ECE **`0.0318`** → **`PASS`**.
+  * **Tier B (+ Lab Panel, 22 features):** ROC-AUC **`0.8844`** → **`PASS`**.
+  * **Tier C (+ Ultrasound Morphology, 25 features):** ROC-AUC **`0.9569`** (95% CI `[0.9490, 0.9648]`), ECE **`0.0411`** → **`PASS`**.
+  * Secondary branches (Diabetes, Hypertension, Metabolic Syndrome, POTS, Endometriosis, Thyroid) are transparently presented as **Guideline-Anchored Clinical Decision Rules** (ADA/AHA/NCEP/rASRM/HRS/ATA) with zero circular proxy AUC claims.
+* **V11 Auditable Split-Conformal & Research Dynamics (`src/research_dynamics/`):** Fail-closed LAC conformal calibration (`conformal_threshold`, no synthetic intervals) + consolidated 4-module research suite: **ENDO-ECHO** ($\tau$ recovery precision), **ENDO-SYNC** (lagged coupling / Morlet wavelet coherence / weighted EDI), **ENDO-FORECAST** (Kalman / BOCPD / Ridge VAR), **Longitudinal DES**, **ENDO-QUERY** VoI, **Event-Scoped Dual-Precision Adaptive Acquisition Controller**, and **A–H Grouped Nested CV** with Bonferroni contrasts.
+* **Full Multi-Platform Ecosystem:** PySide6 Patient/Doctor/Unified/Model Trainer workstations + **100%-Offline Stitch Bio-Telemetry Desktop Apps** + Native Android Patient/Doctor apps + Isolated Render Cloud Sync + Live Vercel Gemini Showcase.
+* **Quality Assurance:** **42 Automated Pytest Test Suites** verifying V11 research dynamics, leakage-free eval, patient isolation, hardware honesty, security, FHIR R4, Cloud Sync, and Stitch UI.
+* **Economic Viability:** Low-cost wearable hardware BOM under **₹1,800–₹2,800 INR (~$22–$33 USD)**, designed as a research/risk-screening prototype (**NOT a medical device**).
+
+<!-- ENDO-TWIN-V10-SYNC-START -->
+---
+
+## V10.0 Live Ecosystem Addendum (Verified Cloud, Mobile, BLE & Gemini Sync)
+
+> **Clinical Honesty Disclaimer:** ENDO-TWIN NEXUS is a **research and risk-screening prototype**. It is **NOT** a medical device, is not clinically validated, and never provides a clinical diagnosis.
+
+| Component | Verified V10.0 Implementation |
+| :--- | :--- |
+| **Live Showcase & Gemini AI** | `showcase/server.py` (local proxy via `.env`) + `showcase/api/chat.js` (free Vercel serverless `/api/chat` using `gemini-3.5-flash-lite` with automatic offline TF-IDF fallback in `showcase/chatbot_model.js`). |
+| **Cloud Sync & Compute Server** | Isolated zero-dependency Python + SQLite server in `cloud_sync_server/app.py` (live on Render at `https://endo-twin-nexus-v10.onrender.com`). Salted PBKDF2-SHA256 auth, strict single-patient isolation, PC self-learned Z-score 5-branch compute, and remote Doctor endpoints. |
+| **PC Self-Learning & Doctor Remote** | `src/personal_twin/onboarding.py` (Tab 5: `Cloud Login & Sync`) registers username/password & uploads PC self-learned baselines. `./LAUNCH/DOCTOR_PC.sh` includes **`Open Cloud Remote`** mode (zero USB hardware needed) + embedded `Cloud Patients` tab (`cloud_sync_server/doctor_cloud_widget.py`). |
+| **Android V10.0 Patient App** | `android/patient/` (`DIST/android/ENDO_TWIN_NEXUS_Patient_V10.apk`) — Velvet Lavender Dark / Pastel Light Compose UI, all 5 disease branches + SHAP + 28-day ODE simulator, 28-day cycle wheel, symptom logger, FHIR R4 export, Vercel Gemini AI chat, Cloud Sync login, and strict **zero-fake-data** enforcement. |
+| **ESP32-S3 40 Hz Real-HR BLE** | `hardware/esp32s3/endo_twin_wearable_ble/endo_twin_wearable_ble.ino` (`ENDO-TWIN-BLE`, 29-byte MTU-negotiated `NexusPacket`, 40 Hz optical PPG, real MAX30102 peak-detected HR/RR with finger-off zeroing, non-blocking DS18B20, 1 Hz env notify; flash with `esp32:esp32:esp32s3:FlashSize=4M,PSRAM=disabled`). |
+<!-- ENDO-TWIN-V10-SYNC-END -->

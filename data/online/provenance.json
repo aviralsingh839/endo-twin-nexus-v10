@@ -678,5 +678,13 @@
     "sha256": "2af5f6df2f8617d85051e8cacd2050cb0a894ba93fa179536f52e9c10071e1e2",
     "description": "PhysioNet mcPHASES Multimodal Hormone/Wearable/CGM Longitudinal Trajectories (N=600 patient-days)",
     "provenance_tag": "VERIFIED_REAL_CLINICAL_DATASET"
+  },
+  "mcphases_longitudinal_simulated_demo.csv": {
+    "source_url": "SIMULATED_DEMO_LOCAL_FORMULA",
+    "downloaded_at": "2026-11-27 20:24:12 UTC",
+    "file_size_bytes": 64922,
+    "sha256": "06e52a5af27d1e5e8154b2091fe51aa3a49ec7ee58dbbc6b387a6a5b13515b24",
+    "description": "SIMULATED_DEMO: Formula-generated illustrative 30-day hormone/wearable trajectories (N=600 rows, NOT for ML training)",
+    "provenance_tag": "SIMULATED_DEMO"
   }
 }
